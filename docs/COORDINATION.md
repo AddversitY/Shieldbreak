@@ -35,6 +35,12 @@ Target: 5 maps × 4 modes (Slayer, CTF, KOTH, Oddball), a small competitive sand
 | 6 | First real **2-client listen-server test** (two game windows on one PC: `-game -server` + `-game 127.0.0.1`) to catch replication bugs | PC |
 
 ## In progress
+- 2026-10-27 Codex: map artwork/scale discussion. Reserving `Design/map-planner/`,
+  `docs/MAP_SCALE_DIRECTION.md`, and art/map handoff docs. User says all maps feel
+  too small and wants roughly 2–4x size plus overheads/direct creative control.
+  Building a scale planner from current geometry before choosing playable redesign
+  dimensions. Area versus per-axis multiplier is not yet decided; runtime map
+  layouts and imported assets are unchanged at this stage.
 - 2026-10-27 Codex: connection-failure recovery completed and verified; see the
   latest record below. No files reserved. Arena lighting remains a separate pass.
 - 2026-10-27 Codex desktop setup completed and verified; see the latest record
