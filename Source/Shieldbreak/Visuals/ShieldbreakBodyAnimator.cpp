@@ -22,6 +22,12 @@
 #include "Weapons/ShieldbreakGrenade.h"
 #include "Weapons/ShieldbreakWeapon.h"
 
+namespace ShieldbreakBodyAnimatorPrivate
+{
+	TAutoConsoleVariable<float> CVarBodySlideLean(TEXT("sb.BodySlideLean"), 22.f,
+		TEXT("Third-person slide: degrees the hips tip back (legs swing forward) at full slide speed; 0 = the plain crouch pose."));
+}
+
 UShieldbreakBodyAnimator::UShieldbreakBodyAnimator()
 {
 	PrimaryComponentTick.bCanEverTick = true;
@@ -158,6 +164,16 @@ void UShieldbreakBodyAnimator::TickComponent(float DeltaTime, ELevelTick TickTyp
 		return;
 	}
 	AnimInstance->SetPosePlayRate(PlayRate);
+	{
+		// The slide lean, eased in and out by the anim instance; it scales with speed so it relaxes as the slide ends.
+		using namespace ShieldbreakBodyAnimatorPrivate;
+		const ACharacter* Character = Cast<ACharacter>(GetOwner());
+		const float SlideSpeed = Character ? static_cast<float>(Character->GetVelocity().Size2D()) : 0.f;
+		const float Lean = CurrentPose == EShieldbreakBodyPose::Slide
+			? CVarBodySlideLean.GetValueOnGameThread() * FMath::GetMappedRangeValueClamped(FVector2f(300.f, 900.f), FVector2f(0.55f, 1.f), SlideSpeed)
+			: 0.f;
+		AnimInstance->SetSlideLean(Lean);
+	}
 
 	// Aim pitch: the replicated view pitch for remote players and bots. The local player never sees their own body,
 	// but their shadow and other players' view of them use the same path.
@@ -200,6 +216,13 @@ EShieldbreakBodyPose UShieldbreakBodyAnimator::ChoosePose(float& OutPlayRate) co
 	}
 
 	const FVector Velocity = Character->GetVelocity();
+	// A slide used to fall through to the crouch-walk cycle at up to twice its speed, so the legs pedalled through the
+	// whole slide. It now holds a low crouch that the anim instance leans back into the slide (SetSlideLean in TickComponent).
+	const UShieldbreakMovementComponent* SBMovement = Cast<UShieldbreakMovementComponent>(Movement);
+	if (SBMovement && SBMovement->IsSliding())
+	{
+		return EShieldbreakBodyPose::Slide;
+	}
 	if (Movement->IsFalling())
 	{
 		if (Velocity.Z > 150.f)
@@ -253,6 +276,7 @@ UAnimSequenceBase* UShieldbreakBodyAnimator::GetPoseAnimation(EShieldbreakBodyPo
 	case EShieldbreakBodyPose::Rising: Name = TEXT("Jump_Start_Loop"); break;
 	case EShieldbreakBodyPose::Apex: Name = TEXT("Jump_Apex"); break;
 	case EShieldbreakBodyPose::Falling: Name = TEXT("Jump_Fall_Loop"); break;
+	case EShieldbreakBodyPose::Slide: Name = TEXT("Crouch_Idle"); break;
 	default: return nullptr;
 	}
 
@@ -2163,6 +2187,8 @@ namespace ShieldbreakBodyAnimatorPrivate
 	TAutoConsoleVariable<float> CVarSprintRoll(TEXT("sb.FPSprintRoll"), -26.f, TEXT("Sprint carry: rifle cant (degrees, negative = top toward the screen centre)."));
 	TAutoConsoleVariable<float> CVarSprintPistolPitch(TEXT("sb.FPSprintPistolPitch"), -24.f, TEXT("Sprint carry: sidearm muzzle pitch (degrees)."));
 	TAutoConsoleVariable<float> CVarSprintPump(TEXT("sb.FPSprintPump"), 1.f, TEXT("Sprint arm-swing pump on the gun (0 off)."));
+	TAutoConsoleVariable<float> CVarSlidePose(TEXT("sb.FPSlidePose"), 1.f,
+		TEXT("First-person slide: 1 = the gun settles into a low, canted slide hold with an entry dip and ground rumble; 0 = the old behaviour (the sprint carry snapped straight back to the ready pose)."));
 
 	/** Damped spring toward Target, sub-stepped so it behaves the same at 15 and 240 FPS. */
 	void StepSpring(FVector& Value, FVector& Velocity, const FVector& Target, float Frequency, float Damping, float DeltaSeconds)
@@ -2211,8 +2237,10 @@ void UShieldbreakBodyAnimator::UpdateFirstPersonMotion(float DeltaSeconds)
 	const FVector Velocity = OwnerCharacter->GetVelocity();
 	const FVector Local = OwnerCharacter->GetActorRotation().UnrotateVector(Velocity);
 	const float WalkSpeed = FMath::Max(1.f, Movement->MaxWalkSpeed);
-	const bool bGrounded = Movement->IsMovingOnGround() && !Movement->IsSliding();
+	const bool bSliding = Movement->IsSliding();
+	const bool bGrounded = Movement->IsMovingOnGround() && !bSliding;
 	const bool bFalling = Movement->IsFalling();
+	const float SlidePose = FMath::Clamp(CVarSlidePose.GetValueOnGameThread(), 0.f, 2.f);
 
 	FVector TargetOffset = FVector::ZeroVector;
 	FVector TargetRotation = FVector::ZeroVector;
@@ -2238,6 +2266,29 @@ void UShieldbreakBodyAnimator::UpdateFirstPersonMotion(float DeltaSeconds)
 		: FVector(CVarSprintPitch.GetValueOnGameThread(), CVarSprintYaw.GetValueOnGameThread(), CVarSprintRoll.GetValueOnGameThread())) * SprintBlend;
 	TargetOffset += (bPistolCarry ? FVector(-3.f, -2.f, -6.f) : FVector(-4.f, -3.f, -5.f)) * SprintBlend;
 
+	// Slide: sprint -> slide used to drop the sprint carry at once (IsSprinting is false in the slide's movement mode)
+	// while the camera fell, so the gun whipped back up to the ready pose mid-drop with nothing to say "slide". Now it
+	// eases from the carry into a low, slightly canted hold that is still ready to fire, with a dip on entry (the
+	// weight going down), a light ground rumble that fades with speed, and a small lift back up on the way out.
+	const float SlideTarget = bSliding ? SlidePose : 0.f;
+	SlideBlend = Follow(SlideBlend, SlideTarget, SlideTarget > SlideBlend ? 9.f : 7.f, Dt);
+	TargetRotation += (bPistolCarry ? FVector(-5.f, -3.f, -8.f) : FVector(-4.f, -6.f, -12.f)) * SlideBlend;
+	TargetOffset += (bPistolCarry ? FVector(-1.f, -1.f, -2.5f) : FVector(-2.f, -1.5f, -2.5f)) * SlideBlend;
+	if (SlidePose > 0.f && bSliding != bWasSlidingFP)
+	{
+		if (bSliding)
+		{
+			MotionOffsetVelocity += FVector(-20.f, 0.f, -70.f) * SlidePose;
+			MotionRotationVelocity += FVector(-60.f, 0.f, -80.f) * SlidePose;
+		}
+		else
+		{
+			MotionOffsetVelocity += FVector(0.f, 0.f, 20.f) * SlidePose;
+			MotionRotationVelocity += FVector(15.f, 0.f, 20.f) * SlidePose;
+		}
+	}
+	bWasSlidingFP = bSliding;
+
 	// In the air the gun lags the jump: it sits low on the way up and floats up on the way down.
 	if (bFalling)
 	{
@@ -2258,10 +2309,16 @@ void UShieldbreakBodyAnimator::UpdateFirstPersonMotion(float DeltaSeconds)
 
 	// Walk bob, one dip per footstep, eased in and out with speed.
 	const float Speed = static_cast<float>(Velocity.Size2D());
-	BobAmount = Follow(BobAmount, bGrounded ? FMath::Clamp(Speed / WalkSpeed, 0.f, 1.6f) : 0.f, 8.f, Dt);
+	// Into a slide the stride stops at once: fade the bob fast and let the phase run out to the end of the step, so
+	// the gun doesn't freeze mid-swing and drift back.
+	BobAmount = Follow(BobAmount, bGrounded ? FMath::Clamp(Speed / WalkSpeed, 0.f, 1.6f) : 0.f, bSliding && SlidePose > 0.f ? 18.f : 8.f, Dt);
 	if (bGrounded && Speed > 10.f)
 	{
 		BobPhase = FMath::Fmod(BobPhase + Dt * 2.f * UE_PI * Speed / 520.f, 2.f * UE_PI);
+	}
+	else if (bSliding && SlidePose > 0.f && BobAmount > 0.01f)
+	{
+		BobPhase = FMath::Fmod(BobPhase + Dt * 2.f * UE_PI * 1.5f, 2.f * UE_PI);
 	}
 	const float BobScale = BobAmount * (OwnerCharacter->bIsCrouched ? 0.6f : 1.f);
 	FVector Bob(0.f, 0.5f * FMath::Sin(BobPhase), -0.6f * 0.5f * (1.f - FMath::Cos(2.f * BobPhase)));
@@ -2271,11 +2328,19 @@ void UShieldbreakBodyAnimator::UpdateFirstPersonMotion(float DeltaSeconds)
 	Bob += FVector(0.4f * FMath::Cos(2.f * BobPhase), 1.3f * FMath::Sin(BobPhase), -1.6f * 0.5f * (1.f - FMath::Cos(2.f * BobPhase))) * Pump;
 	BobRoll += 3.f * FMath::Sin(BobPhase) * Pump;
 	const FVector SprintSwing = FVector(1.2f * FMath::Sin(2.f * BobPhase), 2.f * FMath::Sin(BobPhase), 0.f) * Pump;
+	// Ground rumble while sliding: small, fast and irregular (two detuned waves), fading as the slide slows.
+	FVector SlideShake = FVector::ZeroVector;
+	if (SlideBlend > 0.01f)
+	{
+		SlideShakePhase = FMath::Fmod(SlideShakePhase + Dt * 2.f * UE_PI * 13.f, 2.f * UE_PI * 100.f);
+		const float Rumble = SlideBlend * FMath::GetMappedRangeValueClamped(FVector2f(380.f, 1300.f), FVector2f(0.f, 1.f), Speed);
+		SlideShake = FVector(0.f, 0.06f * FMath::Sin(1.37f * SlideShakePhase), 0.12f * FMath::Sin(SlideShakePhase) + 0.05f * FMath::Sin(2.71f * SlideShakePhase)) * Rumble;
+	}
 
 	// Scoped aim keeps the gun steady; sb.FPMotion scales everything.
 	MotionScale = Follow(MotionScale, OwnerCharacter->IsZoomed() ? 0.3f : 1.f, 12.f, Dt);
 	const float Scale = MotionScale * FMath::Max(0.f, CVarFPMotion.GetValueOnGameThread());
-	const FVector Offset = (MotionOffset + Bob * BobScale) * Scale;
+	const FVector Offset = (MotionOffset + Bob * BobScale + SlideShake) * Scale;
 	const FVector Rotation = (MotionRotation + FVector(0.f, 0.f, BobRoll * BobScale) + SprintSwing * BobScale) * Scale;
 	FirstPersonMotion = FTransform(FRotator(Rotation.X, Rotation.Y, Rotation.Z), Offset);
 }

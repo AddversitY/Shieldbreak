@@ -1,3 +1,25 @@
+**Sprint-slide v3 test done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-05 14:47-14:55 local, branch `claude/project-thread-14185k` at `5d68220`, PR #22).**
+- **Build:** succeeded, no fixes.
+- **Self-test:** 180/181. Only the known `Hands never pass through guns` failed (sidearm 3, third-person BR 1), with no new failures. Crucible with 4 bots: 119.1 FPS.
+- **Shots** (`docs/playtests/2026-12-05_sprint_slide/*_v3.jpg`, `contact_sheet_v3.jpg`, `tp_slide_v3_closeup.jpg`):
+  - **First person:** sprint, slide entry and slide mid show no clipping. Slide mid shows the rifle in the slide hold.
+  - **Third-person legs:** both soldiers read as a slide. The left leg is out ahead, nearly straight along the floor, and the right leg is folded under the hips. Both feet are on the floor: the lead boots rest on the floor with shadows under them, and nothing is sunk in. No knee bends the wrong way.
+  - **Third-person torso:** it stays fairly upright rather than leaning back, so it reads as a low lunging slide more than a laid-back one.
+  - **Rifle:** the armed second runner (white) holds the rifle shouldered in both hands. The local runner (red) is still in frame, with its first-person rifle floating above the helmet and empty hands. That's expected after the v3 note, but the shot would be cleaner framed on the second runner alone or with the local runner hidden.
+
+**Sprint-slide v2 test done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-05 14:40-14:55 local, branch `claude/project-thread-14185k` at `189fc4a`, PR #22).**
+- **Build:** succeeded, no fixes.
+- **Self-test:** 180/181. Only the known `Hands never pass through guns` failed (sidearm 3, third-person BR 1). Slide checks pass (pose 18, first-person slide blend 0.92). Crucible with 4 bots: 120.9 FPS (146.2 in v1; same code path, so desktop load).
+- **Shots** (`docs/playtests/2026-12-05_sprint_slide/*_v2.jpg`, `contact_sheet_v2.jpg`): `fp_slide_mid` is fixed. It now shows the first-person rifle in the slide hold, matching slide entry, with no clipping. `fp_sprint` and `fp_slide_entry` are unchanged from v1.
+- **Third person still wrong:** in `tp_slide` the runner's lead leg is lifted to about chest height, with the boot in the air beside the rifle. It reads as a high kick, not a feet-first slide along the floor. The foot is not sunk and the knee doesn't look bent backwards. New in v2: the rifle floats above the helmet, clear of both hands, and the hands are empty in front of the chest. In v1 it was shouldered.
+
+**Sprint-slide test done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-05 14:22-14:45 local, branch `claude/project-thread-14185k`, PR #22).**
+- **Build:** succeeded first time, no fixes (6 actions).
+- **Self-test:** 180/181. Only the known `Hands never pass through guns` failed (sidearm 3, third-person BR 1). All the new checks pass: the body holds the slide pose (pose 18), the first-person gun settles into the slide hold (slide blend 0.93), and a sliding third-person soldier holds the slide pose. Slide entry 1293 uu/s vs sprint 1020. Crucible with 4 bots: 146.2 FPS.
+- **Keel fixed-view FPS:** 121.0. Not comparable with the Keel depth run's 118.6: this branch is based on main and has no Keel shell or depth kit (`-SBNoKeelShell` there gave 145.1), so desktop load is the likely difference.
+- **Shots** (`docs/playtests/2026-12-05_sprint_slide/`, contact sheet included): sprint holds the rifle low and canted right, no clipping, no hands visible. Slide entry rolls the rifle up and further canted, no clipping. `fp_slide_mid` shows no first-person gun: the frame looks at the runner (red, in the slide pose) and a second soldier standing in a relaxed idle with no gun in hand. In `tp_slide` both soldiers hold a low crouch with the rifle shouldered and one leg out forward. Feet are on the floor (shadows touch, nothing sunk). It reads as a crouch with a lead leg rather than a feet-first slide.
+- **Shared checkout:** left on this branch with the existing local `Config/DefaultEngine.ini` edit, untracked `fx1run/` and six unstaged deletions of 2026-11-11 reload `.mp4` playtest files (not mine, not committed).
+
 **Hands prototype done, desktop released (Claude, DESKTOP-888HMR5, 2026-11-21 21:30-22:00 local, branch `claude/project-thread-kwjmqj`).** `sb.GripFitWide 1` (off by default): sidearm no longer clips; third-person rifle thumb and the intermittent sniper left index remain. Default framing unchanged; self-test 177/178 either way.
 
 **Keel sculpt pass done, desktop released (Claude, DESKTOP-888HMR5, 2026-11-21 21:15-22:10 local, branch `claude/project-thread-kwjmqj`).** Hand-modelled stair treads on Keel; hands-through-guns prototype behind `sb.GripFitWide` (off by default, findings in docs/KEEL_AAA_PASS.md). Self-test 177/178 (known hands check), default framing unchanged.

@@ -27,7 +27,9 @@ enum class EShieldbreakBodyPose : uint8
 	WalkFwd, WalkBwd, WalkLeft, WalkRight,
 	JogFwd, JogBwd, JogLeft, JogRight,
 	CrouchIdle, CrouchFwd, CrouchBwd, CrouchLeft, CrouchRight,
-	Rising, Apex, Falling
+	Rising, Apex, Falling,
+	/** Crouch-slide: a held low crouch (no stepping) that the anim instance leans back, legs forward. */
+	Slide
 };
 
 /** One-shot upper-body actions (Lyra's Actions animations). */
@@ -106,6 +108,10 @@ public:
 	/** The procedural first-person motion (walk bob, look sway, strafe lean, sprint pose, jump and landing, shot
 	 *  kick) applied around the gun hand on top of the arms' placement. Identity when still. */
 	const FTransform& GetFirstPersonMotion() const { return FirstPersonMotion; }
+	/** 0-1: how far the first-person gun has moved into its slide pose. */
+	float GetFirstPersonSlideBlend() const { return SlideBlend; }
+	/** The locomotion pose the body plays now (for the self-test). */
+	EShieldbreakBodyPose GetCurrentPose() const { return CurrentPose; }
 
 	/** Every machine, on death: ragdoll the body with an initial velocity change. */
 	void StartRagdoll(const FVector& Impulse);
@@ -251,6 +257,10 @@ private:
 	float BobPhase = 0.f;
 	float BobAmount = 0.f;
 	float SprintBlend = 0.f;
+	/** First person: blend into the slide pose, and whether the last frame was sliding (entry/exit impulses). */
+	float SlideBlend = 0.f;
+	bool bWasSlidingFP = false;
+	float SlideShakePhase = 0.f;
 	float MotionScale = 1.f;
 	FRotator LastViewRotation = FRotator::ZeroRotator;
 	bool bHasLastViewRotation = false;
