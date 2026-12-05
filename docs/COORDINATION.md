@@ -1,4 +1,8 @@
-*Sprint-slide v2 test holding the desktop (Claude, DESKTOP-888HMR5, 2026-12-05 14:40 local, branch claude/project-thread-14185k).* Other threads: wait for 'Sprint-slide v2 test done, desktop released'.
+**Sprint-slide v2 test done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-05 14:40-14:55 local, branch `claude/project-thread-14185k` at `189fc4a`, PR #22).**
+- **Build:** succeeded, no fixes.
+- **Self-test:** 180/181. Only the known `Hands never pass through guns` failed (sidearm 3, third-person BR 1). Slide checks pass (pose 18, first-person slide blend 0.92). Crucible with 4 bots: 120.9 FPS (146.2 in v1; same code path, so desktop load).
+- **Shots** (`docs/playtests/2026-12-05_sprint_slide/*_v2.jpg`, `contact_sheet_v2.jpg`): `fp_slide_mid` is fixed. It now shows the first-person rifle in the slide hold, matching slide entry, with no clipping. `fp_sprint` and `fp_slide_entry` are unchanged from v1.
+- **Third person still wrong:** in `tp_slide` the runner's lead leg is lifted to about chest height, with the boot in the air beside the rifle. It reads as a high kick, not a feet-first slide along the floor. The foot is not sunk and the knee doesn't look bent backwards. New in v2: the rifle floats above the helmet, clear of both hands, and the hands are empty in front of the chest. In v1 it was shouldered.
 
 **Sprint-slide test done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-05 14:22-14:45 local, branch `claude/project-thread-14185k`, PR #22).**
 - **Build:** succeeded first time, no fixes (6 actions).
