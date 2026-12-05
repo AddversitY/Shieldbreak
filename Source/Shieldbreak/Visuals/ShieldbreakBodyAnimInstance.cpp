@@ -910,9 +910,18 @@ void FShieldbreakBodyAnimProxy::ApplySlideLean(FPoseContext& Output) const
 	{
 		TurnInComponentSpace(Pelvis, FQuat(AimAxis, -FMath::DegreesToRadians(SlideLean)));
 		// Tipping the hips lifts the feet as the legs swing forward; sink the pelvis to keep them on the floor.
-		const FVector Drop(0.f, 0.f, -0.35f * SlideLean);
+		const FVector Drop(0.f, 0.f, -0.4f * SlideLean);
 		FTransform& Local = Pose[Pelvis];
 		Local.AddToTranslation(ComponentRotationOfParent(Pelvis).Inverse().RotateVector(Drop));
+	}
+	// Feet first: the lead (left) leg swings further out and its knee opens, so the shin reaches ahead along the floor;
+	// the right leg stays folded under. Without this the hip tip alone read as a crouch with a lead leg.
+	const FCompactPoseBoneIndex LeadThigh = FindCompactBone(Pose, TEXT("thigh_l"));
+	const FCompactPoseBoneIndex LeadCalf = FindCompactBone(Pose, TEXT("calf_l"));
+	if (LeadThigh.IsValid() && LeadCalf.IsValid())
+	{
+		TurnInComponentSpace(LeadThigh, FQuat(AimAxis, -FMath::DegreesToRadians(0.6f * SlideLean)));
+		TurnInComponentSpace(LeadCalf, FQuat(AimAxis, -FMath::DegreesToRadians(1.2f * SlideLean)));
 	}
 	// The torso comes back up most of the way: a slight recline, head and gun still facing the slide.
 	const FCompactPoseBoneIndex Spine = FindCompactBone(Pose, TEXT("spine_01"));

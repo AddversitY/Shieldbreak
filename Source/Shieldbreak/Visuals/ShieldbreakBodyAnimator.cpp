@@ -24,7 +24,7 @@
 
 namespace ShieldbreakBodyAnimatorPrivate
 {
-	TAutoConsoleVariable<float> CVarBodySlideLean(TEXT("sb.BodySlideLean"), 24.f,
+	TAutoConsoleVariable<float> CVarBodySlideLean(TEXT("sb.BodySlideLean"), 32.f,
 		TEXT("Third-person slide: degrees the hips tip back (legs swing forward) at full slide speed; 0 = the plain crouch pose."));
 }
 
