@@ -1,0 +1,5 @@
+SM_SB_Kit_CreekPillar_200x200x400: 192 tris, X -144.0..144.0 Y -144.0..144.0 Z 0.0..400.0, slots M_Gunmetal, M_Steel, M_GlowCyan
+SM_SB_Kit_CreekWall_100x550x110: 112 tris, X -57.0..57.0 Y -279.0..279.0 Z 0.0..112.0, slots M_Steel, M_Gunmetal, M_GlowCyan
+SM_SB_Kit_CreekWall_100x400x110: 112 tris, X -57.0..57.0 Y -204.0..204.0 Z 0.0..112.0, slots M_Steel, M_Gunmetal, M_GlowCyan
+SM_SB_Kit_CreekWall_400x100x110: 112 tris, X -204.0..204.0 Y -57.0..57.0 Z 0.0..112.0, slots M_Steel, M_Gunmetal, M_GlowCyan
+SM_SB_Kit_CreekRoof: 576 tris, X -758.0..759.8 Y -1509.8..1509.8 Z -50.0..41.0, slots M_Steel, M_GlowCyan, M_Gunmetal
