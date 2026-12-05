@@ -215,3 +215,20 @@ tune and measure.
   volumetric fog (that cost about 3% before).
 - **Post:** bloom about 0.7 with threshold about 1, contrast 1.1, saturation back near 1.0 (the current 1.35 alien
   grade pushes everything to the same purple), vignette as now.
+
+## Visual depth pass (2026-12-05)
+
+Vincent (2026-12-05): "There's no way we're done with keel itself. We need more visual depth to the map and things created
+through blender." The hall was still a floor under a flat ceiling grid. `Art/blender/build_keel_depth.py` adds layered
+overhead structure in the shell materials (same prefix, so `Tools/BuildKeelShell.ps1` + `Tools/ImportKeelShell.bat` author,
+import and Nanite them), placed by `AShieldbreakArena::BuildKeelDepth` (visual only, no collision, no shadows, out of the
+distance-field scene; `-SBNoKeelDepth` leaves it out):
+
+| Piece | What it is | Tris | Placed |
+| --- | --- | --- | --- |
+| VaultTruss | arched Warren truss band wall to band wall (39.4 m), corbels braced into both walls, blue vein, three amber lamp pods | 12.5k | 6, at x = +-10, +-18, +-35 m |
+| CableDrape | three sagging cables, 10 m span (stretched) | 1.5k | 16, between the trusses over the decks |
+| CatwalkTruss | 4 m segment under the Breach catwalk: girders, crossbeam, braces, blue under-glow, amber lens | 1.8k | 16 |
+
+Clearance: lamp pods bottom out 3.45 m under the ceiling (11.55 m); corbels reach 9 m only against the band walls.
+Not yet run in Unreal: needs the desktop author/import/build, self-test, and fixed-view FPS with and without `-SBNoKeelDepth`.

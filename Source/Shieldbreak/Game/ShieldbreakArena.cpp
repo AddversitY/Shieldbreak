@@ -215,6 +215,7 @@ void AShieldbreakArena::OnConstruction(const FTransform& Transform)
 		BuildSpireArt();
 		BuildMapArt();
 		BuildCreekbedOutposts();
+		BuildKeelDepth();
 		BuildCladding();
 		BuildScanArt();
 		BuildTerrainScan();
@@ -2328,6 +2329,72 @@ bool AShieldbreakArena::BuildKeelPackKit()
 	if (RampEdges) { RampEdges->RegisterComponent(); AddInstanceComponent(RampEdges); }
 	UE_LOG(LogShieldbreak, Log, TEXT("Keel on the Fab pack grid: %d wall modules, %d floor tiles, %d stair treads (visual only)."), WallCount, FloorCount, StairCount);
 	return true;
+}
+
+void AShieldbreakArena::BuildKeelDepth()
+{
+	// Keel visual depth (2026-12-05, Vincent: "We need more visual depth to the map and things created through blender"):
+	// layered overhead structure in the shell kit's materials, so the hall is not a floor under a flat ceiling grid.
+	// Visual only, no collision, above the jump space: the lamp pods bottom out at 11.55 m mid-span (decks at 3.5 m, the pod's
+	// top at 6.5 m and 3 m away), and the corbels reach down to 9 m only against the band walls. Needs the shell look on and the pieces imported (Tools/ImportKeelShell.bat). -SBNoKeelDepth leaves it out.
+	if (GetNetMode() == NM_DedicatedServer || !ShieldbreakArenaPrivate::KeelShellOn(MapId)
+		|| FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelDepth")))
+	{
+		return;
+	}
+	const double Ceiling = Layout.FloorZ + 1500.0;
+	int32 Placed = 0;
+	auto Place = [&](const TCHAR* Piece, TArrayView<const FTransform> Transforms)
+	{
+		UStaticMesh* Mesh = ShieldbreakArenaPrivate::LoadKeelShell(Piece);
+		if (!Mesh || Transforms.Num() == 0)
+		{
+			return;
+		}
+		auto* Set = AddDecoration<UInstancedStaticMeshComponent>(TEXT("KeelDepth"), Mesh);
+		Set->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Set->SetCastShadow(false);
+		// Out of the distance-field scene like the rest of the shell (it cost ~30 FPS for no visible change there).
+		Set->bAffectDistanceFieldLighting = false;
+		for (const FTransform& Transform : Transforms)
+		{
+			Set->AddInstance(Transform);
+		}
+		Set->RegisterComponent();
+		AddInstanceComponent(Set);
+		Placed += Transforms.Num();
+	};
+	// Vault trusses across the middle band (band walls at y = +-20 m), clear of the doors' lintels and the pod:
+	// over the trench mouths (x = +-10 m), over each approach deck (+-18 m) and in front of each bridge window (+-35 m).
+	const double TrussX[] = { -3500.0, -1800.0, -1000.0, 1000.0, 1800.0, 3500.0 };
+	TArray<FTransform> Trusses;
+	for (const double X : TrussX)
+	{
+		Trusses.Add(FTransform(FVector(X, 0.0, Ceiling)));
+	}
+	Place(TEXT("VaultTruss"), Trusses);
+	// Cables sag between neighbouring trusses on the decks (authored for a 10 m span, stretched along X).
+	TArray<FTransform> Cables;
+	for (const double Side : { -1.0, 1.0 })
+	{
+		for (const TPair<double, double>& Span : { TPair<double, double>(1000.0, 1800.0), TPair<double, double>(1800.0, 3500.0) })
+		{
+			for (const double Y : { -1300.0, -600.0, 600.0, 1300.0 })
+			{
+				Cables.Add(FTransform(FRotator::ZeroRotator, FVector(Side * (Span.Key + Span.Value) * 0.5, Y, Ceiling - 120.0),
+					FVector((Span.Value - Span.Key) / 1000.0, 1.0, 1.0)));
+			}
+		}
+	}
+	Place(TEXT("CableDrape"), Cables);
+	// Truss segments under the Breach catwalk (x -32..32 m, y 31..36 m, underside at 6.1 m).
+	TArray<FTransform> Catwalk;
+	for (int32 Segment = 0; Segment < 16; ++Segment)
+	{
+		Catwalk.Add(FTransform(FVector(-3000.0 + 400.0 * Segment, 3350.0, Layout.FloorZ + 610.0)));
+	}
+	Place(TEXT("CatwalkTruss"), Catwalk);
+	UE_LOG(LogShieldbreak, Log, TEXT("Keel depth: %d overhead pieces."), Placed);
 }
 
 void AShieldbreakArena::BuildCreekbedOutposts()
