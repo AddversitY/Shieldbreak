@@ -75,6 +75,8 @@ private:
 	void BuildSpireArt();
 	/** The map's own set pieces outside the walls (ShieldbreakMapArt::Plan, Art/blender/build_map_kit.py). Visual only. */
 	void BuildMapArt();
+	/** Creekbed's Forerunner outposts: sculpted shells over the pavilion blocks (Art/blender/build_creekbed_outpost.py). Visual only. */
+	void BuildCreekbedOutposts();
 	/** Sci-fi kit panels and plates over the map's own blocks and ramps (ShieldbreakMapArt::Cladding). Visual only. */
 	void BuildCladding();
 	/** Keel rebuilt on the Fab Mechanic Base grid (local pack): returns false (nothing built) when the pack is missing. */

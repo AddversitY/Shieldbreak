@@ -198,6 +198,7 @@ void AShieldbreakArena::OnConstruction(const FTransform& Transform)
 		BuildTrim();
 		BuildSpireArt();
 		BuildMapArt();
+		BuildCreekbedOutposts();
 		BuildCladding();
 		BuildScanArt();
 		BuildTerrainScan();
@@ -2041,6 +2042,106 @@ bool AShieldbreakArena::BuildKeelPackKit()
 	if (RampEdges) { RampEdges->RegisterComponent(); AddInstanceComponent(RampEdges); }
 	UE_LOG(LogShieldbreak, Log, TEXT("Keel on the Fab pack grid: %d wall modules, %d floor tiles, %d stair treads (visual only)."), WallCount, FloorCount, StairCount);
 	return true;
+}
+
+void AShieldbreakArena::BuildCreekbedOutposts()
+{
+	// Creekbed vertical slice, step 1 (docs/CREEKBED_SLICE_PLAN.md): the team pavilions' pillars, waist walls and roofs
+	// were plain team-coloured boxes. Each gets a sculpted shell authored at its exact size (pillars and walls by block
+	// size, the roof as one piece round the drop hole), and the box is hidden but keeps its collision, so sightlines and
+	// jumps are unchanged. A shell that is not imported yet leaves its box as it was. -SBNoCreekbedOutpost keeps the boxes.
+	if (MapId != FName(TEXT("Creekbed")) || GetNetMode() == NM_DedicatedServer
+		|| FParse::Param(FCommandLine::Get(), TEXT("SBNoCreekbedOutpost")))
+	{
+		return;
+	}
+	static const FName Red(TEXT("red")), Blue(TEXT("blue"));
+	auto LoadKit = [](const FString& Name)
+	{
+		return ShieldbreakArt::Load<UStaticMesh>(*FString::Printf(TEXT("/Game/Shieldbreak/Art/MapKit/%s.%s"), *Name, *Name));
+	};
+	const FShieldbreakMapLook& Look = ShieldbreakMapArt::GetLook(MapId);
+	TMap<UStaticMesh*, UInstancedStaticMeshComponent*> Sets;
+	auto AddShell = [&](UStaticMesh* Mesh, const FTransform& Transform)
+	{
+		UInstancedStaticMeshComponent*& Set = Sets.FindOrAdd(Mesh);
+		if (!Set)
+		{
+			Set = AddDecoration<UInstancedStaticMeshComponent>(TEXT("CreekOutpost"), Mesh);
+			Set->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			// Outdoors the pavilion's shade under the roof is most of its shape, and the hidden boxes cast none now.
+			Set->SetCastShadow(true);
+			Set->bAffectDistanceFieldLighting = ShieldbreakArenaPrivate::UsesLumen();
+			ApplyKitSurfaces(Set, Look, 0.f);
+		}
+		Set->AddInstance(Transform);
+	};
+	auto Hide = [this](int32 Index)
+	{
+		if (Pieces.IsValidIndex(Index) && Pieces[Index])
+		{
+			Pieces[Index]->bAffectIndirectLightingWhileHidden = true;
+			Pieces[Index]->SetVisibility(false);
+		}
+	};
+	UStaticMesh* Roof = LoadKit(TEXT("SM_SB_Kit_CreekRoof"));
+	// The roof slabs (thin team blocks round each drop hole), per side: hidden under one roof shell.
+	FBox RoofBounds[2] = { FBox(ForceInit), FBox(ForceInit) };
+	TArray<int32> RoofBlocks;
+	int32 Shells = 0;
+	for (int32 Index = 0; Index < Layout.Blocks.Num(); ++Index)
+	{
+		const FShieldbreakMapBlock& Block = Layout.Blocks[Index];
+		if (Block.Style != Red && Block.Style != Blue)
+		{
+			continue;
+		}
+		const FVector Size = Block.Max - Block.Min;
+		if (Size.Z <= 60.0 && Size.X >= 400.0)
+		{
+			RoofBounds[Block.Min.X < 0.0 ? 0 : 1] += FBox(Block.Min, Block.Max);
+			RoofBlocks.Add(Index);
+			continue;
+		}
+		const TCHAR* Kind = Size.Z >= 300.0 ? TEXT("CreekPillar") : Size.Z <= 130.0 ? TEXT("CreekWall") : nullptr;
+		UStaticMesh* Mesh = Kind ? LoadKit(FString::Printf(TEXT("SM_SB_Kit_%s_%dx%dx%d"), Kind, FMath::RoundToInt(Size.X),
+			FMath::RoundToInt(Size.Y), FMath::RoundToInt(Size.Z))) : nullptr;
+		if (Mesh)
+		{
+			AddShell(Mesh, FTransform(FVector((Block.Min.X + Block.Max.X) * 0.5, (Block.Min.Y + Block.Max.Y) * 0.5, Block.Min.Z)));
+			Hide(Index);
+			++Shells;
+		}
+	}
+	// The shell is authored for the 15 x 30 m roof; anything else keeps its slabs.
+	if (Roof)
+	{
+		for (int32 Side = 0; Side < 2; ++Side)
+		{
+			const FBox& Bounds = RoofBounds[Side];
+			if (!Bounds.IsValid || !FMath::IsNearlyEqual(Bounds.GetSize().X, 1500.0, 2.0) || !FMath::IsNearlyEqual(Bounds.GetSize().Y, 3000.0, 2.0))
+			{
+				continue;
+			}
+			// +X of the shell faces the creek: red (-X half) as authored, blue turned round.
+			const FVector Center = Bounds.GetCenter();
+			AddShell(Roof, FTransform(FRotator(0.f, Side == 0 ? 0.f : 180.f, 0.f), FVector(Center.X, Center.Y, Bounds.Min.Z)));
+			for (const int32 Index : RoofBlocks)
+			{
+				if ((Layout.Blocks[Index].Min.X < 0.0 ? 0 : 1) == Side)
+				{
+					Hide(Index);
+				}
+			}
+			++Shells;
+		}
+	}
+	for (const TPair<UStaticMesh*, UInstancedStaticMeshComponent*>& Set : Sets)
+	{
+		Set.Value->RegisterComponent();
+		AddInstanceComponent(Set.Value);
+	}
+	UE_LOG(LogShieldbreak, Log, TEXT("Creekbed outposts: %d sculpted shells (%d kinds)."), Shells, Sets.Num());
 }
 
 void AShieldbreakArena::BuildCladding()

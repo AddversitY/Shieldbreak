@@ -19,7 +19,7 @@ Keel option B is merged (PR #19). Creekbed is the next map to take to the same l
 ## What "done" looks like
 
 Creekbed should read like a real place at Halo Infinite fidelity, with an original look: from every spawn you see
-sculpted sandstone, a silver Forerunner outpost with amber light, moving water and the arch, never a box with a
+sculpted sandstone, a silver Forerunner outpost with its cyan Forerunner light, moving water and the arch, never a box with a
 texture on it. Halo-inspired (angled Forerunner metal, glowing trim, haze), nothing copied, no ring in the sky.
 
 Acceptance, all on the desktop at 1280x720 fixed view and with 4 bots:
@@ -37,8 +37,8 @@ is measured against it.
 **Step 1. Forerunner outposts (hand-sculpted Blender modules).** The outposts are the biggest boxes in view.
 New `Art/blender/build_creekbed_outpost.py`: tapered pillars with a split blade top, a layered roof with a chamfered
 lip and a glowing rim round the drop hole, waist-wall segments with angled caps, ramp fascia, and the crate as a
-cast Forerunner block. Silver-white plate with darker inset seams, amber trim (team shown by a small light only,
-never red or blue). Shared material, one atlas, LOD0-2 per piece, authored on the outpost's grid so collision stays
+cast Forerunner block. Silver alloy with darker insets and the map's existing cyan Forerunner light (KitGlow), no team colour on the
+architecture. Shared material, one atlas, LOD0-2 per piece, authored on the outpost's grid so collision stays
 on the existing blocks (visual only, like Keel). `Tools/ImportCreekbedOutpost.bat` for a narrow import.
 `-SBNoCreekbedOutpost` for the old look.
 
@@ -58,7 +58,7 @@ impostors past 60 m, a hard cap on instance counts per map.
 
 **Step 5. Light and atmosphere.** Warm low sun, 2 sun cascades over the arena plus distance-field shadows beyond,
 height fog in the gorge, a bright sky without volumetric clouds. Exposure locked to a tested range so shade stays
-shade. Lamps in the outposts in amber.
+shade.
 
 **Step 6. Audio touch.** The ambience already has birds; add creek and waterfall loops placed on the water (original
 audio only).
@@ -84,3 +84,14 @@ the engine, never crude mockups.
 
 - Time of day: warm late afternoon (the current setting) or brighter midday like the reference?
 - Keep the Electric Dreams trees, or swap to a different free tree set if they read too much like a forest?
+
+## Progress
+
+- **Step 1 authored (2026-12-05, cloud, not yet run in Unreal).** `Art/blender/build_creekbed_outpost.py` makes
+  `SM_SB_Kit_CreekPillar_200x200x400` (~300 tris), `SM_SB_Kit_CreekWall_*x110` (112 tris each, three sizes) and
+  `SM_SB_Kit_CreekRoof` (576 tris, one shell round the drop hole), slots Steel / Gunmetal / GlowCyan.
+  `AShieldbreakArena::BuildCreekbedOutposts` puts them over the team pavilion blocks by exact size and hides the
+  boxes (collision kept); the roof replaces each side's slabs only if they still measure 15 x 30 m. Shells cast
+  shadows. Missing meshes leave the boxes as they are. `-SBNoCreekbedOutpost` for the old look.
+  Desktop: `powershell -ExecutionPolicy Bypass -File Tools\BuildCreekbedOutpost.ps1`, then
+  `Tools\ImportCreekbedOutpost.bat`, build, self-test, Creekbed tours, fixed-view FPS with and without the flag.
