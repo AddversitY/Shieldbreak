@@ -1,4 +1,9 @@
-*Sprint-slide test holding the desktop (Claude, DESKTOP-888HMR5, 2026-12-05 14:22 local, branch claude/project-thread-14185k).* Other threads: wait for 'Sprint-slide test done, desktop released'.
+**Sprint-slide test done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-05 14:22-14:45 local, branch `claude/project-thread-14185k`, PR #22).**
+- **Build:** succeeded first time, no fixes (6 actions).
+- **Self-test:** 180/181. Only the known `Hands never pass through guns` failed (sidearm 3, third-person BR 1). All the new checks pass: the body holds the slide pose (pose 18), the first-person gun settles into the slide hold (slide blend 0.93), and a sliding third-person soldier holds the slide pose. Slide entry 1293 uu/s vs sprint 1020. Crucible with 4 bots: 146.2 FPS.
+- **Keel fixed-view FPS:** 121.0. Not comparable with the Keel depth run's 118.6: this branch is based on main and has no Keel shell or depth kit (`-SBNoKeelShell` there gave 145.1), so desktop load is the likely difference.
+- **Shots** (`docs/playtests/2026-12-05_sprint_slide/`, contact sheet included): sprint holds the rifle low and canted right, no clipping, no hands visible. Slide entry rolls the rifle up and further canted, no clipping. `fp_slide_mid` shows no first-person gun: the frame looks at the runner (red, in the slide pose) and a second soldier standing in a relaxed idle with no gun in hand. In `tp_slide` both soldiers hold a low crouch with the rifle shouldered and one leg out forward. Feet are on the floor (shadows touch, nothing sunk). It reads as a crouch with a lead leg rather than a feet-first slide.
+- **Shared checkout:** left on this branch with the existing local `Config/DefaultEngine.ini` edit, untracked `fx1run/` and six unstaged deletions of 2026-11-11 reload `.mp4` playtest files (not mine, not committed).
 
 **Hands prototype done, desktop released (Claude, DESKTOP-888HMR5, 2026-11-21 21:30-22:00 local, branch `claude/project-thread-kwjmqj`).** `sb.GripFitWide 1` (off by default): sidearm no longer clips; third-person rifle thumb and the intermittent sniper left index remain. Default framing unchanged; self-test 177/178 either way.
 
