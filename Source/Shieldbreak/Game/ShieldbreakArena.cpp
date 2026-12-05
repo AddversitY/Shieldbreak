@@ -2342,7 +2342,7 @@ void AShieldbreakArena::BuildKeelDepth()
 	{
 		return;
 	}
-	const double Ceiling = Layout.FloorZ + 1500.0;
+	const double CeilingZ = Layout.FloorZ + 1500.0;
 	int32 Placed = 0;
 	auto Place = [&](const TCHAR* Piece, TArrayView<const FTransform> Transforms)
 	{
@@ -2370,7 +2370,7 @@ void AShieldbreakArena::BuildKeelDepth()
 	TArray<FTransform> Trusses;
 	for (const double X : TrussX)
 	{
-		Trusses.Add(FTransform(FVector(X, 0.0, Ceiling)));
+		Trusses.Add(FTransform(FVector(X, 0.0, CeilingZ)));
 	}
 	Place(TEXT("VaultTruss"), Trusses);
 	// Cables sag between neighbouring trusses on the decks (authored for a 10 m span, stretched along X).
@@ -2381,7 +2381,7 @@ void AShieldbreakArena::BuildKeelDepth()
 		{
 			for (const double Y : { -1300.0, -600.0, 600.0, 1300.0 })
 			{
-				Cables.Add(FTransform(FRotator::ZeroRotator, FVector(Side * (Span.Key + Span.Value) * 0.5, Y, Ceiling - 120.0),
+				Cables.Add(FTransform(FRotator::ZeroRotator, FVector(Side * (Span.Key + Span.Value) * 0.5, Y, CeilingZ - 120.0),
 					FVector((Span.Value - Span.Key) / 1000.0, 1.0, 1.0)));
 			}
 		}
