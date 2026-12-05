@@ -1714,12 +1714,23 @@ void AShieldbreakSelfTest::BuildSteps()
 		{
 			ClearDummies();
 			A = PossessLocalDummy(FTransform(FRotator::ZeroRotator, RunwayStart));
+			// A second runner for the third-person shot: the local runner's own gun sits at its camera, not in its hand.
+			B = SpawnDummy(RunwayStart + FVector(0.f, 220.f, 0.f), 0.f, true);
+			if (B)
+			{
+				B->GiveWeapon(AWeapon_BattleRifle::StaticClass());
+				for (TActorIterator<AWeapon_BattleRifle> It(GetWorld()); It; ++It)
+				{
+					if (It->GetOwner() == B) { B->EquipWeapon(*It); break; }
+				}
+			}
 		},
 		[this](float Elapsed)
 		{
 			UShieldbreakMovementComponent* Move = A ? A->GetShieldbreakMovement() : nullptr;
 			APlayerController* PC = GetWorld()->GetFirstPlayerController();
-			if (!Move || !PC || PC->GetPawn() != A)
+			UShieldbreakMovementComponent* MoveB = B ? B->GetShieldbreakMovement() : nullptr;
+			if (!Move || !MoveB || !PC || PC->GetPawn() != A)
 			{
 				if (Elapsed > 2.f)
 				{
@@ -1731,6 +1742,7 @@ void AShieldbreakSelfTest::BuildSteps()
 			if (Elapsed > 0.4f)
 			{
 				A->AddMovementInput(FVector::ForwardVector, 1.f);
+				B->AddMovementInput(FVector::ForwardVector, 1.f);
 			}
 			const float Speed = static_cast<float>(A->GetVelocity().Size2D());
 			const UShieldbreakBodyAnimator* Animator = A->GetBodyAnimator();
@@ -1740,6 +1752,7 @@ void AShieldbreakSelfTest::BuildSteps()
 			case 0:
 				if (Elapsed < 0.4f) { return false; }
 				A->SetSprinting(true);
+				B->SetSprinting(true);
 				Phase = 1; return false;
 			case 1:
 				if (Speed < Move->SprintSpeed - 30.f && Elapsed < 3.f) { return false; }
@@ -1748,6 +1761,7 @@ void AShieldbreakSelfTest::BuildSteps()
 			case 2:
 				if (Since < 0.15f) { return false; }
 				A->StartCrouchOrSlide();
+				B->StartCrouchOrSlide();
 				Mark = Now(); Phase = 3; return false;
 			case 3:
 				if (Since < 0.12f) { return false; }
@@ -1763,16 +1777,16 @@ void AShieldbreakSelfTest::BuildSteps()
 			case 40: // the screenshot is taken at the end of the frame, so change the view a little later
 				if (Since < 0.47f) { return false; }
 				{
-					// Ride along beside and ahead of the runner, looking back at it (its body shows to a camera view).
+					// Ride along beside and ahead of the second runner, looking back at it.
 					FActorSpawnParameters CameraParams;
 					CameraParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-					const FVector Body = A->GetActorLocation();
+					const FVector Body = B->GetActorLocation();
 					const FVector Eye = Body + FVector(260.f, 330.f, 30.f);
 					if (ACameraActor* Cam = GetWorld()->SpawnActor<ACameraActor>(ACameraActor::StaticClass(),
 						FTransform((Body + FVector(120.f, 0.f, -25.f) - Eye).Rotation(), Eye), CameraParams))
 					{
 						Cam->Tags.Add(TEXT("SBSlideCam"));
-						Cam->AttachToActor(A, FAttachmentTransformRules::KeepWorldTransform);
+						Cam->AttachToActor(B, FAttachmentTransformRules::KeepWorldTransform);
 						PC->SetViewTarget(Cam);
 					}
 				}
@@ -1780,8 +1794,8 @@ void AShieldbreakSelfTest::BuildSteps()
 			case 5:
 				if (Since < 0.6f) { return false; }
 				Check(TEXT("Third person: a sliding soldier holds the slide pose, not the crouch-walk cycle"),
-					Move->IsSliding() && Animator && Animator->GetCurrentPose() == EShieldbreakBodyPose::Slide,
-					FString::Printf(TEXT("sliding %d, pose %d"), Move->IsSliding(), Animator ? static_cast<int32>(Animator->GetCurrentPose()) : -1));
+					MoveB->IsSliding() && B->GetBodyAnimator() && B->GetBodyAnimator()->GetCurrentPose() == EShieldbreakBodyPose::Slide,
+					FString::Printf(TEXT("sliding %d, pose %d"), MoveB->IsSliding(), B->GetBodyAnimator() ? static_cast<int32>(B->GetBodyAnimator()->GetCurrentPose()) : -1));
 				TakeShot(TEXT("tp_slide"), true);
 				Phase = 6; return false;
 			case 6:
@@ -1790,8 +1804,8 @@ void AShieldbreakSelfTest::BuildSteps()
 				{
 					if (It->Tags.Contains(TEXT("SBSlideCam"))) { It->Destroy(); }
 				}
-				A->StopCrouchOrSlide();
-				A->SetSprinting(false);
+				A->StopCrouchOrSlide(); B->StopCrouchOrSlide();
+				A->SetSprinting(false); B->SetSprinting(false);
 				PC->SetViewTarget(A);
 				ClearDummies();
 				return true;

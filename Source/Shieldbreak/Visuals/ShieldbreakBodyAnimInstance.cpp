@@ -887,6 +887,13 @@ void FShieldbreakBodyAnimProxy::ApplySlideLean(FPoseContext& Output) const
 		return;
 	}
 	FCompactPose& Pose = Output.Pose;
+	const FCompactPoseBoneIndex None(INDEX_NONE);
+	const auto ComponentSpace = [&Pose, None](FCompactPoseBoneIndex Bone)
+	{
+		FTransform Out;
+		TransformRelativeTo(Pose, Bone, None, Out);
+		return Out;
+	};
 	const auto ComponentRotationOfParent = [&Pose](FCompactPoseBoneIndex Bone)
 	{
 		FQuat Rotation = FQuat::Identity;
@@ -904,29 +911,77 @@ void FShieldbreakBodyAnimProxy::ApplySlideLean(FPoseContext& Output) const
 		Local.SetRotation((Parent.Inverse() * Delta * Parent * Local.GetRotation()).GetNormalized());
 	};
 
+	// Where the crouch pose plants each foot (on the floor), before the hips move.
+	const FCompactPoseBoneIndex Thighs[2] = { FindCompactBone(Pose, TEXT("thigh_l")), FindCompactBone(Pose, TEXT("thigh_r")) };
+	const FCompactPoseBoneIndex Calves[2] = { FindCompactBone(Pose, TEXT("calf_l")), FindCompactBone(Pose, TEXT("calf_r")) };
+	const FCompactPoseBoneIndex Feet[2] = { FindCompactBone(Pose, TEXT("foot_l")), FindCompactBone(Pose, TEXT("foot_r")) };
+	FTransform FootStart[2];
+	bool bLeg[2] = {};
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		bLeg[Side] = Thighs[Side].IsValid() && Calves[Side].IsValid() && Feet[Side].IsValid()
+			&& Pose.GetParentBoneIndex(Calves[Side]) == Thighs[Side] && Pose.GetParentBoneIndex(Feet[Side]) == Calves[Side];
+		if (bLeg[Side]) { FootStart[Side] = ComponentSpace(Feet[Side]); }
+	}
+
 	// Pitch up (hips tipping back) is a rotation about -right, as in ApplyAimPitch.
 	const FCompactPoseBoneIndex Pelvis = FindCompactBone(Pose, TEXT("pelvis"));
 	if (Pelvis.IsValid())
 	{
 		TurnInComponentSpace(Pelvis, FQuat(AimAxis, -FMath::DegreesToRadians(SlideLean)));
-		// Tipping the hips lifts the feet as the legs swing forward; sink the pelvis to keep them on the floor.
 		const FVector Drop(0.f, 0.f, -0.4f * SlideLean);
-		FTransform& Local = Pose[Pelvis];
-		Local.AddToTranslation(ComponentRotationOfParent(Pelvis).Inverse().RotateVector(Drop));
-	}
-	// Feet first: the lead (left) leg swings further out and its knee opens, so the shin reaches ahead along the floor;
-	// the right leg stays folded under. Without this the hip tip alone read as a crouch with a lead leg.
-	const FCompactPoseBoneIndex LeadThigh = FindCompactBone(Pose, TEXT("thigh_l"));
-	const FCompactPoseBoneIndex LeadCalf = FindCompactBone(Pose, TEXT("calf_l"));
-	if (LeadThigh.IsValid() && LeadCalf.IsValid())
-	{
-		TurnInComponentSpace(LeadThigh, FQuat(AimAxis, -FMath::DegreesToRadians(0.6f * SlideLean)));
-		TurnInComponentSpace(LeadCalf, FQuat(AimAxis, -FMath::DegreesToRadians(1.2f * SlideLean)));
+		Pose[Pelvis].AddToTranslation(ComponentRotationOfParent(Pelvis).Inverse().RotateVector(Drop));
 	}
 	// The torso comes back up most of the way: a slight recline, head and gun still facing the slide.
 	const FCompactPoseBoneIndex Spine = FindCompactBone(Pose, TEXT("spine_01"));
 	if (Spine.IsValid())
 	{
 		TurnInComponentSpace(Spine, FQuat(AimAxis, FMath::DegreesToRadians(0.6f * SlideLean)));
+	}
+
+	// Feet stay on the floor (tipping the hips alone kicked the legs up into the air): a two-bone IK puts each foot
+	// back on the floor. The lead (left) foot reaches out ahead, feet first; the right stays folded under the body.
+	const FVector Forward = FVector::CrossProduct(AimAxis, FVector::UpVector).GetSafeNormal();
+	const float Reach[2] = { 2.4f * SlideLean, 0.3f * SlideLean };
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		if (!bLeg[Side]) { continue; }
+		const FTransform ParentCS = ComponentSpace(Pose.GetParentBoneIndex(Thighs[Side]));
+		const FTransform UpperCS = ComponentSpace(Thighs[Side]);
+		const FTransform LowerCS = ComponentSpace(Calves[Side]);
+		const FTransform FootCS = ComponentSpace(Feet[Side]);
+		const FVector A = UpperCS.GetLocation(), B = LowerCS.GetLocation(), C = FootCS.GetLocation();
+		const FVector Target = FootStart[Side].GetLocation() + Forward * Reach[Side] + FVector(0.f, 0.f, Side == 0 ? 2.f : 0.f);
+		const float L1 = static_cast<float>(FVector::Dist(A, B)), L2 = static_cast<float>(FVector::Dist(B, C));
+		const FVector ToTarget = Target - A;
+		const float Dist = static_cast<float>(ToTarget.Size());
+		if (L1 < 1.f || L2 < 1.f || Dist < 1.f) { continue; }
+		const FVector Dir = ToTarget / Dist;
+		const float D = FMath::Clamp(Dist, FMath::Abs(L1 - L2) + 0.5f, L1 + L2 - 0.1f);
+		// Keep the knee bending the way it already does (up and forward).
+		FVector Bend = (B - A) - Dir * FVector::DotProduct(B - A, Dir);
+		if (!Bend.Normalize()) { Bend = FVector::UpVector; }
+		const float CosA = FMath::Clamp((L1 * L1 + D * D - L2 * L2) / (2.f * L1 * D), -1.f, 1.f);
+		const FVector NewB = A + (Dir * CosA + Bend * FMath::Sqrt(FMath::Max(0.f, 1.f - CosA * CosA))) * L1;
+		const FVector NewC = A + Dir * D;
+
+		const FQuat TurnUpper = FQuat::FindBetweenNormals((B - A).GetSafeNormal(), (NewB - A).GetSafeNormal());
+		FTransform NewUpperCS = UpperCS;
+		NewUpperCS.SetRotation((TurnUpper * UpperCS.GetRotation()).GetNormalized());
+		const FQuat TurnLower = FQuat::FindBetweenNormals(TurnUpper.RotateVector((C - B).GetSafeNormal()), (NewC - NewB).GetSafeNormal());
+		FTransform NewLowerCS = LowerCS;
+		NewLowerCS.SetRotation((TurnLower * TurnUpper * LowerCS.GetRotation()).GetNormalized());
+		NewLowerCS.SetLocation(NewB);
+		// The planted foot keeps its crouch angle; the lead foot tips heel-down, toes up.
+		FTransform NewFootCS = FootStart[Side];
+		if (Side == 0) { NewFootCS.SetRotation((FQuat(AimAxis, -FMath::DegreesToRadians(0.8f * SlideLean)) * NewFootCS.GetRotation()).GetNormalized()); }
+		NewFootCS.SetLocation(NewC);
+
+		Pose[Thighs[Side]] = NewUpperCS.GetRelativeTransform(ParentCS);
+		Pose[Calves[Side]] = NewLowerCS.GetRelativeTransform(NewUpperCS);
+		Pose[Feet[Side]] = NewFootCS.GetRelativeTransform(NewLowerCS);
+		Pose[Thighs[Side]].NormalizeRotation();
+		Pose[Calves[Side]].NormalizeRotation();
+		Pose[Feet[Side]].NormalizeRotation();
 	}
 }

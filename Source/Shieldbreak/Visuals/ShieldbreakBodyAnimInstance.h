@@ -63,9 +63,9 @@ private:
 	static void LockRoot(FPoseContext& Output);
 	void ApplyAction(FPoseContext& Output) const;
 	void ApplyAimPitch(FPoseContext& Output) const;
-	/** Crouch-slide: tips the hips back by SlideLean degrees about AimAxis (the legs swing forward with them), drops
-	 *  the pelvis to keep the feet down, and turns the spine back up part of the way so the torso and gun stay
-	 *  pointed ahead. */
+	/** Crouch-slide: tips the hips back by SlideLean degrees about AimAxis and drops the pelvis, turns the spine back up
+	 *  part of the way so the torso and gun stay pointed ahead, then a two-bone IK keeps both feet on the floor: the
+	 *  left reaches out ahead (feet first), the right stays folded under. */
 	void ApplySlideLean(FPoseContext& Output) const;
 	/** Fits the right index finger to the trigger, bending into the guard's opening. */
 	void ApplyTriggerFinger(FPoseContext& Output) const;
