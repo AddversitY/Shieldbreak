@@ -1,3 +1,5 @@
+*Sprint-slide v3 test holding the desktop (Claude, DESKTOP-888HMR5, 2026-12-05 14:47 local, branch claude/project-thread-14185k).* Other threads: wait for 'Sprint-slide v3 test done, desktop released'.
+
 **Sprint-slide v2 test done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-05 14:40-14:55 local, branch `claude/project-thread-14185k` at `189fc4a`, PR #22).**
 - **Build:** succeeded, no fixes.
 - **Self-test:** 180/181. Only the known `Hands never pass through guns` failed (sidearm 3, third-person BR 1). Slide checks pass (pose 18, first-person slide blend 0.92). Crucible with 4 bots: 120.9 FPS (146.2 in v1; same code path, so desktop load).
