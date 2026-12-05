@@ -1,4 +1,13 @@
-**Keel depth + Creekbed step 1 holding the desktop (Claude, DESKTOP-888HMR5, started 2026-12-05 13:35 local, branch `claude/project-thread-p53z0r` from `claude/project-thread-8ayry5`).** Creekbed meshes, build, self-test and tours done; now the Keel depth run (priority switch from Vincent). Other threads: please wait for "Keel depth + Creekbed step 1 done, desktop released".
+**Keel depth + Creekbed step 1 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-05 13:35-14:25 local, branch `claude/project-thread-p53z0r`, which merges `claude/project-thread-8ayry5`).**
+- **Build:** clean build (the main checkout had no Binaries). One compile fix: a local `Ceiling` in `BuildKeelDepth` hid the member (C4458), now `CeilingZ`.
+- **Imports:** Creekbed outposts (5 meshes) and the Keel shell + depth kit (15 meshes, Nanite on) imported with 0 errors. The meshes are committed through LFS.
+- **Self-test:** 177/178 on both builds (known hands check).
+- **Keel fixed-view FPS:** default 118.6, `-SBNoKeelDepth` 116.2, `-SBNoKeelShell` 145.1. The depth pieces cost nothing measurable; the shell kit costs about 26 FPS.
+- **Keel CTF, 4 bots:** 59/60, 0 stuck, 125.8 FPS.
+- **Creekbed CTF, 4 bots:** 57/58, 0 stuck, 99.3 FPS. Slayer run 1: 47/48, 0 stuck. Slayer run 2: 46/48 (new: 14 frames with the camera inside a bot), 97.2 FPS. The game places 28 outpost shells.
+- **Not done:** Creekbed outpost FPS before/after and its shots (the run switched to Keel first).
+- **Clipping:** none seen in the fixed views. The truss ends at the band-wall haunch need a free-roam look.
+- **Details and shots:** `docs/playtests/2026-12-05_keel_depth/`.
 
 **Keel visual depth authored in the cloud, needs a desktop run (Claude, 2026-12-05, branch `claude/project-thread-8ayry5`, PR #21).** Priority over Creekbed (Vincent). The branch now also merges the tested Keel shell kit (PR #20). New: `Art/blender/build_keel_depth.py` (vault trusses, cable drapes, catwalk trusses; run by `Tools/BuildKeelShell.ps1`, imported by `Tools/ImportKeelShell.bat`), placed by `AShieldbreakArena::BuildKeelDepth` (`-SBNoKeelDepth`). Not compiled yet.
 
