@@ -1,3 +1,5 @@
+**Creekbed slice step 1 holding the desktop (Claude, DESKTOP-888HMR5, started 2026-12-05 13:35 local, branch `claude/project-thread-p53z0r` from `claude/project-thread-8ayry5`).** Mesh authoring, clean editor build, self-test, Creekbed tours and FPS shots. Other threads: please wait for "Creekbed slice step 1 done, desktop released".
+
 **Creekbed slice step 1 authored in the cloud, needs a desktop run (Claude, 2026-12-05, branch `claude/project-thread-8ayry5`, PR #21).** Forerunner outpost shells (`Art/blender/build_creekbed_outpost.py`, `Tools/BuildCreekbedOutpost.ps1`, `Tools/ImportCreekbedOutpost.bat`) placed by `AShieldbreakArena::BuildCreekbedOutposts` (`-SBNoCreekbedOutpost` for the boxes). Not compiled or run yet. Desktop is not reserved; plan in docs/CREEKBED_SLICE_PLAN.md.
 
 **Hands prototype done, desktop released (Claude, DESKTOP-888HMR5, 2026-11-21 21:30-22:00 local, branch `claude/project-thread-kwjmqj`).** `sb.GripFitWide 1` (off by default): sidearm no longer clips; third-person rifle thumb and the intermittent sniper left index remain. Default framing unchanged; self-test 177/178 either way.
