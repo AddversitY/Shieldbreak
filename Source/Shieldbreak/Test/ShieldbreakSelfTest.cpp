@@ -1707,6 +1707,102 @@ void AShieldbreakSelfTest::BuildSteps()
 			return false;
 		}, 8.f });
 
+	// ---- Sprint into slide, as it looks: first person from a possessed runner, third person from a side camera
+	//      riding along with a second runner. Shots: <map>_shot_fp_sprint / fp_slide_entry / fp_slide_mid / tp_slide.
+	Steps.Add({ TEXT("Sprint into slide looks right (first and third person)"),
+		[this]()
+		{
+			ClearDummies();
+			A = PossessLocalDummy(FTransform(FRotator::ZeroRotator, RunwayStart));
+			B = SpawnDummy(RunwayStart + FVector(0.f, 220.f, 0.f), 0.f, true);
+		},
+		[this](float Elapsed)
+		{
+			UShieldbreakMovementComponent* Move = A ? A->GetShieldbreakMovement() : nullptr;
+			UShieldbreakMovementComponent* MoveB = B ? B->GetShieldbreakMovement() : nullptr;
+			APlayerController* PC = GetWorld()->GetFirstPlayerController();
+			if (!Move || !MoveB || !PC || PC->GetPawn() != A)
+			{
+				if (Elapsed > 2.f)
+				{
+					Check(TEXT("Sprint into slide looks right (first and third person)"), false, TEXT("could not set up a local runner and a side runner"));
+					return true;
+				}
+				return false;
+			}
+			if (Elapsed > 0.4f)
+			{
+				A->AddMovementInput(FVector::ForwardVector, 1.f);
+				B->AddMovementInput(FVector::ForwardVector, 1.f);
+			}
+			const float Speed = static_cast<float>(A->GetVelocity().Size2D());
+			const UShieldbreakBodyAnimator* Animator = A->GetBodyAnimator();
+			const UShieldbreakBodyAnimator* OtherAnimator = B->GetBodyAnimator();
+			const float Since = Now() - Mark;
+			switch (Phase)
+			{
+			case 0:
+				if (Elapsed < 0.4f) { return false; }
+				A->SetSprinting(true);
+				B->SetSprinting(true);
+				Phase = 1; return false;
+			case 1:
+				if (Speed < Move->SprintSpeed - 30.f && Elapsed < 3.f) { return false; }
+				TakeShot(TEXT("fp_sprint"), true);
+				Mark = Now(); Phase = 2; return false;
+			case 2:
+				if (Since < 0.15f) { return false; }
+				A->StartCrouchOrSlide();
+				B->StartCrouchOrSlide();
+				Mark = Now(); Phase = 3; return false;
+			case 3:
+				if (Since < 0.12f) { return false; }
+				TakeShot(TEXT("fp_slide_entry"), true);
+				Phase = 4; return false;
+			case 4:
+				if (Since < 0.4f) { return false; }
+				Check(TEXT("First person: the gun settles into the slide hold instead of snapping to the ready pose"),
+					Move->IsSliding() && Animator && Animator->GetFirstPersonSlideBlend() > 0.5f,
+					FString::Printf(TEXT("sliding %d, slide blend %s"), Move->IsSliding(), Animator ? *Num(Animator->GetFirstPersonSlideBlend()) : TEXT("-")));
+				TakeShot(TEXT("fp_slide_mid"), true);
+				{
+					// Ride along beside and ahead of the second runner, looking back at it.
+					FActorSpawnParameters CameraParams;
+					CameraParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+					const FVector Body = B->GetActorLocation();
+					const FVector Eye = Body + FVector(260.f, 330.f, 30.f);
+					if (ACameraActor* Cam = GetWorld()->SpawnActor<ACameraActor>(ACameraActor::StaticClass(),
+						FTransform((Body + FVector(120.f, 0.f, -25.f) - Eye).Rotation(), Eye), CameraParams))
+					{
+						Cam->Tags.Add(TEXT("SBSlideCam"));
+						Cam->AttachToActor(B, FAttachmentTransformRules::KeepWorldTransform);
+						PC->SetViewTarget(Cam);
+					}
+				}
+				Phase = 5; return false;
+			case 5:
+				if (Since < 0.6f) { return false; }
+				Check(TEXT("Third person: a sliding soldier holds the slide pose, not the crouch-walk cycle"),
+					MoveB->IsSliding() && OtherAnimator && OtherAnimator->GetCurrentPose() == EShieldbreakBodyPose::Slide,
+					FString::Printf(TEXT("sliding %d, pose %d"), MoveB->IsSliding(), OtherAnimator ? static_cast<int32>(OtherAnimator->GetCurrentPose()) : -1));
+				TakeShot(TEXT("tp_slide"), true);
+				Phase = 6; return false;
+			case 6:
+				if (Since < 0.8f) { return false; }
+				for (TActorIterator<ACameraActor> It(GetWorld()); It; ++It)
+				{
+					if (It->Tags.Contains(TEXT("SBSlideCam"))) { It->Destroy(); }
+				}
+				A->StopCrouchOrSlide(); B->StopCrouchOrSlide();
+				A->SetSprinting(false); B->SetSprinting(false);
+				PC->SetViewTarget(A);
+				ClearDummies();
+				return true;
+			default:
+				return true;
+			}
+		}, 8.f });
+
 	// ---- Grenade: damage and grenade jump ----
 	Steps.Add({ TEXT("Grenade damage and knockback"),
 		[this]()
