@@ -1684,6 +1684,12 @@ void AShieldbreakSelfTest::BuildSteps()
 				Check(TEXT("The slide keeps far more speed than a crouch-walk"), Speed > Move->MaxWalkSpeedCrouched * 2.f,
 					FString::Printf(TEXT("%s uu/s after 0.45 s (crouch walk %s)"), *Num(Speed), *Num(Move->MaxWalkSpeedCrouched)));
 				Value1 = Speed;
+				if (const UShieldbreakBodyAnimator* Animator = A->GetBodyAnimator(); Animator && Animator->HasBodyArt())
+				{
+					Check(TEXT("The body holds the slide pose (not the crouch-walk cycle) while sliding"),
+						Animator->GetCurrentPose() == EShieldbreakBodyPose::Slide,
+						FString::Printf(TEXT("pose %d"), static_cast<int32>(Animator->GetCurrentPose())));
+				}
 				A->Jump();
 				Phase = 4;
 			}

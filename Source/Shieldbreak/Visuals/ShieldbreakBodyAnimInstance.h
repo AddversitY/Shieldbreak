@@ -63,6 +63,10 @@ private:
 	static void LockRoot(FPoseContext& Output);
 	void ApplyAction(FPoseContext& Output) const;
 	void ApplyAimPitch(FPoseContext& Output) const;
+	/** Crouch-slide: tips the hips back by SlideLean degrees about AimAxis (the legs swing forward with them), drops
+	 *  the pelvis to keep the feet down, and turns the spine back up part of the way so the torso and gun stay
+	 *  pointed ahead. */
+	void ApplySlideLean(FPoseContext& Output) const;
 	/** Fits the right index finger to the trigger, bending into the guard's opening. */
 	void ApplyTriggerFinger(FPoseContext& Output) const;
 	/** First-person grenade throw: moves the left shoulder to LeftShoulderTarget (the arms' rig holds it far right of
@@ -94,6 +98,8 @@ private:
 	int32 SeenRequest = -1;
 	float AimPitch = 0.f;
 	float TargetAimPitch = 0.f;
+	float SlideLean = 0.f;
+	float TargetSlideLean = 0.f;
 	FVector AimAxis = FVector::RightVector;
 	/** Shot recoil on the upper body: extra spine pitch (degrees) springing back to 0. */
 	float KickPitch = 0.f;
@@ -142,6 +148,8 @@ public:
 	/** Aim pitch in degrees (up is positive) and the pitch axis (the character's right) in mesh component space. */
 	void SetAim(float InPitch, const FVector& InAxisComponentSpace) { AimPitch = InPitch; AimAxis = InAxisComponentSpace; }
 
+	/** Crouch-slide lean in degrees (0 = none); the proxy eases toward it. */
+	void SetSlideLean(float Degrees) { SlideLeanDegrees = Degrees; }
 	UAnimSequenceBase* GetPoseAnimation() const { return RequestedAnimation; }
 	float GetAimPitch() const { return AimPitch; }
 	/** Diagnostic snapshot; completes any in-flight animation work before reading. */
@@ -232,6 +240,7 @@ private:
 	int32 RequestCount = 0;
 	float PlayRate = 1.f;
 	float AimPitch = 0.f;
+	float SlideLeanDegrees = 0.f;
 	FVector AimAxis = FVector::RightVector;
 	/** Sum of every AddFireKick strength; the proxy applies the difference since its last update. */
 	float KickTotal = 0.f;

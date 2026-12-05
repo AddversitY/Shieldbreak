@@ -49,6 +49,19 @@ Self-tests: "Bullet magnetism bends a near miss onto the enemy" (plus a wide mis
 - Your own shield popping flashes the view blue for 0.3 s (one HUD tile).
 - Self-test: "Hit markers report shield hits, shield pops and kills" (also checks the burst and self-damage).
 
+## Sprint into slide (2026-12-05)
+
+Vincent: sprinting and then sliding looked wrong. Causes found in code:
+- **Third person:** the slide fell through to the crouch-walk cycle, played at up to 2x speed, so the legs pedalled
+  through the whole slide. Now a `Slide` body pose holds `Crouch_Idle` and the anim instance tips the hips back
+  (legs forward), sinks the pelvis to keep the feet down and brings the torso most of the way back up so the gun
+  still faces ahead. `sb.BodySlideLean` (default 24 degrees, 0 = plain crouch).
+- **First person:** the slide's movement mode isn't "sprinting", so the sprint carry dropped away in about 0.1 s and
+  the gun whipped back to the ready pose while the camera fell 34 cm; the stride bob froze mid-swing and drifted
+  back. Now the gun eases from the carry into a low, slightly canted slide hold (still ready to fire), dips on entry,
+  rumbles lightly with speed, and lifts a little on exit; the bob fades out fast. `sb.FPSlidePose` (1 on, 0 = old).
+- Movement values are unchanged (sprint 1020, slide top 1450, ~1.3 s).
+
 ## Performance
 The per-frame cost is one actor loop over the 8 players for slowdown, as before. Magnetism adds one trace per shot
 and at most one more per nearby candidate. The pop shell draws for 0.3 s per pop. FPS was measured on the desktop

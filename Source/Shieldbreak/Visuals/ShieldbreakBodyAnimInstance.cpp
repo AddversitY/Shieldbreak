@@ -151,6 +151,7 @@ void FShieldbreakBodyAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float D
 	SeenKickTotal = Instance->KickTotal;
 	TargetAimPitch = FMath::Clamp(Instance->AimPitch, -ShieldbreakBodyAnimPrivate::MaxAimPitch, ShieldbreakBodyAnimPrivate::MaxAimPitch);
 	AimAxis = Instance->AimAxis.GetSafeNormal();
+	TargetSlideLean = FMath::Clamp(Instance->SlideLeanDegrees, 0.f, 45.f);
 	TriggerWeight = FMath::Clamp(Instance->TriggerWeight, 0.f, 1.f);
 	TriggerTarget = Instance->TriggerTarget;
 	TriggerForward = Instance->TriggerForward;
@@ -207,6 +208,10 @@ void FShieldbreakBodyAnimProxy::Update(float DeltaSeconds)
 	Current.Weights = FMath::Lerp(Current.Weights, TargetWeights, Follow);
 	Current.PlayRate = FMath::Lerp(Current.PlayRate, TargetPlayRate, Follow);
 	AimPitch = FMath::Lerp(AimPitch, TargetAimPitch, Follow);
+	// The slide lean drops in quickly with the crouch and eases back up more slowly as the slide ends.
+	const float LeanRate = TargetSlideLean > SlideLean ? 14.f : 8.f;
+	SlideLean = FMath::Lerp(SlideLean, TargetSlideLean, 1.f - FMath::Exp(-LeanRate * FMath::Max(0.f, DeltaSeconds)));
+	if (SlideLean < 0.05f && TargetSlideLean <= 0.f) { SlideLean = 0.f; }
 	{
 		// Kick spring (8 Hz, lightly damped), sub-stepped for low frame rates.
 		constexpr float Omega = 2.f * UE_PI * 8.f;
@@ -341,6 +346,7 @@ bool FShieldbreakBodyAnimProxy::Evaluate(FPoseContext& Output)
 	}
 
 	ApplyAction(Output);
+	ApplySlideLean(Output);
 	ApplyAimPitch(Output);
 	ApplyTriggerFinger(Output);
 	ApplySupportHand(Output);
@@ -870,5 +876,48 @@ void FShieldbreakBodyAnimProxy::ApplyAimPitch(FPoseContext& Output) const
 		// Rotate the bone by Delta in component space: Local' = Parent^-1 * Delta * Parent * Local.
 		FTransform& Local = Pose[Bone];
 		Local.SetRotation((ParentRotation.Inverse() * Delta * ParentRotation * Local.GetRotation()).GetNormalized());
+	}
+}
+
+void FShieldbreakBodyAnimProxy::ApplySlideLean(FPoseContext& Output) const
+{
+	using namespace ShieldbreakBodyAnimPrivate;
+	if (SlideLean < 0.05f || AimAxis.IsNearlyZero())
+	{
+		return;
+	}
+	FCompactPose& Pose = Output.Pose;
+	const auto ComponentRotationOfParent = [&Pose](FCompactPoseBoneIndex Bone)
+	{
+		FQuat Rotation = FQuat::Identity;
+		for (FCompactPoseBoneIndex Parent = Pose.GetParentBoneIndex(Bone); Parent.IsValid(); Parent = Pose.GetParentBoneIndex(Parent))
+		{
+			Rotation = Pose[Parent].GetRotation() * Rotation;
+		}
+		return Rotation;
+	};
+	// Rotate a bone by Delta in component space: Local' = Parent^-1 * Delta * Parent * Local.
+	const auto TurnInComponentSpace = [&Pose, &ComponentRotationOfParent](FCompactPoseBoneIndex Bone, const FQuat& Delta)
+	{
+		const FQuat Parent = ComponentRotationOfParent(Bone);
+		FTransform& Local = Pose[Bone];
+		Local.SetRotation((Parent.Inverse() * Delta * Parent * Local.GetRotation()).GetNormalized());
+	};
+
+	// Pitch up (hips tipping back) is a rotation about -right, as in ApplyAimPitch.
+	const FCompactPoseBoneIndex Pelvis = FindCompactBone(Pose, TEXT("pelvis"));
+	if (Pelvis.IsValid())
+	{
+		TurnInComponentSpace(Pelvis, FQuat(AimAxis, -FMath::DegreesToRadians(SlideLean)));
+		// Tipping the hips lifts the feet as the legs swing forward; sink the pelvis to keep them on the floor.
+		const FVector Drop(0.f, 0.f, -0.35f * SlideLean);
+		FTransform& Local = Pose[Pelvis];
+		Local.AddToTranslation(ComponentRotationOfParent(Pelvis).Inverse().RotateVector(Drop));
+	}
+	// The torso comes back up most of the way: a slight recline, head and gun still facing the slide.
+	const FCompactPoseBoneIndex Spine = FindCompactBone(Pose, TEXT("spine_01"));
+	if (Spine.IsValid())
+	{
+		TurnInComponentSpace(Spine, FQuat(AimAxis, FMath::DegreesToRadians(0.6f * SlideLean)));
 	}
 }
