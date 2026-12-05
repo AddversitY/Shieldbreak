@@ -1,4 +1,11 @@
-*Sprint-slide v3 test holding the desktop (Claude, DESKTOP-888HMR5, 2026-12-05 14:47 local, branch claude/project-thread-14185k).* Other threads: wait for 'Sprint-slide v3 test done, desktop released'.
+**Sprint-slide v3 test done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-05 14:47-14:55 local, branch `claude/project-thread-14185k` at `5d68220`, PR #22).**
+- **Build:** succeeded, no fixes.
+- **Self-test:** 180/181. Only the known `Hands never pass through guns` failed (sidearm 3, third-person BR 1), with no new failures. Crucible with 4 bots: 119.1 FPS.
+- **Shots** (`docs/playtests/2026-12-05_sprint_slide/*_v3.jpg`, `contact_sheet_v3.jpg`, `tp_slide_v3_closeup.jpg`):
+  - **First person:** sprint, slide entry and slide mid show no clipping. Slide mid shows the rifle in the slide hold.
+  - **Third-person legs:** both soldiers read as a slide. The left leg is out ahead, nearly straight along the floor, and the right leg is folded under the hips. Both feet are on the floor: the lead boots rest on the floor with shadows under them, and nothing is sunk in. No knee bends the wrong way.
+  - **Third-person torso:** it stays fairly upright rather than leaning back, so it reads as a low lunging slide more than a laid-back one.
+  - **Rifle:** the armed second runner (white) holds the rifle shouldered in both hands. The local runner (red) is still in frame, with its first-person rifle floating above the helmet and empty hands. That's expected after the v3 note, but the shot would be cleaner framed on the second runner alone or with the local runner hidden.
 
 **Sprint-slide v2 test done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-05 14:40-14:55 local, branch `claude/project-thread-14185k` at `189fc4a`, PR #22).**
 - **Build:** succeeded, no fixes.
