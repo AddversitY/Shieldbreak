@@ -1,3 +1,5 @@
+*Sprint-slide v2 test holding the desktop (Claude, DESKTOP-888HMR5, 2026-12-05 14:40 local, branch claude/project-thread-14185k).* Other threads: wait for 'Sprint-slide v2 test done, desktop released'.
+
 **Sprint-slide test done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-05 14:22-14:45 local, branch `claude/project-thread-14185k`, PR #22).**
 - **Build:** succeeded first time, no fixes (6 actions).
 - **Self-test:** 180/181. Only the known `Hands never pass through guns` failed (sidearm 3, third-person BR 1). All the new checks pass: the body holds the slide pose (pose 18), the first-person gun settles into the slide hold (slide blend 0.93), and a sliding third-person soldier holds the slide pose. Slide entry 1293 uu/s vs sprint 1020. Crucible with 4 bots: 146.2 FPS.
