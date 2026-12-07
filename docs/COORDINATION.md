@@ -1,4 +1,4 @@
-﻿**Desktop reserved: HUD Shield Crown run in progress (Claude, DESKTOP-888HMR5, from 2026-12-07 08:25 local, branch `claude/project-thread-qit2hp-desktop`, in worktree `.claude/worktrees/agitated-sammet-af4d32`).** Build, self-test, Keel FPS new vs classic HUD, crown shots. Please don't start Unreal runs until this is marked released.
+**Desktop reserved: HUD Shield Crown run in progress (Claude, DESKTOP-888HMR5, from 2026-12-07 08:25 local, branch `claude/project-thread-qit2hp-desktop`, in worktree `.claude/worktrees/agitated-sammet-af4d32`).** Build, self-test, Keel FPS new vs classic HUD, crown shots. Please do not start Unreal runs until this is marked released.
 
 **HUD Shield Crown authored in the cloud, needs a desktop run (Claude, 2026-12-07, branch `claude/project-thread-qit2hp`).** New HUD style in `UI/ShieldbreakHUDCrown.cpp` (docs/HUD_CROWN.md). Code only, no assets. Not compiled yet. Desktop run wanted: build, self-test, Keel fixed-view FPS with `sb.HUDClassic 0` vs `1`, FP shots with the HUD on, plus crown shots at `sb.HUDCrownPreview 1 / 0.6 / 0.15 / 0`.
 
@@ -66,7 +66,7 @@
 - **Distance fields:** the shell's Lumen distance fields are now opt-in (`-SBKeelShellDF`); they cost about 30 FPS for no visible change.
 - **Brain tanks (new):** the 22 teal circuit panels became alien-brain specimen tanks, mid-surgery (Nanite tank, glass + haze mesh, wet brain material; `-SBNoKeelBrainTank`).
 - **Deep-space windows (new):** the windows ray-cast a 3D scene with parallax (lit gas giant with atmosphere, moon, layered nebula and stars, debris and ships) behind a reflective glass pane (`-SBKeelFlatSpace`).
-- **FPS, fixed view:** new 113.0, old look 129.1, without tanks/deep space 113.1 (Â±10% run-to-run noise today).
+- **FPS, fixed view:** new 113.0, old look 129.1, without tanks/deep space 113.1 (±10% run-to-run noise today).
 - **Not checked:** bay corners and feet against the skirt need a free-roam look.
 - **Where:** details in `docs/KEEL_SHELL_KIT.md`, shots in `docs/playtests/2026-11-25_keel_shell/ingame/`.
 - **Local only:** the Fab packs (Mechanic Base, StarterBundle) were copied into this worktree's git-ignored Content; the main checkout and its uncommitted changes were not touched.
@@ -239,7 +239,7 @@ Visual verdict (`keel_s10_*`):
 
 Shots, `soldier-colours-S10.txt`, logs and reports are in `docs/playtests/2026-11-12_ai_soldier/`. Checkout is free.
 
-**S10 READY (2026-11-12, Claude cloud, branch `claude/project-thread-sdxhnx`).** The suit moves to v4: the Hunyuan3D-2.1 body (crisper helmet with respirator, chest plate, knee pads), with v3's back power pack grafted on (cut off v3, slid onto v4's back, own UV islands packed beside v4's atlas). Same 14 pieces + `SM_SB_SoldierSuit`, same texture names, 4096. Desktop: `Tools\ImportCharacterArt.bat`, `Tools\MakeSoldierSuit.bat` (check the rigid-pack vertex count is still ~1â€“3k), self-test, FPS (four-bot + fixed FP Keel, compare with S8 110.1 / 111.3), `-SBSoldierShots` (tag s10), including the ragdoll. Report anything that looks worse than S9: seams where the pack meets the back, team plates, visor, gloves.
+**S10 READY (2026-11-12, Claude cloud, branch `claude/project-thread-sdxhnx`).** The suit moves to v4: the Hunyuan3D-2.1 body (crisper helmet with respirator, chest plate, knee pads), with v3's back power pack grafted on (cut off v3, slid onto v4's back, own UV islands packed beside v4's atlas). Same 14 pieces + `SM_SB_SoldierSuit`, same texture names, 4096. Desktop: `Tools\ImportCharacterArt.bat`, `Tools\MakeSoldierSuit.bat` (check the rigid-pack vertex count is still ~1–3k), self-test, FPS (four-bot + fixed FP Keel, compare with S8 110.1 / 111.3), `-SBSoldierShots` (tag s10), including the ragdoll. Report anything that looks worse than S9: seams where the pack meets the back, team plates, visor, gloves.
 
 **S9 done (2026-11-12, Claude, desktop; source `d373073`).**
 - Import PASS, 0 "Failed to compile".
@@ -362,7 +362,7 @@ Checkout is free.
 **S1 done (2026-11-12 07:19 UTC, Claude, desktop).** Soldier v3 on `claude/project-thread-sdxhnx` (exports from `01f05d2`; `e144fc4` scripts not rebaked): import 16/16 armor meshes on `MI_SB_Soldier`, 3 LODs each, 0 "Failed to compile"; winding all outward; self-test 177/177 before, after 176/177 twice (run 1 `Hands never pass through guns` BR index_03_l, run 2 the known `eye trails the step`); FPS fixed FP 169.1 -> 173.5, 4 bots 167.1 -> 166.2 / 168.5. Red/blue team tint not visible in third person. New `-SBSoldierShots`. Shots: `docs/playtests/2026-11-11_soldier/`. Checkout is free.
 
 # Shieldbreak development handoff
-ï»¿# Shieldbreak development handoff
+﻿# Shieldbreak development handoff
 
 Claude and Codex share this handoff. **main** is the integration branch. This branch unifies
 main (ChatGPT's menu, 4v4 rules, connection recovery, desktop verification) with PR #2
@@ -429,7 +429,7 @@ Final editor build **PASS**. Full gameplay **171 passed / 0 failed**, including 
 
 Raw four-bot Crucible FPS **172.8 before / 97.0 after** at 1280x720 rendered offscreen. These are **not controlled performance comparisons**: WoW started at 23:07 local after the baseline (22:42) and was consuming CPU during final verification. Preserved `reports/run-load.txt` records 5.33 WoW CPU-seconds alongside 8.30 Unreal CPU-seconds in three wall seconds. Intermediate observations (79.2/82.6 bot FPS) are retained too. An idle-desktop recheck remains unresolved; no claim of performance recovery. No network suites, internet hosting or eight-human test in this cosmetic/test pass. Further animation polish and the prior texture issues remain open.
 
-Codex automation **Shieldbreak Ã¢â‚¬â€ pick up Claude tasks** (`shieldbreak-pick-up-claude-tasks`) checks this queue every **15 minutes** in the existing desktop chat. Vincent no longer needs to relay each task. The PC must be available and the desktop app running for local work; usage/access limits still apply.
+Codex automation **Shieldbreak â€” pick up Claude tasks** (`shieldbreak-pick-up-claude-tasks`) checks this queue every **15 minutes** in the existing desktop chat. Vincent no longer needs to relay each task. The PC must be available and the desktop app running for local work; usage/access limits still apply.
 
 - Claude pushes a numbered, ready task to the shared working branch, with branch name, prerequisite commits, exact desktop steps and expected results. If work moves to another branch, leave its queue/pointer on the current shared branch or main so the monitor can find it. Drafts and tasks with missing prerequisites wait.
 - Codex fetches, picks the oldest ready unfinished task, records its number/source revision and in-progress status, then performs the agreed desktop verification. Existing fully specified open entries are eligible once their prerequisite commits are present. Read the numbered task status below for actual results; enabling the automation does not certify a task as tested.
@@ -1092,14 +1092,14 @@ Historical first-pass status, before `eba0b73` (superseded by task (2) above): t
 6. **Commits carry the session link** in their trailer, so either side can tell who did what.
 
 ## Launch roadmap (decided by Vincent, 2026-10-21; details in docs/DESIGN.md)
-Target: 5 maps Ãƒâ€” 4 modes (Slayer, CTF, KOTH, Oddball), a small competitive sandbox, strafing that matters.
+Target: 5 maps Ã— 4 modes (Slayer, CTF, KOTH, Oddball), a small competitive sandbox, strafing that matters.
 
 | # | Work | Owner |
 |---|---|---|
 | 1 | Mechanics: remove Shield Shaping; walk 660 + snappier acceleration; spawn BR + **Sidearm**; SMG/Plasma out of play; **Rail Lance** (charge weapon); **Aegis Shield** (frontal barrier item); **Active Camo** power-up | Code |
 | 2 | Mode framework + **CTF**, **King of the Hill**, **Oddball** (+ HUD, bots play objectives) | Code |
 | 3 | Map framework (code-built layouts, per-map weapon/power-up/objective placement) + 5 greybox maps: **Keel, Bastion, Sanctum, Creekbed, Spire** | Code |
-| 4 | Self-test coverage for 1Ã¢â‚¬â€œ3; screenshots of every map/mode; FPS per map | PC |
+| 4 | Self-test coverage for 1â€“3; screenshots of every map/mode; FPS per map | PC |
 | 5 | Find free, properly licensed art for the art pass: a modular sci-fi/ruins environment kit (Fab), a sidearm/rail weapon/rocket model, shield/barrier, flag and hill VFX. Record licenses in ASSET_CREDITS.md. Import only after Vincent approves the pick. | PC |
 | 6 | First real **2-client listen-server test** (two game windows on one PC: `-game -server` + `-game 127.0.0.1`) to catch replication bugs | PC |
 
@@ -1124,7 +1124,7 @@ Target: 5 maps Ãƒâ€” 4 modes (Slayer, CTF, KOTH, Oddball), a small compet
   animation/movement-presentation/shield-hit pass are complete. See desktop
   verification records below. No files reserved; main is the shared handoff.
 
-## Needs verification (code session Ã¢â€ â€™ PC)
+## Needs verification (code session â†’ PC)
 - 2026-11-06 Claude (desktop), **task (14), `fb67012`**: build PASS (no compile fixes). Import **19 meshes / three LODs / all slots matched**, `M_SB_Character` 108 expressions, `MI_SB_WeaponMetal` 0.27 metallic 0.15. "Failed to compile" count **0** in the import, self-test and FP logs. Every step ran once. Run started after the grenade session (G4) handed the checkout back.
   Gameplay **147/147**, FP **8/8**, `The camera never sits inside a character...` PASS. Death camera PASS **310.88 cm**, view target and death camera both `CameraActor_1`. Trigger finger PASS **1.44 cm** (0.94 in task 11; the limit is 2). The take-back Warning appears once again, same frame as the kill, so the reset is still happening and the guard still handles it: `[2026.11.06-03.11.20:077][410]LogShieldbreak: Warning: ShieldbreakCharacter_2: death camera took the view back from ShieldbreakPlayerController_0.`
   **Fresh FPS baseline, 1280x720, one run each.** Four bots **114.4**, fixed FP **127.8**. Earlier: task 11 132.9 / 148.4, task 13 fixed FP 120.7 to 129.9 at 0 to 2.5 cd. So fixed FP stays in the lower range task (13) found, and four bots is also down, though four bots has shown a low cluster near 108 before. Cause **not established**.
@@ -1645,7 +1645,7 @@ Target: 5 maps Ãƒâ€” 4 modes (Slayer, CTF, KOTH, Oddball), a small compet
   Lyra-type errors. Content here is Git LFS pointers, so inbound asset references could not
   be read. `docs/ASSET_CREDITS.md` and the packaging notes say anim modifiers and layers
   are still referenced by animations that the game loads. They were not deleted.
-- **Performance:** the Iris Xe laptop history is about 15Ã¢â‚¬â€œ35 FPS. The desktop (RTX 2080 Ti)
+- **Performance:** the Iris Xe laptop history is about 15â€“35 FPS. The desktop (RTX 2080 Ti)
   reported about 116 FPS on main's last self-test. That number is not a result for this branch.
 - **Bots:** locomotion is single-node sequence swapping. PR #2 added `UShieldbreakBodyAnimInstance`
   as a step toward a real anim blueprint; blend spaces and aim offsets are still open.
