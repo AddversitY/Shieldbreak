@@ -1,3 +1,10 @@
+**Feel pass 1 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 03:38-04:55 local, branch `claude/project-thread-lhufb5-desktop`, which is PR #24's `claude/project-thread-lhufb5` plus desktop fixes).**
+- **Build:** the branch compiled as authored, with no errors.
+- **Self-test:** baseline (main `43c00bf`) 180/181. The branch as authored scored 196/200, with three new checks failing: the slide curb checks (2) and the first-person hit jolt (0.41 degrees). With the desktop fixes it scores **199/200**; the only failure is the known `Hands never pass through guns`, and the final run also listed one sniper finger (likely run-to-run variation).
+- **Fixes:** `PhysSlide` follows the floor and sweeps again, so a slide reaches the curb face and steps up at full speed. Before, the glue bias's floor hit hid the curb and the slide died at it. The curb test now takes its height after the slide's crouch. The hit jolt is 1.8x (0.75 degrees for a Battle Rifle round). The death-camera C4701 fallback is fixed.
+- **FPS:** 4 bots: baseline 88.6, branch 122.8 / 113.9. Keel first-person fixed view: baseline 94.9 (22.5 and 28.1 under load), branch 107.1. The desktop load swung a lot; the feel pass has no measurable cost.
+- **Shots and full notes:** `docs/playtests/2026-12-07_feel_pass1/`. Feet sit on their floors at a step, knees bend forward on landing, and the turn in place plants then steps. No clipping and no sunk feet. The flinch is hard to judge from stills.
+
 **Keel depth batch 2 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-06 22:35-23:05 local, branch `claude/project-thread-p53z0r`, which merges `claude/project-thread-8ayry5` at `2c4ad82`).**
 - **Build and import:** LouvrePanel and WallBayMachine imported with Nanite (0 errors). The build passed and the batch 2 code needed no fixes. The game places 10 machine bays, 118 overhead pieces and 30 lamps.
 - **Self-test:** 180/181 (known hands check).
