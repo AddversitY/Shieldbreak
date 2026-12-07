@@ -1,4 +1,4 @@
-**Keel lights/doors run holding the desktop (Claude, DESKTOP-888HMR5, from 2026-12-07 ~14:45 UTC, branch `claude/project-thread-p53z0r` with 8ayry5 `2ed0614` merged): kit authoring + import (ShellLamp), build, self-test, FPS, shots, 4-bot CTF. Please don't build or launch Unreal until the done line.**
+**Keel lights/doors run stopped part-way, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 ~14:50 UTC, branch `claude/project-thread-p53z0r` with 8ayry5 `2ed0614` merged; my usage limit was reached).** Done: kit re-authored and imported (0 errors, new `MI_SB_ShellLamp`), build passed with no fixes, hero views 26/27 (bridge side door in/out) added. Not done: self-test, FPS, shots to `docs/playtests/2026-12-07_keel_lights/`, 4-bot CTF. No jobs running.
 
 **Keel depth batch 5 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07, branch `claude/project-thread-p53z0r` with 8ayry5 `de1e44c` merged).**
 - **Build and import:** ReactorCell and ReactorCrown imported with Nanite (0 errors). The build passed with no fixes. New hero view `25_hero_reactor`.
