@@ -362,17 +362,37 @@ void UShieldbreakMovementComponent::PhysSlide(float deltaTime, int32 Iterations)
 
 	FHitResult Hit(1.f);
 	SafeMoveUpdatedComponent(Delta, Rotation, true, Hit);
+	bool bSteppedUp = false;
 	if (Hit.Time < 1.f)
 	{
 		HandleImpact(Hit, deltaTime, Delta);
-		SlideAlongSurface(Delta, 1.f - Hit.Time, Hit.Normal, Hit, true);
+		// A curb or a stair riser used to stop the slide dead (or turn it along the edge). Like walking, a slide now
+		// rides up anything the walk could step up, keeping its speed.
+		const FVector Remaining = Delta * (1.f - Hit.Time);
+		const FVector RemainingFlat(Remaining.X, Remaining.Y, 0.f);
+		bool bTryStep = bSlideStepUp && !IsWalkable(Hit) && CanStepUp(Hit) && !RemainingFlat.IsNearlyZero();
+		if (bTryStep)
+		{
+			// StepUp measures the rise from CurrentFloor, which the slide doesn't otherwise keep up to date.
+			FindFloor(UpdatedComponent->GetComponentLocation(), CurrentFloor, false);
+			bTryStep = StepUp(FVector(0.f, 0.f, -1.f), RemainingFlat, Hit);
+		}
+		if (bTryStep)
+		{
+			bSteppedUp = true;
+		}
+		else
+		{
+			SlideAlongSurface(Delta, 1.f - Hit.Time, Hit.Normal, Hit, true);
+		}
 	}
 
 	if (!bJustTeleported)
 	{
 		const FVector Moved = (UpdatedComponent->GetComponentLocation() - OldLocation) / deltaTime;
-		// Keep the planar result but never let the glue bias accumulate as vertical speed.
-		Velocity = FVector(Moved.X, Moved.Y, FMath::Max(Moved.Z, Velocity.Z));
+		// Keep the planar result but never let the glue bias accumulate as vertical speed. A step-up's lift isn't
+		// speed either (it would count against the slide's top speed and brake it).
+		Velocity = FVector(Moved.X, Moved.Y, bSteppedUp ? FMath::Min(0.f, static_cast<float>(Velocity.Z)) : FMath::Max(Moved.Z, Velocity.Z));
 	}
 
 	FHitResult NewSurface;

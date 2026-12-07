@@ -3513,6 +3513,7 @@ void AShieldbreakSelfTest::BuildPresentationSteps()
 			}
 			return false;
 		}, 3.f });
+	BuildFeelSteps();
 }
 
 void AShieldbreakSelfTest::BuildMapSteps(const AShieldbreakArena* Arena)
@@ -4524,4 +4525,310 @@ void AShieldbreakSelfTest::BuildShotSteps()
 		EmptyRounds(TEXT("Fire a sniper round"));
 		Shot(TEXT("fp_10_sniper_reload"), [Reset, Player]() { Reset(); if (AShieldbreakCharacter* P = Player()) P->ReloadOrVent(); }, { 0.3f, 0.8f, 1.4f }, 2.5f);
 	}
+}
+
+// ---- 2026-12-07 feel pass ----
+
+void AShieldbreakSelfTest::BuildFeelSteps()
+{
+	using namespace ShieldbreakSelfTestPrivate;
+
+	// A slide used to stop dead at a curb (or turn along it); it now rides up anything the walk can step up.
+	Steps.Add({ TEXT("A slide rides up a curb and keeps its speed"),
+		[this]()
+		{
+			ClearDummies();
+			const float Floor = FloorZ(RunwayStart);
+			// A 20 cm curb, 6 m deep, starting 6 m ahead.
+			SpawnTestBlock(FVector(RunwayStart.X + 900.f, RunwayStart.Y, Floor), FVector(600.f, 400.f, 20.f));
+			A = SpawnDummy(RunwayStart, 0.f, true);
+			Value0 = Value1 = 0.f;
+		},
+		[this](float Elapsed)
+		{
+			UShieldbreakMovementComponent* Move = A ? A->GetShieldbreakMovement() : nullptr;
+			if (!Move) { Check(TEXT("Slide curb test has a moving pawn"), false); return true; }
+			const float Speed = static_cast<float>(A->GetVelocity().Size2D());
+			const float X = static_cast<float>(A->GetActorLocation().X);
+			const float CurbFront = RunwayStart.X + 600.f;
+			static float StartZ = 0.f, PeakZ = 0.f;
+			if (Elapsed > 0.4f) { A->AddMovementInput(FVector::ForwardVector, 1.f); }
+			if (Phase == 0 && Elapsed > 0.4f) { A->SetSprinting(true); StartZ = PeakZ = static_cast<float>(A->GetActorLocation().Z); Phase = 1; }
+			else if (Phase == 1 && (Speed >= Move->SprintSpeed - 30.f || Elapsed > 3.f)) { A->StartCrouchOrSlide(); Mark = Now(); Phase = 2; }
+			else if (Phase == 2)
+			{
+				// Speed just before the curb, and the height and speed once on it.
+				if (X < CurbFront - 70.f) { Value0 = Speed; }
+				PeakZ = FMath::Max(PeakZ, static_cast<float>(A->GetActorLocation().Z));
+				if (X > CurbFront + 120.f || Now() - Mark > 1.5f)
+				{
+					Value1 = Speed;
+					Check(TEXT("A slide rides up a 20 cm curb"), PeakZ - StartZ > 15.f && X > CurbFront + 60.f,
+						FString::Printf(TEXT("rose %s cm, %s cm past the curb's front"), *Num(PeakZ - StartZ), *Num(X - CurbFront)));
+					Check(TEXT("...still sliding, with most of its speed"), Move->IsSliding() && Value1 > Value0 * 0.8f,
+						FString::Printf(TEXT("sliding=%d, %s uu/s on the curb, %s before it"), Move->IsSliding(), *Num(Value1), *Num(Value0)));
+					A->StopCrouchOrSlide();
+					A->SetSprinting(false);
+					return true;
+				}
+			}
+			return false;
+		}, 6.f });
+
+	Steps.Add({ TEXT("Landing dips the eye a little and it comes back up"),
+		[this]() { ClearDummies(); A = PossessLocalDummy(FTransform(RangeA)); Value0 = 0.f; Value1 = 0.f; },
+		[this](float Elapsed)
+		{
+			if (!A || !A->GetFirstPersonCamera()) { Check(TEXT("Landing view has a local pawn"), false); return true; }
+			const float Eye = static_cast<float>(A->GetFirstPersonCamera()->GetComponentLocation().Z - A->GetActorLocation().Z);
+			static float LastEye = 0.f;
+			if (Phase == 0 && Elapsed > 0.6f) { A->Jump(); Mark = Now(); Phase = 1; }
+			else if (Phase == 1 && Now() - Mark > 0.15f && A->GetShieldbreakMovement() && A->GetShieldbreakMovement()->IsMovingOnGround())
+			{
+				A->StopJumping(); LastEye = Eye; Mark = Now(); Phase = 2;
+			}
+			else if (Phase == 2)
+			{
+				Value0 = FMath::Min(Value0, A->GetLandCameraOffset());
+				Value1 = FMath::Max(Value1, FMath::Abs(Eye - LastEye));
+				LastEye = Eye;
+				if (Now() - Mark > 0.7f)
+				{
+					Check(TEXT("A jump's landing dips the eye 2-7 cm"), Value0 < -2.f && Value0 > -7.5f,
+						FString::Printf(TEXT("deepest %s cm, largest frame change %s cm"), *Num(Value0), *Num(Value1)));
+					Check(TEXT("...and it is back at eye height 0.7 s later"), FMath::Abs(A->GetLandCameraOffset()) < 0.15f,
+						FString::Printf(TEXT("offset now %s cm"), *Num(A->GetLandCameraOffset())));
+					return true;
+				}
+			}
+			return false;
+		}, 5.f });
+
+	Steps.Add({ TEXT("Sprinting widens the view a little, and it eases back"),
+		[this]() { ClearDummies(); A = PossessLocalDummy(FTransform(RunwayStart)); },
+		[this](float Elapsed)
+		{
+			if (!A || !A->GetFirstPersonCamera()) { Check(TEXT("Sprint view has a local pawn"), false); return true; }
+			if (Phase <= 1 && Elapsed > 0.4f) { A->AddMovementInput(A->GetActorForwardVector(), 1.f); }
+			if (Phase == 0 && Elapsed > 0.4f) { A->SetSprinting(true); Mark = Now(); Phase = 1; }
+			else if (Phase == 1 && Now() - Mark > 1.2f)
+			{
+				Check(TEXT("Sprinting widens the hip-fire view by about 3 degrees"), A->GetMotionFOV() > 2.3f && A->GetMotionFOV() < 3.2f,
+					FString::Printf(TEXT("+%s deg"), *Num(A->GetMotionFOV())));
+				A->SetSprinting(false); Mark = Now(); Phase = 2;
+			}
+			else if (Phase == 2 && Now() - Mark > 1.5f)
+			{
+				Check(TEXT("...and it eases back when the sprint ends"), A->GetMotionFOV() < 0.3f, FString::Printf(TEXT("+%s deg"), *Num(A->GetMotionFOV())));
+				return true;
+			}
+			return false;
+		}, 6.f });
+
+	// B is hit, C (spawned in the same frame, so the same idle time) is not: the difference is the flinch.
+	Steps.Add({ TEXT("A hit makes the body flinch away, and it settles"),
+		[this]()
+		{
+			ClearDummies();
+			B = SpawnDummy(RangeB, 180.f, false);
+			C = SpawnDummy(RangeB + FVector(0.f, 250.f, 0.f), 180.f, false);
+			for (AShieldbreakCharacter* Dummy : { B.Get(), C.Get() })
+			{
+				if (Dummy) { Dummy->GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones; }
+			}
+			Value0 = Value1 = 0.f;
+		},
+		[this](float Elapsed)
+		{
+			UShieldbreakBodyAnimator* Animator = B ? B->GetBodyAnimator() : nullptr;
+			if (!Animator || !C || !Animator->HasBodyArt()) { Check(TEXT("Flinch test has two soldiers"), false); return true; }
+			auto Angle = [this](const TCHAR* Bone)
+			{
+				const FQuat Hit = B->GetMesh()->GetSocketTransform(Bone, RTS_Component).GetRotation();
+				const FQuat Calm = C->GetMesh()->GetSocketTransform(Bone, RTS_Component).GetRotation();
+				return FMath::RadiansToDegrees(static_cast<float>(Hit.AngularDistance(Calm)));
+			};
+			if (Phase == 0 && Elapsed > 0.8f)
+			{
+				// A sniper round to the chest, from in front (the soldiers face -X, so the round travels +X).
+				const FVector Chest = B->GetMesh()->GetSocketLocation(TEXT("spine_04"));
+				Value0 = Angle(TEXT("spine_05"));
+				Animator->AddHitFlinch(Chest, FVector(1.f, 0.f, 0.f), 60.f);
+				Mark = Now(); Phase = 1;
+			}
+			else if (Phase == 1)
+			{
+				Value1 = FMath::Max(Value1, Angle(TEXT("spine_05")));
+				if (Now() - Mark > 0.9f)
+				{
+					Check(TEXT("A sniper hit rocks the torso 4-15 degrees"), Value1 - Value0 > 4.f && Value1 < 15.f + Value0,
+						FString::Printf(TEXT("peak %s deg (idle difference %s)"), *Num(Value1), *Num(Value0)));
+					Check(TEXT("...and it settles within 0.9 s"), Angle(TEXT("spine_05")) < Value0 + 1.f,
+						FString::Printf(TEXT("%s deg now"), *Num(Angle(TEXT("spine_05")))));
+					// A head hit snaps the head further than the chest moves.
+					Value0 = Angle(TEXT("head")); Value1 = 0.f; LastHand = FVector::ZeroVector;
+					Animator->AddHitFlinch(B->GetMesh()->GetSocketLocation(TEXT("head")) + FVector(0.f, 0.f, 6.f), FVector(1.f, 0.f, 0.f), 60.f);
+					Mark = Now(); Phase = 2;
+				}
+			}
+			else if (Phase == 2)
+			{
+				Value1 = FMath::Max(Value1, Angle(TEXT("head")));
+				LastHand.X = FMath::Max(static_cast<float>(LastHand.X), Angle(TEXT("spine_03")));
+				if (Now() - Mark > 0.5f)
+				{
+					Check(TEXT("A head hit snaps the head more than the body"), Value1 - Value0 > 6.f && Value1 > LastHand.X * 1.5f,
+						FString::Printf(TEXT("head %s deg, chest %s deg"), *Num(Value1), *Num(static_cast<float>(LastHand.X))));
+					return true;
+				}
+			}
+			return false;
+		}, 4.f });
+
+	Steps.Add({ TEXT("Turning on the spot keeps the feet planted, then steps round"),
+		[this]()
+		{
+			ClearDummies();
+			B = SpawnDummy(RangeB, 0.f, false);
+			if (B) { B->GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones; }
+			Value0 = Value1 = 0.f;
+		},
+		[this](float Elapsed)
+		{
+			UShieldbreakBodyAnimator* Animator = B ? B->GetBodyAnimator() : nullptr;
+			if (!Animator || !Animator->HasBodyArt()) { Check(TEXT("Turn test has a soldier"), false); return true; }
+			const FVector FootL = B->GetMesh()->GetSocketLocation(TEXT("foot_l"));
+			const FVector FootR = B->GetMesh()->GetSocketLocation(TEXT("foot_r"));
+			static FVector StartL, StartR;
+			static bool bPivoted = false;
+			const float Dt = GetWorld()->GetDeltaSeconds();
+			if (Phase == 0 && Elapsed > 0.8f) { StartL = FootL; StartR = FootR; Mark = Now(); Phase = 1; }
+			else if (Phase == 1)
+			{
+				// Turn right at 90 degrees a second for 0.4 s (36 degrees: inside the limit).
+				B->SetActorRotation(B->GetActorRotation() + FRotator(0.f, 90.f * Dt, 0.f));
+				Value0 = FMath::Max(Value0, static_cast<float>(FMath::Max(FVector::Dist2D(FootL, StartL), FVector::Dist2D(FootR, StartR))));
+				if (Now() - Mark > 0.4f)
+				{
+					Check(TEXT("A small turn on the spot leaves the feet planted"), Value0 < 8.f && Animator->GetTurnInPlace() < -25.f,
+						FString::Printf(TEXT("feet moved up to %s cm, legs turned %s deg"), *Num(Value0), *Num(Animator->GetTurnInPlace())));
+					bPivoted = false; Mark = Now(); Phase = 2;
+				}
+			}
+			else if (Phase == 2)
+			{
+				// Keep turning for 0.5 s (45 degrees more, 81 in all): past the limit the feet step round to catch up.
+				if (Now() - Mark < 0.5f) { B->SetActorRotation(B->GetActorRotation() + FRotator(0.f, 90.f * Dt, 0.f)); }
+				Value1 = FMath::Min(Value1, Animator->GetTurnInPlace());
+				bPivoted |= Value1 < -60.f && Animator->GetTurnInPlace() > Value1 + 20.f;
+				if (Now() - Mark > 1.8f)
+				{
+					Check(TEXT("...a big turn steps the feet round to face the aim again"), bPivoted && FMath::Abs(Animator->GetTurnInPlace()) < 3.f,
+						FString::Printf(TEXT("deepest %s deg, now %s deg"), *Num(Value1), *Num(Animator->GetTurnInPlace())));
+					return true;
+				}
+			}
+			return false;
+		}, 5.f });
+
+	Steps.Add({ TEXT("Each foot stands on its own floor at a step's edge"),
+		[this]()
+		{
+			ClearDummies();
+			const float Floor = FloorZ(RangeB);
+			// A 20 cm step under the soldier's centre and left foot; the right foot (+Y, facing +X) hangs past its edge.
+			SpawnTestBlock(FVector(RangeB.X, RangeB.Y - 197.f, Floor), FVector(200.f, 400.f, 20.f));
+			B = SpawnDummy(FVector(RangeB.X, RangeB.Y, Floor + 20.f + 100.f), 0.f, false);
+			if (B) { B->GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones; }
+			// The local view looks at it from 3.5 m (the foot traces only run for bodies on screen).
+			A = PossessLocalDummy(FTransform(FRotator(0.f, 180.f, 0.f), FVector(RangeB.X + 350.f, RangeB.Y, Floor + 100.f)));
+		},
+		[this](float Elapsed)
+		{
+			UShieldbreakBodyAnimator* Animator = B ? B->GetBodyAnimator() : nullptr;
+			if (!Animator || !Animator->HasBodyArt()) { Check(TEXT("Foot test has a soldier"), false); return true; }
+			if (Elapsed < 1.5f) { return false; }
+			const float ZL = static_cast<float>(B->GetMesh()->GetSocketLocation(TEXT("foot_l")).Z);
+			const float ZR = static_cast<float>(B->GetMesh()->GetSocketLocation(TEXT("foot_r")).Z);
+			const float Low = FMath::Min(Animator->GetFootOffset(0), Animator->GetFootOffset(1));
+			const float High = FMath::Max(Animator->GetFootOffset(0), Animator->GetFootOffset(1));
+			Check(TEXT("The foot past the edge reaches down to the floor below"), Animator->GetFootPlacementWeight() > 0.9f && Low < -15.f && FMath::Abs(High) < 4.f,
+				FString::Printf(TEXT("floor offsets %s / %s cm, weight %s"), *Num(Animator->GetFootOffset(0)), *Num(Animator->GetFootOffset(1)), *Num(Animator->GetFootPlacementWeight())));
+			Check(TEXT("...so the two feet stand at different heights"), FMath::Abs(ZL - ZR) > 12.f,
+				FString::Printf(TEXT("left %s, right %s (world Z)"), *Num(ZL), *Num(ZR)));
+			return true;
+		}, 4.f });
+
+	Steps.Add({ TEXT("A landing bends the knees, then they straighten"),
+		[this]()
+		{
+			ClearDummies();
+			B = SpawnDummy(RangeB + FVector(0.f, 0.f, 320.f), 0.f, true);
+			Value0 = 0.f;
+		},
+		[this](float Elapsed)
+		{
+			UShieldbreakBodyAnimator* Animator = B ? B->GetBodyAnimator() : nullptr;
+			if (!Animator) { Check(TEXT("Landing test has a soldier"), false); return true; }
+			Value0 = FMath::Min(Value0, Animator->GetLandingDrop());
+			if (Elapsed > 1.6f)
+			{
+				Check(TEXT("A 2.3 m drop crouches the body 4-15 cm on landing and it stands back up"), Value0 < -4.f && Value0 > -15.5f && Animator->GetLandingDrop() > -0.5f,
+					FString::Printf(TEXT("deepest %s cm, now %s cm"), *Num(Value0), *Num(Animator->GetLandingDrop())));
+				return true;
+			}
+			return false;
+		}, 4.f });
+
+	Steps.Add({ TEXT("A runner leans into the start, then runs upright"),
+		[this]() { ClearDummies(); B = SpawnDummy(RunwayStart, 0.f, true); Value0 = Value1 = 0.f; },
+		[this](float Elapsed)
+		{
+			UShieldbreakBodyAnimator* Animator = B ? B->GetBodyAnimator() : nullptr;
+			if (!Animator) { Check(TEXT("Lean test has a soldier"), false); return true; }
+			if (Elapsed > 0.5f) { B->AddMovementInput(FVector::ForwardVector, 1.f); }
+			if (Phase == 0 && Elapsed > 0.5f) { B->SetSprinting(true); Mark = Now(); Phase = 1; }
+			else if (Phase == 1)
+			{
+				Value0 = FMath::Max(Value0, Animator->GetBodyLeanDegrees());
+				if (Now() - Mark > 1.4f)
+				{
+					Check(TEXT("Starting a sprint leans the body forward 1.5-7 degrees"), Value0 > 1.5f && Value0 < 7.f, FString::Printf(TEXT("peak %s deg"), *Num(Value0)));
+					Check(TEXT("...and a steady run is upright again"), Animator->GetBodyLeanDegrees() < 1.2f, FString::Printf(TEXT("%s deg"), *Num(Animator->GetBodyLeanDegrees())));
+					B->SetSprinting(false);
+					return true;
+				}
+			}
+			return false;
+		}, 4.f });
+
+	Steps.Add({ TEXT("Being shot jolts the first-person gun, never the aim"),
+		[this]() { ClearDummies(); A = PossessLocalDummy(FTransform(RangeA)); },
+		[this](float Elapsed)
+		{
+			UShieldbreakBodyAnimator* Animator = A ? A->GetBodyAnimator() : nullptr;
+			AController* Controller = A ? A->GetController() : nullptr;
+			if (!Animator || !Controller) { Check(TEXT("Jolt test has a local pawn"), false); return true; }
+			if (Phase == 0 && Elapsed > 1.f)
+			{
+				Controller->SetControlRotation(FRotator(0.f, 0.f, 0.f));
+				// From the right, at the chest.
+				Animator->AddHitFlinch(A->GetActorLocation() + FVector(0.f, 0.f, 40.f), FVector(0.f, -1.f, 0.f), 12.f);
+				Value0 = 0.f; Mark = Now(); Phase = 1;
+			}
+			else if (Phase == 1)
+			{
+				const FRotator Motion = Animator->GetFirstPersonMotion().Rotator();
+				Value0 = FMath::Max(Value0, static_cast<float>(FMath::Abs(Motion.Pitch) + FMath::Abs(Motion.Yaw)));
+				if (Now() - Mark > 0.8f)
+				{
+					const FRotator View = Controller->GetControlRotation().GetNormalized();
+					Check(TEXT("A hit jolts the first-person gun"), Value0 > 0.5f, FString::Printf(TEXT("peak %s deg"), *Num(Value0)));
+					Check(TEXT("...but the aim stays exactly where it was"), FMath::Abs(View.Pitch) < 0.01f && FMath::Abs(View.Yaw) < 0.01f,
+						FString::Printf(TEXT("pitch %s, yaw %s"), *Num(View.Pitch), *Num(View.Yaw)));
+					return true;
+				}
+			}
+			return false;
+		}, 4.f });
 }

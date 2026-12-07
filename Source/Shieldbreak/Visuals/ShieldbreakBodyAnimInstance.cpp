@@ -149,6 +149,21 @@ void FShieldbreakBodyAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float D
 	// Shot kicks arrive as a running total; each one is an impulse on the kick spring.
 	KickVelocity += (Instance->KickTotal - SeenKickTotal) * 250.f;
 	SeenKickTotal = Instance->KickTotal;
+	// Hit flinches arrive the same way, as running totals of spin impulses.
+	FlinchVelocity += Instance->FlinchTotal - SeenFlinchTotal;
+	SeenFlinchTotal = Instance->FlinchTotal;
+	HeadFlinchVelocity += Instance->HeadFlinchTotal - SeenHeadFlinchTotal;
+	SeenHeadFlinchTotal = Instance->HeadFlinchTotal;
+	BodyLean = Instance->BodyLeanVector;
+	TurnYaw = FMath::Clamp(Instance->TurnYawDegrees, -100.f, 100.f);
+	FootWeight = FMath::Clamp(Instance->FootWeight, 0.f, 1.f);
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		FootOffset[Side] = FMath::Clamp(Instance->FootOffsets[Side], -50.f, 45.f);
+		FootNormal[Side] = Instance->FootNormals[Side].GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
+		FootLift[Side] = FMath::Clamp(Instance->FootLifts[Side], 0.f, 20.f);
+	}
+	PelvisDrop = FMath::Clamp(Instance->PelvisDropCm, -30.f, 0.f);
 	TargetAimPitch = FMath::Clamp(Instance->AimPitch, -ShieldbreakBodyAnimPrivate::MaxAimPitch, ShieldbreakBodyAnimPrivate::MaxAimPitch);
 	AimAxis = Instance->AimAxis.GetSafeNormal();
 	TargetSlideLean = FMath::Clamp(Instance->SlideLeanDegrees, 0.f, 45.f);
@@ -222,6 +237,27 @@ void FShieldbreakBodyAnimProxy::Update(float DeltaSeconds)
 			KickVelocity += (-(Omega * Omega) * KickPitch - 2.f * 0.6f * Omega * KickVelocity) * Step;
 			KickPitch += KickVelocity * Step;
 		}
+	}
+	if (!Flinch.IsNearlyZero(1e-4) || !FlinchVelocity.IsNearlyZero(1e-3) || !HeadFlinch.IsNearlyZero(1e-4) || !HeadFlinchVelocity.IsNearlyZero(1e-3))
+	{
+		// Flinch spring (7 Hz, damping 0.55: one clear recoil from the hit, a small overshoot, settled in ~0.5 s).
+		constexpr float Omega = 2.f * UE_PI * 7.f;
+		const int32 Steps = FMath::Clamp(FMath::CeilToInt(DeltaSeconds * 240.f), 1, 16);
+		const float Step = FMath::Max(0.f, DeltaSeconds) / Steps;
+		for (int32 Index = 0; Index < Steps; ++Index)
+		{
+			FlinchVelocity += (-(Omega * Omega) * Flinch - 2.f * 0.55f * Omega * FlinchVelocity) * Step;
+			Flinch += FlinchVelocity * Step;
+			HeadFlinchVelocity += (-(Omega * Omega) * HeadFlinch - 2.f * 0.55f * Omega * HeadFlinchVelocity) * Step;
+			HeadFlinch += HeadFlinchVelocity * Step;
+		}
+		// Never let a burst of hits fold the body in half.
+		Flinch = Flinch.GetClampedToMaxSize(FMath::DegreesToRadians(20.f));
+		HeadFlinch = HeadFlinch.GetClampedToMaxSize(FMath::DegreesToRadians(25.f));
+	}
+	else
+	{
+		Flinch = FlinchVelocity = HeadFlinch = HeadFlinchVelocity = FVector::ZeroVector;
 	}
 
 	Advance(Current, DeltaSeconds);
@@ -347,7 +383,10 @@ bool FShieldbreakBodyAnimProxy::Evaluate(FPoseContext& Output)
 
 	ApplyAction(Output);
 	ApplySlideLean(Output);
+	ApplyTurnInPlace(Output);
+	ApplyBodyLeanAndFlinch(Output);
 	ApplyAimPitch(Output);
+	ApplyFootPlacement(Output);
 	ApplyTriggerFinger(Output);
 	ApplySupportHand(Output);
 	ApplyLeftArm(Output);
@@ -983,5 +1022,198 @@ void FShieldbreakBodyAnimProxy::ApplySlideLean(FPoseContext& Output) const
 		Pose[Thighs[Side]].NormalizeRotation();
 		Pose[Calves[Side]].NormalizeRotation();
 		Pose[Feet[Side]].NormalizeRotation();
+	}
+}
+
+// ---- Third-person realism: turn in place, lean and flinch, foot placement (2026-12-07) ----
+
+namespace ShieldbreakBodyAnimPrivate
+{
+	FQuat ComponentRotationOfParent(const FCompactPose& Pose, FCompactPoseBoneIndex Bone)
+	{
+		FQuat Rotation = FQuat::Identity;
+		for (FCompactPoseBoneIndex Parent = Pose.GetParentBoneIndex(Bone); Parent.IsValid(); Parent = Pose.GetParentBoneIndex(Parent))
+		{
+			Rotation = Pose[Parent].GetRotation() * Rotation;
+		}
+		return Rotation;
+	}
+
+	/** Rotates Bone by Delta in component space: Local' = Parent^-1 * Delta * Parent * Local. */
+	void TurnInComponentSpace(FCompactPose& Pose, FCompactPoseBoneIndex Bone, const FQuat& Delta)
+	{
+		if (!Bone.IsValid()) { return; }
+		const FQuat Parent = ComponentRotationOfParent(Pose, Bone);
+		FTransform& Local = Pose[Bone];
+		Local.SetRotation((Parent.Inverse() * Delta * Parent * Local.GetRotation()).GetNormalized());
+	}
+
+	FQuat FromRotationVector(const FVector& RotationVector, float Share)
+	{
+		const float Angle = static_cast<float>(RotationVector.Size());
+		return Angle > 1e-5f ? FQuat(RotationVector / Angle, Angle * Share) : FQuat::Identity;
+	}
+
+	FTransform ComponentSpaceOf(const FCompactPose& Pose, FCompactPoseBoneIndex Bone)
+	{
+		FTransform Out = FTransform::Identity;
+		for (FCompactPoseBoneIndex Index = Bone; Index.IsValid(); Index = Pose.GetParentBoneIndex(Index))
+		{
+			Out = Out * Pose[Index];
+		}
+		return Out;
+	}
+
+	/** Two-bone IK of Upper -> Lower -> End so End reaches Target (component space). The knee/elbow keeps bending the
+	 *  way the pose bends it, or toward PoleHint when the limb is nearly straight. End takes EndRotation (component
+	 *  space). Returns false when the chain isn't a straight parent chain. */
+	bool SolveTwoBone(FCompactPose& Pose, FCompactPoseBoneIndex Upper, FCompactPoseBoneIndex Lower, FCompactPoseBoneIndex End,
+		const FVector& Target, const FQuat& EndRotation, const FVector& PoleHint)
+	{
+		if (!Upper.IsValid() || !Lower.IsValid() || !End.IsValid() || Pose.GetParentBoneIndex(Lower) != Upper || Pose.GetParentBoneIndex(End) != Lower)
+		{
+			return false;
+		}
+		const FTransform ParentCS = ComponentSpaceOf(Pose, Pose.GetParentBoneIndex(Upper));
+		const FTransform UpperCS = Pose[Upper] * ParentCS;
+		const FTransform LowerCS = Pose[Lower] * UpperCS;
+		const FTransform EndCS = Pose[End] * LowerCS;
+		const FVector A = UpperCS.GetLocation(), B = LowerCS.GetLocation(), C = EndCS.GetLocation();
+		const float L1 = static_cast<float>(FVector::Dist(A, B)), L2 = static_cast<float>(FVector::Dist(B, C));
+		const FVector ToTarget = Target - A;
+		const float Dist = static_cast<float>(ToTarget.Size());
+		if (L1 < 1.f || L2 < 1.f || Dist < 1.f) { return false; }
+		const FVector Dir = ToTarget / Dist;
+		const float D = FMath::Clamp(Dist, FMath::Abs(L1 - L2) + 0.5f, L1 + L2 - 0.1f);
+		FVector Bend = (B - A) - Dir * FVector::DotProduct(B - A, Dir);
+		if (Bend.Size() < 2.f)
+		{
+			Bend = PoleHint - Dir * FVector::DotProduct(PoleHint, Dir);
+		}
+		if (!Bend.Normalize()) { Bend = FVector::ForwardVector; }
+		const float CosA = FMath::Clamp((L1 * L1 + D * D - L2 * L2) / (2.f * L1 * D), -1.f, 1.f);
+		const FVector NewB = A + (Dir * CosA + Bend * FMath::Sqrt(FMath::Max(0.f, 1.f - CosA * CosA))) * L1;
+		const FVector NewC = A + Dir * D;
+
+		const FQuat TurnUpper = FQuat::FindBetweenNormals((B - A).GetSafeNormal(), (NewB - A).GetSafeNormal());
+		FTransform NewUpperCS = UpperCS;
+		NewUpperCS.SetRotation((TurnUpper * UpperCS.GetRotation()).GetNormalized());
+		const FQuat TurnLower = FQuat::FindBetweenNormals(TurnUpper.RotateVector((C - B).GetSafeNormal()), (NewC - NewB).GetSafeNormal());
+		FTransform NewLowerCS = LowerCS;
+		NewLowerCS.SetRotation((TurnLower * TurnUpper * LowerCS.GetRotation()).GetNormalized());
+		NewLowerCS.SetLocation(NewB);
+		FTransform NewEndCS = EndCS;
+		NewEndCS.SetRotation(EndRotation.GetNormalized());
+		NewEndCS.SetLocation(NewC);
+
+		Pose[Upper] = NewUpperCS.GetRelativeTransform(ParentCS);
+		Pose[Lower] = NewLowerCS.GetRelativeTransform(NewUpperCS);
+		Pose[End] = NewEndCS.GetRelativeTransform(NewLowerCS);
+		Pose[Upper].NormalizeRotation();
+		Pose[Lower].NormalizeRotation();
+		Pose[End].NormalizeRotation();
+		return true;
+	}
+}
+
+void FShieldbreakBodyAnimProxy::ApplyTurnInPlace(FPoseContext& Output) const
+{
+	using namespace ShieldbreakBodyAnimPrivate;
+	if (FMath::Abs(TurnYaw) < 0.2f || SlideLean > 0.05f)
+	{
+		return;
+	}
+	FCompactPose& Pose = Output.Pose;
+	const FCompactPoseBoneIndex Pelvis = FindCompactBone(Pose, TEXT("pelvis"));
+	if (!Pelvis.IsValid()) { return; }
+	// The hips and legs stay where the capsule was facing (they are the pelvis's children), then the spine turns the
+	// chest back to the aim. Positive yaw about up turns +X toward +Y, the same sense as the actor's yaw.
+	TurnInComponentSpace(Pose, Pelvis, FQuat(FVector::UpVector, FMath::DegreesToRadians(TurnYaw)));
+	const TCHAR* const SpineBones[] = { TEXT("spine_01"), TEXT("spine_02"), TEXT("spine_03") };
+	const float Shares[] = { 0.4f, 0.35f, 0.25f };
+	for (int32 Index = 0; Index < UE_ARRAY_COUNT(SpineBones); ++Index)
+	{
+		TurnInComponentSpace(Pose, FindCompactBone(Pose, SpineBones[Index]), FQuat(FVector::UpVector, -FMath::DegreesToRadians(TurnYaw * Shares[Index])));
+	}
+}
+
+void FShieldbreakBodyAnimProxy::ApplyBodyLeanAndFlinch(FPoseContext& Output) const
+{
+	using namespace ShieldbreakBodyAnimPrivate;
+	const FVector Torso = BodyLean + Flinch;
+	const bool bTorso = Torso.SizeSquared() > FMath::Square(FMath::DegreesToRadians(0.1f));
+	const bool bHead = HeadFlinch.SizeSquared() > FMath::Square(FMath::DegreesToRadians(0.1f));
+	if (!bTorso && !bHead)
+	{
+		return;
+	}
+	FCompactPose& Pose = Output.Pose;
+	if (bTorso)
+	{
+		// Spread over the spine like the aim pitch, a little more low down so the lean reads from the hips.
+		const TCHAR* const SpineBones[] = { TEXT("spine_01"), TEXT("spine_02"), TEXT("spine_03"), TEXT("spine_04"), TEXT("spine_05") };
+		const float Shares[] = { 0.3f, 0.25f, 0.2f, 0.15f, 0.1f };
+		for (int32 Index = 0; Index < UE_ARRAY_COUNT(SpineBones); ++Index)
+		{
+			TurnInComponentSpace(Pose, FindCompactBone(Pose, SpineBones[Index]), FromRotationVector(Torso, Shares[Index]));
+		}
+	}
+	if (bHead)
+	{
+		TurnInComponentSpace(Pose, FindCompactBone(Pose, TEXT("neck_01")), FromRotationVector(HeadFlinch, 0.4f));
+		TurnInComponentSpace(Pose, FindCompactBone(Pose, TEXT("head")), FromRotationVector(HeadFlinch, 0.6f));
+	}
+}
+
+void FShieldbreakBodyAnimProxy::ApplyFootPlacement(FPoseContext& Output) const
+{
+	using namespace ShieldbreakBodyAnimPrivate;
+	if (FootWeight <= 0.01f || SlideLean > 0.05f)
+	{
+		return;
+	}
+	const float Offsets[2] = { FootOffset[0] * FootWeight, FootOffset[1] * FootWeight };
+	const float Lifts[2] = { FootLift[0] * FootWeight, FootLift[1] * FootWeight };
+	// The pelvis follows the lower foot down (the capsule rests on the higher floor), plus the landing's crouch.
+	const float Drop = FMath::Min(0.f, FMath::Min(Offsets[0], Offsets[1])) + PelvisDrop * FootWeight;
+	const bool bAnyFoot = FMath::Abs(Offsets[0]) > 0.3f || FMath::Abs(Offsets[1]) > 0.3f || Lifts[0] > 0.3f || Lifts[1] > 0.3f
+		|| !FootNormal[0].Equals(FVector::UpVector, 0.01f) || !FootNormal[1].Equals(FVector::UpVector, 0.01f);
+	if (Drop > -0.3f && !bAnyFoot)
+	{
+		return;
+	}
+
+	FCompactPose& Pose = Output.Pose;
+	const FCompactPoseBoneIndex Thighs[2] = { FindCompactBone(Pose, TEXT("thigh_l")), FindCompactBone(Pose, TEXT("thigh_r")) };
+	const FCompactPoseBoneIndex Calves[2] = { FindCompactBone(Pose, TEXT("calf_l")), FindCompactBone(Pose, TEXT("calf_r")) };
+	const FCompactPoseBoneIndex Feet[2] = { FindCompactBone(Pose, TEXT("foot_l")), FindCompactBone(Pose, TEXT("foot_r")) };
+	FTransform FootStart[2];
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		if (Feet[Side].IsValid()) { FootStart[Side] = ComponentSpaceOf(Pose, Feet[Side]); }
+	}
+
+	const FCompactPoseBoneIndex Pelvis = FindCompactBone(Pose, TEXT("pelvis"));
+	if (Pelvis.IsValid() && Drop < -0.05f)
+	{
+		Pose[Pelvis].AddToTranslation(ComponentRotationOfParent(Pose, Pelvis).Inverse().RotateVector(FVector(0.f, 0.f, Drop)));
+	}
+
+	// Knees bend forward: the character's forward in component space (AimAxis is its right).
+	const FVector Forward = AimAxis.IsNearlyZero() ? FVector::RightVector : FVector::CrossProduct(AimAxis, FVector::UpVector).GetSafeNormal();
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		if (!Feet[Side].IsValid()) { continue; }
+		const FVector Target = FootStart[Side].GetLocation() + FVector(0.f, 0.f, Offsets[Side] + Lifts[Side]);
+		// Tip the foot to the floor's slope (at most 30 degrees), around its own position.
+		FVector Normal = FMath::Lerp(FVector::UpVector, FootNormal[Side], FootWeight).GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
+		const float MaxTilt = FMath::DegreesToRadians(30.f);
+		const float Tilt = FMath::Acos(FMath::Clamp(static_cast<float>(Normal.Z), -1.f, 1.f));
+		if (Tilt > MaxTilt)
+		{
+			Normal = FMath::Lerp(FVector::UpVector, Normal, MaxTilt / Tilt).GetSafeNormal();
+		}
+		const FQuat Slope = FQuat::FindBetweenNormals(FVector::UpVector, Normal);
+		SolveTwoBone(Pose, Thighs[Side], Calves[Side], Feet[Side], Target, Slope * FootStart[Side].GetRotation(), Forward);
 	}
 }
