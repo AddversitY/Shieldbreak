@@ -120,6 +120,11 @@ public:
 	/** The procedural first-person motion (walk bob, look sway, strafe lean, sprint pose, jump and landing, shot
 	 *  kick) applied around the gun hand on top of the arms' placement. Identity when still. */
 	const FTransform& GetFirstPersonMotion() const { return FirstPersonMotion; }
+	/** Local player: footfalls so far (the bottom of each first-person bob dip, while walking or running). The
+	 *  footstep sound plays on each. */
+	int32 GetFootfallCount() const { return FootfallCount; }
+	/** Ground distance (cm) per step at a 2D speed; matches UShieldbreakCharacterAudio's StrideWalk/StrideSprint. */
+	static float StrideFor(float Speed) { return FMath::GetMappedRangeValueClamped(FVector2f(300.f, 1000.f), FVector2f(170.f, 270.f), Speed); }
 	/** 0-1: how far the first-person gun has moved into its slide pose. */
 	float GetFirstPersonSlideBlend() const { return SlideBlend; }
 	/** The locomotion pose the body plays now (for the self-test). */
@@ -268,6 +273,7 @@ private:
 	FVector MotionRotationVelocity = FVector::ZeroVector;
 	float BobPhase = 0.f;
 	float BobAmount = 0.f;
+	int32 FootfallCount = 0;
 	float SprintBlend = 0.f;
 	/** First person: blend into the slide pose, and whether the last frame was sliding (entry/exit impulses). */
 	float SlideBlend = 0.f;

@@ -2329,7 +2329,15 @@ void UShieldbreakBodyAnimator::UpdateFirstPersonMotion(float DeltaSeconds)
 	BobAmount = Follow(BobAmount, bGrounded ? FMath::Clamp(Speed / WalkSpeed, 0.f, 1.6f) : 0.f, bSliding && SlidePose > 0.f ? 18.f : 8.f, Dt);
 	if (bGrounded && Speed > 10.f)
 	{
-		BobPhase = FMath::Fmod(BobPhase + Dt * 2.f * UE_PI * Speed / 520.f, 2.f * UE_PI);
+		// One dip per step (two per cycle), at the footsteps' stride: the dips at pi/2 and 3pi/2 are the footfalls.
+		const float Advance = Dt * UE_PI * Speed / StrideFor(Speed);
+		const float Before = BobPhase;
+		const float After = BobPhase + Advance;
+		if (Speed >= 120.f && FMath::FloorToInt((After - 0.5f * UE_PI) / UE_PI) != FMath::FloorToInt((Before - 0.5f * UE_PI) / UE_PI))
+		{
+			++FootfallCount;
+		}
+		BobPhase = FMath::Fmod(After, 2.f * UE_PI);
 	}
 	else if (bSliding && SlidePose > 0.f && BobAmount > 0.01f)
 	{

@@ -61,6 +61,8 @@ private:
 	float LastShieldValue = -1.f;
 	float NextBeepTime = 0.f;
 	float StrideDistance = 0.f;
+	/** Local player: the first-person footfall count last heard (steps play on the gun bob's footfalls). */
+	int32 SeenFootfalls = -1;
 	float FallSpeed = 0.f;
 	bool bWasFalling = false;
 };
