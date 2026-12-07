@@ -67,6 +67,15 @@ private:
 	 *  part of the way so the torso and gun stay pointed ahead, then a two-bone IK keeps both feet on the floor: the
 	 *  left reaches out ahead (feet first), the right stays folded under. */
 	void ApplySlideLean(FPoseContext& Output) const;
+	/** Third person, standing still: turns the hips and legs back against the capsule's turn (TurnYaw) and the spine
+	 *  forward again, so the feet stay planted while the upper body follows the aim. */
+	void ApplyTurnInPlace(FPoseContext& Output) const;
+	/** Third person: the lean into acceleration and the hit flinch (rotation vectors, component space) spread over the
+	 *  spine, plus the head's own snap on a head hit. */
+	void ApplyBodyLeanAndFlinch(FPoseContext& Output) const;
+	/** Third person: drops the pelvis for the lower foot (stairs, slopes) and the landing, then a two-bone IK puts each
+	 *  foot on its own floor height, tipped to the floor's slope, and lifts it for a turn-in-place step. */
+	void ApplyFootPlacement(FPoseContext& Output) const;
 	/** Fits the right index finger to the trigger, bending into the guard's opening. */
 	void ApplyTriggerFinger(FPoseContext& Output) const;
 	/** First-person grenade throw: moves the left shoulder to LeftShoulderTarget (the arms' rig holds it far right of
@@ -105,6 +114,20 @@ private:
 	float KickPitch = 0.f;
 	float KickVelocity = 0.f;
 	float SeenKickTotal = 0.f;
+	/** Hit flinch: torso and head rotation vectors (radians, component space) on a 7 Hz spring. */
+	FVector Flinch = FVector::ZeroVector;
+	FVector FlinchVelocity = FVector::ZeroVector;
+	FVector HeadFlinch = FVector::ZeroVector;
+	FVector HeadFlinchVelocity = FVector::ZeroVector;
+	FVector SeenFlinchTotal = FVector::ZeroVector;
+	FVector SeenHeadFlinchTotal = FVector::ZeroVector;
+	FVector BodyLean = FVector::ZeroVector;
+	float TurnYaw = 0.f;
+	float FootWeight = 0.f;
+	float FootOffset[2] = {};
+	FVector FootNormal[2] = { FVector::UpVector, FVector::UpVector };
+	float FootLift[2] = {};
+	float PelvisDrop = 0.f;
 	float TriggerWeight = 0.f;
 	FVector TriggerTarget = FVector::ZeroVector;
 	FVector TriggerForward = FVector::ForwardVector;
@@ -207,6 +230,23 @@ public:
 	/** A shot: rocks the upper body back by an amount that scales with Strength (about 0.6-2). */
 	void AddFireKick(float Strength) { KickTotal += Strength; }
 
+	/** A bullet hit: spin velocity impulses (radians per second, component space rotation vectors) for the torso and
+	 *  the head, which spring back over about half a second. */
+	void AddHitFlinch(const FVector& TorsoImpulse, const FVector& HeadImpulse) { FlinchTotal += TorsoImpulse; HeadFlinchTotal += HeadImpulse; }
+	/** Lean into the body's acceleration: a rotation vector (radians, component space) spread over the spine. */
+	void SetBodyLean(const FVector& RotationVector) { BodyLeanVector = RotationVector; }
+	/** Turn in place: degrees the hips and legs are turned against the capsule (the spine turns back by as much). */
+	void SetTurnInPlace(float YawDegrees) { TurnYawDegrees = YawDegrees; }
+	/** Foot placement, Weight 0-1: each foot's floor height relative to the capsule's base (cm, up positive), its floor
+	 *  normal (component space), a lift (cm, for a turn-in-place step), and an extra pelvis drop (cm, down negative:
+	 *  the landing). Index 0 is the left foot. */
+	void SetFootPlacement(float Weight, const float Offsets[2], const FVector Normals[2], const float Lifts[2], float ExtraPelvisDrop)
+	{
+		FootWeight = Weight; PelvisDropCm = ExtraPelvisDrop;
+		for (int32 Side = 0; Side < 2; ++Side) { FootOffsets[Side] = Offsets[Side]; FootNormals[Side] = Normals[Side]; FootLifts[Side] = Lifts[Side]; }
+	}
+	float GetTurnInPlace() const { return TurnYawDegrees; }
+
 	/** Plays Animation once over the upper body, from StartTime (s) at PlayRate, then fades back to the pose. */
 	void PlayAction(UAnimSequenceBase* Animation, float StartTime = 0.f, float InPlayRate = 1.f);
 	/** The action playing now (game-thread view: cleared once its time is up), or null. */
@@ -244,6 +284,16 @@ private:
 	FVector AimAxis = FVector::RightVector;
 	/** Sum of every AddFireKick strength; the proxy applies the difference since its last update. */
 	float KickTotal = 0.f;
+	/** Sums of every AddHitFlinch impulse (same scheme as KickTotal). */
+	FVector FlinchTotal = FVector::ZeroVector;
+	FVector HeadFlinchTotal = FVector::ZeroVector;
+	FVector BodyLeanVector = FVector::ZeroVector;
+	float TurnYawDegrees = 0.f;
+	float FootWeight = 0.f;
+	float FootOffsets[2] = {};
+	FVector FootNormals[2] = { FVector::UpVector, FVector::UpVector };
+	float FootLifts[2] = {};
+	float PelvisDropCm = 0.f;
 	float TriggerWeight = 0.f;
 	FVector TriggerTarget = FVector::ZeroVector;
 	FVector TriggerForward = FVector::ForwardVector;

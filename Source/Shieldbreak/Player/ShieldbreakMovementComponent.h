@@ -66,6 +66,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shieldbreak|Slide")
 	float SlideSteerAcceleration = 700.f;
 
+	/** A slide rides up curbs and stair risers the walk could step up (MaxStepHeight), keeping its speed. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shieldbreak|Slide")
+	bool bSlideStepUp = true;
+
 	// ---- Queries ----
 
 	bool IsSliding() const;

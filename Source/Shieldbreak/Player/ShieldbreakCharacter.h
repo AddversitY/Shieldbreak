@@ -119,6 +119,11 @@ public:
 	/** Local player's view: how far the camera trails the capsule after a step up (negative) or down (positive), in
 	 *  cm. Stepping onto a curb moves the capsule up to 45 cm in one frame; the eye follows over about 0.2 s. */
 	float GetStepCameraOffset() const { return StepCameraOffset; }
+	/** Local player's view: the landing dip (cm, negative = down), a quick drop scaled by the fall that settles in
+	 *  about 0.4 s. Height only; the aim never moves. */
+	float GetLandCameraOffset() const { return LandCameraOffset; }
+	/** Local player's view: degrees the hip-fire FOV is widened while sprinting or sliding (eased). */
+	float GetMotionFOV() const { return MotionFOV; }
 
 	/** Treats this player as using a controller for aim assist (input calls it; the self-test too). */
 	void NotifyGamepadLook();
@@ -371,6 +376,10 @@ private:
 	float LastShieldValue = -1.f;
 	float CrouchCameraOffset = 0.f;
 	float StepCameraOffset = 0.f;
+	float LandCameraOffset = 0.f;
+	float LandDipStart = -100.f;
+	float LandDipDepth = 0.f;
+	float MotionFOV = 0.f;
 	bool bWasGroundedForStep = false;
 	/** A crouch change moved the capsule during this move: not a step. */
 	bool bSkipStepCheck = false;

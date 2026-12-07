@@ -64,6 +64,42 @@ Vincent: sprinting and then sliding looked wrong. Causes found in code:
   rumbles lightly with speed, and lifts a little on exit; the bob fades out fast. `sb.FPSlidePose` (1 on, 0 = old).
 - Movement values are unchanged (sprint 1020, slide top 1450, ~1.3 s).
 
+## Feel pass 1: weight, contact and reaction (2026-12-07)
+
+Vincent: make the mechanics smoother, the combat crisper and the animations more realistic. Nothing here changes
+gameplay numbers (sprint 1020, slide top 1450, jump, damage); no recoil, the aim never moves.
+
+**Third-person bodies** (`UShieldbreakBodyAnimator::UpdateThirdPersonRealism`, applied in `ShieldbreakBodyAnimInstance`):
+- **Foot placement** (`sb.FootIK`, `sb.FootIKRange` 35 m): each foot is traced to its own floor, the pelvis drops for
+  the lower foot and a two-bone IK puts the other on its step, tipped to the slope (up to 30 degrees). Stairs, ramps
+  and ledges no longer show one foot floating or sunk. Two short traces per body on screen within range; none for the
+  local player's hidden body.
+- **Landing**: the knees take the landing (pelvis drop ~0.8 cm per 100 uu/s of fall, up to 15 cm) and straighten in
+  about 0.4 s, feet held on the floor by the same IK.
+- **Lean into acceleration** (`sb.BodyLean`): up to 6 degrees forward when starting, back when braking, into the curve
+  when turning or strafing; spread over the spine, springy, upright on a steady run.
+- **Turn in place** (`sb.TurnInPlace`, 70 degrees): standing still, the feet stay planted while the chest follows the
+  aim; past the limit the feet step round (one foot then the other lifts) to catch up. Before, the whole body swivelled
+  on the spot with every mouse turn.
+- **Hit flinch** (`sb.HitFlinch`): a bullet rocks the torso away from the hit about the hips (a chest hit tips it back,
+  a shoulder hit twists it), about 3 degrees for a Battle Rifle round and 9 for a sniper round; a head hit snaps the
+  head. It springs back in about half a second. The shooter sees it at once (from their own impact), everyone else
+  with the replicated shot. Cosmetic: no gameplay or aim effect.
+
+**First person** (local player):
+- **Hit jolt**: being shot jolts the first-person gun along the hit; the view and aim never move.
+- **Jump push-off**: the arms drop a touch as the legs push off, so a jump starts with weight.
+- **Landing dip** (`sb.LandDip`): the eye drops 2-7 cm on touchdown (scaled by the fall) and is back in about 0.4 s.
+  Height only, never rotation.
+- **Speed FOV** (`sb.MotionFOV`): sprinting widens the hip-fire view by 3 degrees and sliding by 5, eased in and out;
+  the first-person gun keeps its own FOV, and scopes are never touched.
+
+**Movement**: a slide used to stop dead at a curb or a stair riser (or turn along it). It now steps up anything the
+walk can (`bSlideStepUp`), keeping its speed, and the eye eases over the step as it does when walking.
+
+Self-tests (`BuildFeelSteps`): slide over a 20 cm curb, landing dip, sprint FOV, chest and head flinch, turn in place,
+feet at a step's edge, landing crouch, lean into a sprint start, and the hit jolt leaving the aim untouched.
+
 ## Performance
 The per-frame cost is one actor loop over the 8 players for slowdown, as before. Magnetism adds one trace per shot
 and at most one more per nearby candidate. The pop shell draws for 0.3 s per pop. FPS was measured on the desktop

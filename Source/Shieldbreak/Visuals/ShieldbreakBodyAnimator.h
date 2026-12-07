@@ -105,9 +105,26 @@ public:
 	void AddFirstPersonKick(float Strength);
 	/** Everyone else's view: a shot rocks the third-person upper body back for a moment. */
 	void AddBodyKick(float Strength);
+	/** A bullet hit this character at ImpactWorld travelling along DirectionWorld, for Damage: the third-person body
+	 *  flinches away from it (torso twist about the hips, a head snap on a head hit) and, for the local player, the
+	 *  first-person gun jolts. Cosmetic only; the view never moves. */
+	void AddHitFlinch(const FVector& ImpactWorld, const FVector& DirectionWorld, float Damage);
+	/** Third person (self-test): degrees the legs are turned against the capsule while standing still. */
+	float GetTurnInPlace() const { return TurnInPlaceYaw; }
+	/** Third person (self-test): each foot's floor offset (cm) and the blend weight of the foot placement. */
+	float GetFootOffset(int32 Side) const { return FootIKOffset[FMath::Clamp(Side, 0, 1)]; }
+	float GetFootPlacementWeight() const { return FootIKWeight; }
+	/** Third person (self-test): the landing crouch (cm, negative = down) and the acceleration lean (degrees). */
+	float GetLandingDrop() const { return LandDrop; }
+	float GetBodyLeanDegrees() const { return FMath::RadiansToDegrees(static_cast<float>(LeanVector.Size())); }
 	/** The procedural first-person motion (walk bob, look sway, strafe lean, sprint pose, jump and landing, shot
 	 *  kick) applied around the gun hand on top of the arms' placement. Identity when still. */
 	const FTransform& GetFirstPersonMotion() const { return FirstPersonMotion; }
+	/** Local player: footfalls so far (the bottom of each first-person bob dip, while walking or running). The
+	 *  footstep sound plays on each. */
+	int32 GetFootfallCount() const { return FootfallCount; }
+	/** Ground distance (cm) per step at a 2D speed; matches UShieldbreakCharacterAudio's StrideWalk/StrideSprint. */
+	static float StrideFor(float Speed) { return FMath::GetMappedRangeValueClamped(FVector2f(300.f, 1000.f), FVector2f(170.f, 270.f), Speed); }
 	/** 0-1: how far the first-person gun has moved into its slide pose. */
 	float GetFirstPersonSlideBlend() const { return SlideBlend; }
 	/** The locomotion pose the body plays now (for the self-test). */
@@ -256,6 +273,7 @@ private:
 	FVector MotionRotationVelocity = FVector::ZeroVector;
 	float BobPhase = 0.f;
 	float BobAmount = 0.f;
+	int32 FootfallCount = 0;
 	float SprintBlend = 0.f;
 	/** First person: blend into the slide pose, and whether the last frame was sliding (entry/exit impulses). */
 	float SlideBlend = 0.f;
@@ -266,6 +284,25 @@ private:
 	bool bHasLastViewRotation = false;
 	bool bWasFalling = false;
 	float LastFallSpeed = 0.f;
+
+	/** Third person: turn in place, lean into acceleration, foot placement and landing crouch (TickComponent). */
+	void UpdateThirdPersonRealism(class UShieldbreakBodyAnimInstance* Instance, USkeletalMeshComponent* Body, float DeltaSeconds);
+	float TurnInPlaceYaw = 0.f;
+	float LastActorYaw = 0.f;
+	bool bHasLastActorYaw = false;
+	bool bTurnPivoting = false;
+	float TurnPivotStart = 0.f;
+	FVector LastBodyVelocity = FVector::ZeroVector;
+	FVector SmoothedAcceleration = FVector::ZeroVector;
+	FVector LeanVector = FVector::ZeroVector;
+	FVector LeanVelocity = FVector::ZeroVector;
+	float FootIKWeight = 0.f;
+	float FootIKOffset[2] = {};
+	FVector FootIKNormal[2] = { FVector::UpVector, FVector::UpVector };
+	float LandDrop = 0.f;
+	float LandDropVelocity = 0.f;
+	float LastBodyFallSpeed = 0.f;
+	bool bBodyWasFalling = false;
 	FTransform FirstPersonMotion = FTransform::Identity;
 	/** Dynamic instances of the armor's team-colored slots (plates and glow strips). */
 	UPROPERTY(Transient)

@@ -39,6 +39,8 @@ private:
 
 	void BuildSteps();
 	void BuildPresentationSteps();
+	/** 2026-12-07 feel pass: slide over a curb, landing dip, sprint FOV, hit flinch, turn in place, foot placement, landing crouch, lean. */
+	void BuildFeelSteps();
 	/** Objective-mode checks (CTF / KOTH / Oddball), used instead of the mechanics suite in those modes. */
 	void BuildModeSteps(EShieldbreakGameType Mode);
 	void Check(const FString& What, bool bPassed, const FString& Detail = FString());

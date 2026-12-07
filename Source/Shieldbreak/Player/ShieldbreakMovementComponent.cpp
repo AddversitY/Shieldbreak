@@ -360,19 +360,51 @@ void UShieldbreakMovementComponent::PhysSlide(float deltaTime, int32 Iterations)
 	const FQuat Rotation = UpdatedComponent->GetComponentQuat();
 	const FVector Delta = (Velocity + FVector(0.f, 0.f, -120.f)) * deltaTime;
 
-	FHitResult Hit(1.f);
-	SafeMoveUpdatedComponent(Delta, Rotation, true, Hit);
-	if (Hit.Time < 1.f)
+	// The glue bias usually stops the sweep on the floor itself at once. That hit is walkable, so the rest of the move
+	// follows the floor and sweeps again, and a curb or stair riser is then met head on. Like walking, a slide rides
+	// up anything the walk could step up, keeping its speed (it used to stop dead against the riser). Anything else
+	// is slid along.
+	bool bSteppedUp = false;
+	FVector Remaining = Delta;
+	for (int32 Pass = 0; Pass < 3 && !Remaining.IsNearlyZero(); ++Pass)
 	{
-		HandleImpact(Hit, deltaTime, Delta);
-		SlideAlongSurface(Delta, 1.f - Hit.Time, Hit.Normal, Hit, true);
+		FHitResult Hit(1.f);
+		SafeMoveUpdatedComponent(Remaining, Rotation, true, Hit);
+		if (Hit.Time >= 1.f)
+		{
+			break;
+		}
+		HandleImpact(Hit, deltaTime, Remaining);
+		const FVector Left = Remaining * (1.f - Hit.Time);
+		const FVector LeftFlat(Left.X, Left.Y, 0.f);
+		const bool bWalkable = IsWalkable(Hit);
+		bool bStep = bSlideStepUp && !bWalkable && CanStepUp(Hit) && !LeftFlat.IsNearlyZero();
+		if (bStep)
+		{
+			// StepUp measures the rise from CurrentFloor, which the slide doesn't otherwise keep up to date.
+			FindFloor(UpdatedComponent->GetComponentLocation(), CurrentFloor, false);
+			bStep = StepUp(FVector(0.f, 0.f, -1.f), LeftFlat, Hit);
+		}
+		if (bStep)
+		{
+			bSteppedUp = true;
+			break;
+		}
+		if (bWalkable && Pass < 2)
+		{
+			Remaining = ComputeSlideVector(Left, 1.f, Hit.Normal, Hit);
+			continue;
+		}
+		SlideAlongSurface(Left, 1.f, Hit.Normal, Hit, true);
+		break;
 	}
 
 	if (!bJustTeleported)
 	{
 		const FVector Moved = (UpdatedComponent->GetComponentLocation() - OldLocation) / deltaTime;
-		// Keep the planar result but never let the glue bias accumulate as vertical speed.
-		Velocity = FVector(Moved.X, Moved.Y, FMath::Max(Moved.Z, Velocity.Z));
+		// Keep the planar result but never let the glue bias accumulate as vertical speed. A step-up's lift isn't
+		// speed either (it would count against the slide's top speed and brake it).
+		Velocity = FVector(Moved.X, Moved.Y, bSteppedUp ? FMath::Min(0.f, static_cast<float>(Velocity.Z)) : FMath::Max(Moved.Z, Velocity.Z));
 	}
 
 	FHitResult NewSurface;

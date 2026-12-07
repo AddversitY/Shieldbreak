@@ -4,6 +4,7 @@
 #include "Audio/ShieldbreakSFX.h"
 #include "Animation/AnimSequenceBase.h"
 #include "Camera/CameraComponent.h"
+#include "Components/CapsuleComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -26,6 +27,13 @@ namespace ShieldbreakBodyAnimatorPrivate
 {
 	TAutoConsoleVariable<float> CVarBodySlideLean(TEXT("sb.BodySlideLean"), 22.f,
 		TEXT("Third-person slide: degrees the hips tip back (legs swing forward) at full slide speed; 0 = the plain crouch pose."));
+	TAutoConsoleVariable<int32> CVarFootIK(TEXT("sb.FootIK"), 1,
+		TEXT("1: third-person feet stand on their own floor height (stairs, slopes, ledges) and the knees take the landing; 0: feet follow the clip on a flat floor."));
+	TAutoConsoleVariable<float> CVarFootIKRange(TEXT("sb.FootIKRange"), 3500.f, TEXT("Third-person bodies further than this (cm) from the camera skip the foot traces."));
+	TAutoConsoleVariable<float> CVarTurnInPlace(TEXT("sb.TurnInPlace"), 70.f,
+		TEXT("Third person, standing still: degrees the upper body turns before the feet step round (0 = the whole body swivels with the aim)."));
+	TAutoConsoleVariable<float> CVarBodyLean(TEXT("sb.BodyLean"), 1.f, TEXT("Third person: how far the body leans into acceleration, braking and turns (0 = upright)."));
+	TAutoConsoleVariable<float> CVarHitFlinch(TEXT("sb.HitFlinch"), 1.f, TEXT("Bullet hits: third-person flinch and first-person gun jolt strength (0 = none). Cosmetic; the view never moves."));
 }
 
 UShieldbreakBodyAnimator::UShieldbreakBodyAnimator()
@@ -174,6 +182,7 @@ void UShieldbreakBodyAnimator::TickComponent(float DeltaTime, ELevelTick TickTyp
 			: 0.f;
 		AnimInstance->SetSlideLean(Lean);
 	}
+	UpdateThirdPersonRealism(AnimInstance, Body, DeltaTime);
 
 	// Aim pitch: the replicated view pitch for remote players and bots. The local player never sees their own body,
 	// but their shadow and other players' view of them use the same path.
@@ -2290,6 +2299,12 @@ void UShieldbreakBodyAnimator::UpdateFirstPersonMotion(float DeltaSeconds)
 	bWasSlidingFP = bSliding;
 
 	// In the air the gun lags the jump: it sits low on the way up and floats up on the way down.
+	if (bFalling && !bWasFalling && Velocity.Z > 300.f)
+	{
+		// Take-off: the arms drop a touch as the legs push off, so the jump starts with weight instead of a glide.
+		MotionOffsetVelocity += FVector(0.f, 0.f, -32.f);
+		MotionRotationVelocity += FVector(-14.f, 0.f, 0.f);
+	}
 	if (bFalling)
 	{
 		TargetOffset.Z += FMath::Clamp(static_cast<float>(-Velocity.Z) * 0.003f, -2.5f, 2.5f);
@@ -2314,7 +2329,15 @@ void UShieldbreakBodyAnimator::UpdateFirstPersonMotion(float DeltaSeconds)
 	BobAmount = Follow(BobAmount, bGrounded ? FMath::Clamp(Speed / WalkSpeed, 0.f, 1.6f) : 0.f, bSliding && SlidePose > 0.f ? 18.f : 8.f, Dt);
 	if (bGrounded && Speed > 10.f)
 	{
-		BobPhase = FMath::Fmod(BobPhase + Dt * 2.f * UE_PI * Speed / 520.f, 2.f * UE_PI);
+		// One dip per step (two per cycle), at the footsteps' stride: the dips at pi/2 and 3pi/2 are the footfalls.
+		const float Advance = Dt * UE_PI * Speed / StrideFor(Speed);
+		const float Before = BobPhase;
+		const float After = BobPhase + Advance;
+		if (Speed >= 120.f && FMath::FloorToInt((After - 0.5f * UE_PI) / UE_PI) != FMath::FloorToInt((Before - 0.5f * UE_PI) / UE_PI))
+		{
+			++FootfallCount;
+		}
+		BobPhase = FMath::Fmod(After, 2.f * UE_PI);
 	}
 	else if (bSliding && SlidePose > 0.f && BobAmount > 0.01f)
 	{
@@ -2617,4 +2640,198 @@ void UShieldbreakBodyAnimator::UpdateHeldGrenade(USkeletalMeshComponent* Mesh, T
 	const FVector Palm = FVector::CrossProduct(Middle - Hand, Index - Pinky).GetSafeNormal();
 	const float Off = ShieldbreakBodyAnimatorPrivate::CVarHeldGrenadePalm.GetValueOnGameThread();
 	Grenade->SetWorldLocationAndRotation(Hand + (Middle - Hand) * 0.95f + Palm * Off, FRotationMatrix::MakeFromZX(-Along, Palm).ToQuat());
+}
+
+// ---- Third-person realism (2026-12-07) ----
+
+void UShieldbreakBodyAnimator::UpdateThirdPersonRealism(UShieldbreakBodyAnimInstance* Instance, USkeletalMeshComponent* Body, float DeltaSeconds)
+{
+	using namespace ShieldbreakBodyAnimatorPrivate;
+	const ACharacter* Character = Cast<ACharacter>(GetOwner());
+	const UShieldbreakMovementComponent* Movement = Character ? Cast<UShieldbreakMovementComponent>(Character->GetCharacterMovement()) : nullptr;
+	const UWorld* World = GetWorld();
+	const float Dt = FMath::Clamp(DeltaSeconds, 0.f, 0.05f);
+	if (!Instance || !Body || !Character || !Movement || !World || Dt <= 0.f)
+	{
+		return;
+	}
+	const bool bSliding = Movement->IsSliding();
+	const bool bGrounded = Movement->IsMovingOnGround() && !bSliding;
+	const FVector Velocity = Character->GetVelocity();
+	const float Speed = static_cast<float>(Velocity.Size2D());
+	const FTransform& ToComponent = Body->GetComponentTransform();
+
+	// ---- Turn in place: standing still, the feet stay planted while the chest follows the aim; past the limit they
+	//      step round to catch up (a quick pivot with one foot then the other lifting). ----
+	const float ActorYaw = static_cast<float>(Character->GetActorRotation().Yaw);
+	const float YawDelta = bHasLastActorYaw ? FRotator::NormalizeAxis(ActorYaw - LastActorYaw) : 0.f;
+	LastActorYaw = ActorYaw;
+	bHasLastActorYaw = true;
+	const float TurnLimit = FMath::Max(0.f, CVarTurnInPlace.GetValueOnGameThread());
+	const bool bStanding = bGrounded && Speed < 25.f && CurrentPose != EShieldbreakBodyPose::Slide;
+	float Lifts[2] = {};
+	if (TurnLimit > 0.f && bStanding && FMath::Abs(YawDelta) < 45.f)
+	{
+		TurnInPlaceYaw = FMath::Clamp(TurnInPlaceYaw - YawDelta, -TurnLimit - 25.f, TurnLimit + 25.f);
+		if (!bTurnPivoting && FMath::Abs(TurnInPlaceYaw) > TurnLimit)
+		{
+			bTurnPivoting = true;
+			TurnPivotStart = FMath::Abs(TurnInPlaceYaw);
+		}
+		if (bTurnPivoting)
+		{
+			TurnInPlaceYaw = FMath::FInterpConstantTo(TurnInPlaceYaw, 0.f, Dt, 360.f);
+			const float Progress = TurnPivotStart > 0.f ? 1.f - FMath::Abs(TurnInPlaceYaw) / TurnPivotStart : 1.f;
+			// Step with the foot on the side being turned toward first (turning right = a negative leg offset).
+			const int32 Lead = TurnInPlaceYaw < 0.f ? 1 : 0;
+			Lifts[Lead] = 7.f * FMath::Sin(UE_PI * FMath::Clamp(Progress * 2.f, 0.f, 1.f));
+			Lifts[1 - Lead] = 7.f * FMath::Sin(UE_PI * FMath::Clamp(Progress * 2.f - 1.f, 0.f, 1.f));
+			if (FMath::Abs(TurnInPlaceYaw) < 0.5f) { TurnInPlaceYaw = 0.f; bTurnPivoting = false; }
+		}
+	}
+	else
+	{
+		// Moving (or a teleport): the legs come back under the body at once; locomotion takes over.
+		TurnInPlaceYaw = FMath::Abs(YawDelta) >= 45.f ? 0.f : FMath::Lerp(TurnInPlaceYaw, 0.f, 1.f - FMath::Exp(-14.f * Dt));
+		if (FMath::Abs(TurnInPlaceYaw) < 0.2f) { TurnInPlaceYaw = 0.f; }
+		bTurnPivoting = false;
+	}
+	Instance->SetTurnInPlace(TurnInPlaceYaw);
+
+	// ---- Lean into acceleration: forward when speeding up, back when braking, into the curve when turning. ----
+	FVector Acceleration = bGrounded ? (Velocity - LastBodyVelocity) / Dt : FVector::ZeroVector;
+	Acceleration.Z = 0.0;
+	LastBodyVelocity = Velocity;
+	SmoothedAcceleration = FMath::Lerp(SmoothedAcceleration, Acceleration, 1.f - FMath::Exp(-10.f * Dt));
+	const float LeanScale = FMath::Max(0.f, CVarBodyLean.GetValueOnGameThread());
+	FVector LeanTarget = FVector::ZeroVector;
+	if (LeanScale > 0.f && bGrounded)
+	{
+		// Top of the torso toward the acceleration: rotation axis up x direction. About 1 degree per 700 uu/s^2.
+		const FVector AccelComponent = ToComponent.InverseTransformVectorNoScale(SmoothedAcceleration);
+		const float Degrees = FMath::Min(6.f, static_cast<float>(AccelComponent.Size2D()) / 700.f) * LeanScale;
+		if (Degrees > 0.05f)
+		{
+			LeanTarget = FVector::CrossProduct(FVector::UpVector, AccelComponent.GetSafeNormal2D()) * FMath::DegreesToRadians(Degrees);
+		}
+	}
+	StepSpring(LeanVector, LeanVelocity, LeanTarget, 4.f, 0.85f, Dt);
+	Instance->SetBodyLean(LeanVector);
+
+	// ---- Landing: the knees take the impact, then straighten (scaled by the fall speed). ----
+	const bool bFalling = Movement->IsFalling();
+	if (bFalling)
+	{
+		LastBodyFallSpeed = FMath::Max(0.f, static_cast<float>(-Velocity.Z));
+	}
+	else if (bBodyWasFalling && bGrounded && LastBodyFallSpeed > 300.f)
+	{
+		// Peak drop about 0.8 cm per 100 uu/s of fall (a normal jump about 7 cm), capped at 15 cm. With 5 Hz and damping
+		// 0.65 an initial speed of 2.1 x omega x peak reaches about peak.
+		const float Peak = FMath::Clamp(LastBodyFallSpeed * 0.008f, 0.f, 15.f);
+		LandDropVelocity -= Peak * 2.f * UE_PI * 5.f * 2.1f;
+		LastBodyFallSpeed = 0.f;
+	}
+	bBodyWasFalling = bFalling;
+	{
+		FVector Value(LandDrop, 0.f, 0.f), Rate(LandDropVelocity, 0.f, 0.f);
+		StepSpring(Value, Rate, FVector::ZeroVector, 5.f, 0.65f, Dt);
+		LandDrop = FMath::Min(0.f, static_cast<float>(Value.X));
+		// The knees straighten and stop; they never push the body up past standing.
+		LandDropVelocity = Value.X > 0.0 ? FMath::Min(0.f, static_cast<float>(Rate.X)) : static_cast<float>(Rate.X);
+		if (LandDrop > -0.05f && FMath::Abs(LandDropVelocity) < 1.f) { LandDrop = 0.f; LandDropVelocity = 0.f; }
+	}
+
+	// ---- Foot placement: each foot on its own floor (stairs, slopes, ledges). Two short traces per visible body. ----
+	const APawn* Pawn = Cast<APawn>(Character);
+	const bool bLocalHidden = Pawn && Pawn->IsLocallyControlled() && Pawn->IsPlayerControlled();
+	bool bNear = false;
+	if (const APlayerController* Viewer = World->GetFirstPlayerController())
+	{
+		FVector ViewLocation; FRotator ViewRotation;
+		Viewer->GetPlayerViewPoint(ViewLocation, ViewRotation);
+		bNear = FVector::DistSquared(ViewLocation, Character->GetActorLocation()) < FMath::Square(CVarFootIKRange.GetValueOnGameThread());
+	}
+	const bool bFeet = CVarFootIK.GetValueOnGameThread() != 0 && bGrounded && !bLocalHidden && bNear && Body->WasRecentlyRendered(0.25f);
+	FootIKWeight = FMath::Lerp(FootIKWeight, bFeet ? 1.f : 0.f, 1.f - FMath::Exp(-(bFeet ? 10.f : 16.f) * Dt));
+	if (FootIKWeight < 0.01f && !bFeet) { FootIKWeight = 0.f; }
+	const UCapsuleComponent* Capsule = Character->GetCapsuleComponent();
+	const float Base = static_cast<float>(Character->GetActorLocation().Z) - (Capsule ? Capsule->GetScaledCapsuleHalfHeight() : 90.f);
+	const TCHAR* const FootBones[2] = { TEXT("foot_l"), TEXT("foot_r") };
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		float Target = 0.f;
+		FVector Normal = FVector::UpVector;
+		if (bFeet)
+		{
+			const FVector Foot = Body->GetBoneLocation(FootBones[Side]);
+			const FVector Start(Foot.X, Foot.Y, Base + 45.f), End(Foot.X, Foot.Y, Base - 55.f);
+			FHitResult Hit;
+			FCollisionQueryParams Params(SCENE_QUERY_STAT(ShieldbreakFootIK), false, Character);
+			if (World->LineTraceSingleByObjectType(Hit, Start, End, FCollisionObjectQueryParams(ECC_WorldStatic), Params)
+				&& !Hit.bStartPenetrating && Hit.ImpactNormal.Z > 0.65f)
+			{
+				Target = FMath::Clamp(static_cast<float>(Hit.ImpactPoint.Z) - Base, -45.f, 40.f);
+				Normal = ToComponent.InverseTransformVectorNoScale(Hit.ImpactNormal);
+			}
+		}
+		FootIKOffset[Side] = FMath::Lerp(FootIKOffset[Side], Target, 1.f - FMath::Exp(-18.f * Dt));
+		FootIKNormal[Side] = FMath::Lerp(FootIKNormal[Side], Normal, 1.f - FMath::Exp(-12.f * Dt)).GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
+	}
+	// Landings and turn-in-place steps still need the leg solve when the floor traces are off (or the body is far).
+	const float LegWeight = FMath::Max(FootIKWeight, (LandDrop < -0.05f || Lifts[0] > 0.f || Lifts[1] > 0.f) && !bLocalHidden ? 1.f : 0.f);
+	Instance->SetFootPlacement(LegWeight, FootIKOffset, FootIKNormal, Lifts, LandDrop);
+}
+
+void UShieldbreakBodyAnimator::AddHitFlinch(const FVector& ImpactWorld, const FVector& DirectionWorld, float Damage)
+{
+	using namespace ShieldbreakBodyAnimatorPrivate;
+	const float Scale = FMath::Max(0.f, CVarHitFlinch.GetValueOnGameThread());
+	USkeletalMeshComponent* Body = GetBodyMesh();
+	if (Scale <= 0.f || !bHasBodyArt || bRagdoll || !Body || Damage <= 0.f)
+	{
+		return;
+	}
+	const FVector Direction = DirectionWorld.GetSafeNormal();
+	if (Direction.IsNearlyZero()) { return; }
+	// Peak twist in degrees: a Battle Rifle round about 3, a sniper round about 9, capped at 12.
+	const float Degrees = FMath::Clamp(2.f + Damage * 0.12f, 2.f, 12.f) * Scale;
+
+	// For the local player (whose body is hidden): the first-person gun jolts along the hit instead.
+	const APawn* Pawn = Cast<APawn>(GetOwner());
+	if (Pawn && Pawn->IsLocallyControlled() && Pawn->IsPlayerControlled())
+	{
+		const AController* Controller = Pawn->GetController();
+		const FVector Local = Controller ? Controller->GetControlRotation().UnrotateVector(Direction) : Direction;
+		// About 0.7 degrees for a Battle Rifle round (half the lightest recoil kick), up to about 2.5 for a sniper round.
+		const float Jolt = Degrees / 3.f * 1.8f;
+		MotionOffsetVelocity += FVector(Local.X * 20.f, Local.Y * 25.f, -10.f) * Jolt;
+		MotionRotationVelocity += FVector(-25.f, static_cast<float>(Local.Y) * 40.f, static_cast<float>(-Local.Y) * 30.f) * Jolt;
+		return;
+	}
+	UShieldbreakBodyAnimInstance* Instance = Cast<UShieldbreakBodyAnimInstance>(Body->GetAnimInstance());
+	if (!Instance) { return; }
+	const FTransform& ToComponent = Body->GetComponentTransform();
+	const FVector Impact = ToComponent.InverseTransformPosition(ImpactWorld);
+	const FVector Push = ToComponent.InverseTransformVectorNoScale(Direction);
+	// The torso turns about the hips as the hit pushes its side: axis = lever x push (a chest hit tips it back, a
+	// shoulder hit twists it round).
+	const FVector Pelvis = Body->GetSocketTransform(TEXT("pelvis"), RTS_Component).GetLocation();
+	FVector Axis = FVector::CrossProduct(Impact - Pelvis, Push);
+	if (!Axis.Normalize()) { return; }
+	// Spring (7 Hz, damping 0.55): an initial spin of 1.92 x omega x peak reaches about peak.
+	constexpr float Omega = 2.f * UE_PI * 7.f;
+	const float Spin = 1.92f * Omega * FMath::DegreesToRadians(Degrees);
+	FVector HeadSpin = FVector::ZeroVector;
+	const FVector Neck = Body->GetSocketTransform(TEXT("neck_01"), RTS_Component).GetLocation();
+	if (Impact.Z > Neck.Z - 2.f)
+	{
+		// A head hit snaps the head back hard and the body only a little.
+		FVector HeadAxis = FVector::CrossProduct(Impact - Neck, Push);
+		if (!HeadAxis.Normalize()) { HeadAxis = FVector::CrossProduct(FVector::UpVector, Push).GetSafeNormal(); }
+		HeadSpin = HeadAxis * Spin * 1.5f;
+		Instance->AddHitFlinch(Axis * Spin * 0.4f, HeadSpin);
+		return;
+	}
+	Instance->AddHitFlinch(Axis * Spin, FVector::ZeroVector);
 }
