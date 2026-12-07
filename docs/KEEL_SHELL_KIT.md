@@ -268,3 +268,7 @@ Not yet run in Unreal: needs the desktop author/import/build, self-test, and fix
 - **Canopy lens:** its two lamps moved from 5 m to 8 m under the ceiling at half strength (still a hot spot from the
   overwatch in batch 4).
 - **Torn ribs:** a cool grazing lamp 2 m under each rib (they still read as dark masses from the floor).
+- **After the batch 5 run:** the pylon blocks inside the cells showed through the open cages as dark monoliths, so
+  they're hidden now (collision kept). The canopy's pink disc was the interior lamp right above it showing in the
+  glossy lens: the interior lamps over the canopies are skipped (depth pass on) and the canopy downlights are back to
+  full strength.

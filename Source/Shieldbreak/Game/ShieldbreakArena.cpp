@@ -2495,6 +2495,28 @@ void AShieldbreakArena::BuildKeelDepth()
 		Cells.Add(FTransform(FVector(At.X, At.Y, Layout.FloorZ)));
 	}
 	Place(TEXT("ReactorCell"), Cells);
+	// The cells are open cages, so the solid pylon blocks inside them (gameplay collision) showed through as dark
+	// monoliths (batch 5 shots). Hide them; they keep their collision.
+	if (ShieldbreakArenaPrivate::LoadKeelShell(TEXT("ReactorCell")))
+	{
+		for (int32 Index = 0; Index < Layout.Blocks.Num(); ++Index)
+		{
+			const FShieldbreakMapBlock& Block = Layout.Blocks[Index];
+			const FVector Size = Block.Max - Block.Min;
+			const FVector2D Mid((Block.Min.X + Block.Max.X) * 0.5, (Block.Min.Y + Block.Max.Y) * 0.5);
+			bool bCell = false;
+			for (const FVector2D& At : CellAt)
+			{
+				bCell |= FVector2D::Distance(At, Mid) < 50.0;
+			}
+			bCell = bCell && FMath::IsNearlyEqual(Size.X, 200.0, 5.0) && FMath::IsNearlyEqual(Size.Y, 200.0, 5.0) && FMath::IsNearlyEqual(Size.Z, 600.0, 5.0);
+			if (bCell && Pieces.IsValidIndex(Index) && Pieces[Index])
+			{
+				Pieces[Index]->bAffectIndirectLightingWhileHidden = true;
+				Pieces[Index]->SetVisibility(false);
+			}
+		}
+	}
 	Place(TEXT("ReactorCrown"), TArray<FTransform>{ FTransform(FVector(0.0, -2800.0, CeilingZ)) });
 	// Light the structure (2026-12-05 shots: the trusses read only as glow lines). Small unshadowed lamps at each lamp pod
 	// light the chords, corbels and louvres from below; a cooler one by each corbel grazes the band wall.
@@ -2538,7 +2560,7 @@ void AShieldbreakArena::BuildKeelDepth()
 			{
 				// 8 m under the ceiling at half strength: at 2.9 m and then 5 m the lens centre still blew out pink from the
 				// overwatch (batch 3 and 4 shots). Now it lights the deck round the flag more than the lens.
-				AddLamp(FVector(Side * CanopyX, Y, CeilingZ - 800.0), FLinearColor(1.f, 0.78f, 0.55f), PodCd * 0.5f, 900.f);
+				AddLamp(FVector(Side * CanopyX, Y, CeilingZ - 800.0), FLinearColor(1.f, 0.78f, 0.55f), PodCd, 900.f);
 			}
 		}
 		// Breach: a faint amber glow at each torn rib's exposed core.
@@ -2989,7 +3011,13 @@ void AShieldbreakArena::BuildInteriorLights()
 				return At.X > Block.Min.X - 50.0 && At.X < Block.Max.X + 50.0 && At.Y > Block.Min.Y - 50.0 && At.Y < Block.Max.Y + 50.0
 					&& At.Z > Block.Min.Z && At.Z < Block.Max.Z;
 			});
-			if (bInside)
+			// Keel depth pass: the command canopies (x +-4300, y 0) hang a glossy lens 2-2.6 m under the ceiling, right under
+			// a lamp; the lamp's source showed in it as a blown-out pink disc (batch 3-5 shots). The canopy's own downlights
+			// light the flag deck instead.
+			const bool bUnderCanopy = MapId == FName(TEXT("Keel")) && FMath::Abs(FMath::Abs(At.X) - 4300.0) < 600.0 && FMath::Abs(At.Y) < 700.0
+				&& ShieldbreakArenaPrivate::KeelShellOn(MapId) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelDepth"))
+				&& ShieldbreakArenaPrivate::LoadKeelShell(TEXT("CommandCanopy")) != nullptr;
+			if (bInside || bUnderCanopy)
 			{
 				continue;
 			}
