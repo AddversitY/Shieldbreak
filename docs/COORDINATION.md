@@ -1,3 +1,5 @@
+**Keel depth batch 2 authored in the cloud, needs a desktop run (Claude, 2026-12-07, branch `claude/project-thread-8ayry5`, PR #21).** Machine-alcove wall bays, suspended louvre panels, 30 structure lamps (docs/KEEL_SHELL_KIT.md). Not compiled yet.
+
 **Keel depth + Creekbed step 1 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-05 13:35-14:25 local, branch `claude/project-thread-p53z0r`, which merges `claude/project-thread-8ayry5`).**
 - **Build:** clean build (the main checkout had no Binaries). One compile fix: a local `Ceiling` in `BuildKeelDepth` hid the member (C4458), now `CeilingZ`.
 - **Imports:** Creekbed outposts (5 meshes) and the Keel shell + depth kit (15 meshes, Nanite on) imported with 0 errors. The meshes are committed through LFS.

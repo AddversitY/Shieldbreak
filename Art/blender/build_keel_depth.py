@@ -173,7 +173,112 @@ def catwalk_truss():
     return parts
 
 
-PIECES = [("VaultTruss", vault_truss), ("CableDrape", cable_drape), ("CatwalkTruss", catwalk_truss)]
+def louvre_panel():
+    """A 400 x 400 suspended louvre panel (the hall's second ceiling layer), hung 95 cm under the ceiling on four rods:
+    a steel frame, seven tilted lilac slats with gaps that show the ceiling above, and a blue line down the middle.
+    Pivot: panel centre at the ceiling's underside."""
+    sb_kit.reset_scene()
+    parts = []
+    z = -95.0
+    for s in (-1, 1):
+        parts.append(kit.box("frx", (s * 190.0, 0.0, z), (12.0, 392.0, 14.0), "ShellSteel", bevel=1.5))
+        parts.append(kit.box("fry", (0.0, s * 190.0, z), (368.0, 12.0, 14.0), "ShellSteel", bevel=1.5))
+    for k in range(7):
+        y = -150.0 + k * 50.0
+        slat = kit.box("slat", (0.0, 0.0, 0.0), (368.0, 30.0, 3.0), "ShellPlate", bevel=0.8)
+        slat.rotation_euler = (math.radians(32.0), 0.0, 0.0)
+        slat.location = (0.0, y, z)
+        parts.append(slat)
+    parts.append(kit.box("spine", (0.0, 0.0, z - 8.0), (368.0, 8.0, 6.0), "ShellSteel", bevel=1.0))
+    parts.append(kit.box("line", (0.0, 0.0, z - 11.5), (340.0, 3.0, 1.5), "ShellGlowBlue", bevel=0.0))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            parts.append(sb_kit.cyl("rod", (sx * 180.0, sy * 180.0, z / 2.0), 2.0, -z, "ShellSteel", axis="Z", verts=6, bevel=0.0))
+    return parts
+
+
+def _wall_x(z):
+    """x of the shell's leaning wall surface at authored height z (build_keel_shell_kit profile)."""
+    (x0, z0), (x1, z1) = kit.CREASE, kit.WALL_TOP
+    return x0 + (z - z0) * (x1 - x0) / (z1 - z0)
+
+
+def wall_bay_machine():
+    """The plain shell bay with a machinery alcove cut into the lower wall: the leaning wall is opened between authored
+    heights 105 and 300 (the game stretches bays 1.5-2x up, so it lands at about head height), a dark back plate just in
+    front of the gameplay face, angled cheeks, a lit head, vertical coolant pipes, a caged blue cell, amber indicators and
+    a rounded plate frame round the opening. All of it sits between the shell's wall and the block face: collision is
+    unchanged. Pivot and size as WallBay (build_keel_shell_kit.py)."""
+    sb_kit.reset_scene()
+    prefix = kit.PREFIX + "WallBayMachine"
+    a, u, v, n, length = kit.wall_frame()
+    z0, z1, w = 105.0, 300.0, 150.0
+    parts = kit.hull_backing(prefix, include_wall=False) + kit.haunch_ribbing(prefix) + kit.skirt_details(prefix)
+    # The leaning wall with the alcove cut out of it.
+    wall = kit.sweep_profile(prefix + "_wall", kit._lerp(kit.CREASE, kit.WALL_TOP, 6), -kit.HALF, kit.HALF, 22.0, "ShellHull", bevel=0.0)
+    cutter = kit.box("cut", (40.0, 0.0, (z0 + z1) / 2), (120.0, 2 * w, z1 - z0), "ShellHull", bevel=0.0)
+    mod = wall.modifiers.new("Cut", "BOOLEAN")
+    mod.operation, mod.solver, mod.object = "DIFFERENCE", "EXACT", cutter
+    bpy.context.view_layer.objects.active = wall
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    bpy.data.objects.remove(cutter, do_unlink=True)
+    parts.append(wall)
+    # Upper plate as on the plain bay.
+    s_top = (z1 + 12.0 - kit.CREASE[1]) / (kit.WALL_TOP[1] - kit.CREASE[1]) * length
+    parts.append(kit.soft(kit.planar_plate(prefix + "_up", a, u, v, kit.chamfer_rect(s_top + 14.0, length - 12, -186, 186, 46), 9.0,
+                                           "ShellPlate", normal=n), bevel=2.5))
+    # Alcove: back plate, sill, head and cheeks.
+    xb, xs, xh = 1.5, _wall_x(z0), _wall_x(z1)
+    parts.append(kit.box(prefix + "_back", (xb + 1.5, 0.0, (z0 + z1) / 2), (3.0, 2 * w, z1 - z0), "ShellGrate", bevel=0.0))
+    parts.append(kit.soft(kit.box(prefix + "_sill", ((xb + xs) / 2 + 2.0, 0.0, z0 - 3.0), (xs - xb + 10.0, 2 * w, 6.0), "ShellSteel", bevel=1.0), levels=1))
+    parts.append(kit.soft(kit.box(prefix + "_head", ((xb + xh) / 2 + 2.0, 0.0, z1 + 4.0), (xh - xb + 10.0, 2 * w, 8.0), "ShellSteel", bevel=1.0), levels=1))
+    parts.append(kit.box(prefix + "_headlight", ((xb + xh) / 2, 0.0, z1 - 0.8), (xh - xb - 16.0, 2 * w - 30.0, 1.5), "ShellGlowAmber", bevel=0.0))
+    for sy in (-1, 1):
+        cheek = [(xb, z0), (xs + 2.0, z0), (xh + 2.0, z1), (xb, z1)]
+        bm = bmesh.new()
+        f = [bm.verts.new((x, sy * w, z)) for x, z in cheek]
+        b = [bm.verts.new((x, sy * (w + 8.0), z)) for x, z in cheek]
+        bm.faces.new(f)
+        bm.faces.new(list(reversed(b)))
+        for i in range(4):
+            j = (i + 1) % 4
+            bm.faces.new((f[i], b[i], b[j], f[j]))
+        parts.append(kit._obj(prefix + "_cheek", bm, "ShellHull"))
+    # Contents: three coolant pipes with collars, a caged blue cell, amber indicators.
+    for y, r in ((-118.0, 7.0), (-98.0, 5.0), (-80.0, 7.0)):
+        parts.append(sb_kit.cyl(prefix + "_pipe", (xb + 9.0, y, (z0 + z1) / 2), r, z1 - z0, "ShellSteel", axis="Z", verts=10, bevel=0.0))
+        for zc in (z0 + 30.0, z1 - 30.0):
+            parts.append(sb_kit.cyl(prefix + "_collar", (xb + 9.0, y, zc), r + 2.5, 6.0, "ShellHull", axis="Z", verts=10, bevel=0.0))
+    cx, cy = xb + 13.0, 20.0
+    parts.append(sb_kit.cyl(prefix + "_cell", (cx, cy, (z0 + z1) / 2 + 10.0), 10.0, 110.0, "ShellGlowBlue", axis="Z", verts=12, bevel=0.0))
+    for zc in ((z0 + z1) / 2 - 52.0, (z0 + z1) / 2 + 72.0):
+        parts.append(kit.soft(sb_kit.cyl(prefix + "_cellcap", (cx, cy, zc), 15.0, 12.0, "ShellSteel", axis="Z", verts=12, bevel=0.0), levels=1))
+    for k in range(4):
+        ang = math.pi / 4 + k * math.pi / 2
+        parts.append(kit.box(prefix + "_cage", (cx + 13.0 * math.cos(ang), cy + 13.0 * math.sin(ang), (z0 + z1) / 2 + 10.0), (2.5, 2.5, 120.0),
+                             "ShellSteel", bevel=0.0))
+    parts.append(kit.soft(kit.box(prefix + "_pump", (xb + 10.0, 100.0, z0 + 40.0), (18.0, 60.0, 70.0), "ShellHull", bevel=3.0), levels=1))
+    for k in range(3):
+        parts.append(kit.box(prefix + "_led", (xb + 19.5, 85.0 + k * 15.0, z0 + 60.0), (1.0, 6.0, 3.0), "ShellGlowAmber", bevel=0.0))
+    # Rounded plate frame round the opening, on the wall plane.
+    s0 = (z0 - kit.CREASE[1]) / (kit.WALL_TOP[1] - kit.CREASE[1]) * length
+    s1 = (z1 - kit.CREASE[1]) / (kit.WALL_TOP[1] - kit.CREASE[1]) * length
+    outer, inner = kit.chamfer_rect(s0 - 8.0, s1 + 12.0, -w - 26.0, w + 26.0, 26), kit.chamfer_rect(s0, s1, -w, w, 12)
+    bm = bmesh.new()
+    def ring(outline, off):
+        return [bm.verts.new(a + u * s_ + v * t_ + n * off) for s_, t_ in outline]
+    o0, o1, i0, i1 = ring(outer, 0), ring(outer, 11), ring(inner, -2), ring(inner, 9)
+    for k in range(len(o0)):
+        j = (k + 1) % len(o0)
+        bm.faces.new((o1[k], o1[j], i1[j], i1[k]))
+        bm.faces.new((o0[k], o0[j], o1[j], o1[k]))
+        bm.faces.new((i1[k], i1[j], i0[j], i0[k]))
+    parts.append(kit.soft(kit._obj(prefix + "_frame", bm, "ShellPlate"), bevel=2.0))
+    return parts
+
+
+PIECES = [("VaultTruss", vault_truss), ("CableDrape", cable_drape), ("CatwalkTruss", catwalk_truss),
+          ("LouvrePanel", louvre_panel), ("WallBayMachine", wall_bay_machine)]
 
 
 def main():

@@ -232,3 +232,15 @@ distance-field scene; `-SBNoKeelDepth` leaves it out):
 
 Clearance: lamp pods bottom out 3.45 m under the ceiling (11.55 m); corbels reach 9 m only against the band walls.
 Not yet run in Unreal: needs the desktop author/import/build, self-test, and fixed-view FPS with and without `-SBNoKeelDepth`.
+
+### Depth batch 2 (2026-12-07, Vincent: "Both of these are great. Continue")
+
+- **WallBayMachine** (37.6k tris): the plain bay with a machinery alcove cut into the lower leaning wall (authored 1.05-3 m,
+  so about head height once the bay is stretched): dark back plate just in front of the gameplay face, angled cheeks, an
+  amber-lit head, coolant pipes, a caged blue cell, a pump with amber indicators, a rounded plate frame. Collision is
+  unchanged (it all sits between the shell wall and the block face). Every fifth shell bay (`Pick == 4`).
+- **LouvrePanel** (620 tris): a 4 x 4 m suspended louvre, 95 cm under the ceiling, tilted lilac slats with gaps; 80 placed
+  between the trusses over both approach decks (60+ cm clear of the trusses): the hall's second ceiling layer.
+- **Lights for the structure:** 30 small unshadowed lamps (warm under each lamp pod, cooler by each corbel), so the
+  trusses read as shapes, not just glow lines. `-SBNoKeelDepthLights` turns only the lamps off, `-SBKeelDepthLightCd=`
+  tunes them (30 cd default). `-SBNoKeelDepth` turns the whole depth pass off (machine bays revert to plain bays).

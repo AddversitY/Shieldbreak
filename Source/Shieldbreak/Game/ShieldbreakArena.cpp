@@ -1568,6 +1568,7 @@ bool AShieldbreakArena::BuildKeelPackKit()
 	FParse::Value(FCommandLine::Get(), TEXT("SBKeelShellSetback="), ShellSetback);
 	UInstancedStaticMeshComponent* ShellBays = nullptr;
 	UInstancedStaticMeshComponent* ShellVents = nullptr;
+	UInstancedStaticMeshComponent* ShellMachines = nullptr;   // depth pass: bays with a machinery alcove (-SBNoKeelDepth)
 	UInstancedStaticMeshComponent* ShellRibs = nullptr;
 	UInstancedStaticMeshComponent* ShellFloors = nullptr;
 	UInstancedStaticMeshComponent* ShellEdges = nullptr;
@@ -1590,6 +1591,10 @@ bool AShieldbreakArena::BuildKeelPackKit()
 		};
 		ShellBays = MakeShellSet(TEXT("WallBay"));
 		ShellVents = MakeShellSet(TEXT("WallBayVent"));
+		if (!FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelDepth")))
+		{
+			ShellMachines = MakeShellSet(TEXT("WallBayMachine"));
+		}
 		ShellRibs = MakeShellSet(TEXT("Rib"));
 		ShellFloors = MakeShellSet(TEXT("FloorPlate"));
 		ShellEdges = MakeShellSet(TEXT("EdgeStrip"));
@@ -1752,7 +1757,8 @@ bool AShieldbreakArena::BuildKeelPackKit()
 						const double ZScale = FMath::Clamp((CeilingZ - Base) / 760.0, 0.6, 2.4);
 						const FVector Back = -N * ShellSetback;
 						const int32 Pick = (Column * 7 + FMath::Abs(FMath::FloorToInt32(Face.Plane / 100.0)) * 3) % 5;
-						UInstancedStaticMeshComponent* BaySet = Pick == 2 && ShellVents ? ShellVents : ShellBays;
+						UInstancedStaticMeshComponent* BaySet = Pick == 2 && ShellVents ? ShellVents
+							: Pick == 4 && ShellMachines ? ShellMachines : ShellBays;
 						BaySet->AddInstance(FTransform(ShellTurn, FacePoint(C, Base) + Back, FVector(1.0, Width / 400.0, ZScale)));
 						if (ShellRibs)
 						{
@@ -2290,10 +2296,10 @@ bool AShieldbreakArena::BuildKeelPackKit()
 	}
 	if (bShell)
 	{
-		UE_LOG(LogShieldbreak, Log, TEXT("Keel shell kit: %d wall bays, %d vent bays, %d ribs, %d deck plates, %d edge strips (visual only)."),
-			ShellBays ? ShellBays->GetInstanceCount() : 0, ShellVents ? ShellVents->GetInstanceCount() : 0, ShellRibs ? ShellRibs->GetInstanceCount() : 0,
-			ShellFloors ? ShellFloors->GetInstanceCount() : 0, ShellEdges ? ShellEdges->GetInstanceCount() : 0);
-		for (UInstancedStaticMeshComponent* Set : { ShellBays, ShellVents, ShellRibs, ShellFloors, ShellEdges })
+		UE_LOG(LogShieldbreak, Log, TEXT("Keel shell kit: %d wall bays, %d vent bays, %d machine bays, %d ribs, %d deck plates, %d edge strips (visual only)."),
+			ShellBays ? ShellBays->GetInstanceCount() : 0, ShellVents ? ShellVents->GetInstanceCount() : 0, ShellMachines ? ShellMachines->GetInstanceCount() : 0,
+			ShellRibs ? ShellRibs->GetInstanceCount() : 0, ShellFloors ? ShellFloors->GetInstanceCount() : 0, ShellEdges ? ShellEdges->GetInstanceCount() : 0);
+		for (UInstancedStaticMeshComponent* Set : { ShellBays, ShellVents, ShellMachines, ShellRibs, ShellFloors, ShellEdges })
 		{
 			if (Set) { Set->RegisterComponent(); AddInstanceComponent(Set); }
 		}
@@ -2394,7 +2400,57 @@ void AShieldbreakArena::BuildKeelDepth()
 		Catwalk.Add(FTransform(FVector(-3000.0 + 400.0 * Segment, 3350.0, Layout.FloorZ + 610.0)));
 	}
 	Place(TEXT("CatwalkTruss"), Catwalk);
-	UE_LOG(LogShieldbreak, Log, TEXT("Keel depth: %d overhead pieces."), Placed);
+	// Second ceiling layer over each approach deck and trench mouth: suspended louvre panels between the trusses, with
+	// gaps, so the ceiling reads as layers instead of one grid.
+	TArray<FTransform> Louvres;
+	for (const double Side : { -1.0, 1.0 })
+	{
+		for (const double X : { 1400.0, 2060.0, 2460.0, 2860.0, 3240.0 })   // 60+ cm clear of the trusses
+		{
+			for (int32 Row = 0; Row < 8; ++Row)
+			{
+				Louvres.Add(FTransform(FVector(Side * X, -1575.0 + Row * 450.0, CeilingZ)));
+			}
+		}
+	}
+	Place(TEXT("LouvrePanel"), Louvres);
+	// Light the structure (2026-12-05 shots: the trusses read only as glow lines). Small unshadowed lamps at each lamp pod
+	// light the chords, corbels and louvres from below; a cooler one by each corbel grazes the band wall.
+	// -SBNoKeelDepthLights leaves them off (FPS comparisons).
+	int32 Lights = 0;
+	if (Placed > 0 && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelDepthLights")))
+	{
+		float PodCd = 30.f;
+		FParse::Value(FCommandLine::Get(), TEXT("SBKeelDepthLightCd="), PodCd);
+		auto AddLamp = [&](const FVector& At, const FLinearColor& Colour, float Candelas, float Radius)
+		{
+			UPointLightComponent* Lamp = NewObject<UPointLightComponent>(this);
+			Lamp->SetupAttachment(GetRootComponent());
+			Lamp->SetMobility(EComponentMobility::Movable);
+			Lamp->SetRelativeLocation(At);
+			Lamp->SetIntensityUnits(ELightUnits::Candelas);
+			Lamp->SetIntensity(Candelas);
+			Lamp->SetAttenuationRadius(Radius);
+			Lamp->SetSourceRadius(25.f);
+			Lamp->SetLightColor(Colour);
+			Lamp->SetCastShadows(false);
+			Lamp->RegisterComponent();
+			++Lights;
+		};
+		for (const double X : TrussX)
+		{
+			for (const double Y : { -900.0, 0.0, 900.0 })
+			{
+				// Just under the pod's lens (pods hang 2.9-3.4 m under the ceiling).
+				AddLamp(FVector(X, Y, CeilingZ - (Y == 0.0 ? 360.0 : 330.0)), FLinearColor(1.f, 0.72f, 0.45f), PodCd, 750.f);
+			}
+			for (const double Y : { -1750.0, 1750.0 })
+			{
+				AddLamp(FVector(X, Y, CeilingZ - 420.0), FLinearColor(0.62f, 0.55f, 1.f), PodCd * 0.6f, 550.f);
+			}
+		}
+	}
+	UE_LOG(LogShieldbreak, Log, TEXT("Keel depth: %d overhead pieces, %d lamps."), Placed, Lights);
 }
 
 void AShieldbreakArena::BuildCreekbedOutposts()
