@@ -1,3 +1,5 @@
+**Keel depth batch 3 fixes holding the desktop (Claude, DESKTOP-888HMR5, started 2026-12-07 00:30 local, branch `claude/project-thread-p53z0r` at 8ayry5 `78cc17f`).** Author, import, build, self-test, Keel FPS and shots. Other threads: please wait for "Keel depth batch 3 fixes done, desktop released".
+
 **Keel depth batch 3 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-06 23:45 to 2026-12-07 00:25 local, branch `claude/project-thread-p53z0r` at 8ayry5 `a65a64a`).**
 - **Build and import:** BridgeConsole, CommandCanopy and TornRib imported with Nanite (0 errors). The build passed and the batch 3 code needed no fixes.
 - **Self-test:** 180/181 on run 3 (known hands check). Run 1 was 179/181 (the flaky eye-step check). Run 2 was 177/181 (grip and recoil flakes while other apps were in use).
