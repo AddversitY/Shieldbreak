@@ -8,7 +8,7 @@ $files = @(
     # NASA SVS 4851, Deep Star Maps 2020 (celestial coordinates, 8k EXR): https://svs.gsfc.nasa.gov/4851
     @{ Url = "https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/starmap_2020_8k.exr"; Name = "T_SB_SpaceStars.exr" },
     # NASA/JPL/SSI PIA07782, Cassini cylindrical map of Jupiter: https://photojournal.jpl.nasa.gov/catalog/PIA07782
-    @{ Url = "https://photojournal.jpl.nasa.gov/jpeg/PIA07782.jpg"; Name = "T_SB_SpacePlanet.jpg" },
+    @{ Url = "https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia07/pia07782/PIA07782.tif"; Name = "T_SB_SpacePlanet.tif" },
     # NASA SVS 4720, CGI Moon Kit (LRO colour, 4k): https://svs.gsfc.nasa.gov/4720
     @{ Url = "https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/lroc_color_poles_4k.tif"; Name = "T_SB_SpaceMoon.tif" }
 )
