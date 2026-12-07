@@ -5,6 +5,31 @@
 - **FPS:** 4 bots: baseline 88.6, branch 122.8 / 113.9. Keel first-person fixed view: baseline 94.9 (22.5 and 28.1 under load), branch 107.1. The desktop load swung a lot; the feel pass has no measurable cost.
 - **Shots and full notes:** `docs/playtests/2026-12-07_feel_pass1/`. Feet sit on their floors at a step, knees bend forward on landing, and the turn in place plants then steps. No clipping and no sunk feet. The flinch is hard to judge from stills.
 
+**Keel depth batch 4 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 03:00-03:45 local, branch `claude/project-thread-p53z0r` at 8ayry5 `2a90767`).**
+- **Build and import:** the three TallColumn meshes and the hull-lens canopy imported with Nanite (0 errors). The build passed with no fixes. All six columns are placed (log).
+- **Self-test:** 180/181 (known hands check).
+- **Keel fixed-view FPS (repeat run):** default 114.0, `-SBNoKeelDepth` 115.9, `-SBNoKeelShell` 151.2. The first pass was noisy (110.9 / 94.6 / 114.8).
+- **Keel CTF, 4 bots:** 59/60, 0 stuck, 126.8 FPS.
+- **Look:** the columns now read as layered machinery, not boxes. The canopy reads as a lit panel, but its centre is still a bright spot from the overwatch. The Breach column capitals run up into the dark overhead structure; check that they don't cut the catwalk.
+- **Details and shots:** `docs/playtests/2026-12-07_keel_depth4/`.
+
+**Keel depth batch 3 fixes done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 00:30-00:50 local, branch `claude/project-thread-p53z0r` at 8ayry5 `78cc17f`).**
+- **Build and import:** MI_SB_ShellScreen was created and bound (its palette.json entry is committed). 0 import errors, build passed, no fixes needed.
+- **Self-test:** 179/181. The known hands check plus a gun-tip flake.
+- **Keel fixed-view FPS:** default 119.6, `-SBNoKeelDepth` 115.0.
+- **Look:** screens are dimmer but still the brightest thing on each console. The canopy lens is still blown out at its centre. The ribs have amber glows but still read weakly. The corbel spot is now mild.
+- **Breach blocks:** the "plain boxes" are already the AlienColumn shrouds (all six full-height blocks are placed, per the log). The shroud mesh and material are too plain for that size.
+- **View 21:** re-aimed inside the bridge. These runs are Slayer, so no flag was spawned to check against.
+- **Details:** `docs/playtests/2026-12-07_keel_depth3b/`.
+
+**Keel depth batch 3 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-06 23:45 to 2026-12-07 00:25 local, branch `claude/project-thread-p53z0r` at 8ayry5 `a65a64a`).**
+- **Build and import:** BridgeConsole, CommandCanopy and TornRib imported with Nanite (0 errors). The build passed and the batch 3 code needed no fixes.
+- **Self-test:** 180/181 on run 3 (known hands check). Run 1 was 179/181 (the flaky eye-step check). Run 2 was 177/181 (grip and recoil flakes while other apps were in use).
+- **Keel fixed-view FPS:** default 116.3, `-SBNoKeelDepthLights` 119.1, `-SBNoKeelDepth` 117.1, `-SBNoKeelShell` 147.7. The depth passes cost nothing measurable.
+- **Keel CTF, 4 bots:** 59/60, 0 stuck, 122.3 FPS.
+- **Look:** consoles and canopies sit cleanly, but the canopy lens and console screens are near blown out. The torn ribs are small and dark and don't touch the catwalk. **The Breach floor-to-ceiling blocks still read as plain boxes.** The corbel hot spot is softer but not gone.
+- **Details and shots:** `docs/playtests/2026-12-07_keel_depth3/`.
+
 **Keel depth batch 2 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-06 22:35-23:05 local, branch `claude/project-thread-p53z0r`, which merges `claude/project-thread-8ayry5` at `2c4ad82`).**
 - **Build and import:** LouvrePanel and WallBayMachine imported with Nanite (0 errors). The build passed and the batch 2 code needed no fixes. The game places 10 machine bays, 118 overhead pieces and 30 lamps.
 - **Self-test:** 180/181 (known hands check).

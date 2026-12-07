@@ -4136,6 +4136,16 @@ void AShieldbreakSelfTest::BuildShotSteps()
 			// Depth batch 2: up at the louvre layer over red's approach deck, and at one machine-alcove bay (found at run
 			// time, since the bays are picked procedurally; absent with -SBNoKeelDepth).
 			AddView(TEXT("19_hero_louvres"), FVector(-2000.f, 1300.f, 520.f), FVector(-2700.f, -500.f, 1420.f));
+			// Depth batch 3: red's helm console under its command canopy (canopy at x -43 m, ceiling 15 m), and up at the
+			// Breach's torn ribs (y 26 m, between the band wall at 20 m and the catwalk).
+			// Inside red's bridge (window wall at x -39 m): the -y helm console (x -46..-44, y -9..-6 m), the flag at
+			// (-44, 0) and the canopy overhead.
+			AddView(TEXT("21_hero_canopy"), FVector(-4000.f, -1600.f, 620.f), FVector(-4500.f, 300.f, 820.f));
+			AddView(TEXT("22_hero_ribs"), FVector(-2000.f, 2300.f, 250.f), FVector(0.f, 2700.f, 1250.f));
+			// Depth batch 4: up a tall column from the floor, in the Breach (-20..-16 m, 23..26 m) and the Galleries
+			// (-22..-19 m, -26.5..-23.5 m).
+			AddView(TEXT("23_hero_column_breach"), FVector(-1300.f, 2150.f, 160.f), FVector(-1800.f, 2450.f, 1150.f));
+			AddView(TEXT("24_hero_column_galleries"), FVector(-1550.f, -2150.f, 160.f), FVector(-2050.f, -2500.f, 1150.f));
 			TArray<UInstancedStaticMeshComponent*> ShellSets;
 			Arena->GetComponents(ShellSets);
 			for (const UInstancedStaticMeshComponent* Set : ShellSets)
