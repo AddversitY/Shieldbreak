@@ -2803,7 +2803,8 @@ void UShieldbreakBodyAnimator::AddHitFlinch(const FVector& ImpactWorld, const FV
 	{
 		const AController* Controller = Pawn->GetController();
 		const FVector Local = Controller ? Controller->GetControlRotation().UnrotateVector(Direction) : Direction;
-		const float Jolt = Degrees / 3.f;
+		// About 0.7 degrees for a Battle Rifle round (half the lightest recoil kick), up to about 2.5 for a sniper round.
+		const float Jolt = Degrees / 3.f * 1.8f;
 		MotionOffsetVelocity += FVector(Local.X * 20.f, Local.Y * 25.f, -10.f) * Jolt;
 		MotionRotationVelocity += FVector(-25.f, static_cast<float>(Local.Y) * 40.f, static_cast<float>(-Local.Y) * 30.f) * Jolt;
 		return;

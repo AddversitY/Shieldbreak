@@ -360,31 +360,43 @@ void UShieldbreakMovementComponent::PhysSlide(float deltaTime, int32 Iterations)
 	const FQuat Rotation = UpdatedComponent->GetComponentQuat();
 	const FVector Delta = (Velocity + FVector(0.f, 0.f, -120.f)) * deltaTime;
 
-	FHitResult Hit(1.f);
-	SafeMoveUpdatedComponent(Delta, Rotation, true, Hit);
+	// The glue bias usually stops the sweep on the floor itself at once. That hit is walkable, so the rest of the move
+	// follows the floor and sweeps again, and a curb or stair riser is then met head on. Like walking, a slide rides
+	// up anything the walk could step up, keeping its speed (it used to stop dead against the riser). Anything else
+	// is slid along.
 	bool bSteppedUp = false;
-	if (Hit.Time < 1.f)
+	FVector Remaining = Delta;
+	for (int32 Pass = 0; Pass < 3 && !Remaining.IsNearlyZero(); ++Pass)
 	{
-		HandleImpact(Hit, deltaTime, Delta);
-		// A curb or a stair riser used to stop the slide dead (or turn it along the edge). Like walking, a slide now
-		// rides up anything the walk could step up, keeping its speed.
-		const FVector Remaining = Delta * (1.f - Hit.Time);
-		const FVector RemainingFlat(Remaining.X, Remaining.Y, 0.f);
-		bool bTryStep = bSlideStepUp && !IsWalkable(Hit) && CanStepUp(Hit) && !RemainingFlat.IsNearlyZero();
-		if (bTryStep)
+		FHitResult Hit(1.f);
+		SafeMoveUpdatedComponent(Remaining, Rotation, true, Hit);
+		if (Hit.Time >= 1.f)
+		{
+			break;
+		}
+		HandleImpact(Hit, deltaTime, Remaining);
+		const FVector Left = Remaining * (1.f - Hit.Time);
+		const FVector LeftFlat(Left.X, Left.Y, 0.f);
+		const bool bWalkable = IsWalkable(Hit);
+		bool bStep = bSlideStepUp && !bWalkable && CanStepUp(Hit) && !LeftFlat.IsNearlyZero();
+		if (bStep)
 		{
 			// StepUp measures the rise from CurrentFloor, which the slide doesn't otherwise keep up to date.
 			FindFloor(UpdatedComponent->GetComponentLocation(), CurrentFloor, false);
-			bTryStep = StepUp(FVector(0.f, 0.f, -1.f), RemainingFlat, Hit);
+			bStep = StepUp(FVector(0.f, 0.f, -1.f), LeftFlat, Hit);
 		}
-		if (bTryStep)
+		if (bStep)
 		{
 			bSteppedUp = true;
+			break;
 		}
-		else
+		if (bWalkable && Pass < 2)
 		{
-			SlideAlongSurface(Delta, 1.f - Hit.Time, Hit.Normal, Hit, true);
+			Remaining = ComputeSlideVector(Left, 1.f, Hit.Normal, Hit);
+			continue;
 		}
+		SlideAlongSurface(Left, 1.f, Hit.Normal, Hit, true);
+		break;
 	}
 
 	if (!bJustTeleported)

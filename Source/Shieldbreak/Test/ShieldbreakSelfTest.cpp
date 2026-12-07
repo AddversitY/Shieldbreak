@@ -4578,11 +4578,14 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 			else if (Phase == 2)
 			{
 				// Speed just before the curb, and the height and speed once on it.
-				if (X < CurbFront - 70.f) { Value0 = Speed; }
+				// The start height is taken just short of the curb, once the slide's crouch has lowered the capsule.
+				if (X < CurbFront - 70.f) { Value0 = Speed; StartZ = PeakZ = static_cast<float>(A->GetActorLocation().Z); }
 				PeakZ = FMath::Max(PeakZ, static_cast<float>(A->GetActorLocation().Z));
+				// The speed once the whole capsule is on the curb (later readings mostly measure the slide's friction).
+				if (X > CurbFront + 45.f && Value1 <= 0.f) { Value1 = Speed; }
 				if (X > CurbFront + 120.f || Now() - Mark > 1.5f)
 				{
-					Value1 = Speed;
+					if (Value1 <= 0.f) { Value1 = Speed; }
 					Check(TEXT("A slide rides up a 20 cm curb"), PeakZ - StartZ > 15.f && X > CurbFront + 60.f,
 						FString::Printf(TEXT("rose %s cm, %s cm past the curb's front"), *Num(PeakZ - StartZ), *Num(X - CurbFront)));
 					Check(TEXT("...still sliding, with most of its speed"), Move->IsSliding() && Value1 > Value0 * 0.8f,

@@ -1569,8 +1569,9 @@ void AShieldbreakCharacter::UpdateDeathCamera(float DeltaSeconds)
 		return static_cast<float>(FVector::Dist(Pivot, Wanted));
 	};
 
-	FVector Desired;
-	const float Full = FVector::Dist(Pivot, Candidate(0));
+	// Falls back to the first side if every side is blocked (Clearance only fills it in for a clearer side).
+	FVector Desired = Candidate(0);
+	const float Full = FVector::Dist(Pivot, Desired);
 	// Keep the current side while it stays mostly clear, so the camera doesn't hop between sides as the body rolls.
 	float Best = DeathCameraSide >= 0 ? Clearance(DeathCameraSide, Desired) : -1.f;
 	if (Best < Full * 0.8f)
