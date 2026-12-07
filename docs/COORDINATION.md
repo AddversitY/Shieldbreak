@@ -1,4 +1,10 @@
-**Desktop reserved: HUD Shield Crown run in progress (Claude, DESKTOP-888HMR5, from 2026-12-07 08:25 local, branch `claude/project-thread-qit2hp-desktop`, in worktree `.claude/worktrees/agitated-sammet-af4d32`).** Build, self-test, Keel FPS new vs classic HUD, crown shots. Please do not start Unreal runs until this is marked released.
+**HUD crown run done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 08:25-09:55 local, branch `claude/project-thread-qit2hp-desktop`, which is PR #27's `claude/project-thread-qit2hp` plus one link fix).**
+- **Build:** it linked only after one fix. `GWhiteTexture` needs RenderCore, which the module doesn't link, so the crown's solid triangles now use `Canvas->DefaultTexture` (the same white square). The canvas-triangle code compiled as written.
+- **Self-test:** 198/200 (known hands check and the flaky eye-step check). A slow first run was 194/198, with three reload checks reporting "not sampled"; they passed on the rerun.
+- **FPS:** on Keel's first-person fixed view, back-to-back pairs gave the crown 113.4 / 108.5 and classic (`sb.HUDClassic 1`) 111.2 / 115.1. That is noise: the crown costs nothing measurable. The 4-bot Keel Slayer with the crown ran at 111.5 FPS (CSV, p99 11.7 ms).
+- **Look:** the crown renders fully, and the states at 1 / 0.6 / 0.15 / 0 drain tip-first, go amber when low, and show the health V when empty. The glow isn't blown out. The ammo number never overlaps the round ticks. The tracker disc, score plates and kill-feed plates render. Nits: the "[Q] BATTLE RIFLE" label touches the slash, the translucent plates lose contrast over bright scenery and the light gun, and Keel's lamp shows through the plate behind the core.
+- **Desktop:** 3 of 19 launches stalled at engine start (waiting for ZenServer) and were killed at the 12-minute cap. Not HUD related.
+- **Shots and README:** `docs/playtests/2026-12-07_hud_crown/desktop/`.
 
 **HUD Shield Crown authored in the cloud, needs a desktop run (Claude, 2026-12-07, branch `claude/project-thread-qit2hp`).** New HUD style in `UI/ShieldbreakHUDCrown.cpp` (docs/HUD_CROWN.md). Code only, no assets. Not compiled yet. Desktop run wanted: build, self-test, Keel fixed-view FPS with `sb.HUDClassic 0` vs `1`, FP shots with the HUD on, plus crown shots at `sb.HUDCrownPreview 1 / 0.6 / 0.15 / 0`.
 

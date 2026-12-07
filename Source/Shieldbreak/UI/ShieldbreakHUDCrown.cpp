@@ -95,7 +95,13 @@ bool AShieldbreakHUD::UseClassicHUD()
 
 void AShieldbreakHUD::AddTri(const FVector2D& A, const FVector2D& B, const FVector2D& C, const FLinearColor& Color, bool bGlow)
 {
-	const FTexture* Tex = bGlow ? (GetGlowTexture() ? GetGlowTexture()->GetResource() : nullptr) : GWhiteTexture;
+	// The canvas's default texture is the engine's white square (GWhiteTexture would need RenderCore linked).
+	const UTexture2D* Solid = nullptr;
+	if (Canvas)
+	{
+		Solid = Canvas->DefaultTexture;
+	}
+	const FTexture* Tex = bGlow ? (GetGlowTexture() ? GetGlowTexture()->GetResource() : nullptr) : (Solid ? Solid->GetResource() : nullptr);
 	const ESimpleElementBlendMode Blend = bGlow ? SE_BLEND_Additive : SE_BLEND_Translucent;
 	if (!Tex)
 	{
