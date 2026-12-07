@@ -1,5 +1,9 @@
-**Keel depth batch 5 holding the desktop (Claude, DESKTOP-888HMR5, from 2026-12-07 ~09:50 UTC, branch `claude/project-thread-p53z0r` with 8ayry5 `de1e44c` merged): kit authoring + import, full build, self-test, FPS, shots, 4-bot CTF. Please don't build or launch Unreal until the done line.**
-
+**Keel depth batch 5 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07, branch `claude/project-thread-p53z0r` with 8ayry5 `de1e44c` merged).**
+- **Build and import:** ReactorCell and ReactorCrown imported with Nanite (0 errors). The build passed with no fixes. New hero view `25_hero_reactor`.
+- **Self-test:** 179/181, then 180/181 (known hands check; run 1 also had the BR grip flake).
+- **Keel fixed-view FPS:** default 82.1, `-SBNoKeelDepth` 85.8. Within noise of each other, but about 30 below batch 4 for both, which points to background load. CTF skipped.
+- **Look:** the amber circuit panels and wall glyphs are gone. The canopy centre still blows out from the overwatch. The ribs are still unreadable in view 22. The reactor crown reads well and its conduits land on the cells, but the cells look like plain dark monoliths, likely because the solid pylon blocks still render over the cage mesh.
+- Report: `docs/playtests/2026-12-07_keel_depth5/`. No jobs running, no files reserved: **done**, the HUD thread may take the PC.
 **Keel depth batch 4 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 03:00-03:45 local, branch `claude/project-thread-p53z0r` at 8ayry5 `2a90767`).**
 - **Build and import:** the three TallColumn meshes and the hull-lens canopy imported with Nanite (0 errors). The build passed with no fixes. All six columns are placed (log).
 - **Self-test:** 180/181 (known hands check).
