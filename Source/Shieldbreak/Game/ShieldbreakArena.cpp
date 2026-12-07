@@ -2446,7 +2446,7 @@ void AShieldbreakArena::BuildKeelDepth()
 			}
 			for (const double Y : { -1750.0, 1750.0 })
 			{
-				AddLamp(FVector(X, Y, CeilingZ - 420.0), FLinearColor(0.62f, 0.55f, 1.f), PodCd * 0.6f, 550.f);
+				AddLamp(FVector(X, Y, CeilingZ - 420.0), FLinearColor(0.62f, 0.55f, 1.f), PodCd * 0.3f, 450.f);   // halved after the 12-07 shots (hot spots on the band walls)
 			}
 		}
 	}
