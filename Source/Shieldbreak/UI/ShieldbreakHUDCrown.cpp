@@ -321,7 +321,7 @@ void AShieldbreakHUD::DrawShieldCrown(const UShieldHealthComponent* Shield, floa
 			P(Side, OuterEnd - 14.f, TipY + (H1 * 0.5f + 7.f) * S),
 			P(Side, 42.f, (Top + CoreH + 7.f) * S),
 			P(Side, 0.f, (Top + CoreH + 7.f) * S) };
-		PolyN(Shape, 7, A(Plate, 0.5f));
+		PolyN(Shape, 7, A(Plate, 0.66f));
 	}
 	for (const float Side : { -1.f, 1.f })
 	{
@@ -460,7 +460,7 @@ void AShieldbreakHUD::DrawShieldCrown(const UShieldHealthComponent* Shield, floa
 		const float HH = CoreH * 0.5f * S;
 		const FVector2D Core[6] = { { CX - HW, CY }, { CX - HW + 12.f * S, CY - HH }, { CX + HW - 12.f * S, CY - HH },
 			{ CX + HW, CY }, { CX + HW - 12.f * S, CY + HH }, { CX - HW + 12.f * S, CY + HH } };
-		PolyN(Core, 6, FLinearColor(0.016f, 0.024f, 0.03f, 0.78f));
+		PolyN(Core, 6, FLinearColor(0.016f, 0.024f, 0.03f, 0.9f));
 		Outline(Core, 6, A(FrameColor, FMath::Min(1.f, FrameAlpha + 0.3f)), 1.5f * S);
 		const FVector2D CoreIn[6] = { { CX - HW + 8.f * S, CY }, { CX - HW + 16.f * S, CY - HH + 5.f * S }, { CX + HW - 16.f * S, CY - HH + 5.f * S },
 			{ CX + HW - 8.f * S, CY }, { CX + HW - 16.f * S, CY + HH - 5.f * S }, { CX - HW + 16.f * S, CY + HH - 5.f * S } };
@@ -550,7 +550,7 @@ void AShieldbreakHUD::DrawWeaponPanel(AShieldbreakCharacter* Character)
 	const float L = R - 330.f * S;
 	const float T = B - 124.f * S;
 	const FVector2D Shape[6] = { { L + 22.f * S, T }, { R, T }, { R, B - 18.f * S }, { R - 18.f * S, B }, { L, B }, { L, T + 22.f * S } };
-	PolyN(Shape, 6, A(Plate, 0.5f));
+	PolyN(Shape, 6, A(Plate, 0.66f));
 	Outline(Shape, 6, A(Ivory, 0.22f), 1.f * S);
 	Seg(L + 22.f * S, T, L + 110.f * S, T, A(Amber, 0.9f), 2.f * S);
 	Seg(R - 1.f * S, B - 60.f * S, R - 1.f * S, B - 20.f * S, A(Amber, 0.9f), 2.f * S);
@@ -616,14 +616,14 @@ void AShieldbreakHUD::DrawWeaponPanel(AShieldbreakCharacter* Character)
 				{ L + (26.f + 150.f * Reload) * S, T + 75.f * S }, { L + 26.f * S, T + 75.f * S } }, A(Amber, 0.95f));
 		}
 		// Divider for the reserve count.
-		Seg(R - 100.f * S, T + 92.f * S, R - 80.f * S, T + 56.f * S, A(Ivory, 0.35f), 1.5f * S);
+		Seg(R - 98.f * S, T + 80.f * S, R - 82.f * S, T + 44.f * S, A(Ivory, 0.35f), 1.5f * S);
 		FlushTris();
 
 		Text(Stats.DisplayName.ToString().ToUpper(), L + 26.f * S, T + 14.f * S, A(Ivory, 0.85f), Small, S * 1.05f);
 		if (Stats.bUsesHeat)
 		{
-			Text(FString::Printf(TEXT("%d%%"), FMath::RoundToInt(Weapon->GetHeat() * 100.f)), R - 108.f * S, T + 44.f * S,
-				Weapon->IsOverheated() ? Hot : HiWhite, Big, S * 1.6f, false, true);
+			Text(FString::Printf(TEXT("%d%%"), FMath::RoundToInt(Weapon->GetHeat() * 100.f)), R - 104.f * S, T + 30.f * S,
+				Weapon->IsOverheated() ? Hot : HiWhite, Big, S * 2.4f, false, true);
 			if (Weapon->IsOverheated())
 			{
 				Text(TEXT("OVERHEATED"), Canvas->ClipX * 0.5f, Canvas->ClipY * 0.5f + 40.f * S, Hot, Small, S, true);
@@ -632,8 +632,8 @@ void AShieldbreakHUD::DrawWeaponPanel(AShieldbreakCharacter* Character)
 		else
 		{
 			const int32 Mag = Weapon->GetAmmoInMagazine();
-			Text(FString::Printf(TEXT("%02d"), Mag), R - 108.f * S, T + 38.f * S, Mag == 0 ? Hot : HiWhite, Big, S * 2.f, false, true);
-			Text(FString::FromInt(Weapon->GetReserveAmmo()), R - 18.f * S, T + 64.f * S, A(Ivory, 0.6f), Medium, S * 1.1f, false, true);
+			Text(FString::Printf(TEXT("%02d"), Mag), R - 104.f * S, T + 28.f * S, Mag == 0 ? Hot : HiWhite, Big, S * 2.8f, false, true);
+			Text(FString::FromInt(Weapon->GetReserveAmmo()), R - 18.f * S, T + 52.f * S, A(Ivory, 0.65f), Medium, S * 1.6f, false, true);
 		}
 		if (Reload >= 0.f)
 		{
@@ -650,7 +650,7 @@ void AShieldbreakHUD::DrawWeaponPanel(AShieldbreakCharacter* Character)
 	if (const AShieldbreakWeapon* Holstered = Character->GetHolsteredWeapon())
 	{
 		Text(FString::Printf(TEXT("[%s]  %s"), *UShieldbreakInputSet::Get()->GetKeyName(TEXT("SwapWeapon")), *Holstered->GetStats().DisplayName.ToString().ToUpper()),
-			R - 18.f * S, B - 34.f * S, A(Ivory, 0.5f), Small, S * 0.9f, false, true);
+			R - 18.f * S, B - 30.f * S, A(Ivory, 0.55f), Small, S * 0.9f, false, true);
 	}
 }
 
