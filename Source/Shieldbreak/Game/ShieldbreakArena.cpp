@@ -1490,7 +1490,11 @@ bool AShieldbreakArena::BuildKeelPackKit()
 				}
 			}
 		}
-		if (UMaterialInterface* GlyphMaterial = ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/M_SB_KeelGlyph.M_SB_KeelGlyph")))
+		// 2026-12-07, Vincent: "remove these random things on all the walls or make them meaningfully aesthetic". The glyph
+		// plaques and the amber circuit panels were decoration with no purpose, so they're off by default now (the brain
+		// tanks stay). -SBKeelWallGlyphs brings both back.
+		const bool bWallGlyphs = FParse::Param(FCommandLine::Get(), TEXT("SBKeelWallGlyphs"));
+		if (UMaterialInterface* GlyphMaterial = bWallGlyphs ? ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/M_SB_KeelGlyph.M_SB_KeelGlyph")) : nullptr)
 		{
 			Glyphs = MakeSet(CubeMesh);
 			Glyphs->SetMaterial(0, GlyphMaterial);
@@ -1511,10 +1515,14 @@ bool AShieldbreakArena::BuildKeelPackKit()
 		{
 			Circuits = MakeSet(CubeMesh);
 			Circuits->SetMaterial(0, CircuitMaterial);
-			// Every third panel glows amber instead (Midship's glass mixes teal with warm orange traces).
-			CircuitsWarm = MakeSet(CubeMesh);
-			CircuitsWarm->SetMaterial(0, CircuitMaterial);
-			if (UMaterialInstanceDynamic* MID = CircuitsWarm->CreateDynamicMaterialInstance(0))
+			// Every third panel glows amber instead (Midship's glass mixes teal with warm orange traces). Off unless
+			// -SBKeelWallGlyphs (2026-12-07): those cells keep the plain wall panel.
+			CircuitsWarm = bWallGlyphs ? MakeSet(CubeMesh) : nullptr;
+			if (CircuitsWarm)
+			{
+				CircuitsWarm->SetMaterial(0, CircuitMaterial);
+			}
+			if (UMaterialInstanceDynamic* MID = CircuitsWarm ? CircuitsWarm->CreateDynamicMaterialInstance(0) : nullptr)
 			{
 				MID->SetVectorParameterValue(TEXT("GlowColor"), FLinearColor(1.0f, 0.42f, 0.08f));
 			}
@@ -1853,8 +1861,13 @@ bool AShieldbreakArena::BuildKeelPackKit()
 								&& !(FMath::Abs(FMath::Abs(OnFace.X) - 3870.0) < 150.0 && FMath::Abs(OnFace.Y) < 600.0))
 							{
 								const FVector PanelCenter = FVector(OnFace.X, OnFace.Y, Z0 + (Row + 0.5) * RowHeight);
-								const bool bWarm = (Column / 5 + Row + Rows) % 3 == 0 && CircuitsWarm;
-								if (!bWarm && BrainTanks)
+								const bool bWarmCell = (Column / 5 + Row + Rows) % 3 == 0;
+								const bool bWarm = bWarmCell && CircuitsWarm;
+								if (bWarmCell && !bWarm)
+								{
+									// amber panel switched off: plain wall
+								}
+								else if (!bWarm && BrainTanks)
 								{
 									// The tank (270 x 210 cm, its pivot the centre of its back, local +X out of the wall) sits on the
 									// panel's face, scaled uniformly to the teal panel's footprint.
