@@ -1,3 +1,5 @@
 SM_SB_Kit_KeelShell_VaultTruss: 12540 tris, X -42.0..42.0 Y -1969.9..1969.9 Z -599.9..-0.1, slots M_ShellSteel, M_ShellHull, M_ShellGlowBlue, M_ShellPlate, M_ShellGlowAmber
 SM_SB_Kit_KeelShell_CableDrape: 1464 tris, X -502.0..502.0 Y -28.0..28.0 Z -128.0..6.0, slots M_ShellGrate, M_ShellSteel
 SM_SB_Kit_KeelShell_CatwalkTruss: 1844 tris, X -199.9..199.9 Y -214.9..214.9 Z -78.0..-0.1, slots M_ShellSteel, M_ShellGlowBlue, M_ShellHull, M_ShellPlate, M_ShellGlowAmber
+SM_SB_Kit_KeelShell_LouvrePanel: 620 tris, X -196.0..196.0 Y -196.0..196.0 Z -107.2..0.0, slots M_ShellSteel, M_ShellPlate, M_ShellGlowBlue
+SM_SB_Kit_KeelShell_WallBayMachine: 37584 tris, X -11.3..362.2 Y -200.0..200.0 Z -9.0..782.0, slots M_ShellSteel, M_ShellHull, M_ShellGlowCyan, M_ShellGlowBlue, M_ShellPlate, M_ShellGrate, M_ShellGlowAmber
