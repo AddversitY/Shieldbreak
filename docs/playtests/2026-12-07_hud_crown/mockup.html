@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html><head><style>body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// Mockup of the new Shieldbreak HUD. Geometry mirrors the C++ Canvas code (1080p units, S = 1).
+const q = new URLSearchParams(location.search);
+const W = 1920, H = 1080;
+const ctx = document.getElementById('c').getContext('2d');
+const rgba = (r,g,b,a)=>`rgba(${Math.round(r*255)},${Math.round(g*255)},${Math.round(b*255)},${a})`;
+const C = {
+  ivory:[0.93,0.95,0.96], hi:[1,1,1], lo:[0.62,0.66,0.70],
+  amber:[1.0,0.66,0.2], hot:[1.0,0.36,0.1], gold:[1.0,0.84,0.42],
+  plate:[0.015,0.018,0.022], hostile:[1.0,0.3,0.14]
+};
+const col = (c,a)=>rgba(c[0],c[1],c[2],a);
+const lerpC = (a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+function poly(pts, fill){ ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]); for(const p of pts.slice(1)) ctx.lineTo(p[0],p[1]); ctx.closePath(); ctx.fillStyle=fill; ctx.fill(); }
+function outline(pts, stroke, w=1){ ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]); for(const p of pts.slice(1)) ctx.lineTo(p[0],p[1]); ctx.closePath(); ctx.strokeStyle=stroke; ctx.lineWidth=w; ctx.stroke(); }
+function line(x0,y0,x1,y1,stroke,w=1){ ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.strokeStyle=stroke; ctx.lineWidth=w; ctx.stroke(); }
+function glow(x,y,w,h,c,a){ ctx.save(); ctx.filter='blur(9px)'; ctx.fillStyle=col(c,a); ctx.fillRect(x,y,w,h); ctx.restore(); }
+function text(s,x,y,c,size,align='left',weight=600,spacing=0){ ctx.save(); ctx.font=`${weight} ${size}px "DejaVu Sans", sans-serif`; ctx.letterSpacing=spacing+'px'; ctx.textAlign=align; ctx.textBaseline='top'; ctx.shadowColor='rgba(0,0,0,0.8)'; ctx.shadowBlur=3; ctx.fillStyle=c; ctx.fillText(s,x,y); ctx.restore(); }
+
+// ---------------- Shield crown ----------------
+const SH = { N:12, CW:22, GAP:4, INNER:48, H0:22, H1:12, RISE:7, SLANT:6, Y0:30, CORE_W:84, CORE_H:32 };
+function cellGeom(side, i){ // side +1 right, -1 left; i 0 = innermost
+  const t = i/(SH.N-1), cx=W/2, cy=SH.Y0+SH.CORE_H/2;
+  const h = SH.H0 + (SH.H1-SH.H0)*t, yc = cy - SH.RISE*t;
+  const x0 = SH.INNER + i*(SH.CW+SH.GAP), x1 = x0+SH.CW;
+  const top=yc-h/2, bot=yc+h/2;
+  // In local "outward" x: top edge leans outward by SLANT.
+  const P = [[x0+SH.SLANT,top],[x1+SH.SLANT,top],[x1,bot],[x0,bot]];
+  return {pts:P.map(([x,y])=>[cx+side*x,y]), x0,x1,top,bot,h,yc};
+}
+function cellPart(side,i,a,b){ // sub-span [a,b] (0 inner edge .. 1 outer edge) of a cell
+  const g=cellGeom(side,i), cx=W/2;
+  const xa=g.x0+(g.x1-g.x0)*a, xb=g.x0+(g.x1-g.x0)*b;
+  return [[xa+SH.SLANT,g.top],[xb+SH.SLANT,g.top],[xb,g.bot],[xa,g.bot]].map(([x,y])=>[cx+side*x,y]);
+}
+function cellBand(side,i,a,b,v0,v1){ // vertical sub-band v0..v1 (0 top .. 1 bottom) of the span
+  const g=cellGeom(side,i), cx=W/2;
+  const xa=g.x0+(g.x1-g.x0)*a, xb=g.x0+(g.x1-g.x0)*b;
+  const y0=g.top+g.h*v0, y1=g.top+g.h*v1, s0=SH.SLANT*(1-v0), s1=SH.SLANT*(1-v1);
+  return [[xa+s0,y0],[xb+s0,y0],[xb+s1,y1],[xa+s1,y1]].map(([x,y])=>[cx+side*x,y]);
+}
+function drawShield(st){
+  const cx=W/2, cy=SH.Y0+SH.CORE_H/2, N=SH.N;
+  const low = st.f>0 && st.f<0.25, empty = st.f<=0;
+  const pulse = 0.5+0.5*Math.sin(st.t*2*Math.PI*2.2);
+  const frameC = empty ? lerpC(C.hot,C.hi,0.15*pulse) : low ? C.amber : C.ivory;
+  const frameA = empty ? 0.55+0.4*pulse : low ? 0.45+0.25*pulse : 0.32;
+  const outerEnd = SH.INNER + N*(SH.CW+SH.GAP) + SH.SLANT + 10;
+  const tipY = cy - SH.RISE;
+  // Backplate: a long swept crown, pointed tips.
+  const plate = s=>[
+    [cx+s*34, SH.Y0-7],[cx+s*(outerEnd-8), tipY-SH.H1/2-7],[cx+s*(outerEnd+12), tipY+1],
+    [cx+s*(outerEnd-14), tipY+SH.H1/2+7],[cx+s*42, SH.Y0+SH.CORE_H+7]];
+  for(const s of [-1,1]){ const p=plate(s); poly([[cx,SH.Y0-7],...p,[cx,SH.Y0+SH.CORE_H+7]], col(C.plate,0.5)); }
+  // Brow line above with stepped notch, and lower rail.
+  for(const s of [-1,1]){
+    const p=plate(s);
+    line(p[0][0],p[0][1],p[1][0],p[1][1],col(frameC,frameA),1.2);
+    line(p[1][0],p[1][1],p[2][0],p[2][1],col(frameC,frameA),1.2);
+    line(p[2][0],p[2][1],p[3][0],p[3][1],col(frameC,frameA),1.2);
+    line(p[3][0],p[3][1],p[4][0],p[4][1],col(frameC,frameA*0.7),1);
+    // brow: second line 4 px above top edge, from cell 1 to cell 7, with a 45-degree step at the end
+    const gA=cellGeom(s,1), gB=cellGeom(s,7);
+    const ya=gA.top-12, yb=gB.top-12;
+    line(cx+s*(gA.x0+SH.SLANT), ya, cx+s*(gB.x1+SH.SLANT), yb, col(C.ivory,0.28),1);
+    line(cx+s*(gB.x1+SH.SLANT), yb, cx+s*(gB.x1+SH.SLANT+5), yb+5, col(C.ivory,0.28),1);
+    // hatching near the tips
+    for(let k=0;k<4;k++){ const gx=cellGeom(s,N-1); const x=cx+s*(gx.x1+SH.SLANT+16+k*5); line(x,tipY-4,x+s*4,tipY+4,col(C.ivory,0.25),1); }
+    // core flank notches
+    poly([[cx+s*46,SH.Y0+SH.CORE_H/2-4],[cx+s*52,SH.Y0+SH.CORE_H/2],[cx+s*46,SH.Y0+SH.CORE_H/2+4]], col(frameC,Math.min(1,frameA+0.3)));
+    // fill rail: a hairline under the cells that tracks the shield
+    { const gi=cellGeom(s,0), go=cellGeom(s,N-1); const len=(go.x1-gi.x0)*Math.max(0,st.f);
+      const ya=gi.bot+2, yb=go.bot+2; const t=len/(go.x1-gi.x0);
+      if(st.f>0) line(cx+s*gi.x0, ya, cx+s*(gi.x0+len), ya+(yb-ya)*t, col(st.f<0.25?C.amber:C.ivory,0.55),1.2); }
+    // amber accent caps at the tips
+    line(p[1][0],p[1][1]-3,p[2][0]+s*2,p[2][1]-1,col(C.amber,0.9),2);
+    // quarter ticks under the band (amber) and fine per-cell ticks (white)
+    for(let i=0;i<N;i++){
+      const g=cellGeom(s,i); const quarter = (i===2||i===5||i===8);
+      const x=cx+s*(g.x0+SH.CW*0.5);
+      line(x,g.bot+4,x,g.bot+(quarter?9:6),quarter?col(C.amber,0.85):col(C.ivory,0.3),quarter?1.6:1);
+    }
+  }
+  // Cells.
+  const v = st.f*N, vg = Math.max(st.ghost,st.f)*N;
+  const fillC = st.f<0.25 ? lerpC(C.amber,C.ivory,0) : C.ivory;
+  for(const s of [-1,1]) for(let i=0;i<N;i++){
+    const g=cellGeom(s,i);
+    poly(g.pts, empty ? col(C.hot,0.10+0.12*pulse) : 'rgba(10,14,18,0.55)');
+    outline(g.pts, empty ? col(C.hot,0.35+0.3*pulse) : 'rgba(235,240,245,0.16)', 1);
+    const fv = Math.min(1,Math.max(0,v-i)), fg=Math.min(1,Math.max(0,vg-i));
+    if(fg>fv){ poly(cellPart(s,i,fv,fg), col(C.amber,0.55*st.ghostA)); }
+    if(fv>0){
+      let c = fillC, a=0.95;
+      if(st.recharging){ // a bright sweep travels outward through the filled cells
+        const sweep = (st.t*1.6)%1*N; const d=Math.abs(i-sweep); c=lerpC(c,C.hi,Math.max(0,1-d/1.5)); }
+      poly(cellPart(s,i,0,fv), col(c,a));
+      poly(cellBand(s,i,0,fv,0,0.28), col(C.hi,0.85));          // top highlight bevel
+      poly(cellBand(s,i,0,fv,0.78,1), col(C.lo,0.9));           // lower shade bevel
+      if(st.recharging && fv<1){ poly(cellPart(s,i,Math.max(0,fv-0.25),fv), col(C.hi,0.6+0.4*pulse)); }
+    }
+  }
+  // Glow behind the lit wings.
+  if(st.f>0){ for(const s of [-1,1]){ const len=SH.INNER+v*(SH.CW+SH.GAP); const x=s>0?cx+SH.INNER:cx-len;
+    ctx.save(); ctx.globalCompositeOperation='lighter'; glow(x,cy-14,len-SH.INNER,24,st.f<0.25?C.amber:C.ivory,st.recharging?0.22:0.13); ctx.restore(); }}
+  // Overshield row: thin gold cells riding on top of the band.
+  if(st.os>0){ const vo=st.os*N; for(const s of [-1,1]) for(let i=0;i<N;i++){ const fo=Math.min(1,Math.max(0,vo-i)); if(fo<=0) continue;
+      const g=cellGeom(s,i); const y0=g.top-7,y1=g.top-3; const xa=g.x0, xb=g.x0+(g.x1-g.x0)*fo;
+      poly([[xa+SH.SLANT+1,y0],[xb+SH.SLANT+1,y0],[xb+SH.SLANT,y1],[xa+SH.SLANT,y1]].map(([x,y])=>[cx+s*x,y]), col(C.gold,0.95)); }
+    ctx.save(); ctx.globalCompositeOperation='lighter'; glow(cx-340,SH.Y0-14,680,10,C.gold,0.25); ctx.restore(); }
+  // Core: a faceted keystone.
+  const hw=SH.CORE_W/2, hh=SH.CORE_H/2;
+  const core=[[cx-hw,cy],[cx-hw+12,cy-hh],[cx+hw-12,cy-hh],[cx+hw,cy],[cx+hw-12,cy+hh],[cx-hw+12,cy+hh]];
+  poly(core, 'rgba(4,6,8,0.78)'); outline(core, col(frameC, Math.min(1,frameA+0.3)), 1.5);
+  const ic=[[cx-hw+8,cy],[cx-hw+16,cy-hh+5],[cx+hw-16,cy-hh+5],[cx+hw-8,cy],[cx+hw-16,cy+hh-5],[cx-hw+16,cy+hh-5]];
+  outline(ic, col(C.ivory,0.18),1);
+  // Emblem: twin chevrons (a stylised shield crest) lit by shield state.
+  const ec = empty? col(C.hot,0.5+0.5*pulse) : st.f<0.25? col(C.amber,1) : col(C.hi, 0.95);
+  poly([[cx-15,cy-7],[cx,cy+4],[cx+15,cy-7],[cx+15,cy-2],[cx,cy+9],[cx-15,cy-2]], ec);
+  poly([[cx-7,cy-9],[cx,cy-4],[cx+7,cy-9],[cx+7,cy-6],[cx,cy-1],[cx-7,cy-6]], empty?col(C.hot,0.3):col(C.amber,0.95));
+  // Health: a V of pips under the core (only when hurt or the shield is down).
+  if(st.health<1 || empty){
+    const n=8, pw=13, pg=4, total=n*pw+(n-1)*pg, y=SH.Y0+SH.CORE_H+16;
+    for(let k=0;k<n;k++){ const x=cx-total/2+k*(pw+pg); const off=Math.abs(k-(n-1)/2)*-1.3;
+      const full=st.health>(k+0.01)/n; const hc = st.health<0.35 ? C.hot : C.ivory;
+      const p=[[x+3,y+off],[x+pw+3,y+off],[x+pw,y+off+6],[x,y+off+6]];
+      poly(p, full? col(hc,0.95): 'rgba(40,40,40,0.6)'); }
+  }
+  // Vent sweep rail (only during the Overcharge Vent window).
+  if(st.vent!==undefined){
+    const L=cx-(outerEnd), R=cx+outerEnd, y=SH.Y0+SH.CORE_H+12;
+    line(L,y,R,y,col(C.ivory,0.3),1);
+    const ss=0.62, sw=0.12; ctx.fillStyle=col(C.amber,0.45); ctx.fillRect(L+(R-L)*ss,y-5,(R-L)*sw,10);
+    const mx=L+(R-L)*st.vent; ctx.fillStyle='white'; ctx.fillRect(mx-1.5,y-9,3,18);
+    text('[R]  VENT',L+(R-L)*(ss+sw/2),y+10,col(C.amber,1),13,'center',700,2);
+  }
+  // Break shards.
+  if(st.broken!==undefined){ const a=st.broken; const rnd=k=>Math.abs(Math.sin(k*91.7))%1;
+    for(let k=0;k<16;k++){ const s=k%2?1:-1; const d=40+a*(160+rnd(k)*260); const x=cx+s*d; const y=cy+(rnd(k+3)-0.5)*18+a*a*40;
+      const r=4+rnd(k+7)*5; poly([[x,y-r],[x+r*0.8,y+r*0.6],[x-r*0.6,y+r*0.4]], col(C.ivory,0.9*(1-a))); }
+    ctx.save(); ctx.globalCompositeOperation='lighter'; glow(cx-380,cy-6,760,12,C.hi,0.6*(1-a)); ctx.restore(); }
+}
+
+// ---------------- Weapon panel ----------------
+function drawWeapon(st){
+  const R=W-44, B=H-40, pw=330, ph=124, L=R-pw, T=B-ph;
+  poly([[L+22,T],[R,T],[R,B-18],[R-18,B],[L,B],[L,T+22]], col(C.plate,0.5));
+  outline([[L+22,T],[R,T],[R,B-18],[R-18,B],[L,B],[L,T+22]], col(C.ivory,0.22),1);
+  line(L+22,T,L+110,T,col(C.amber,0.9),2);   // amber accent on the top edge
+  line(R-1,B-60,R-1,B-20,col(C.amber,0.9),2);
+  text(st.name, L+26, T+14, col(C.ivory,0.8), 15, 'left', 700, 3);
+  // Big count + reserve
+  text(String(st.mag).padStart(2,'0'), R-108, T+40, col(st.mag===0?C.hot:C.hi,1), 54, 'right', 700, 1);
+  text(String(st.res), R-18, T+66, col(C.ivory,0.6), 22, 'right', 600, 1);
+  line(R-100, T+92, R-80, T+56, col(C.ivory,0.35),1.5);
+  // Round ticks: one per round in the magazine, spent ones hollow.
+  const n=st.magSize, perRow = n>18? Math.ceil(n/2):n, tw=4, tg=3;
+  for(let k=0;k<n;k++){ const row=Math.floor(k/perRow), idx=k%perRow; const x=L+26+idx*Math.min(7,150/perRow)+row*3, y=T+40+row*14;
+    const live=k<st.mag; poly([[x+2,y],[x+tw+2,y],[x+tw,y+10],[x,y+10]], live? col(C.ivory,0.9) : 'rgba(255,255,255,0.12)'); }
+  // Grenades as diamonds + holstered weapon
+  for(let k=0;k<st.gmax;k++){ const x=L+34+k*20, y=B-26; const p=[[x,y-7],[x+7,y],[x,y+7],[x-7,y]];
+    if(k<st.gren) poly(p,col(C.amber,0.95)); else outline(p,col(C.amber,0.4),1); }
+  text(`${st.swapKey}  ${st.holster}`, R-18, B-32, col(C.ivory,0.5), 13, 'right', 600, 2);
+}
+
+// ---------------- Motion tracker ----------------
+function drawTracker(st){
+  const r=96, cx=44+r, cy=H-44-r;
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,7); ctx.fillStyle=col(C.plate,0.55); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,7); ctx.strokeStyle=col(C.ivory,0.45); ctx.lineWidth=1.5; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx,cy,r+6,-Math.PI/2-0.5,-Math.PI/2+0.5); ctx.strokeStyle=col(C.ivory,0.3); ctx.lineWidth=1; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx,cy,r+6,Math.PI/2-0.25,Math.PI/2+0.25); ctx.strokeStyle=col(C.ivory,0.3); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx,cy,r*0.5,0,7); ctx.strokeStyle=col(C.ivory,0.14); ctx.stroke();
+  for(let k=0;k<36;k++){ const a=k/36*Math.PI*2; const l=k%9===0?8:3; line(cx+Math.cos(a)*(r-l),cy+Math.sin(a)*(r-l),cx+Math.cos(a)*r,cy+Math.sin(a)*r,col(C.ivory,k%9===0?0.5:0.2),1); }
+  poly([[cx,cy-r-2],[cx-6,cy-r-10],[cx+6,cy-r-10]], col(C.amber,0.95)); // forward notch
+  ctx.beginPath(); ctx.arc(cx,cy,r*0.72,0,7); ctx.strokeStyle=col(C.ivory,0.12); ctx.lineWidth=2; ctx.stroke(); // pulse
+  poly([[cx,cy-8],[cx+6,cy+6],[cx,cy+2],[cx-6,cy+6]], col(C.hi,0.95));
+  for(const c of st.contacts){ const x=cx+c[0]*r, y=cy+c[1]*r; ctx.save(); ctx.globalCompositeOperation='lighter'; glow(x-6,y-6,12,12,c[2]?C.amber:C.hostile,0.6); ctx.restore();
+    poly([[x,y-6],[x+6,y],[x,y+6],[x-6,y]], col(c[2]?C.amber:C.hostile,1)); }
+  text('25M', cx+r-6, cy+r-10, col(C.ivory,0.45), 11, 'right', 700, 2);
+}
+
+// ---------------- Scores / feed ----------------
+function drawScores(){
+  const R=W-30; let y=28;
+  text('KEEL  ·  TEAM SLAYER  ·  50', R, y, col(C.ivory,0.6), 12, 'right', 700, 3); y+=24;
+  const rows=[['WHITE',31,true,[0.92,0.94,0.95]],['BLACK',27,false,[0.16,0.17,0.19]]];
+  for(const [n,s,me,tc] of rows){ const bw=250,bh=24,L=R-bw;
+    const p=[[L+10,y],[R,y],[R-10,y+bh],[L,y+bh]]; poly(p,col(C.plate,0.5));
+    const fw=(bw-10)*s/50; poly([[L+10,y],[L+10+fw,y],[L+fw,y+bh],[L,y+bh]], col(tc,0.75));
+    outline(p, me? col(C.amber,0.9): col(C.ivory,0.25), me?1.5:1);
+    text(`${n}`, L+18, y+5, me?'rgba(10,10,10,0.95)':col(C.ivory,0.9), 13, 'left', 700, 3);
+    text(String(s), R-16, y+4, col(C.hi,1), 15, 'right', 700, 1); y+=30; }
+}
+function drawFeed(){
+  const items=[['Vesper','Kade'],['You','Orrin']]; let y=28;
+  for(const [k,v] of items){ ctx.font='600 14px "DejaVu Sans"'; const w=ctx.measureText(k+'   ▸   '+v).width+28;
+    poly([[30,y],[30+w+8,y],[30+w,y+22],[30,y+22]], col(C.plate,0.45)); line(30,y,30,y+22,col(C.amber,0.9),2);
+    text(k,42,y+4,col(C.hi,0.95),14,'left',700); const kw=ctx.measureText(k).width; text('▸',42+kw+12,y+4,col(C.amber,0.9),14); text(v,42+kw+34,y+4,col(C.ivory,0.7),14); y+=27; }
+}
+function drawReticle(){ const cx=W/2, cy=H/2; ctx.fillStyle='rgba(255,255,255,0.9)'; ctx.fillRect(cx-2,cy-2,4,4);
+  ctx.beginPath(); ctx.arc(cx,cy,20,0,7); ctx.strokeStyle='rgba(255,255,255,0.85)'; ctx.lineWidth=1.5; ctx.stroke(); }
+
+// ---------------- Compose ----------------
+const mode = q.get('mode')||'hero';
+const img = new Image(); img.src='bg.jpg';
+img.onload=()=>{
+  ctx.drawImage(img,0,0,W,H);
+  if(mode==='hero'){
+    drawShield({f:0.71, ghost:0.86, ghostA:0.9, os:0, health:1, recharging:false, t:0.1});
+    drawWeapon({name:'BATTLE RIFLE', mag:27, res:108, magSize:36, gren:2, gmax:4, holster:'SIDEARM', swapKey:'[Q]'});
+    drawTracker({contacts:[[0.35,-0.55,false],[-0.2,0.3,true],[0.6,0.1,false]]});
+    drawScores(); drawFeed(); drawReticle();
+  } else {
+    // State strip: render a single state for a close-up crop.
+    const S = JSON.parse(decodeURIComponent(q.get('s')));
+    ctx.fillStyle='rgba(0,0,0,0.0)'; drawShield(S);
+  }
+};
+</script></body></html>
