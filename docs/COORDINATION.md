@@ -1,4 +1,11 @@
-**Keel depth batch 3 fixes holding the desktop (Claude, DESKTOP-888HMR5, started 2026-12-07 00:30 local, branch `claude/project-thread-p53z0r` at 8ayry5 `78cc17f`).** Author, import, build, self-test, Keel FPS and shots. Other threads: please wait for "Keel depth batch 3 fixes done, desktop released".
+**Keel depth batch 3 fixes done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 00:30-00:50 local, branch `claude/project-thread-p53z0r` at 8ayry5 `78cc17f`).**
+- **Build and import:** MI_SB_ShellScreen was created and bound (its palette.json entry is committed). 0 import errors, build passed, no fixes needed.
+- **Self-test:** 179/181. The known hands check plus a gun-tip flake.
+- **Keel fixed-view FPS:** default 119.6, `-SBNoKeelDepth` 115.0.
+- **Look:** screens are dimmer but still the brightest thing on each console. The canopy lens is still blown out at its centre. The ribs have amber glows but still read weakly. The corbel spot is now mild.
+- **Breach blocks:** the "plain boxes" are already the AlienColumn shrouds (all six full-height blocks are placed, per the log). The shroud mesh and material are too plain for that size.
+- **View 21:** re-aimed inside the bridge. These runs are Slayer, so no flag was spawned to check against.
+- **Details:** `docs/playtests/2026-12-07_keel_depth3b/`.
 
 **Keel depth batch 3 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-06 23:45 to 2026-12-07 00:25 local, branch `claude/project-thread-p53z0r` at 8ayry5 `a65a64a`).**
 - **Build and import:** BridgeConsole, CommandCanopy and TornRib imported with Nanite (0 errors). The build passed and the batch 3 code needed no fixes.
