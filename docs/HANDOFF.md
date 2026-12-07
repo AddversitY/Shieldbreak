@@ -1,4 +1,8 @@
-﻿# Handoff: rifle reload continuous-motion pass (2026-11-11)
+# Next map: Creekbed vertical slice (2026-12-05)
+
+Keel option B is merged (PR #19). Creekbed is next: plan in [CREEKBED_SLICE_PLAN.md](CREEKBED_SLICE_PLAN.md) (branch `claude/project-thread-8ayry5`). Step 0 is a desktop baseline on main; steps 1-5 are authored in the cloud.
+
+# Handoff: rifle reload continuous-motion pass (2026-11-11)
 
 Branch `claude/project-thread-cj978d` from `ace8b62` (Claude took over from Codex). This pass re-keys only the rifle reload: continuous gun motion with strip and seat reactions, a post-seat heel push and slide to the forend instead of a splayed open hand, relaxed fingers, and a 20% lift ease at each end. Build PASS. Moves **15/15**. Clipping **3/3**. Full gameplay **177/177**. FP **9/9**. Back-to-back FPS: old keys **119.6**, new **125.0** (no regression; evening background load lowered both). [Review media and reports](playtests/2026-11-11_reload_polish/README.md). Awaiting Vincent's visual review. Open items: the hand is off-frame about 0.3 s during the fresh pickup, the return to idle is still quick, and audio timing and other weapon styles remain. No jobs running; the desktop is released.
 
@@ -64,7 +68,8 @@ the merge (audio/impact FX/grenade work) may cost frame time. Needs a controlled
   Armor LOD count check on a narrow import. Grep `Saved\Logs\ImportArt.txt` for "Failed to compile".
 - Captures: add `-SBNoHelp` to keep the F1 overlay off. `-SBSelfTest -SBFPShots -SBShotTag=<tag>` shoots BR,
   sidearm and sniper idle/reload after the fixed FP FPS figure. 3/4 close-up:
-  `python -I Toolsender_weapon_closeup.py <Art\Export> <out.png> [BattleRifle|Sniper|Sidearm] [distance, 3.4 for the sidearm]`.
+  `python -I Tools
+ender_weapon_closeup.py <Art\Export> <out.png> [BattleRifle|Sniper|Sidearm] [distance, 3.4 for the sidearm]`.
 
 ## Gun status
 - Vanguard BR v7 (swept shell, integrated MKS-4X): LOW 14,584 / NoMag 14,096. Forend blotches gone. Markings read correctly.
