@@ -33,7 +33,7 @@ import build_keel_shell_kit as kit  # noqa: E402
 
 # Own palette keys (written to Art/Export/palette.json; the importer makes MI_SB_<key> from it).
 DEPTH_PALETTE = {
-    "ShellScreen": ((0.10, 0.32, 0.95), 0.0, 0.2, 0.6),   # dim holo screens: read as displays, not lamps
+    "ShellScreen": ((0.10, 0.32, 0.95), 0.0, 0.2, 0.15),   # dim holo screens: read as displays, not lamps
     # Keel light language (2026-12-07, Vincent: lights must flow from the architecture, cohesive and uniform): every lamp
     # is a warm-white linear strip set into a structural member; blue is only for edge lines; amber only for machinery.
     "ShellLamp": ((1.00, 0.86, 0.68), 0.0, 0.3, 3.0),
@@ -394,7 +394,11 @@ def torn_rib():
         fl = [p + Vector((side * (32.0 - 11.0 * k / 10.0), 0.0, 0.0)) for k, p in enumerate(path[:10])]
         parts.append(kit.soft(sweep("flange", fl, 8.0, 58.0 - 14.0 * 0.5, "ShellSteel", side=Vector((1, 0, 0))), levels=1))
         line = [q + Vector((side * 4.5, 0.0, 0.0)) for q in fl]
-        parts.append(sweep("edgeline", line, 1.5, 5.0, "ShellGlowBlue", side=Vector((1, 0, 0))))
+        parts.append(sweep("edgeline", line, 3.0, 10.0, "ShellGlowBlue", side=Vector((1, 0, 0))))
+    # A warm lamp strip set into the rib's underside, root to break, so it reads from the floor as a lit member (the
+    # same fixture as the trusses' chord strips).
+    under = [p + Vector((0.0, -27.5, 0.0)) for p in path[:9]]
+    parts.append(sweep("lamp", under, 10.0, 2.0, "ShellLamp", side=Vector((1, 0, 0))))
     core = [p for p in path[5:]] + [path[-1] + Vector((0.0, 4.0, -40.0))]
     parts.append(sweep("core", core, 16.0, 16.0, "ShellGlowAmber"))
     for p in path[5:10]:

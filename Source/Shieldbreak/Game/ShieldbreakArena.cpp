@@ -1053,12 +1053,18 @@ void AShieldbreakArena::BuildMapArt()
 			{
 				AddZoneLight(FVector(X, Layout.HalfExtent.Y - 300.0, 1050.0), Starlight, 70.f, 1900.f);
 			}
+			// Keel light language (2026-12-07): with the depth pass on, no fill light floats in mid-air. The reactor's glow
+			// comes from the crown's hub, and the bridges are lit by their canopy spots instead of a zone light.
+			const bool bDepthFixtures = ShieldbreakArenaPrivate::KeelShellOn(MapId) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelDepth"))
+				&& ShieldbreakArenaPrivate::LoadKeelShell(TEXT("CommandCanopy")) != nullptr;
 			// The alien ship's reactor (sculpted obelisks, no light columns): a dimmer violet glow over the ring.
-			AddZoneLight(FVector(0.0, -2800.0, 900.0), bAlienLights ? FLinearColor(0.6f, 0.4f, 1.f) : ReactorGlow, bAlienLights ? 110.f : 170.f, 1700.f);
+			AddZoneLight(FVector(0.0, -2800.0, bDepthFixtures ? 1390.0 : 900.0), bAlienLights ? FLinearColor(0.6f, 0.4f, 1.f) : ReactorGlow, bAlienLights ? 110.f : 170.f, 1700.f);
 			// Spawn rooms: a faint team hint in each bridge (warm on red, cool on blue). The trench: low amber work lamps
 			// on its walls, against the cold under-glow of the pod above.
 
+			if (!bDepthFixtures)
 			AddZoneLight(FVector(-4500.0, 0.0, 1100.0), bAlienLights ? FLinearColor(1.f, 0.6f, 0.8f) : FLinearColor(1.f, 0.72f, 0.55f), bAlienLights ? 35.f : 90.f, 1600.f);
+			if (!bDepthFixtures)
 			AddZoneLight(FVector(4500.0, 0.0, 1100.0), FLinearColor(0.62f, 0.75f, 1.f), 90.f, 1600.f);
 			for (const double X : { -1150.0, 1150.0 })
 			{
@@ -2573,9 +2579,22 @@ void AShieldbreakArena::BuildKeelDepth()
 		{
 			for (const double Y : { -160.0, 160.0 })
 			{
-				// At the canopy's downlight discs, so the light comes from its fixture (the pink lens blowout was the interior
-				// lamp above it, now left out over the canopies).
-				AddLamp(FVector(Side * CanopyX, Y, CeilingZ - 275.0), LampWarm, PodCd * 0.6f, 900.f);
+				// Spots pointing straight down from the canopy's downlight discs: the light comes from its fixture and never
+				// touches the lens above it (a point light there lit the lens up; so did the bridge zone light, now off).
+				USpotLightComponent* Spot = NewObject<USpotLightComponent>(this);
+				Spot->SetupAttachment(GetRootComponent());
+				Spot->SetMobility(EComponentMobility::Movable);
+				Spot->SetRelativeLocationAndRotation(FVector(Side * CanopyX, Y, CeilingZ - 268.0), FRotator(-90.f, 0.f, 0.f));
+				Spot->SetIntensityUnits(ELightUnits::Candelas);
+				Spot->SetIntensity(PodCd * 4.f);
+				Spot->SetAttenuationRadius(1400.f);
+				Spot->SetInnerConeAngle(25.f);
+				Spot->SetOuterConeAngle(50.f);
+				Spot->SetSourceRadius(10.f);
+				Spot->SetLightColor(LampWarm);
+				Spot->SetCastShadows(false);
+				Spot->RegisterComponent();
+				++Lights;
 			}
 		}
 		// The torn ribs carry no lamps of their own (their blue edge lines and amber core are their light).
