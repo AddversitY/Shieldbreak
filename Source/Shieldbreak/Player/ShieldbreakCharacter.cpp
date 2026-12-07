@@ -240,6 +240,8 @@ void AShieldbreakCharacter::BeginPlay()
 	{
 		ShieldHealth->OnDeath.AddDynamic(this, &AShieldbreakCharacter::HandleDeath);
 		ShieldHealth->OnShieldChanged.AddDynamic(this, &AShieldbreakCharacter::HandleShieldChanged);
+		ShieldHealth->OnHealthChanged.AddDynamic(this, &AShieldbreakCharacter::HandleHealthChanged);
+		ShieldHealth->OnShieldImpact.AddDynamic(this, &AShieldbreakCharacter::HandleShieldImpactForZoom);
 		ShieldHealth->OnBreakPulse.AddDynamic(this, &AShieldbreakCharacter::HandleBreakPulse);
 	}
 
@@ -1490,6 +1492,25 @@ void AShieldbreakCharacter::HandleShieldChanged(float NewValue, float MaxValue)
 		SetZoomed(false);
 	}
 	LastShieldValue = NewValue;
+}
+
+void AShieldbreakCharacter::HandleHealthChanged(float NewValue, float MaxValue)
+{
+	// Damage to health (shield already down) descopes too: any hit while zoomed throws you out of the scope.
+	if (LastHealthValue >= 0.f && NewValue < LastHealthValue && IsLocallyControlled())
+	{
+		SetZoomed(false);
+	}
+	LastHealthValue = NewValue;
+}
+
+void AShieldbreakCharacter::HandleShieldImpactForZoom(float AbsorbedDamage, bool bBroken, bool bOvershield)
+{
+	// Hits soaked by the overshield don't change the shield value, so they descope here.
+	if (bOvershield && AbsorbedDamage > 0.f && IsLocallyControlled())
+	{
+		SetZoomed(false);
+	}
 }
 
 void AShieldbreakCharacter::HandleBreakPulse()

@@ -4925,6 +4925,49 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 			return false;
 		}, 5.f });
 
+	// Vincent 2026-12-07: getting shot while zoomed takes you out of zoom: shield hits, and health hits once it's down.
+	Steps.Add({ TEXT("Getting shot while zoomed knocks you out of the scope"),
+		[this]() { ClearDummies(); A = PossessLocalDummy(FTransform(RangeA)); },
+		[this](float Elapsed)
+		{
+			UShieldHealthComponent* Shield = A ? A->GetShieldHealth() : nullptr;
+			if (!Shield) { Check(TEXT("Descope test has a local pawn"), false); return true; }
+			auto ZoomRifle = [this]()
+			{
+				if (!A->GetCurrentWeapon() || !A->GetCurrentWeapon()->IsA<AWeapon_BattleRifle>())
+				{
+					A->GiveWeapon(AWeapon_BattleRifle::StaticClass());
+					for (TActorIterator<AWeapon_BattleRifle> It(GetWorld()); It; ++It)
+					{
+						if (It->GetOwner() == A) { A->EquipWeapon(*It); break; }
+					}
+				}
+				A->SetZoomed(true);
+			};
+			if (Phase == 0 && Elapsed > 1.f) { ZoomRifle(); Mark = Now(); Phase = 1; }
+			else if (Phase == 1 && Now() - Mark > 0.6f)
+			{
+				const bool bWasZoomed = A->IsZoomed();
+				Damage(A, 10.f, UDamageType_Ballistic::StaticClass());
+				Check(TEXT("A shield hit while zoomed descopes"), bWasZoomed && !A->IsZoomed(),
+					FString::Printf(TEXT("zoomed before %d, after %d"), bWasZoomed ? 1 : 0, A->IsZoomed() ? 1 : 0));
+				// Strip the rest of the shield, then zoom again and take a health hit.
+				Damage(A, Shield->GetShield() + 1.f, UDamageType_Ballistic::StaticClass());
+				Mark = Now(); Phase = 2;
+			}
+			else if (Phase == 2 && Now() - Mark > 0.3f)
+			{
+				ZoomRifle();
+				const bool bWasZoomed = A->IsZoomed();
+				const float HealthBefore = Shield->GetHealth();
+				Damage(A, 5.f, UDamageType_Ballistic::StaticClass());
+				Check(TEXT("...and so does a health hit with the shield down"), bWasZoomed && Shield->GetHealth() < HealthBefore && !A->IsZoomed(),
+					FString::Printf(TEXT("zoomed before %d, health %s -> %s, zoomed after %d"), bWasZoomed ? 1 : 0, *Num(HealthBefore), *Num(Shield->GetHealth()), A->IsZoomed() ? 1 : 0));
+				return true;
+			}
+			return false;
+		}, 4.f });
+
 	Steps.Add({ TEXT("Being shot jolts the first-person gun, never the aim"),
 		[this]() { ClearDummies(); A = PossessLocalDummy(FTransform(RangeA)); },
 		[this](float Elapsed)

@@ -114,7 +114,11 @@ across the body and lean about 5 degrees into the run, easing back to the aim in
 Before, a sprinting body held the rifle at full aim, which read as gliding. Driven by speed, so it works for bots and
 remote players without new replication.
 
-Self-tests: "A blast and a shield break make the body reel" and the lean step (now also checks the sprint carry).
+**Descope on any hit** (Vincent, 2026-12-07): getting shot while zoomed always takes you out of the scope. Before,
+only shield damage did; now health damage (shield down) and hits soaked by an overshield descope too. Zoom again with
+the zoom button. The aim never moves.
+
+Self-tests: "Getting shot while zoomed knocks you out of the scope", "A blast and a shield break make the body reel" and the lean step (now also checks the sprint carry).
 
 ## Performance
 The per-frame cost is one actor loop over the 8 players for slowdown, as before. Magnetism adds one trace per shot
