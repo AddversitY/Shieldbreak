@@ -1,5 +1,19 @@
 # Asset Credits and Imported Content Paths
 
+## Full-body soldier, Tripo3D (2026-12-07)
+
+Vincent generated `armored_soldier_H3.5_2.glb` with Tripo3D (`tripo3d.ai`; the GLB's generator field) and asked for it
+to be Shieldbreak's soldier for both teams. The raw GLB (160 MB, 4.9M triangles) stays on the desktop, outside the repo.
+`Art/blender/import_tripo_soldier.py` converts it: reposed to the mannequin's reference pose, reduced to the game mesh
+`Art/Export/Armor/SM_SB_Soldier2.fbx`, normal map re-baked, red eye lenses recoloured amber, the blue chest badge
+desaturated, and the bare-metal plates turned into a team-paint mask (`T_SB_Soldier2_*`). In Unreal it becomes
+`/Game/Shieldbreak/Art/Armor/SK_SB_Soldier2` (`Tools/MakeSoldier2.bat`).
+
+The design is a generic armoured trooper with a full face mask, not a copy of a franchise character. **Licence: depends
+on Vincent's Tripo plan.** Paid plans give private models with commercial use; Tripo's pricing, help guide and terms
+describe free-tier output as non-commercial, with Tripo keeping the rights (some Tripo blog posts say CC BY 4.0
+instead). Confirm the plan before any commercial release.
+
 ## Original Spire architectural surfaces (2026-11-03)
 
 `Art/textures/make_spire_surfaces.py` authors `T_SB_SpireSurfaceMasks.png` from seeded numerical noise,

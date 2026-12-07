@@ -623,9 +623,13 @@ def armor_pbr_instances():
     colour and glow are multiplied by BaseColor * TeamGain. BaseColor is the vector the game already sets on every
     slot named M_Team* (UShieldbreakBodyAnimator::SetArmorColor), so the slot is M_Team_Soldier and no code changes."""
     sets = import_weapon_textures(ARMOR_TEXTURES, ARMOR_TEXTURE_FOLDER, ("BC", "ORM", "N", "M"))
-    maps = sets.get("Soldier")
-    if not maps:
+    # Soldier: the armor suit over the mannequin; Soldier2: the full-body soldier (Art/blender/import_tripo_soldier.py).
+    # Both are instances of the same material, each with its own maps and slot.
+    variants = [(name, slot) for name, slot in (("Soldier", "M_Team_Soldier"), ("Soldier2", "M_Team_Soldier2"))
+                if all(suffix in sets.get(name, {}) for suffix in ("BC", "ORM", "N", "M"))]
+    if not variants:
         return {}
+    maps = sets[variants[0][0]]
     path = MATERIALS + "/M_SB_ArmorPBR"
     if eal.does_asset_exist(path):
         mat = unreal.load_asset(path)
@@ -699,17 +703,21 @@ def armor_pbr_instances():
     mel.recompile_material(mat)
     eal.save_asset(path)
     log("built %s (%d expressions)" % (path, mel.get_num_material_expressions(mat)))
-    mi_path = MATERIALS + "/MI_SB_Soldier"
-    if eal.does_asset_exist(mi_path):
-        mi = unreal.load_asset(mi_path)
-    else:
-        mi = tools.create_asset("MI_SB_Soldier", MATERIALS, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
-    mel.set_material_instance_parent(mi, mat)
-    for suffix in ("BC", "ORM", "N", "M"):
-        mel.set_material_instance_texture_parameter_value(mi, suffix, maps[suffix])
-    eal.save_asset(mi_path)
-    log("%s on M_SB_ArmorPBR" % mi_path)
-    return {"M_Team_Soldier": mi}
+    out = {}
+    for name, slot in variants:
+        mi_name = "MI_SB_" + name
+        mi_path = MATERIALS + "/" + mi_name
+        if eal.does_asset_exist(mi_path):
+            mi = unreal.load_asset(mi_path)
+        else:
+            mi = tools.create_asset(mi_name, MATERIALS, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+        mel.set_material_instance_parent(mi, mat)
+        for suffix in ("BC", "ORM", "N", "M"):
+            mel.set_material_instance_texture_parameter_value(mi, suffix, sets[name][suffix])
+        eal.save_asset(mi_path)
+        log("%s on M_SB_ArmorPBR" % mi_path)
+        out[slot] = mi
+    return out
 
 
 def import_texture(name):

@@ -138,6 +138,8 @@ public:
 	int32 GetArmorPieceCount() const { return ArmorPieces.Num(); }
 	/** True when the third-person armor is the skinned suit (SK_SB_Soldier) rather than rigid pieces. */
 	bool HasSkinnedSuit() const { return SkinnedSuit != nullptr; }
+	/** True when the suit is the full-body soldier (SK_SB_Soldier2): the mannequin underneath is hidden. */
+	bool HasFullBodySuit() const { return bFullBodySuit && SkinnedSuit != nullptr; }
 	/** Paints the armor's team plates and glow strips. */
 	void SetArmorColor(const FLinearColor& TeamColor);
 	/** Team-tinted armor material instances (slots named M_Team*), for the soldier shots' log. */
@@ -186,6 +188,10 @@ private:
 	float LastPoseChangeTime = -100.f;
 	bool bHasBodyArt = false;
 	bool bRagdoll = false;
+	/** SkinnedSuit is the full-body soldier and the mannequin (still animating, ragdolling and holding the gun) is hidden. */
+	bool bFullBodySuit = false;
+	/** What the player sees of a third-person mesh: the full-body suit stands in for the hidden mannequin. */
+	const USkeletalMeshComponent* GetShownMesh(const USkeletalMeshComponent* Mesh) const;
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UStaticMeshComponent>> ArmorPieces;
