@@ -2831,7 +2831,44 @@ void UShieldbreakBodyAnimator::AddHitFlinch(const FVector& ImpactWorld, const FV
 		if (!HeadAxis.Normalize()) { HeadAxis = FVector::CrossProduct(FVector::UpVector, Push).GetSafeNormal(); }
 		HeadSpin = HeadAxis * Spin * 1.5f;
 		Instance->AddHitFlinch(Axis * Spin * 0.4f, HeadSpin);
+	}
+	else
+	{
+		Instance->AddHitFlinch(Axis * Spin, FVector::ZeroVector);
+	}
+	LastFlinchAxis = Axis;
+	LastFlinchTime = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.f;
+}
+
+void UShieldbreakBodyAnimator::AddShieldBreakStagger()
+{
+	using namespace ShieldbreakBodyAnimatorPrivate;
+	const float Scale = FMath::Max(0.f, CVarHitFlinch.GetValueOnGameThread());
+	USkeletalMeshComponent* Body = GetBodyMesh();
+	const UWorld* World = GetWorld();
+	if (Scale <= 0.f || !bHasBodyArt || bRagdoll || !Body || !World)
+	{
 		return;
 	}
-	Instance->AddHitFlinch(Axis * Spin, FVector::ZeroVector);
+	const APawn* Pawn = Cast<APawn>(GetOwner());
+	if (Pawn && Pawn->IsLocallyControlled() && Pawn->IsPlayerControlled())
+	{
+		// The gun knocks down and back as the shield goes (the blue view flash is the HUD's).
+		MotionOffsetVelocity += FVector(-30.f, 0.f, -45.f) * Scale;
+		MotionRotationVelocity += FVector(-35.f, FMath::FRandRange(-15.f, 15.f), FMath::FRandRange(-20.f, 20.f)) * Scale;
+		return;
+	}
+	UShieldbreakBodyAnimInstance* Instance = Cast<UShieldbreakBodyAnimInstance>(Body->GetAnimInstance());
+	if (!Instance) { return; }
+	// Along the hit that broke it (it arrived just before), else straight back.
+	FVector Axis = World->GetTimeSeconds() - LastFlinchTime < 0.4f ? LastFlinchAxis : FVector::ZeroVector;
+	if (Axis.IsNearlyZero())
+	{
+		const FVector Back = Body->GetComponentTransform().InverseTransformVectorNoScale(-GetOwner()->GetActorForwardVector());
+		Axis = FVector::CrossProduct(FVector::UpVector, Back).GetSafeNormal();
+	}
+	constexpr float Omega = 2.f * UE_PI * 7.f;
+	Instance->AddHitFlinch(Axis * 1.92f * Omega * FMath::DegreesToRadians(7.f * Scale), FVector::ZeroVector);
+	// The knees give a little (the landing crouch's spring), about 5 cm.
+	LandDropVelocity -= 5.f * Scale * 2.f * UE_PI * 5.f * 2.1f;
 }

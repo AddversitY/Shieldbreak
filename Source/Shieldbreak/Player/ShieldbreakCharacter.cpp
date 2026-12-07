@@ -1288,6 +1288,22 @@ void AShieldbreakCharacter::MulticastMeleeFX_Implementation(FVector_NetQuantize 
 {
 	AShieldbreakTracer::SpawnBurst(GetWorld(), ImpactLocation, 8.f, bAssassination ? 70.f : 35.f, 0.15f,
 		bAssassination ? FLinearColor(1.f, 0.1f, 0.05f) : FLinearColor(0.9f, 0.9f, 0.9f));
+	// The one struck (at ImpactLocation, its actor location on the server) reels from the blow.
+	if (GetNetMode() != NM_DedicatedServer && GetWorld())
+	{
+		AShieldbreakCharacter* Victim = nullptr;
+		float BestDistance = 80.f;
+		for (TActorIterator<AShieldbreakCharacter> It(GetWorld()); It; ++It)
+		{
+			const float Distance = static_cast<float>(FVector::Dist(It->GetActorLocation(), FVector(ImpactLocation)));
+			if (*It != this && It->IsAlive() && Distance < BestDistance) { Victim = *It; BestDistance = Distance; }
+		}
+		if (UShieldbreakBodyAnimator* Animator = Victim ? Victim->GetBodyAnimator() : nullptr)
+		{
+			const FVector Push = (Victim->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
+			Animator->AddHitFlinch(Victim->GetActorLocation() + FVector(0.f, 0.f, 45.f) - Push * 20.f, Push, MeleeDamage);
+		}
+	}
 }
 
 void AShieldbreakCharacter::ThrowGrenade()

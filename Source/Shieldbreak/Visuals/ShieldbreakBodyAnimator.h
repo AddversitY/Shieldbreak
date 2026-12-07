@@ -109,6 +109,9 @@ public:
 	 *  flinches away from it (torso twist about the hips, a head snap on a head hit) and, for the local player, the
 	 *  first-person gun jolts. Cosmetic only; the view never moves. */
 	void AddHitFlinch(const FVector& ImpactWorld, const FVector& DirectionWorld, float Damage);
+	/** The shield just broke: the body staggers (a harder rock along the last hit, or back if none was seen, and a
+	 *  dip at the knees); the local player's gun jolts. Cosmetic. */
+	void AddShieldBreakStagger();
 	/** Third person (self-test): degrees the legs are turned against the capsule while standing still. */
 	float GetTurnInPlace() const { return TurnInPlaceYaw; }
 	/** Third person (self-test): each foot's floor offset (cm) and the blend weight of the foot placement. */
@@ -300,6 +303,9 @@ private:
 	float FootIKOffset[2] = {};
 	FVector FootIKNormal[2] = { FVector::UpVector, FVector::UpVector };
 	float LandDrop = 0.f;
+	/** The last hit flinch's torso axis (component space) and when it came, for the shield-break stagger. */
+	FVector LastFlinchAxis = FVector::ZeroVector;
+	float LastFlinchTime = -100.f;
 	float LandDropVelocity = 0.f;
 	float LastBodyFallSpeed = 0.f;
 	bool bBodyWasFalling = false;

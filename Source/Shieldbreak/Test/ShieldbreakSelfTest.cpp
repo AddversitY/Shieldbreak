@@ -4728,6 +4728,63 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 			return false;
 		}, 4.f });
 
+	// B is near a blast and then has its shield broken; C (out of range) is the calm reference.
+	Steps.Add({ TEXT("A blast and a shield break make the body reel"),
+		[this]()
+		{
+			ClearDummies();
+			B = SpawnDummy(RangeB, 180.f, false);
+			C = SpawnDummy(RangeB + FVector(0.f, 1400.f, 0.f), 180.f, false);
+			for (AShieldbreakCharacter* Dummy : { B.Get(), C.Get() })
+			{
+				if (Dummy) { Dummy->GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones; }
+			}
+			Value0 = Value1 = 0.f;
+			LastHand = FVector::ZeroVector;
+		},
+		[this](float Elapsed)
+		{
+			UShieldbreakBodyAnimator* Animator = B ? B->GetBodyAnimator() : nullptr;
+			if (!Animator || !C || !Animator->HasBodyArt()) { Check(TEXT("Blast flinch test has two soldiers"), false); return true; }
+			auto Angle = [this]()
+			{
+				const FQuat Hit = B->GetMesh()->GetSocketTransform(TEXT("spine_05"), RTS_Component).GetRotation();
+				const FQuat Calm = C->GetMesh()->GetSocketTransform(TEXT("spine_05"), RTS_Component).GetRotation();
+				return FMath::RadiansToDegrees(static_cast<float>(Hit.AngularDistance(Calm)));
+			};
+			if (Phase == 0 && Elapsed > 0.8f)
+			{
+				Value0 = Angle();
+				// 3 m to B's side: well inside the 7 m reach, so a clear sideways reel.
+				AShieldbreakExplosionFX::Spawn(GetWorld(), B->GetActorLocation() + FVector(0.f, -300.f, -60.f), 1.f);
+				Mark = Now(); Phase = 1;
+			}
+			else if (Phase == 1)
+			{
+				Value1 = FMath::Max(Value1, Angle());
+				if (Now() - Mark > 0.9f)
+				{
+					Check(TEXT("A grenade blast 3 m away rocks the body"), Value1 - Value0 > 3.f,
+						FString::Printf(TEXT("peak %s deg (idle difference %s)"), *Num(Value1), *Num(Value0)));
+					Value0 = Angle(); Value1 = 0.f;
+					Animator->AddShieldBreakStagger();
+					Mark = Now(); Phase = 2;
+				}
+			}
+			else if (Phase == 2)
+			{
+				Value1 = FMath::Max(Value1, Angle());
+				LastHand.X = FMath::Min(static_cast<float>(LastHand.X), Animator->GetLandingDrop());
+				if (Now() - Mark > 0.9f)
+				{
+					Check(TEXT("A shield break staggers the body and dips the knees"), Value1 - Value0 > 3.f && LastHand.X < -2.f,
+						FString::Printf(TEXT("peak %s deg, knee dip %s cm"), *Num(Value1), *Num(static_cast<float>(LastHand.X))));
+					return true;
+				}
+			}
+			return false;
+		}, 4.f });
+
 	Steps.Add({ TEXT("Turning on the spot keeps the feet planted, then steps round"),
 		[this, FeelCam]()
 		{
