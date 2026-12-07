@@ -243,6 +243,10 @@ void AShieldbreakCharacter::BeginPlay()
 		ShieldHealth->OnHealthChanged.AddDynamic(this, &AShieldbreakCharacter::HandleHealthChanged);
 		ShieldHealth->OnShieldImpact.AddDynamic(this, &AShieldbreakCharacter::HandleShieldImpactForZoom);
 		ShieldHealth->OnBreakPulse.AddDynamic(this, &AShieldbreakCharacter::HandleBreakPulse);
+		// The component broadcast its starting values in its own BeginPlay, before these bindings: seed them, or the
+		// first hit after a spawn only records the value and never descopes.
+		LastShieldValue = ShieldHealth->GetShield();
+		LastHealthValue = ShieldHealth->GetHealth();
 	}
 
 	if (HasAuthority())

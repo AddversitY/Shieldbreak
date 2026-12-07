@@ -4730,22 +4730,33 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 
 	// B is near a blast and then has its shield broken; C (out of range) is the calm reference.
 	Steps.Add({ TEXT("A blast and a shield break make the body reel"),
-		[this]()
+		[this, FeelCam]()
 		{
 			ClearDummies();
 			B = SpawnDummy(RangeB, 180.f, false);
-			C = SpawnDummy(RangeB + FVector(0.f, 1400.f, 0.f), 180.f, false);
+			// On the clear runway, far past the blast's 7 m reach. (RangeB + 14 m Y was off the floor: a 32 degree
+			// idle difference that swamped the reel.)
+			C = SpawnDummy(RunwayStart, 180.f, false);
 			for (AShieldbreakCharacter* Dummy : { B.Get(), C.Get() })
 			{
 				if (Dummy) { Dummy->GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones; }
 			}
 			Value0 = Value1 = 0.f;
 			LastHand = FVector::ZeroVector;
+			// From in front and on the far side from the blast (the soldier faces -X; the blast is to its -Y).
+			FeelCam(RangeB + FVector(-260.f, 230.f, 40.f), RangeB + FVector(0.f, -40.f, 10.f));
 		},
-		[this](float Elapsed)
+		[this, DropFeelCam](float Elapsed)
 		{
 			UShieldbreakBodyAnimator* Animator = B ? B->GetBodyAnimator() : nullptr;
-			if (!Animator || !C || !Animator->HasBodyArt()) { Check(TEXT("Blast flinch test has two soldiers"), false); return true; }
+			if (!Animator || !C || !Animator->HasBodyArt()) { Check(TEXT("Blast flinch test has two soldiers"), false); DropFeelCam(); return true; }
+			static bool bShot = false;
+			if (Phase == 0) { bShot = false; }
+			if ((Phase == 1 || Phase == 2) && !bShot && Now() - Mark > 0.12f)
+			{
+				TakeShot(Phase == 1 ? TEXT("tp_blast_reel") : TEXT("tp_shield_break_stagger"), false);
+				bShot = true;
+			}
 			auto Angle = [this]()
 			{
 				const FQuat Hit = B->GetMesh()->GetSocketTransform(TEXT("spine_05"), RTS_Component).GetRotation();
@@ -4768,7 +4779,7 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 						FString::Printf(TEXT("peak %s deg (idle difference %s)"), *Num(Value1), *Num(Value0)));
 					Value0 = Angle(); Value1 = 0.f;
 					Animator->AddShieldBreakStagger();
-					Mark = Now(); Phase = 2;
+					bShot = false; Mark = Now(); Phase = 2;
 				}
 			}
 			else if (Phase == 2)
@@ -4779,6 +4790,7 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 				{
 					Check(TEXT("A shield break staggers the body and dips the knees"), Value1 - Value0 > 3.f && LastHand.X < -2.f,
 						FString::Printf(TEXT("peak %s deg, knee dip %s cm"), *Num(Value1), *Num(static_cast<float>(LastHand.X))));
+					DropFeelCam();
 					return true;
 				}
 			}
@@ -4897,11 +4909,25 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 
 	Steps.Add({ TEXT("A runner leans into the start, then runs upright"),
 		[this]() { ClearDummies(); B = SpawnDummy(RunwayStart, 0.f, true); Value0 = Value1 = 0.f; },
-		[this](float Elapsed)
+		[this, FeelCam, DropFeelCam](float Elapsed)
 		{
 			UShieldbreakBodyAnimator* Animator = B ? B->GetBodyAnimator() : nullptr;
 			if (!Animator) { Check(TEXT("Lean test has a soldier"), false); return true; }
 			if (Elapsed > 0.5f && Phase <= 2) { B->AddMovementInput(FVector::ForwardVector, 1.f); }
+			// The sprint carry shot: a camera set ahead of the runner (heading +X) and to its side, then the shot.
+			static int32 SprintShot = 0;
+			if (Phase == 0) { SprintShot = 0; }
+			if (Phase == 2 && SprintShot == 0 && Now() - Mark > 0.8f)
+			{
+				const FVector At = B->GetActorLocation();
+				FeelCam(At + FVector(420.f, 240.f, 30.f), At + FVector(140.f, 0.f, 0.f));
+				SprintShot = 1;
+			}
+			else if (Phase == 2 && SprintShot == 1 && Now() - Mark > 0.9f)
+			{
+				TakeShot(TEXT("tp_sprint_carry"), false);
+				SprintShot = 2;
+			}
 			if (Phase == 0 && Elapsed > 0.5f) { Mark = Now(); Phase = 1; }
 			else if (Phase == 1)
 			{
@@ -4920,6 +4946,7 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 					Animator->GetSprintCarry() > 0.9f && Animator->GetAimPitch() < -20.f && Animator->GetBodyLeanDegrees() > 2.5f,
 					FString::Printf(TEXT("carry %s, rifle pitch %s deg, lean %s deg"), *Num(Animator->GetSprintCarry()), *Num(Animator->GetAimPitch()), *Num(Animator->GetBodyLeanDegrees())));
 				B->SetSprinting(false);
+				DropFeelCam();
 				return true;
 			}
 			return false;
