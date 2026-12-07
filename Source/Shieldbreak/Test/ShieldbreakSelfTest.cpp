@@ -4145,6 +4145,8 @@ void AShieldbreakSelfTest::BuildShotSteps()
 			// (-22..-19 m, -26.5..-23.5 m).
 			AddView(TEXT("23_hero_column_breach"), FVector(-1300.f, 2150.f, 160.f), FVector(-1800.f, 2450.f, 1150.f));
 			AddView(TEXT("24_hero_column_galleries"), FVector(-1550.f, -2150.f, 160.f), FVector(-2050.f, -2500.f, 1150.f));
+			// Depth batch 5: inside the ring of six reactor cells (radius 5 m round the Camo at 0, -28 m), up at the crown.
+			AddView(TEXT("25_hero_reactor"), FVector(120.f, -2560.f, 170.f), FVector(-80.f, -2950.f, 1250.f));
 			TArray<UInstancedStaticMeshComponent*> ShellSets;
 			Arena->GetComponents(ShellSets);
 			for (const UInstancedStaticMeshComponent* Set : ShellSets)
