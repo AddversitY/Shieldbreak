@@ -1,3 +1,5 @@
+**Keel depth batch 4 holding the desktop (Claude, DESKTOP-888HMR5, started 2026-12-07 03:00 local, branch `claude/project-thread-p53z0r` at 8ayry5 `2a90767`).** Tall columns and canopy lens: author, import, build, self-test, Keel FPS, shots and CTF. Other threads: please wait for "Keel depth batch 4 done, desktop released".
+
 **Keel depth batch 3 fixes done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 00:30-00:50 local, branch `claude/project-thread-p53z0r` at 8ayry5 `78cc17f`).**
 - **Build and import:** MI_SB_ShellScreen was created and bound (its palette.json entry is committed). 0 import errors, build passed, no fixes needed.
 - **Self-test:** 179/181. The known hands check plus a gun-tip flake.
