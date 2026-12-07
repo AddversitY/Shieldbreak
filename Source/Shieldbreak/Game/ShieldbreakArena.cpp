@@ -2446,7 +2446,8 @@ void AShieldbreakArena::BuildKeelDepth()
 	const float RibYaw[] = { 8.f, -14.f, 4.f, 14.f, -8.f };
 	for (int32 Index = 0; Index < 5; ++Index)
 	{
-		Ribs.Add(FTransform(FRotator(0.f, RibYaw[Index], 0.f), FVector(RibX[Index], 2600.0, CeilingZ)));
+		// 1.6x: at authored size they were small and dark from the floor (batch 3 shots). Bottom ~8.8 m over the floor.
+		Ribs.Add(FTransform(FRotator(0.f, RibYaw[Index], 0.f), FVector(RibX[Index], 2600.0, CeilingZ), FVector(1.6f)));
 	}
 	Place(TEXT("TornRib"), Ribs);
 	// Light the structure (2026-12-05 shots: the trusses read only as glow lines). Small unshadowed lamps at each lamp pod
@@ -2481,7 +2482,7 @@ void AShieldbreakArena::BuildKeelDepth()
 			}
 			for (const double Y : { -1750.0, 1750.0 })
 			{
-				AddLamp(FVector(X, Y, CeilingZ - 420.0), FLinearColor(0.62f, 0.55f, 1.f), PodCd * 0.3f, 450.f);   // halved after the 12-07 shots (hot spots on the band walls)
+				AddLamp(FVector(X, Y, CeilingZ - 420.0), FLinearColor(0.62f, 0.55f, 1.f), PodCd * 0.15f, 350.f);   // cut twice after the 12-07 shots (hot spots on the band walls)
 			}
 		}
 		// Bridges: two warm downlights under each canopy lens, so the flag sits in a pool of light.
@@ -2489,13 +2490,14 @@ void AShieldbreakArena::BuildKeelDepth()
 		{
 			for (const double Y : { -160.0, 160.0 })
 			{
-				AddLamp(FVector(Side * CanopyX, Y, CeilingZ - 290.0), FLinearColor(1.f, 0.78f, 0.55f), PodCd * 1.3f, 900.f);
+				// 5 m under the ceiling, not just under the lens: at 2.9 m the lens blew out pink (batch 3 shots).
+				AddLamp(FVector(Side * CanopyX, Y, CeilingZ - 500.0), FLinearColor(1.f, 0.78f, 0.55f), PodCd, 900.f);
 			}
 		}
 		// Breach: a faint amber glow at each torn rib's exposed core.
 		for (const double X : RibX)
 		{
-			AddLamp(FVector(X, 2600.0, CeilingZ - 360.0), FLinearColor(1.f, 0.6f, 0.3f), PodCd * 0.4f, 400.f);
+			AddLamp(FVector(X, 2600.0, CeilingZ - 580.0), FLinearColor(1.f, 0.6f, 0.3f), PodCd * 0.8f, 650.f);
 		}
 	}
 	UE_LOG(LogShieldbreak, Log, TEXT("Keel depth: %d overhead pieces, %d lamps."), Placed, Lights);

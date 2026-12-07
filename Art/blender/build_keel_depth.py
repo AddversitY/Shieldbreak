@@ -31,6 +31,12 @@ from mathutils import Vector  # noqa: E402
 import sb_kit  # noqa: E402
 import build_keel_shell_kit as kit  # noqa: E402
 
+# Own palette keys (written to Art/Export/palette.json; the importer makes MI_SB_<key> from it).
+DEPTH_PALETTE = {
+    "ShellScreen": ((0.10, 0.32, 0.95), 0.0, 0.2, 1.1),   # dim holo screens: read as displays, not lamps
+}
+sb_kit.PALETTE.update(DEPTH_PALETTE)
+
 WALL_Y = 1970.0          # band wall faces (walls at y = +-2000, 60 cm thick)
 CHORD_END = 1700.0       # where the arched chord meets the corbels
 ARCH_TOP, ARCH_MID = -110.0, -270.0
@@ -348,7 +354,7 @@ def bridge_console():
     def top_z(x):
         return 96.0 + (112.0 - x) / 224.0 * 22.0
     slope = math.atan2(22.0, 224.0)
-    scr = kit.box("screen", (0.0, 0.0, top_z(0.0) + 0.6), (120.0, 190.0, 1.0), "ShellGlowBlue", bevel=0.0)
+    scr = kit.box("screen", (0.0, 0.0, top_z(0.0) + 0.6), (110.0, 180.0, 1.0), "ShellScreen", bevel=0.0)
     scr.rotation_euler = (0.0, slope, 0.0)
     parts.append(scr)
     frame = kit.box("screenframe", (0.0, 0.0, top_z(0.0) + 0.2), (134.0, 204.0, 1.2), "ShellSteel", bevel=0.4)
@@ -361,7 +367,9 @@ def bridge_console():
             parts.append(g)
     # Holo fin at the back, and its emitter bar.
     parts.append(kit.soft(kit.box("emitter", (-100.0, 0.0, 121.0), (14.0, 150.0, 8.0), "ShellSteel", bevel=2.0), levels=1))
-    parts.append(kit.box("fin", (-100.0, 0.0, 150.0), (1.0, 130.0, 50.0), "ShellGlowCyan", bevel=0.0))
+    # Holo fin: a dim screen, not a light (the 12-07 shots blew the full-strength cyan fin out to white).
+    parts.append(kit.box("fin", (-100.0, 0.0, 142.0), (1.0, 110.0, 34.0), "ShellScreen", bevel=0.0))
+    parts.append(kit.box("finline", (-99.0, 0.0, 126.0), (1.5, 110.0, 1.5), "ShellGlowCyan", bevel=0.0))
     return parts
 
 
@@ -410,6 +418,13 @@ def main():
         lines.append(line)
         print(line)
     (kit.OUT / "keel_depth_report.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    import json
+    palette_file = kit.ROOT / "Art/Export/palette.json"
+    palette = json.loads(palette_file.read_text())
+    for key, (colour, metallic, roughness, emission) in DEPTH_PALETTE.items():
+        palette[key] = [list(colour), metallic, roughness, emission]
+    with open(palette_file, "w", newline="") as f:
+        f.write(json.dumps(palette, indent=1).replace("\n", "\r\n") + "\r\n")
 
 
 if __name__ == "__main__":
