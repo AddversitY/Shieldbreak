@@ -1,3 +1,5 @@
+**Keel lights/doors run holding the desktop (Claude, DESKTOP-888HMR5, from 2026-12-07 ~14:45 UTC, branch `claude/project-thread-p53z0r` with 8ayry5 `2ed0614` merged): kit authoring + import (ShellLamp), build, self-test, FPS, shots, 4-bot CTF. Please don't build or launch Unreal until the done line.**
+
 **Keel depth batch 5 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07, branch `claude/project-thread-p53z0r` with 8ayry5 `de1e44c` merged).**
 - **Build and import:** ReactorCell and ReactorCrown imported with Nanite (0 errors). The build passed with no fixes. New hero view `25_hero_reactor`.
 - **Self-test:** 179/181, then 180/181 (known hands check; run 1 also had the BR grip flake).
