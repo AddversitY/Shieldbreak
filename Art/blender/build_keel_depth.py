@@ -402,9 +402,93 @@ def torn_rib():
     return parts
 
 
+TALL_COLUMNS = [(400, 300, 1500), (400, 200, 1500), (300, 300, 1500)]
+
+
+def _ring(hw, hd, ch, z):
+    ch = max(1.0, min(ch, hw - 1.0, hd - 1.0))
+    return [Vector(p + (z,)) for p in ((hw, -hd + ch), (hw, hd - ch), (hw - ch, hd), (-hw + ch, hd), (-hw, hd - ch), (-hw, -hd + ch), (-hw + ch, -hd), (hw - ch, -hd))]
+
+
+def tall_column(W, D, H):
+    """Batch 4: the 15 m Breach / Galleries columns. The option B shroud (a chamfered shaft with two bands) read as a
+    textured box at that height, so this one is built in layers: a flared plinth, three stacked shaft segments split by
+    recessed lit seams, a swollen mid knuckle with amber vents, armour plates on every face, corner ribs running the full
+    height, a deep lit slot down each long face, and a capital that fans into the ceiling on four brackets. It encloses
+    the block (25 cm out at the shaft). Pivot: block bottom centre."""
+    sb_kit.reset_scene()
+    hw, hd = W / 2.0, D / 2.0
+    o, ch = 25.0, 45.0
+    parts = []
+    def r(off, z, c=None):
+        return _ring(hw + off, hd + off, (ch + off * 0.4) if c is None else c, z)
+    parts.append(kit.soft(kit.loft("plinth", [r(48, 0), r(48, 16), r(38, 30), r(o + 4, 95)], "ShellSteel"), levels=1, bevel=2.0))
+    seams = [(95.0, 470.0), (500.0, 900.0), (930.0, H - 260.0)]
+    for k, (z0, z1) in enumerate(seams):
+        bulge = 20.0 if k == 1 else 0.0
+        zm = (z0 + z1) / 2
+        parts.append(kit.soft(kit.loft("seg", [r(o, z0 + 2), r(o + 3 + bulge, z0 + 22), r(o + bulge, zm), r(o + 3 + bulge, z1 - 22), r(o, z1 - 2)],
+                                       "ShellHull"), levels=1, bevel=2.5))
+        # Recessed dark seam and its blue line above this segment.
+        if k < 2:
+            ztop = seams[k + 1][0]
+            parts.append(kit.loft("gap", [r(o - 8, z1 - 2), r(o - 8, ztop + 2)], "ShellGrate"))
+            parts.append(kit.loft("seam", [r(o - 6, (z1 + ztop) / 2 - 1.5), r(o - 6, (z1 + ztop) / 2 + 1.5)], "ShellGlowBlue"))
+        # Armour plates on each face of the segment.
+        for sx, sy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            face = hw + o + bulge if sx else hd + o + bulge
+            span = (hd if sx else hw) * 2 + 2 * o - 2 * ch - 30
+            t = 6.0
+            if sx:
+                c, size = (sx * (face + t / 2 - 1), 0.0, zm), (t, span * 0.42, (z1 - z0) - 90.0)
+                for side in (-1, 1):
+                    pc = (c[0], side * span * 0.28, c[2])
+                    parts.append(kit.soft(kit.box("plate", pc, size, "ShellPlate", bevel=2.0), levels=1))
+            else:
+                c, size = (0.0, sy * (face + t / 2 - 1), zm), (span * 0.42, t, (z1 - z0) - 90.0)
+                for side in (-1, 1):
+                    pc = (side * span * 0.28, c[1], c[2])
+                    parts.append(kit.soft(kit.box("plate", pc, size, "ShellPlate", bevel=2.0), levels=1))
+        if k == 1:
+            # Amber vents in the knuckle, on the long faces.
+            for sx in ((1, -1) if W >= D else ()):
+                for dy in (-0.5, 0.0, 0.5):
+                    parts.append(kit.box("vent", (sx * (hw + o + bulge + 1.5), dy * hd, zm), (2.0, 14.0, 60.0), "ShellGlowAmber", bevel=0.0))
+            for sy in ((1, -1) if D > W else ()):
+                for dx in (-0.5, 0.0, 0.5):
+                    parts.append(kit.box("vent", (dx * hw, sy * (hd + o + bulge + 1.5), zm), (14.0, 2.0, 60.0), "ShellGlowAmber", bevel=0.0))
+    # Raised dark spine with a blue line down the middle of each face (between the plate pairs), the full shaft height.
+    for sx, sy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        if sx:
+            parts.append(kit.box("slot", (sx * (hw + o + 3.0), 0.0, (95 + H - 260) / 2), (12.0, 30.0, H - 380.0), "ShellGrate", bevel=1.0))
+            parts.append(kit.box("slotline", (sx * (hw + o + 9.5), 0.0, (95 + H - 260) / 2), (1.5, 5.0, H - 420.0), "ShellGlowBlue", bevel=0.0))
+        else:
+            parts.append(kit.box("slot", (0.0, sy * (hd + o + 3.0), (95 + H - 260) / 2), (30.0, 12.0, H - 380.0), "ShellGrate", bevel=1.0))
+            parts.append(kit.box("slotline", (0.0, sy * (hd + o + 9.5), (95 + H - 260) / 2), (5.0, 1.5, H - 420.0), "ShellGlowBlue", bevel=0.0))
+    # Corner ribs, full height.
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            cx, cy = sx * (hw + o - ch * 0.5 + 4), sy * (hd + o - ch * 0.5 + 4)
+            rib = kit.box("cornerrib", (0.0, 0.0, 0.0), (16.0, 16.0, H - 325.0), "ShellSteel", bevel=3.0)
+            rib.rotation_euler = (0.0, 0.0, math.radians(45.0 * sx * sy))
+            rib.location = (cx, cy, (95 + H - 230) / 2)
+            parts.append(kit.soft(rib, levels=1))
+    # Capital: flares into the ceiling, with four fanned brackets.
+    parts.append(kit.soft(kit.loft("capital", [r(o, H - 262), r(o + 6, H - 200), r(o + 40, H - 70), r(o + 75, H - 8), r(o + 75, H)], "ShellHull"),
+                          levels=1, bevel=3.0))
+    parts.append(kit.loft("capline", [r(o + 2, H - 236), r(o + 2, H - 232)], "ShellGlowBlue"))
+    for sx, sy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        root = Vector((sx * (hw + o + 10), sy * (hd + o + 10), H - 230.0))
+        tip = Vector((sx * (hw + o + 150), sy * (hd + o + 150), H - 6.0))
+        side = Vector((0, 1, 0)) if sx else Vector((1, 0, 0))
+        parts.append(kit.soft(sweep("bracket", [root, (root + tip) / 2 + Vector((0, 0, -30)), tip], 26.0, 18.0, "ShellSteel", side=side), levels=1))
+    return parts
+
+
 PIECES = [("VaultTruss", vault_truss), ("CableDrape", cable_drape), ("CatwalkTruss", catwalk_truss),
           ("LouvrePanel", louvre_panel), ("WallBayMachine", wall_bay_machine),
-          ("CommandCanopy", command_canopy), ("BridgeConsole", bridge_console), ("TornRib", torn_rib)]
+          ("CommandCanopy", command_canopy), ("BridgeConsole", bridge_console), ("TornRib", torn_rib)] + [
+    ("TallColumn_%dx%dx%d" % size, (lambda size=size: tall_column(*size))) for size in TALL_COLUMNS]
 
 
 def main():

@@ -1661,6 +1661,28 @@ bool AShieldbreakArena::BuildKeelPackKit()
 					continue;
 				}
 			}
+			// Depth batch 4: the 15 m columns (Breach and Galleries) get a layered tall column (plinth, three lit-seam
+			// segments, a swollen knuckle, armour plates, corner ribs, a flared capital on brackets) authored at their exact
+			// size; the option B shroud read as a box at that height. Shell materials as authored. Falls back to the shroud
+			// when the piece isn't imported (only the sizes in build_keel_depth.TALL_COLUMNS exist).
+			if (bColumn && ColumnSize.Z >= 1400.0 && ShieldbreakArenaPrivate::KeelShellOn(MapId) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelDepth")))
+			{
+				const FString TallPiece = FString::Printf(TEXT("TallColumn_%dx%dx%d"), FMath::RoundToInt(ColumnSize.X), FMath::RoundToInt(ColumnSize.Y), FMath::RoundToInt(ColumnSize.Z));
+				UInstancedStaticMeshComponent*& Tall = ColumnSets.FindOrAdd(TEXT("KeelShell_") + TallPiece);
+				if (!Tall)
+				{
+					if (UStaticMesh* TallMesh = ShieldbreakArenaPrivate::LoadKeelShell(*TallPiece))
+					{
+						Tall = MakeSet(TallMesh);
+					}
+				}
+				if (Tall)
+				{
+					Tall->AddInstance(FTransform(FRotator::ZeroRotator, FVector(BlockCenter.X, BlockCenter.Y, Block.Min.Z)));
+					continue;
+				}
+				ColumnSets.Remove(TEXT("KeelShell_") + TallPiece);
+			}
 			const FString ColumnName = FString(bColumn ? TEXT("SM_SB_Kit_AlienColumn_") : TEXT("SM_SB_Kit_AlienPlinth_")) + FString::Printf(TEXT("%dx%dx%d"), FMath::RoundToInt(ColumnSize.X),
 				FMath::RoundToInt(ColumnSize.Y), FMath::RoundToInt(ColumnSize.Z));
 			UInstancedStaticMeshComponent*& Set = ColumnSets.FindOrAdd(ColumnName);

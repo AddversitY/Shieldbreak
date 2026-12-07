@@ -244,3 +244,12 @@ Not yet run in Unreal: needs the desktop author/import/build, self-test, and fix
 - **Lights for the structure:** 30 small unshadowed lamps (warm under each lamp pod, cooler by each corbel), so the
   trusses read as shapes, not just glow lines. `-SBNoKeelDepthLights` turns only the lamps off, `-SBKeelDepthLightCd=`
   tunes them (30 cd default). `-SBNoKeelDepth` turns the whole depth pass off (machine bays revert to plain bays).
+
+### Depth batch 4 (2026-12-07, Vincent: "KEEP GOING")
+
+- **TallColumn_WxDxH** (20.6k tris each; 400x300, 400x200, 300x300 x 1500): replaces the option B shroud on the six
+  15 m columns (Breach and Galleries), which read as textured boxes at that height. Flared plinth, three shaft segments
+  split by recessed dark gaps with blue seam lines, a swollen middle knuckle (+20 cm) with amber vents on the long faces,
+  armour plate pairs on every face, a raised dark spine with a blue line down each face, corner ribs, and a capital that
+  flares 75 cm into the ceiling on four brackets. Encloses the block 25 cm out at the shaft; no collision change.
+  Shell materials as authored. `-SBNoKeelDepth` (or a missing import) falls back to the shroud.
