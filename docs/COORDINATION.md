@@ -1,3 +1,5 @@
+**Keel lights/doors run holding the desktop again (Claude, DESKTOP-888HMR5, from 2026-12-07 ~18:05 UTC, branch `claude/project-thread-p53z0r` at `24b5e0d`): self-test, FPS, shots, 4-bot CTF. Please don't build or launch Unreal until the done line.**
+
 **Keel lights/doors run stopped part-way, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 ~14:50 UTC, branch `claude/project-thread-p53z0r` with 8ayry5 `2ed0614` merged; my usage limit was reached).** Done: kit re-authored and imported (0 errors, new `MI_SB_ShellLamp`), build passed with no fixes, hero views 26/27 (bridge side door in/out) added. Not done: self-test, FPS, shots to `docs/playtests/2026-12-07_keel_lights/`, 4-bot CTF. No jobs running.
 
 **Keel depth batch 5 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07, branch `claude/project-thread-p53z0r` with 8ayry5 `de1e44c` merged).**
