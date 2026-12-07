@@ -315,6 +315,8 @@ private:
 	TWeakObjectPtr<class APlayerController> DeathViewer;
 	int32 DeathCameraSide = -1;
 	UFUNCTION() void HandleShieldChanged(float NewValue, float MaxValue);
+	UFUNCTION() void HandleHealthChanged(float NewValue, float MaxValue);
+	UFUNCTION() void HandleShieldImpactForZoom(float AbsorbedDamage, bool bBroken, bool bOvershield);
 	UFUNCTION() void HandleBreakPulse();
 
 	void SpawnDefaultInventory();
@@ -374,6 +376,7 @@ private:
 	float LastServerThrowTime = -100.f;
 	FTimerHandle GrenadeReleaseTimer;
 	float LastShieldValue = -1.f;
+	float LastHealthValue = -1.f;
 	float CrouchCameraOffset = 0.f;
 	float StepCameraOffset = 0.f;
 	float LandCameraOffset = 0.f;

@@ -109,6 +109,9 @@ public:
 	 *  flinches away from it (torso twist about the hips, a head snap on a head hit) and, for the local player, the
 	 *  first-person gun jolts. Cosmetic only; the view never moves. */
 	void AddHitFlinch(const FVector& ImpactWorld, const FVector& DirectionWorld, float Damage);
+	/** The shield just broke: the body staggers (a harder rock along the last hit, or back if none was seen, and a
+	 *  dip at the knees); the local player's gun jolts. Cosmetic. */
+	void AddShieldBreakStagger();
 	/** Third person (self-test): degrees the legs are turned against the capsule while standing still. */
 	float GetTurnInPlace() const { return TurnInPlaceYaw; }
 	/** Third person (self-test): each foot's floor offset (cm) and the blend weight of the foot placement. */
@@ -116,6 +119,7 @@ public:
 	float GetFootPlacementWeight() const { return FootIKWeight; }
 	/** Third person (self-test): the landing crouch (cm, negative = down) and the acceleration lean (degrees). */
 	float GetLandingDrop() const { return LandDrop; }
+	float GetSprintCarry() const { return TPSprintBlend; }
 	float GetBodyLeanDegrees() const { return FMath::RadiansToDegrees(static_cast<float>(LeanVector.Size())); }
 	/** The procedural first-person motion (walk bob, look sway, strafe lean, sprint pose, jump and landing, shot
 	 *  kick) applied around the gun hand on top of the arms' placement. Identity when still. */
@@ -294,6 +298,8 @@ private:
 	/** Third person: turn in place, lean into acceleration, foot placement and landing crouch (TickComponent). */
 	void UpdateThirdPersonRealism(class UShieldbreakBodyAnimInstance* Instance, USkeletalMeshComponent* Body, float DeltaSeconds);
 	float TurnInPlaceYaw = 0.f;
+	/** Third person: 0-1 into the sprint carry (rifle low, body leaned in). */
+	float TPSprintBlend = 0.f;
 	float LastActorYaw = 0.f;
 	bool bHasLastActorYaw = false;
 	bool bTurnPivoting = false;
@@ -306,6 +312,9 @@ private:
 	float FootIKOffset[2] = {};
 	FVector FootIKNormal[2] = { FVector::UpVector, FVector::UpVector };
 	float LandDrop = 0.f;
+	/** The last hit flinch's torso axis (component space) and when it came, for the shield-break stagger. */
+	FVector LastFlinchAxis = FVector::ZeroVector;
+	float LastFlinchTime = -100.f;
 	float LandDropVelocity = 0.f;
 	float LastBodyFallSpeed = 0.f;
 	bool bBodyWasFalling = false;

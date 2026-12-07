@@ -33,6 +33,8 @@ namespace ShieldbreakBodyAnimatorPrivate
 	TAutoConsoleVariable<float> CVarTurnInPlace(TEXT("sb.TurnInPlace"), 70.f,
 		TEXT("Third person, standing still: degrees the upper body turns before the feet step round (0 = the whole body swivels with the aim)."));
 	TAutoConsoleVariable<float> CVarBodyLean(TEXT("sb.BodyLean"), 1.f, TEXT("Third person: how far the body leans into acceleration, braking and turns (0 = upright)."));
+	TAutoConsoleVariable<float> CVarBodySprintCarry(TEXT("sb.BodySprintCarry"), -30.f,
+		TEXT("Third person, sprinting: the aim pitch (degrees) the rifle drops to for the run; 0 keeps it level."));
 	TAutoConsoleVariable<float> CVarHitFlinch(TEXT("sb.HitFlinch"), 1.f, TEXT("Bullet hits: third-person flinch and first-person gun jolt strength (0 = none). Cosmetic; the view never moves."));
 }
 
@@ -193,7 +195,17 @@ void UShieldbreakBodyAnimator::TickComponent(float DeltaTime, ELevelTick TickTyp
 	// but their shadow and other players' view of them use the same path.
 	if (const APawn* Pawn = Cast<APawn>(GetOwner()))
 	{
-		const float Pitch = FRotator::NormalizeAxis(Pawn->GetBaseAimRotation().Pitch);
+		float Pitch = FRotator::NormalizeAxis(Pawn->GetBaseAimRotation().Pitch);
+		// Sprinting: the rifle drops to a low carry (muzzle down) instead of staying aimed while the legs run flat out.
+		// Speed tells a sprint on every machine (the sprint input only exists on the owner and the server).
+		const ACharacter* RunCharacter = Cast<ACharacter>(Pawn);
+		if (const UShieldbreakMovementComponent* SBMove = RunCharacter ? Cast<UShieldbreakMovementComponent>(RunCharacter->GetCharacterMovement()) : nullptr)
+		{
+			const bool bSprintRun = SBMove->IsMovingOnGround() && !SBMove->IsSliding() && !RunCharacter->bIsCrouched
+				&& Pawn->GetVelocity().Size2D() > SBMove->MaxWalkSpeed + 80.f && !AnimInstance->GetActionAnimation();
+			TPSprintBlend = FMath::Lerp(TPSprintBlend, bSprintRun ? 1.f : 0.f, 1.f - FMath::Exp(-(bSprintRun ? 7.f : 12.f) * FMath::Clamp(DeltaTime, 0.f, 0.05f)));
+			Pitch = FMath::Lerp(Pitch, ShieldbreakBodyAnimatorPrivate::CVarBodySprintCarry.GetValueOnGameThread(), TPSprintBlend);
+		}
 		const FVector RightInComponent = Body->GetComponentTransform().InverseTransformVectorNoScale(Pawn->GetActorRightVector());
 		AnimInstance->SetAim(Pitch, RightInComponent);
 	}
@@ -2780,6 +2792,12 @@ void UShieldbreakBodyAnimator::UpdateThirdPersonRealism(UShieldbreakBodyAnimInst
 			LeanTarget = FVector::CrossProduct(FVector::UpVector, AccelComponent.GetSafeNormal2D()) * FMath::DegreesToRadians(Degrees);
 		}
 	}
+	if (LeanScale > 0.f && TPSprintBlend > 0.01f)
+	{
+		// A sprint runs leaned into it a little, even at a steady speed.
+		const FVector ForwardComponent = ToComponent.InverseTransformVectorNoScale(Character->GetActorForwardVector()).GetSafeNormal2D();
+		LeanTarget += FVector::CrossProduct(FVector::UpVector, ForwardComponent) * FMath::DegreesToRadians(5.f * TPSprintBlend * LeanScale);
+	}
 	StepSpring(LeanVector, LeanVelocity, LeanTarget, 4.f, 0.85f, Dt);
 	Instance->SetBodyLean(LeanVector);
 
@@ -2896,7 +2914,44 @@ void UShieldbreakBodyAnimator::AddHitFlinch(const FVector& ImpactWorld, const FV
 		if (!HeadAxis.Normalize()) { HeadAxis = FVector::CrossProduct(FVector::UpVector, Push).GetSafeNormal(); }
 		HeadSpin = HeadAxis * Spin * 1.5f;
 		Instance->AddHitFlinch(Axis * Spin * 0.4f, HeadSpin);
+	}
+	else
+	{
+		Instance->AddHitFlinch(Axis * Spin, FVector::ZeroVector);
+	}
+	LastFlinchAxis = Axis;
+	LastFlinchTime = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.f;
+}
+
+void UShieldbreakBodyAnimator::AddShieldBreakStagger()
+{
+	using namespace ShieldbreakBodyAnimatorPrivate;
+	const float Scale = FMath::Max(0.f, CVarHitFlinch.GetValueOnGameThread());
+	USkeletalMeshComponent* Body = GetBodyMesh();
+	const UWorld* World = GetWorld();
+	if (Scale <= 0.f || !bHasBodyArt || bRagdoll || !Body || !World)
+	{
 		return;
 	}
-	Instance->AddHitFlinch(Axis * Spin, FVector::ZeroVector);
+	const APawn* Pawn = Cast<APawn>(GetOwner());
+	if (Pawn && Pawn->IsLocallyControlled() && Pawn->IsPlayerControlled())
+	{
+		// The gun knocks down and back as the shield goes (the blue view flash is the HUD's).
+		MotionOffsetVelocity += FVector(-30.f, 0.f, -45.f) * Scale;
+		MotionRotationVelocity += FVector(-35.f, FMath::FRandRange(-15.f, 15.f), FMath::FRandRange(-20.f, 20.f)) * Scale;
+		return;
+	}
+	UShieldbreakBodyAnimInstance* Instance = Cast<UShieldbreakBodyAnimInstance>(Body->GetAnimInstance());
+	if (!Instance) { return; }
+	// Along the hit that broke it (it arrived just before), else straight back.
+	FVector Axis = World->GetTimeSeconds() - LastFlinchTime < 0.4f ? LastFlinchAxis : FVector::ZeroVector;
+	if (Axis.IsNearlyZero())
+	{
+		const FVector Back = Body->GetComponentTransform().InverseTransformVectorNoScale(-GetOwner()->GetActorForwardVector());
+		Axis = FVector::CrossProduct(FVector::UpVector, Back).GetSafeNormal();
+	}
+	constexpr float Omega = 2.f * UE_PI * 7.f;
+	Instance->AddHitFlinch(Axis * 1.92f * Omega * FMath::DegreesToRadians(7.f * Scale), FVector::ZeroVector);
+	// The knees give a little (the landing crouch's spring), about 5 cm.
+	LandDropVelocity -= 5.f * Scale * 2.f * UE_PI * 5.f * 2.1f;
 }
