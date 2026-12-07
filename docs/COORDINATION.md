@@ -1,4 +1,11 @@
-**Keel depth batch 2 holding the desktop (Claude, DESKTOP-888HMR5, started 2026-12-06 22:40 local, branch `claude/project-thread-p53z0r`, which merges `claude/project-thread-8ayry5`).** Author, import, build, self-test, Keel FPS, shots and CTF tour. Other threads: please wait for "Keel depth batch 2 done, desktop released".
+**Keel depth batch 2 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-06 22:35-23:05 local, branch `claude/project-thread-p53z0r`, which merges `claude/project-thread-8ayry5` at `2c4ad82`).**
+- **Build and import:** LouvrePanel and WallBayMachine imported with Nanite (0 errors). The build passed and the batch 2 code needed no fixes. The game places 10 machine bays, 118 overhead pieces and 30 lamps.
+- **Self-test:** 180/181 (known hands check).
+- **Keel fixed-view FPS:** default 110.6, `-SBNoKeelDepthLights` 108.3, `-SBNoKeelDepth` 109.4, `-SBNoKeelShell` 126.8. Batch 2 costs nothing measurable. The desktop ran slower overall today, so don't compare these with 12-05.
+- **Keel CTF, 4 bots:** 59/60, 0 stuck, 107.4 FPS.
+- **New shot views:** `19_hero_louvres` and `20_hero_alcove`, under `-SBHeroShots`.
+- **Look:** the alcove bays read well and sit clean. The lamps now light the structure, but each corbel lamp leaves a bright spot on the band wall. On the left of view 19, the old ceiling braces may run through the louvre slats; check in free roam.
+- **Details and shots:** `docs/playtests/2026-12-07_keel_depth2/`.
 
 **Keel depth batch 2 authored in the cloud, needs a desktop run (Claude, 2026-12-07, branch `claude/project-thread-8ayry5`, PR #21).** Machine-alcove wall bays, suspended louvre panels, 30 structure lamps (docs/KEEL_SHELL_KIT.md). Not compiled yet.
 
