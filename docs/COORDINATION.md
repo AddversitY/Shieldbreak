@@ -1,3 +1,5 @@
+**HUD Shield Crown authored in the cloud, needs a desktop run (Claude, 2026-12-07, branch `claude/project-thread-qit2hp`).** New HUD style in `UI/ShieldbreakHUDCrown.cpp` (docs/HUD_CROWN.md). Code only, no assets. Not compiled yet. Desktop run wanted: build, self-test, Keel fixed-view FPS with `sb.HUDClassic 0` vs `1`, FP shots with the HUD on, plus crown shots at `sb.HUDCrownPreview 1 / 0.6 / 0.15 / 0`.
+
 **Feel pass 1 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 03:38-04:55 local, branch `claude/project-thread-lhufb5-desktop`, which is PR #24's `claude/project-thread-lhufb5` plus desktop fixes).**
 - **Build:** the branch compiled as authored, with no errors.
 - **Self-test:** baseline (main `43c00bf`) 180/181. The branch as authored scored 196/200, with three new checks failing: the slide curb checks (2) and the first-person hit jolt (0.41 degrees). With the desktop fixes it scores **199/200**; the only failure is the known `Hands never pass through guns`, and the final run also listed one sniper finger (likely run-to-run variation).

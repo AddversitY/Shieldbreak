@@ -5,6 +5,9 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/HUD.h"
+#include "BatchedElements.h"
+#include "Engine/Canvas.h"
+#include <initializer_list>
 #include "ShieldbreakHUD.generated.h"
 
 class AShieldbreakCharacter;
@@ -52,6 +55,26 @@ private:
 	/** A few new-player tips, one every few seconds, in the first match of each launch (ShieldbreakSettings). */
 	void DrawTips(const class AShieldbreakCharacter* Character);
 
+	// Shield Crown HUD (ShieldbreakHUDCrown.cpp; sb.HUDClassic 1 = the old flat bars).
+	static bool UseClassicHUD();
+	void DrawShieldCrown(const UShieldHealthComponent* Shield, float Now);
+	void DrawWeaponPanel(AShieldbreakCharacter* Character);
+	void DrawTrackerDisc(AShieldbreakCharacter* Character);
+	void DrawScorePlates(AShieldbreakGameState* GameState);
+	void DrawKillFeedPlates(AShieldbreakGameState* GameState);
+
+	// Filled-triangle primitives, batched into one draw per texture/blend run (flushed before any Box/Line/Text).
+	void AddTri(const FVector2D& A, const FVector2D& B, const FVector2D& C, const FLinearColor& Color, bool bGlow = false);
+	void FlushTris();
+	void Poly(std::initializer_list<FVector2D> Points, const FLinearColor& Color);
+	void PolyN(const FVector2D* Points, int32 Num, const FLinearColor& Color);
+	void Seg(float X0, float Y0, float X1, float Y1, const FLinearColor& Color, float Thickness);
+	void Seg(const FVector2D& A, const FVector2D& B, const FLinearColor& Color, float Thickness);
+	void Outline(const FVector2D* Points, int32 Num, const FLinearColor& Color, float Thickness);
+	/** Additive soft glow over a rectangle (Color.A scales the strength). */
+	void Glow(float X, float Y, float W, float H, const FLinearColor& Color);
+	class UTexture2D* GetGlowTexture();
+
 	// Primitives (all coordinates in pixels).
 	/** Scope overlay while zoomed (EShieldbreakScope): lens mask, housing, reticle and readouts. True when one was
 	 *  drawn, so the hip reticle steps aside. */
@@ -83,6 +106,16 @@ private:
 	TObjectPtr<class UTexture2D> LensMask;
 	/** Distance under the crosshair from this frame's reticle trace (cm, 0 = nothing hit). */
 	float AimDistance = 0.f;
+	TArray<FCanvasUVTri> PendingTris;
+	const class FTexture* PendingTexture = nullptr;
+	ESimpleElementBlendMode PendingBlend = SE_BLEND_Translucent;
+	UPROPERTY(Transient)
+	TObjectPtr<class UTexture2D> GlowTexture;
+	/** Shield Crown damage afterimage (fraction), when it may start to bleed, and last frame's values. */
+	float CrownGhost = 1.f;
+	float CrownGhostHoldUntil = -1.f;
+	float CrownLastFraction = 1.f;
+	float CrownLastTime = 0.f;
 	/** World time the tips started, or a negative value before the first spawn. */
 	float TipsStartTime = -1.f;
 };
