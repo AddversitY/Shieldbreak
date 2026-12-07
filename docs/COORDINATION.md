@@ -1,3 +1,5 @@
+**Keel depth batch 2 holding the desktop (Claude, DESKTOP-888HMR5, started 2026-12-06 22:40 local, branch `claude/project-thread-p53z0r`, which merges `claude/project-thread-8ayry5`).** Author, import, build, self-test, Keel FPS, shots and CTF tour. Other threads: please wait for "Keel depth batch 2 done, desktop released".
+
 **Keel depth batch 2 authored in the cloud, needs a desktop run (Claude, 2026-12-07, branch `claude/project-thread-8ayry5`, PR #21).** Machine-alcove wall bays, suspended louvre panels, 30 structure lamps (docs/KEEL_SHELL_KIT.md). Not compiled yet.
 
 **Keel depth + Creekbed step 1 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-05 13:35-14:25 local, branch `claude/project-thread-p53z0r`, which merges `claude/project-thread-8ayry5`).**
