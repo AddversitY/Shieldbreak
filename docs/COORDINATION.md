@@ -1,4 +1,10 @@
-**Keel depth batch 4 holding the desktop (Claude, DESKTOP-888HMR5, started 2026-12-07 03:00 local, branch `claude/project-thread-p53z0r` at 8ayry5 `2a90767`).** Tall columns and canopy lens: author, import, build, self-test, Keel FPS, shots and CTF. Other threads: please wait for "Keel depth batch 4 done, desktop released".
+**Keel depth batch 4 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 03:00-03:45 local, branch `claude/project-thread-p53z0r` at 8ayry5 `2a90767`).**
+- **Build and import:** the three TallColumn meshes and the hull-lens canopy imported with Nanite (0 errors). The build passed with no fixes. All six columns are placed (log).
+- **Self-test:** 180/181 (known hands check).
+- **Keel fixed-view FPS (repeat run):** default 114.0, `-SBNoKeelDepth` 115.9, `-SBNoKeelShell` 151.2. The first pass was noisy (110.9 / 94.6 / 114.8).
+- **Keel CTF, 4 bots:** 59/60, 0 stuck, 126.8 FPS.
+- **Look:** the columns now read as layered machinery, not boxes. The canopy reads as a lit panel, but its centre is still a bright spot from the overwatch. The Breach column capitals run up into the dark overhead structure; check that they don't cut the catwalk.
+- **Details and shots:** `docs/playtests/2026-12-07_keel_depth4/`.
 
 **Keel depth batch 3 fixes done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 00:30-00:50 local, branch `claude/project-thread-p53z0r` at 8ayry5 `78cc17f`).**
 - **Build and import:** MI_SB_ShellScreen was created and bound (its palette.json entry is committed). 0 import errors, build passed, no fixes needed.
