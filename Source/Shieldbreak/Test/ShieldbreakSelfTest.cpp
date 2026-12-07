@@ -4137,7 +4137,9 @@ void AShieldbreakSelfTest::BuildShotSteps()
 			AddView(TEXT("19_hero_louvres"), FVector(-2000.f, 1300.f, 520.f), FVector(-2700.f, -500.f, 1420.f));
 			// Depth batch 3: red's helm console under its command canopy (canopy at x -43 m, ceiling 15 m), and up at the
 			// Breach's torn ribs (y 26 m, between the band wall at 20 m and the catwalk).
-			AddView(TEXT("21_hero_canopy"), FVector(-2900.f, 1100.f, 650.f), FVector(-4300.f, 0.f, 850.f));
+			// Inside red's bridge (window wall at x -39 m): the -y helm console (x -46..-44, y -9..-6 m), the flag at
+			// (-44, 0) and the canopy overhead.
+			AddView(TEXT("21_hero_canopy"), FVector(-4000.f, -1600.f, 620.f), FVector(-4500.f, 300.f, 820.f));
 			AddView(TEXT("22_hero_ribs"), FVector(-2000.f, 2300.f, 250.f), FVector(0.f, 2700.f, 1250.f));
 			TArray<UInstancedStaticMeshComponent*> ShellSets;
 			Arena->GetComponents(ShellSets);
