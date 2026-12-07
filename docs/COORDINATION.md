@@ -1,3 +1,5 @@
+**Keel depth batch 3 holding the desktop (Claude, DESKTOP-888HMR5, started 2026-12-06 23:50 local, branch `claude/project-thread-p53z0r` at 8ayry5 `a65a64a`).** Author, import, build, self-test, Keel FPS, shots and CTF tour. Other threads: please wait for "Keel depth batch 3 done, desktop released".
+
 **Keel depth batch 2 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-06 22:35-23:05 local, branch `claude/project-thread-p53z0r`, which merges `claude/project-thread-8ayry5` at `2c4ad82`).**
 - **Build and import:** LouvrePanel and WallBayMachine imported with Nanite (0 errors). The build passed and the batch 2 code needed no fixes. The game places 10 machine bays, 118 overhead pieces and 30 lamps.
 - **Self-test:** 180/181 (known hands check).
