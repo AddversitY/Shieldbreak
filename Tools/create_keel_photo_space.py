@@ -7,9 +7,14 @@ photograph instead of a painted procedural:
 
   - the sky: NASA SVS "Deep Star Maps 2020" (public domain), an all-sky HDR star map, Milky Way included, looked up by
     the ray's world direction (it never moves with the window, like a real sky at infinity)
-  - the gas giant: NASA/JPL Cassini's cylindrical map of Jupiter (PIA07782, public domain) on a real sphere 4 km out,
+  - the gas giant: NASA/JPL Cassini's cylindrical map of Jupiter (PIA07782, public domain) on a real sphere 1.2 km out,
     lit by a sun from the left with a physical-looking terminator and limb darkening, turning very slowly
-  - the moon: NASA LRO's colour map of the Moon (CGI Moon Kit, public domain) on a sphere 1.6 km out
+  - the moon: NASA LRO's colour map of the Moon (CGI Moon Kit, public domain) on a sphere 250 m out
+
+Nothing is a flat picture on the glass: the view depends on where the player stands and looks. The sky turns with the
+view direction (it is at infinity, like a real sky), and the moon and planet are real spheres at different depths,
+brought close (2026-12-07, Vincent: the view "should change based on the player's position") so that walking along
+a window visibly slides the moon across the planet and both across the stars.
 
 The painted nebula, procedural stars and the drifting debris silhouettes are gone (they were what read as fake).
 
@@ -48,7 +53,7 @@ float2 suv = float2(atan2(sw.y, sw.x) / 6.2831853 + 0.5 + SkyYaw, 0.5 - asin(cla
 float3 col = Texture2DSampleLevel(Stars, StarsSampler, suv, 0).rgb * StarGain;
 
 // The gas giant (a real photographed map on a real sphere).
-float Dp = 400000.0;
+float Dp = 120000.0;   // 1.2 km: close enough that walking along a window slides it against the stars
 float3 Cp = float3(0.30, 0.22, 1.0) * Dp;
 float Rp = 0.22 * Dp;
 float3 oc = ro - Cp;
@@ -74,7 +79,7 @@ if (h > 0.0 && b < 0.0)
 }
 
 // The moon (photographed map), in front of the planet only where it is nearer.
-float Dm = 160000.0;
+float Dm = 25000.0;    // 250 m: the moon visibly shifts against the planet and stars as the player moves
 float3 Cm = float3(-0.62, 0.48, 1.0) * Dm;
 float Rm = 0.03 * Dm;
 float3 om = ro - Cm;
