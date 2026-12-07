@@ -4151,6 +4151,10 @@ void AShieldbreakSelfTest::BuildShotSteps()
 			// y 11..14 m): from the doorway into the bridge, then from inside the bridge out through the door.
 			AddView(TEXT("26_hero_door_in"), FVector(-3850.f, 1650.f, 520.f), FVector(-4600.f, 1650.f, 480.f));
 			AddView(TEXT("27_hero_door_out"), FVector(-4550.f, 1650.f, 520.f), FVector(-3600.f, 1650.f, 480.f));
+			// Photo windows: parallax pair. Same look direction at the Breach's outer window wall (y 36 m) from the catwalk
+			// (deck 6.5 m), 10 m apart along x, so the close planet and moon visibly shift against the stars.
+			AddView(TEXT("28_hero_parallax_a"), FVector(-500.f, 3150.f, 820.f), FVector(-100.f, 4150.f, 1120.f));
+			AddView(TEXT("29_hero_parallax_b"), FVector(500.f, 3150.f, 820.f), FVector(900.f, 4150.f, 1120.f));
 			TArray<UInstancedStaticMeshComponent*> ShellSets;
 			Arena->GetComponents(ShellSets);
 			for (const UInstancedStaticMeshComponent* Set : ShellSets)
