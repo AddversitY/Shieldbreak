@@ -1255,8 +1255,13 @@ void AShieldbreakArena::BuildMapArt()
 		// Deep space (2026-11-26, Tools/create_keel_deep_space.py): the panel ray-casts a real 3D scene behind the glass
 		// (lit gas giant with atmosphere, moon, layered nebula and stars, drifting debris and ships), so the view has depth
 		// and parallax, and a glass pane in front reflects the room. -SBKeelFlatSpace keeps the flat panorama.
+		// Photoreal windows (2026-12-07, Vincent: "hyper-realistic, photorealistic"; Tools/create_keel_photo_space.py):
+		// the same ray-cast scene with NASA's real star map, Jupiter map and Moon map in place of the painted ones.
+		// -SBKeelPaintedSpace keeps the painted deep space.
+		UMaterialInterface* PhotoSpace = FParse::Param(FCommandLine::Get(), TEXT("SBKeelFlatSpace")) || FParse::Param(FCommandLine::Get(), TEXT("SBKeelPaintedSpace")) ? nullptr
+			: ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/M_SB_KeelPhotoSpace.M_SB_KeelPhotoSpace"));
 		UMaterialInterface* DeepSpace = FParse::Param(FCommandLine::Get(), TEXT("SBKeelFlatSpace")) ? nullptr
-			: ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/M_SB_KeelDeepSpace.M_SB_KeelDeepSpace"));
+			: PhotoSpace ? PhotoSpace : ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/M_SB_KeelDeepSpace.M_SB_KeelDeepSpace"));
 		UMaterialInterface* WindowGlass = DeepSpace ? ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/MI_SB_KeelWindowGlass.MI_SB_KeelWindowGlass")) : nullptr;
 		UMaterialInterface* Space = DeepSpace ? DeepSpace : ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/M_SB_KeelSpace.M_SB_KeelSpace"));
 		UMaterialInterface* Frame = ShieldbreakArt::Load<UMaterialInterface>(!FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelAlienSlice"))
@@ -1305,6 +1310,23 @@ void AShieldbreakArena::BuildMapArt()
 				Window->SetRelativeLocationAndRotation(Middle, Turn);
 				Window->SetRelativeScale3D(FVector(HalfLength / 50.0, 0.02, (Top - Bottom) / 100.0));
 				Window->SetMaterial(0, Space);
+				// Tuning the photo windows without a re-import: -SBSpaceBrightness= / -SBSpaceStars= / -SBSpacePlanet= /
+				// -SBSpaceMoon= set the material's gains (M_SB_KeelPhotoSpace defaults 1, 1, 1, 0.9).
+				if (Space == PhotoSpace)
+				{
+					static const TCHAR* const Gains[][2] = { { TEXT("SBSpaceBrightness="), TEXT("Brightness") }, { TEXT("SBSpaceStars="), TEXT("StarGain") },
+						{ TEXT("SBSpacePlanet="), TEXT("PlanetGain") }, { TEXT("SBSpaceMoon="), TEXT("MoonGain") } };
+					UMaterialInstanceDynamic* MID = nullptr;
+					for (const auto& Gain : Gains)
+					{
+						float Value = 0.f;
+						if (FParse::Value(FCommandLine::Get(), Gain[0], Value))
+						{
+							MID = MID ? MID : Window->CreateDynamicMaterialInstance(0);
+							MID->SetScalarParameterValue(Gain[1], Value);
+						}
+					}
+				}
 				Window->RegisterComponent();
 				AddInstanceComponent(Window);
 				if (WindowGlass)
