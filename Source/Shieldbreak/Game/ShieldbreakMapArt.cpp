@@ -754,9 +754,19 @@ TArray<FShieldbreakArtGroup> ShieldbreakMapArt::Plan(FName MapId, const FShieldb
 				// pylons (the biggest neon wash left). -SBNoKeelAlienPylons keeps the pylons.
 				const bool bAlienPylons = bAlienPod && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelAlienPylons"))
 					&& FPackageName::DoesPackageExist(TEXT("/Game/Shieldbreak/Art/MapKit/SM_SB_Kit_AlienPylon"));
+				// Depth batch 5 (2026-12-07): with the shell look and the depth pass on, AShieldbreakArena::BuildKeelDepth puts
+				// open-cage reactor cells (SM_SB_Kit_KeelShell_ReactorCell) and a ceiling crown here instead.
+				const bool bDepthCells = !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelDepth")) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelShell"))
+					&& !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelAlienSlice"))
+					&& FPackageName::DoesPackageExist(TEXT("/Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBay"))
+					&& FPackageName::DoesPackageExist(TEXT("/Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_ReactorCell"));
 				for (const FVector2D& At : { FVector2D(500.0, -2800.0), FVector2D(250.0, -2367.0), FVector2D(-250.0, -2367.0),
 					FVector2D(-500.0, -2800.0), FVector2D(-250.0, -3233.0), FVector2D(250.0, -3233.0) })
 				{
+					if (bDepthCells)
+					{
+						break;
+					}
 					Group(Groups, bAlienPylons ? TEXT("AlienPylon") : TEXT("ReactorPylon")).Add(FTransform(FRotator::ZeroRotator, FVector(At.X, At.Y, Layout.FloorZ), FVector(1.f)));
 				}
 				// Structure overhead: I-beams across the ship under the ceiling, clear of the lamp rows (x +-1300, +-3900) and

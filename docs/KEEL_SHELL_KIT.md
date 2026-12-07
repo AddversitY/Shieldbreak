@@ -253,3 +253,18 @@ Not yet run in Unreal: needs the desktop author/import/build, self-test, and fix
   armour plate pairs on every face, a raised dark spine with a blue line down each face, corner ribs, and a capital that
   flares 75 cm into the ceiling on four brackets. Encloses the block 25 cm out at the shaft; no collision change.
   Shell materials as authored. `-SBNoKeelDepth` (or a missing import) falls back to the shroud.
+
+### Depth batch 5 (2026-12-07): the Galleries reactor, canopy and rib light
+
+- **ReactorCell** (14.8k tris, x6): replaces the option B obelisk on the six 200 x 200 x 600 pylon blocks round the Camo
+  (the Galleries' biggest flat purple mass). An open cage: stepped plinth, four armoured corner struts with plates,
+  three hoop bands (blue seam on the middle one), and a dark core you see through the cage with seven amber cell rings,
+  cyan lines and a cyan emitter on top. A warm lamp inside each cell (half the pod strength) breaks the purple wash.
+- **ReactorCrown** (7.4k tris, x1): hangs from the ceiling over the Camo. Hex mount, six hangers, a 4.3 m ring 3 m down
+  with an amber underside line, and six conduits that arc down onto the cells' emitters, so ring and cells read as one
+  machine. Far above any jump.
+- `ShieldbreakMapArt` leaves its obelisks out when the cells are imported and the depth pass is on; `-SBNoKeelDepth`
+  brings them back.
+- **Canopy lens:** its two lamps moved from 5 m to 8 m under the ceiling at half strength (still a hot spot from the
+  overwatch in batch 4).
+- **Torn ribs:** a cool grazing lamp 2 m under each rib (they still read as dark masses from the floor).

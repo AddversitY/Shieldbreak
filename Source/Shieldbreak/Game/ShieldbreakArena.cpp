@@ -2472,6 +2472,17 @@ void AShieldbreakArena::BuildKeelDepth()
 		Ribs.Add(FTransform(FRotator(0.f, RibYaw[Index], 0.f), FVector(RibX[Index], 2600.0, CeilingZ), FVector(1.6f)));
 	}
 	Place(TEXT("TornRib"), Ribs);
+	// Batch 5: the Galleries reactor. Six open-cage cells on the pylon blocks round the Camo (ShieldbreakMapArt leaves its
+	// obelisks out when these are imported) and a crown on the ceiling whose conduits land on the cells' emitters.
+	const FVector2D CellAt[] = { FVector2D(500.0, -2800.0), FVector2D(250.0, -2367.0), FVector2D(-250.0, -2367.0),
+		FVector2D(-500.0, -2800.0), FVector2D(-250.0, -3233.0), FVector2D(250.0, -3233.0) };
+	TArray<FTransform> Cells;
+	for (const FVector2D& At : CellAt)
+	{
+		Cells.Add(FTransform(FVector(At.X, At.Y, Layout.FloorZ)));
+	}
+	Place(TEXT("ReactorCell"), Cells);
+	Place(TEXT("ReactorCrown"), TArray<FTransform>{ FTransform(FVector(0.0, -2800.0, CeilingZ)) });
 	// Light the structure (2026-12-05 shots: the trusses read only as glow lines). Small unshadowed lamps at each lamp pod
 	// light the chords, corbels and louvres from below; a cooler one by each corbel grazes the band wall.
 	// -SBNoKeelDepthLights leaves them off (FPS comparisons).
@@ -2512,14 +2523,23 @@ void AShieldbreakArena::BuildKeelDepth()
 		{
 			for (const double Y : { -160.0, 160.0 })
 			{
-				// 5 m under the ceiling, not just under the lens: at 2.9 m the lens blew out pink (batch 3 shots).
-				AddLamp(FVector(Side * CanopyX, Y, CeilingZ - 500.0), FLinearColor(1.f, 0.78f, 0.55f), PodCd, 900.f);
+				// 8 m under the ceiling at half strength: at 2.9 m and then 5 m the lens centre still blew out pink from the
+				// overwatch (batch 3 and 4 shots). Now it lights the deck round the flag more than the lens.
+				AddLamp(FVector(Side * CanopyX, Y, CeilingZ - 800.0), FLinearColor(1.f, 0.78f, 0.55f), PodCd * 0.5f, 900.f);
 			}
 		}
 		// Breach: a faint amber glow at each torn rib's exposed core.
 		for (const double X : RibX)
 		{
 			AddLamp(FVector(X, 2600.0, CeilingZ - 580.0), FLinearColor(1.f, 0.6f, 0.3f), PodCd * 0.8f, 650.f);
+			// Batch 5: the ribs still read as dark masses from the floor (view 22), so a cool grazing lamp 2 m under
+			// each one picks out its torn edges.
+			AddLamp(FVector(X, 2450.0, CeilingZ - 900.0), FLinearColor(0.7f, 0.8f, 1.f), PodCd * 0.6f, 800.f);
+		}
+		// Galleries: a warm lamp inside each reactor cell, so the room isn't one purple wash.
+		for (const FVector2D& At : CellAt)
+		{
+			AddLamp(FVector(At.X, At.Y, Layout.FloorZ + 320.0), FLinearColor(1.f, 0.7f, 0.4f), PodCd * 0.5f, 550.f);
 		}
 	}
 	UE_LOG(LogShieldbreak, Log, TEXT("Keel depth: %d overhead pieces, %d lamps."), Placed, Lights);

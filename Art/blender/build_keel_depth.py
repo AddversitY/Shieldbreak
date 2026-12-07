@@ -485,9 +485,91 @@ def tall_column(W, D, H):
     return parts
 
 
+def _circle(r, z, n=24, phase=0.0):
+    return [Vector((r * math.cos(phase + 2 * math.pi * i / n), r * math.sin(phase + 2 * math.pi * i / n), z)) for i in range(n)]
+
+
+def reactor_cell():
+    """Batch 5: the six Galleries pylons (200 x 200 x 600 blocks round the Camo). The option B pylon was a lilac
+    octagonal box with glow strips, the biggest flat purple mass left in the Galleries. This is an open cage instead:
+    four armoured corner struts on a stepped plinth, hoop bands, and a dark core column you see through the cage with
+    stacked amber cell rings (warm, so the room isn't one purple wash) and a cyan emitter on top. Stays inside the
+    block (100 cm) apart from the plinth lip. Pivot: block bottom centre."""
+    sb_kit.reset_scene()
+    parts = []
+    parts.append(kit.soft(kit.loft("plinth", [_ring(112, 112, 34, 0), _ring(112, 112, 34, 14), _ring(104, 104, 30, 26),
+                                              _ring(96, 96, 28, 62)], "ShellSteel"), levels=1, bevel=2.0))
+    # Core: dark column with amber cell rings, a cyan line up each side.
+    parts.append(kit.soft(kit.loft("core", [_circle(58, 60, 16), _circle(52, 90, 16), _circle(52, 500, 16), _circle(60, 530, 16)],
+                                   "ShellGrate"), levels=1, bevel=1.5))
+    for k in range(7):
+        z = 130 + k * 55
+        parts.append(kit.loft("cell", [_circle(55, z - 5, 16), _circle(57, z, 16), _circle(55, z + 5, 16)], "ShellGlowAmber"))
+    for a in range(4):
+        ang = math.pi / 4 + a * math.pi / 2
+        parts.append(kit.box("coreline", (53 * math.cos(ang), 53 * math.sin(ang), 300), (3.0, 3.0, 380.0), "ShellGlowCyan", bevel=0.0))
+    # Corner struts: armoured, inset faces, chamfered tops.
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            cx, cy = sx * 78, sy * 78
+            parts.append(kit.soft(kit.loft("strut", [_ring(18, 18, 6, 60), _ring(20, 20, 7, 100), _ring(16, 16, 5, 520), _ring(22, 22, 8, 560),
+                                                     _ring(10, 10, 3, 590)], "ShellHull"), levels=1, bevel=1.5))
+            parts[-1].location = (cx, cy, 0.0)
+            for z0 in (120, 330):
+                plate = kit.box("strutplate", (0.0, 0.0, 0.0), (6.0, 26.0, 150.0), "ShellPlate", bevel=1.5)
+                plate.location = (cx + sx * 18, cy, z0 + 75)
+                parts.append(plate)
+                plate = kit.box("strutplate", (0.0, 0.0, 0.0), (26.0, 6.0, 150.0), "ShellPlate", bevel=1.5)
+                plate.location = (cx, cy + sy * 18, z0 + 75)
+                parts.append(plate)
+    # Hoops tying the struts, a blue seam on the middle one.
+    for z, h in ((100, 14), (310, 10), (540, 16)):
+        parts.append(kit.soft(kit.loft("hoop", [_ring(97, 97, 30, z - h / 2), _ring(100, 100, 31, z - h / 2 + 3), _ring(100, 100, 31, z + h / 2 - 3),
+                                                _ring(97, 97, 30, z + h / 2)], "ShellSteel"), levels=1, bevel=1.0))
+        inner = kit.loft("hoopin", [_ring(84, 84, 26, z - h / 2), _ring(84, 84, 26, z + h / 2)], "ShellSteel")
+        parts.append(inner)
+    parts.append(kit.loft("hoopline", [_ring(101, 101, 31, 309), _ring(101, 101, 31, 311)], "ShellGlowBlue"))
+    # Cap: dark crown, cyan emitter dish on top.
+    parts.append(kit.soft(kit.loft("cap", [_circle(62, 530, 16), _circle(74, 560, 16), _circle(66, 590, 16), _circle(40, 600, 16)], "ShellHull"),
+                          levels=1, bevel=1.5))
+    parts.append(sb_kit.cyl("emitter", (0.0, 0.0, 601.0), 28.0, 2.0, "ShellGlowCyan", axis="Z", verts=16, bevel=0.0))
+    return parts
+
+
+def reactor_crown():
+    """Batch 5: hangs from the Galleries ceiling over the Camo (pivot on the ceiling, z down). A hex mount, six hangers,
+    a heavy ring 3 m down with an amber underside line, and six conduits that arc from the ring down onto the reactor
+    cells' emitters (radius 500, 9 m under the ceiling), so the ring and the six cells read as one machine."""
+    sb_kit.reset_scene()
+    parts = []
+    parts.append(kit.soft(kit.loft("mount", [_circle(260, 0, 6, math.pi / 6), _circle(260, -30, 6, math.pi / 6), _circle(200, -70, 6, math.pi / 6),
+                                             _circle(120, -90, 6, math.pi / 6)], "ShellSteel"), levels=1, bevel=2.0))
+    ring_z, ring_r = -300.0, 430.0
+    parts.append(kit.soft(kit.loft("ring", [_circle(ring_r - 30, ring_z + 25, 36), _circle(ring_r + 30, ring_z + 25, 36), _circle(ring_r + 40, ring_z,
+                                            36), _circle(ring_r + 30, ring_z - 25, 36), _circle(ring_r - 30, ring_z - 25, 36), _circle(ring_r - 40, ring_z, 36), _circle(ring_r - 30, ring_z + 25, 36)],
+                                   "ShellHull", cap=False), levels=1, bevel=2.0))
+    parts.append(kit.loft("ringline", [_circle(ring_r - 12, ring_z - 26, 36), _circle(ring_r + 12, ring_z - 26, 36)], "ShellGlowAmber", cap=False))
+    for k in range(6):
+        a = k * math.pi / 3
+        c, sn = math.cos(a), math.sin(a)
+        side = Vector((-sn, c, 0.0))
+        # Hanger from the mount to the ring.
+        parts.append(sweep("hanger", [Vector((150 * c, 150 * sn, -60)), Vector((ring_r * c, ring_r * sn, ring_z + 25))], 22.0, 14.0, "ShellSteel", side=side))
+        # Conduit from the ring's underside down onto the cell emitter (cell top at 600 above floor = 900 under the ceiling).
+        p0 = Vector((ring_r * c, ring_r * sn, ring_z - 25))
+        p3 = Vector((500 * c, 500 * sn, -895.0))
+        path = [p0, p0 + Vector((60 * c, 60 * sn, -200)), p3 + Vector((0, 0, 260)), p3 + Vector((0, 0, 60)), p3]
+        parts.append(kit.soft(sweep("conduit", path, 34.0, 30.0, "ShellSteel", side=side), levels=1))
+        parts.append(sweep("conduitline", [q + Vector((0, 0, 0)) + Vector((-c, -sn, 0)) * 17.5 for q in path[:-1]], 3.0, 3.0, "ShellGlowCyan",
+                           side=side))
+        parts.append(kit.soft(kit.loft("clamp", [_circle(28, -820, 10), _circle(28, -840, 10)], "ShellPlate"), levels=1))
+        parts[-1].location = (500 * c, 500 * sn, 0.0)
+    return parts
+
+
 PIECES = [("VaultTruss", vault_truss), ("CableDrape", cable_drape), ("CatwalkTruss", catwalk_truss),
           ("LouvrePanel", louvre_panel), ("WallBayMachine", wall_bay_machine),
-          ("CommandCanopy", command_canopy), ("BridgeConsole", bridge_console), ("TornRib", torn_rib)] + [
+          ("CommandCanopy", command_canopy), ("BridgeConsole", bridge_console), ("TornRib", torn_rib), ("ReactorCell", reactor_cell), ("ReactorCrown", reactor_crown)] + [
     ("TallColumn_%dx%dx%d" % size, (lambda size=size: tall_column(*size))) for size in TALL_COLUMNS]
 
 
