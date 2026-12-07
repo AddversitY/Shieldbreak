@@ -100,6 +100,22 @@ walk can (`bSlideStepUp`), keeping its speed, and the eye eases over the step as
 Self-tests (`BuildFeelSteps`): slide over a 20 cm curb, landing dip, sprint FOV, chest and head flinch, turn in place,
 feet at a step's edge, landing crouch, lean into a sprint start, and the hit jolt leaving the aim untouched.
 
+## Feel pass 2: blows, blasts and the run (2026-12-07)
+
+**Bodies reel from more than bullets** (cosmetic, `sb.HitFlinch`):
+- **Melee**: the victim of a melee hit rocks away from the blow, as big as the melee damage allows (12 degrees at most).
+- **Blasts**: a grenade or rocket explosion rocks every body within about 7 m away from the blast, stronger the
+  closer it is. One actor loop per explosion, no traces.
+- **Shield break**: when a shield pops, the body staggers (7 degrees along the last hit, or straight back) and the
+  knees give about 5 cm before it recovers. The local player gets a gun jolt instead; the view never moves.
+
+**Third-person sprint carry** (`sb.BodySprintCarry`, default -30 degrees): sprinting players now carry the rifle low
+across the body and lean about 5 degrees into the run, easing back to the aim in under 0.1 s when the sprint ends.
+Before, a sprinting body held the rifle at full aim, which read as gliding. Driven by speed, so it works for bots and
+remote players without new replication.
+
+Self-tests: "A blast and a shield break make the body reel" and the lean step (now also checks the sprint carry).
+
 ## Performance
 The per-frame cost is one actor loop over the 8 players for slowdown, as before. Magnetism adds one trace per shot
 and at most one more per nearby candidate. The pop shell draws for 0.3 s per pop. FPS was measured on the desktop

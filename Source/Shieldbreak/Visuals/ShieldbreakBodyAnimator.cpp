@@ -193,9 +193,10 @@ void UShieldbreakBodyAnimator::TickComponent(float DeltaTime, ELevelTick TickTyp
 		float Pitch = FRotator::NormalizeAxis(Pawn->GetBaseAimRotation().Pitch);
 		// Sprinting: the rifle drops to a low carry (muzzle down) instead of staying aimed while the legs run flat out.
 		// Speed tells a sprint on every machine (the sprint input only exists on the owner and the server).
-		if (const UShieldbreakMovementComponent* SBMove = Cast<UShieldbreakMovementComponent>(Cast<ACharacter>(Pawn)->GetCharacterMovement()))
+		const ACharacter* RunCharacter = Cast<ACharacter>(Pawn);
+		if (const UShieldbreakMovementComponent* SBMove = RunCharacter ? Cast<UShieldbreakMovementComponent>(RunCharacter->GetCharacterMovement()) : nullptr)
 		{
-			const bool bSprintRun = SBMove->IsMovingOnGround() && !SBMove->IsSliding() && !Cast<ACharacter>(Pawn)->bIsCrouched
+			const bool bSprintRun = SBMove->IsMovingOnGround() && !SBMove->IsSliding() && !RunCharacter->bIsCrouched
 				&& Pawn->GetVelocity().Size2D() > SBMove->MaxWalkSpeed + 80.f && !AnimInstance->GetActionAnimation();
 			TPSprintBlend = FMath::Lerp(TPSprintBlend, bSprintRun ? 1.f : 0.f, 1.f - FMath::Exp(-(bSprintRun ? 7.f : 12.f) * FMath::Clamp(DeltaTime, 0.f, 0.05f)));
 			Pitch = FMath::Lerp(Pitch, ShieldbreakBodyAnimatorPrivate::CVarBodySprintCarry.GetValueOnGameThread(), TPSprintBlend);
