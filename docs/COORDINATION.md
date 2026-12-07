@@ -1,3 +1,5 @@
+**Keel depth batch 5 holding the desktop (Claude, DESKTOP-888HMR5, from 2026-12-07 ~09:50 UTC, branch `claude/project-thread-p53z0r` with 8ayry5 `de1e44c` merged): kit authoring + import, full build, self-test, FPS, shots, 4-bot CTF. Please don't build or launch Unreal until the done line.**
+
 **Keel depth batch 4 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 03:00-03:45 local, branch `claude/project-thread-p53z0r` at 8ayry5 `2a90767`).**
 - **Build and import:** the three TallColumn meshes and the hull-lens canopy imported with Nanite (0 errors). The build passed with no fixes. All six columns are placed (log).
 - **Self-test:** 180/181 (known hands check).
