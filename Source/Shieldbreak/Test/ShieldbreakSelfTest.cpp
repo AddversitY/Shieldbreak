@@ -4147,6 +4147,10 @@ void AShieldbreakSelfTest::BuildShotSteps()
 			AddView(TEXT("24_hero_column_galleries"), FVector(-1550.f, -2150.f, 160.f), FVector(-2050.f, -2500.f, 1150.f));
 			// Depth batch 5: inside the ring of six reactor cells (radius 5 m round the Camo at 0, -28 m), up at the crown.
 			AddView(TEXT("25_hero_reactor"), FVector(120.f, -2560.f, 170.f), FVector(-80.f, -2950.f, 1250.f));
+			// Red bridge's +y side door (window wall x -39 m, door y 14..19 m, deck 3.5 m; the overwatch stairs run beside it at
+			// y 11..14 m): from the doorway into the bridge, then from inside the bridge out through the door.
+			AddView(TEXT("26_hero_door_in"), FVector(-3850.f, 1650.f, 520.f), FVector(-4600.f, 1650.f, 480.f));
+			AddView(TEXT("27_hero_door_out"), FVector(-4550.f, 1650.f, 520.f), FVector(-3600.f, 1650.f, 480.f));
 			TArray<UInstancedStaticMeshComponent*> ShellSets;
 			Arena->GetComponents(ShellSets);
 			for (const UInstancedStaticMeshComponent* Set : ShellSets)
