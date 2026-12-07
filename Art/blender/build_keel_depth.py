@@ -33,7 +33,7 @@ import build_keel_shell_kit as kit  # noqa: E402
 
 # Own palette keys (written to Art/Export/palette.json; the importer makes MI_SB_<key> from it).
 DEPTH_PALETTE = {
-    "ShellScreen": ((0.10, 0.32, 0.95), 0.0, 0.2, 1.1),   # dim holo screens: read as displays, not lamps
+    "ShellScreen": ((0.10, 0.32, 0.95), 0.0, 0.2, 0.6),   # dim holo screens: read as displays, not lamps
 }
 sb_kit.PALETTE.update(DEPTH_PALETTE)
 
@@ -311,10 +311,11 @@ def command_canopy():
         parts.append(sweep("frameline", r + [r[0]], 5.0, 2.0, "ShellGlowBlue"))
     # Lens: a lowered faceted panel, sloping down from its rim (-200) to a flat centre (-260).
     lens = [rect(150.0, 420.0, 60.0, -200.0), rect(110.0, 360.0, 50.0, -250.0), rect(110.0, 360.0, 50.0, -262.0)]
-    parts.append(kit.soft(kit.loft("lens", lens, "ShellPlate"), levels=1, bevel=2.0))
+    # Dark hull, not the glossy lilac plate: under its own downlights the plate blew out pink (batch 3 shots).
+    parts.append(kit.soft(kit.loft("lens", lens, "ShellHull"), levels=1, bevel=2.0))
     parts.append(sweep("lensline", rect(152.0, 422.0, 60.0, -203.0) + [rect(152.0, 422.0, 60.0, -203.0)[0]], 5.0, 2.5, "ShellGlowBlue"))
     for y in (-240.0, -80.0, 80.0, 240.0):
-        parts.append(sb_kit.cyl("down", (0.0, y, -263.5), 16.0, 2.0, "ShellGlowAmber", axis="Z", verts=16, bevel=0.0))
+        parts.append(sb_kit.cyl("down", (0.0, y, -263.5), 10.0, 2.0, "ShellGlowAmber", axis="Z", verts=16, bevel=0.0))
         parts.append(sb_kit.cyl("downrim", (0.0, y, -262.5), 21.0, 3.0, "ShellSteel", axis="Z", verts=16, bevel=0.0))
     # Ribs from the lens rim out to the frame, and hangers to the ceiling.
     for (x0, y0), (x1, y1) in (((150, 0), (hx - 25, 0)), ((-150, 0), (-hx + 25, 0)), ((120, 380), (hx - 60, hy - 60)),
