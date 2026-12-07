@@ -4532,6 +4532,26 @@ void AShieldbreakSelfTest::BuildShotSteps()
 void AShieldbreakSelfTest::BuildFeelSteps()
 {
 	using namespace ShieldbreakSelfTestPrivate;
+	// A fixed camera for the third-person shots (<map>_shot_tp_*), and its removal (the overview camera takes back over).
+	auto DropFeelCam = [this]()
+	{
+		for (TActorIterator<ACameraActor> It(GetWorld()); It; ++It)
+		{
+			if (It->Tags.Contains(TEXT("SBFeelCam"))) { It->Destroy(); }
+		}
+	};
+	auto FeelCam = [this, DropFeelCam](const FVector& Eye, const FVector& LookAt)
+	{
+		DropFeelCam();
+		APlayerController* PC = GetWorld()->GetFirstPlayerController();
+		FActorSpawnParameters CameraParams;
+		CameraParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		if (ACameraActor* Cam = PC ? GetWorld()->SpawnActor<ACameraActor>(ACameraActor::StaticClass(), FTransform((LookAt - Eye).Rotation(), Eye), CameraParams) : nullptr)
+		{
+			Cam->Tags.Add(TEXT("SBFeelCam"));
+			PC->SetViewTarget(Cam);
+		}
+	};
 
 	// A slide used to stop dead at a curb (or turn along it); it now rides up anything the walk can step up.
 	Steps.Add({ TEXT("A slide rides up a curb and keeps its speed"),
@@ -4627,7 +4647,7 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 
 	// B is hit, C (spawned in the same frame, so the same idle time) is not: the difference is the flinch.
 	Steps.Add({ TEXT("A hit makes the body flinch away, and it settles"),
-		[this]()
+		[this, FeelCam]()
 		{
 			ClearDummies();
 			B = SpawnDummy(RangeB, 180.f, false);
@@ -4637,11 +4657,20 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 				if (Dummy) { Dummy->GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones; }
 			}
 			Value0 = Value1 = 0.f;
+			// From in front and to the side of B (the soldiers face -X).
+			FeelCam(RangeB + FVector(-240.f, -230.f, 40.f), RangeB + FVector(0.f, 0.f, 10.f));
 		},
-		[this](float Elapsed)
+		[this, DropFeelCam](float Elapsed)
 		{
 			UShieldbreakBodyAnimator* Animator = B ? B->GetBodyAnimator() : nullptr;
-			if (!Animator || !C || !Animator->HasBodyArt()) { Check(TEXT("Flinch test has two soldiers"), false); return true; }
+			if (!Animator || !C || !Animator->HasBodyArt()) { Check(TEXT("Flinch test has two soldiers"), false); DropFeelCam(); return true; }
+			static bool bShot = false;
+			if (Phase == 0) { bShot = false; }
+			if ((Phase == 1 || Phase == 2) && !bShot && Now() - Mark > 0.09f)
+			{
+				TakeShot(Phase == 1 ? TEXT("tp_flinch_chest") : TEXT("tp_flinch_head"), false);
+				bShot = true;
+			}
 			auto Angle = [this](const TCHAR* Bone)
 			{
 				const FQuat Hit = B->GetMesh()->GetSocketTransform(Bone, RTS_Component).GetRotation();
@@ -4668,7 +4697,7 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 					// A head hit snaps the head further than the chest moves.
 					Value0 = Angle(TEXT("head")); Value1 = 0.f; LastHand = FVector::ZeroVector;
 					Animator->AddHitFlinch(B->GetMesh()->GetSocketLocation(TEXT("head")) + FVector(0.f, 0.f, 6.f), FVector(1.f, 0.f, 0.f), 60.f);
-					Mark = Now(); Phase = 2;
+					bShot = false; Mark = Now(); Phase = 2;
 				}
 			}
 			else if (Phase == 2)
@@ -4679,6 +4708,7 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 				{
 					Check(TEXT("A head hit snaps the head more than the body"), Value1 - Value0 > 6.f && Value1 > LastHand.X * 1.5f,
 						FString::Printf(TEXT("head %s deg, chest %s deg"), *Num(Value1), *Num(static_cast<float>(LastHand.X))));
+					DropFeelCam();
 					return true;
 				}
 			}
@@ -4686,17 +4716,18 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 		}, 4.f });
 
 	Steps.Add({ TEXT("Turning on the spot keeps the feet planted, then steps round"),
-		[this]()
+		[this, FeelCam]()
 		{
 			ClearDummies();
 			B = SpawnDummy(RangeB, 0.f, false);
 			if (B) { B->GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones; }
 			Value0 = Value1 = 0.f;
+			FeelCam(RangeB + FVector(260.f, 160.f, 110.f), RangeB + FVector(0.f, 0.f, -40.f));
 		},
-		[this](float Elapsed)
+		[this, DropFeelCam](float Elapsed)
 		{
 			UShieldbreakBodyAnimator* Animator = B ? B->GetBodyAnimator() : nullptr;
-			if (!Animator || !Animator->HasBodyArt()) { Check(TEXT("Turn test has a soldier"), false); return true; }
+			if (!Animator || !Animator->HasBodyArt()) { Check(TEXT("Turn test has a soldier"), false); DropFeelCam(); return true; }
 			const FVector FootL = B->GetMesh()->GetSocketLocation(TEXT("foot_l"));
 			const FVector FootR = B->GetMesh()->GetSocketLocation(TEXT("foot_r"));
 			static FVector StartL, StartR;
@@ -4712,6 +4743,7 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 				{
 					Check(TEXT("A small turn on the spot leaves the feet planted"), Value0 < 8.f && Animator->GetTurnInPlace() < -25.f,
 						FString::Printf(TEXT("feet moved up to %s cm, legs turned %s deg"), *Num(Value0), *Num(Animator->GetTurnInPlace())));
+					TakeShot(TEXT("tp_turn_planted"), false);
 					bPivoted = false; Mark = Now(); Phase = 2;
 				}
 			}
@@ -4720,11 +4752,16 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 				// Keep turning for 0.5 s (45 degrees more, 81 in all): past the limit the feet step round to catch up.
 				if (Now() - Mark < 0.5f) { B->SetActorRotation(B->GetActorRotation() + FRotator(0.f, 90.f * Dt, 0.f)); }
 				Value1 = FMath::Min(Value1, Animator->GetTurnInPlace());
-				bPivoted |= Value1 < -60.f && Animator->GetTurnInPlace() > Value1 + 20.f;
+				if (!bPivoted && Value1 < -60.f && Animator->GetTurnInPlace() > Value1 + 20.f)
+				{
+					bPivoted = true;
+					TakeShot(TEXT("tp_turn_step"), false);
+				}
 				if (Now() - Mark > 1.8f)
 				{
 					Check(TEXT("...a big turn steps the feet round to face the aim again"), bPivoted && FMath::Abs(Animator->GetTurnInPlace()) < 3.f,
 						FString::Printf(TEXT("deepest %s deg, now %s deg"), *Num(Value1), *Num(Animator->GetTurnInPlace())));
+					DropFeelCam();
 					return true;
 				}
 			}
@@ -4732,7 +4769,7 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 		}, 5.f });
 
 	Steps.Add({ TEXT("Each foot stands on its own floor at a step's edge"),
-		[this]()
+		[this, FeelCam]()
 		{
 			ClearDummies();
 			const float Floor = FloorZ(RangeB);
@@ -4740,14 +4777,15 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 			SpawnTestBlock(FVector(RangeB.X, RangeB.Y - 197.f, Floor), FVector(200.f, 400.f, 20.f));
 			B = SpawnDummy(FVector(RangeB.X, RangeB.Y, Floor + 20.f + 100.f), 0.f, false);
 			if (B) { B->GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones; }
-			// The local view looks at it from 3.5 m (the foot traces only run for bodies on screen).
-			A = PossessLocalDummy(FTransform(FRotator(0.f, 180.f, 0.f), FVector(RangeB.X + 350.f, RangeB.Y, Floor + 100.f)));
+			// A camera looks at the feet from 2.3 m (the foot traces only run for bodies on screen and near the view).
+			FeelCam(FVector(RangeB.X + 170.f, RangeB.Y + 150.f, Floor + 75.f), FVector(RangeB.X, RangeB.Y, Floor + 25.f));
 		},
-		[this](float Elapsed)
+		[this, DropFeelCam](float Elapsed)
 		{
 			UShieldbreakBodyAnimator* Animator = B ? B->GetBodyAnimator() : nullptr;
-			if (!Animator || !Animator->HasBodyArt()) { Check(TEXT("Foot test has a soldier"), false); return true; }
+			if (!Animator || !Animator->HasBodyArt()) { Check(TEXT("Foot test has a soldier"), false); DropFeelCam(); return true; }
 			if (Elapsed < 1.5f) { return false; }
+			if (Phase == 1) { if (Now() - Mark < 0.1f) { return false; } DropFeelCam(); return true; }
 			const float ZL = static_cast<float>(B->GetMesh()->GetSocketLocation(TEXT("foot_l")).Z);
 			const float ZR = static_cast<float>(B->GetMesh()->GetSocketLocation(TEXT("foot_r")).Z);
 			const float Low = FMath::Min(Animator->GetFootOffset(0), Animator->GetFootOffset(1));
@@ -4756,25 +4794,32 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 				FString::Printf(TEXT("floor offsets %s / %s cm, weight %s"), *Num(Animator->GetFootOffset(0)), *Num(Animator->GetFootOffset(1)), *Num(Animator->GetFootPlacementWeight())));
 			Check(TEXT("...so the two feet stand at different heights"), FMath::Abs(ZL - ZR) > 12.f,
 				FString::Printf(TEXT("left %s, right %s (world Z)"), *Num(ZL), *Num(ZR)));
-			return true;
+			TakeShot(TEXT("tp_feet_step"), false);
+			Mark = Now(); Phase = 1;
+			return false;
 		}, 4.f });
 
 	Steps.Add({ TEXT("A landing bends the knees, then they straighten"),
-		[this]()
+		[this, FeelCam]()
 		{
 			ClearDummies();
 			B = SpawnDummy(RangeB + FVector(0.f, 0.f, 320.f), 0.f, true);
 			Value0 = 0.f;
+			FeelCam(RangeB + FVector(140.f, 300.f, 10.f), RangeB + FVector(0.f, 0.f, -30.f));
 		},
-		[this](float Elapsed)
+		[this, DropFeelCam](float Elapsed)
 		{
 			UShieldbreakBodyAnimator* Animator = B ? B->GetBodyAnimator() : nullptr;
-			if (!Animator) { Check(TEXT("Landing test has a soldier"), false); return true; }
-			Value0 = FMath::Min(Value0, Animator->GetLandingDrop());
+			if (!Animator) { Check(TEXT("Landing test has a soldier"), false); DropFeelCam(); return true; }
+			const float Drop = Animator->GetLandingDrop();
+			// The shot at the bottom of the crouch (the first frame it starts back up).
+			if (Phase == 0 && Value0 < -3.f && Drop > Value0 + 0.2f) { TakeShot(TEXT("tp_land"), false); Phase = 1; }
+			Value0 = FMath::Min(Value0, Drop);
 			if (Elapsed > 1.6f)
 			{
-				Check(TEXT("A 2.3 m drop crouches the body 4-15 cm on landing and it stands back up"), Value0 < -4.f && Value0 > -15.5f && Animator->GetLandingDrop() > -0.5f,
-					FString::Printf(TEXT("deepest %s cm, now %s cm"), *Num(Value0), *Num(Animator->GetLandingDrop())));
+				Check(TEXT("A 2.3 m drop crouches the body 4-15 cm on landing and it stands back up"), Value0 < -4.f && Value0 > -15.5f && Drop > -0.5f,
+					FString::Printf(TEXT("deepest %s cm, now %s cm"), *Num(Value0), *Num(Drop)));
+				DropFeelCam();
 				return true;
 			}
 			return false;

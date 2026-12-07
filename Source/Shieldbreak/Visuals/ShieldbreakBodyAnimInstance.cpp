@@ -1131,7 +1131,7 @@ void FShieldbreakBodyAnimProxy::ApplyTurnInPlace(FPoseContext& Output) const
 	TurnInComponentSpace(Pose, Pelvis, FQuat(FVector::UpVector, FMath::DegreesToRadians(TurnYaw)));
 	const TCHAR* const SpineBones[] = { TEXT("spine_01"), TEXT("spine_02"), TEXT("spine_03") };
 	const float Shares[] = { 0.4f, 0.35f, 0.25f };
-	for (int32 Index = 0; Index < UE_ARRAY_COUNT(SpineBones); ++Index)
+	for (int32 Index = 0; Index < static_cast<int32>(UE_ARRAY_COUNT(SpineBones)); ++Index)
 	{
 		TurnInComponentSpace(Pose, FindCompactBone(Pose, SpineBones[Index]), FQuat(FVector::UpVector, -FMath::DegreesToRadians(TurnYaw * Shares[Index])));
 	}
@@ -1153,7 +1153,7 @@ void FShieldbreakBodyAnimProxy::ApplyBodyLeanAndFlinch(FPoseContext& Output) con
 		// Spread over the spine like the aim pitch, a little more low down so the lean reads from the hips.
 		const TCHAR* const SpineBones[] = { TEXT("spine_01"), TEXT("spine_02"), TEXT("spine_03"), TEXT("spine_04"), TEXT("spine_05") };
 		const float Shares[] = { 0.3f, 0.25f, 0.2f, 0.15f, 0.1f };
-		for (int32 Index = 0; Index < UE_ARRAY_COUNT(SpineBones); ++Index)
+		for (int32 Index = 0; Index < static_cast<int32>(UE_ARRAY_COUNT(SpineBones)); ++Index)
 		{
 			TurnInComponentSpace(Pose, FindCompactBone(Pose, SpineBones[Index]), FromRotationVector(Torso, Shares[Index]));
 		}
