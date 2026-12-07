@@ -31,6 +31,12 @@ from mathutils import Vector  # noqa: E402
 import sb_kit  # noqa: E402
 import build_keel_shell_kit as kit  # noqa: E402
 
+# Own palette keys (written to Art/Export/palette.json; the importer makes MI_SB_<key> from it).
+DEPTH_PALETTE = {
+    "ShellScreen": ((0.10, 0.32, 0.95), 0.0, 0.2, 0.6),   # dim holo screens: read as displays, not lamps
+}
+sb_kit.PALETTE.update(DEPTH_PALETTE)
+
 WALL_Y = 1970.0          # band wall faces (walls at y = +-2000, 60 cm thick)
 CHORD_END = 1700.0       # where the arched chord meets the corbels
 ARCH_TOP, ARCH_MID = -110.0, -270.0
@@ -277,8 +283,212 @@ def wall_bay_machine():
     return parts
 
 
+def command_canopy():
+    """Batch 3 (bridges): a faceted command canopy hung over each bridge's flag. 800 x 1600 cm frame 1.2 m under the
+    ceiling, a lowered lens panel 2.6 m under it with four amber downlights and a blue edge line, six ribs from the lens
+    to the frame, four hanger struts. Pivot: centre at the ceiling's underside; +X faces the window."""
+    sb_kit.reset_scene()
+    parts = []
+    hx, hy = 400.0, 800.0
+    # Frame: a chamfered rectangular ring, 30 cm deep.
+    def rect(ax, ay, c, z):
+        return [Vector(p + (z,)) for p in ((ax, -ay + c), (ax, ay - c), (ax - c, ay), (-ax + c, ay), (-ax, ay - c), (-ax, -ay + c), (-ax + c, -ay), (ax - c, -ay))]
+    outer = [rect(hx, hy, 90.0, -105.0), rect(hx, hy, 90.0, -135.0)]
+    inner = [rect(hx - 50.0, hy - 50.0, 70.0, -105.0), rect(hx - 50.0, hy - 50.0, 70.0, -135.0)]
+    bm = bmesh.new()
+    o = [[bm.verts.new(v) for v in r] for r in outer]
+    i = [[bm.verts.new(v) for v in r] for r in inner]
+    n = 8
+    for k in range(n):
+        j = (k + 1) % n
+        bm.faces.new((o[0][k], o[0][j], i[0][j], i[0][k]))
+        bm.faces.new((o[1][k], i[1][k], i[1][j], o[1][j]))
+        bm.faces.new((o[0][k], o[1][k], o[1][j], o[0][j]))
+        bm.faces.new((i[0][k], i[0][j], i[1][j], i[1][k]))
+    parts.append(kit.soft(kit._obj("frame", bm, "ShellHull"), levels=1, bevel=3.0))
+    # Blue line under the frame's inner edge.
+    for r in (rect(hx - 52.0, hy - 52.0, 70.0, -137.0),):
+        parts.append(sweep("frameline", r + [r[0]], 5.0, 2.0, "ShellGlowBlue"))
+    # Lens: a lowered faceted panel, sloping down from its rim (-200) to a flat centre (-260).
+    lens = [rect(150.0, 420.0, 60.0, -200.0), rect(110.0, 360.0, 50.0, -250.0), rect(110.0, 360.0, 50.0, -262.0)]
+    # Dark hull, not the glossy lilac plate: under its own downlights the plate blew out pink (batch 3 shots).
+    parts.append(kit.soft(kit.loft("lens", lens, "ShellHull"), levels=1, bevel=2.0))
+    parts.append(sweep("lensline", rect(152.0, 422.0, 60.0, -203.0) + [rect(152.0, 422.0, 60.0, -203.0)[0]], 5.0, 2.5, "ShellGlowBlue"))
+    for y in (-240.0, -80.0, 80.0, 240.0):
+        parts.append(sb_kit.cyl("down", (0.0, y, -263.5), 10.0, 2.0, "ShellGlowAmber", axis="Z", verts=16, bevel=0.0))
+        parts.append(sb_kit.cyl("downrim", (0.0, y, -262.5), 21.0, 3.0, "ShellSteel", axis="Z", verts=16, bevel=0.0))
+    # Ribs from the lens rim out to the frame, and hangers to the ceiling.
+    for (x0, y0), (x1, y1) in (((150, 0), (hx - 25, 0)), ((-150, 0), (-hx + 25, 0)), ((120, 380), (hx - 60, hy - 60)),
+                               ((-120, 380), (-hx + 60, hy - 60)), ((120, -380), (hx - 60, -hy + 60)), ((-120, -380), (-hx + 60, -hy + 60))):
+        parts.append(kit.soft(strut("rib", (x0, y0, -205.0), (x1, y1, -128.0), 24.0, 16.0, "ShellSteel"), levels=1))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            parts.append(strut("hanger", (sx * (hx - 40), sy * (hy - 40), -105.0), (sx * (hx - 80), sy * (hy - 120), 0.0), 10.0, 10.0, "ShellSteel"))
+    return parts
+
+
+def bridge_console():
+    """Batch 3 (bridges): a sculpted helm console over each bridge console block (200 x 300 x 110). It encloses the block
+    (6 cm out at the foot, 12 cm at the lip): a fluted pedestal, a flared body, a top sloping up toward -X with an inset
+    blue screen and amber glyph strips, and a thin holo fin at the back. Pivot: block bottom centre; +X faces the window."""
+    sb_kit.reset_scene()
+    parts = []
+    def rect(ax, ay, c, z):
+        return [Vector(p + (z,)) for p in ((ax, -ay + c), (ax, ay - c), (ax - c, ay), (-ax + c, ay), (-ax, ay - c), (-ax, -ay + c), (-ax + c, -ay), (ax - c, -ay))]
+    parts.append(kit.soft(kit.loft("pedestal", [rect(106, 156, 22, 0.0), rect(106, 156, 22, 12.0), rect(103, 153, 20, 16.0), rect(103, 153, 20, 62.0)],
+                                   "ShellSteel"), levels=1, bevel=1.5))
+    # Body: flares out to the lip; the top slopes from 96 (front, +X) to 118 (back).
+    bm = bmesh.new()
+    lo = [bm.verts.new(v) for v in rect(104, 154, 20, 62.0)]
+    hi = [bm.verts.new((v.x, v.y, 96.0 + (112.0 - v.x) / 224.0 * 22.0)) for v in rect(112, 162, 26, 0.0)]
+    bm.faces.new(list(reversed(lo)))
+    bm.faces.new(hi)
+    for k in range(8):
+        j = (k + 1) % 8
+        bm.faces.new((lo[k], lo[j], hi[j], hi[k]))
+    parts.append(kit.soft(kit._obj("body", bm, "ShellHull"), levels=2, bevel=3.0, segments=2))
+    # Flutes on the pedestal's long faces.
+    for sy in (-1, 1):
+        for x in (-60.0, -20.0, 20.0, 60.0):
+            parts.append(kit.box("flute", (x, sy * 155.0, 38.0), (10.0, 4.0, 42.0), "ShellHull", bevel=1.0))
+    # Screen: an inset blue panel in the sloped top, and amber glyph strips beside it.
+    def top_z(x):
+        return 96.0 + (112.0 - x) / 224.0 * 22.0
+    slope = math.atan2(22.0, 224.0)
+    scr = kit.box("screen", (0.0, 0.0, top_z(0.0) + 0.6), (110.0, 180.0, 1.0), "ShellScreen", bevel=0.0)
+    scr.rotation_euler = (0.0, slope, 0.0)
+    parts.append(scr)
+    frame = kit.box("screenframe", (0.0, 0.0, top_z(0.0) + 0.2), (134.0, 204.0, 1.2), "ShellSteel", bevel=0.4)
+    frame.rotation_euler = (0.0, slope, 0.0)
+    parts.append(frame)
+    for sy in (-1, 1):
+        for k, x in enumerate((-40.0, 0.0, 40.0)):
+            g = kit.box("glyph", (x, sy * 128.0, top_z(x) + 0.8), (18.0 - 4 * k, 6.0, 1.0), "ShellGlowAmber", bevel=0.0)
+            g.rotation_euler = (0.0, slope, 0.0)
+            parts.append(g)
+    # Holo fin at the back, and its emitter bar.
+    parts.append(kit.soft(kit.box("emitter", (-100.0, 0.0, 121.0), (14.0, 150.0, 8.0), "ShellSteel", bevel=2.0), levels=1))
+    # Holo fin: a dim screen, not a light (the 12-07 shots blew the full-strength cyan fin out to white).
+    parts.append(kit.box("fin", (-100.0, 0.0, 142.0), (1.0, 110.0, 34.0), "ShellScreen", bevel=0.0))
+    parts.append(kit.box("finline", (-99.0, 0.0, 126.0), (1.5, 110.0, 1.5), "ShellGlowCyan", bevel=0.0))
+    return parts
+
+
+def torn_rib():
+    """Batch 3 (Breach): a broken structural rib hanging from the ceiling over the Breach floor, torn off 3.4 m down:
+    a curved tapering member in the YZ plane with a jagged end, an exposed amber core, a lilac armour plate, two loose
+    cables. Pivot: root at the ceiling's underside."""
+    sb_kit.reset_scene()
+    parts = []
+    path = [Vector((0.0, 60.0 * math.sin(t * 1.2), -t * 330.0)) for t in (k / 10.0 for k in range(11))]
+    sections = []
+    for k, p in enumerate(path):
+        w, h = 60.0 - 22.0 * k / 10.0, 46.0 - 14.0 * k / 10.0
+        jag = (0.0 if k < 10 else 1.0)
+        sec = [p + Vector((-w / 2, -h / 2, -jag * 18.0)), p + Vector((w / 2, -h / 2, jag * 10.0)), p + Vector((w / 2, h / 2, -jag * 6.0)),
+               p + Vector((-w / 2, h / 2, jag * 14.0))]
+        sections.append(sec)
+    parts.append(kit.soft(kit.loft("rib", sections, "ShellHull"), levels=1, bevel=2.0))
+    core = [p + Vector((0.0, 0.0, 0.0)) for p in path[6:]] + [path[-1] + Vector((0.0, 4.0, -26.0))]
+    parts.append(sweep("core", core, 9.0, 9.0, "ShellGlowAmber"))
+    plate = [p + Vector((0.0, -24.0, 0.0)) for p in path[1:6]]
+    parts.append(kit.soft(sweep("plate", plate, 50.0, 4.0, "ShellPlate", side=Vector((1, 0, 0))), levels=1))
+    for dx, drop in ((14.0, 90.0), (-12.0, 60.0)):
+        end = path[-2]
+        cable = [end + Vector((dx, 0.0, 0.0)), end + Vector((dx * 1.6, 8.0, -drop * 0.5)), end + Vector((dx * 1.2, 4.0, -drop))]
+        parts.append(sweep("cable", cable, 4.0, 4.0, "ShellGrate"))
+    # Root plate at the ceiling.
+    parts.append(kit.soft(kit.box("root", (0.0, 0.0, -8.0), (90.0, 120.0, 16.0), "ShellSteel", bevel=3.0), levels=1))
+    return parts
+
+
+TALL_COLUMNS = [(400, 300, 1500), (400, 200, 1500), (300, 300, 1500)]
+
+
+def _ring(hw, hd, ch, z):
+    ch = max(1.0, min(ch, hw - 1.0, hd - 1.0))
+    return [Vector(p + (z,)) for p in ((hw, -hd + ch), (hw, hd - ch), (hw - ch, hd), (-hw + ch, hd), (-hw, hd - ch), (-hw, -hd + ch), (-hw + ch, -hd), (hw - ch, -hd))]
+
+
+def tall_column(W, D, H):
+    """Batch 4: the 15 m Breach / Galleries columns. The option B shroud (a chamfered shaft with two bands) read as a
+    textured box at that height, so this one is built in layers: a flared plinth, three stacked shaft segments split by
+    recessed lit seams, a swollen mid knuckle with amber vents, armour plates on every face, corner ribs running the full
+    height, a deep lit slot down each long face, and a capital that fans into the ceiling on four brackets. It encloses
+    the block (25 cm out at the shaft). Pivot: block bottom centre."""
+    sb_kit.reset_scene()
+    hw, hd = W / 2.0, D / 2.0
+    o, ch = 25.0, 45.0
+    parts = []
+    def r(off, z, c=None):
+        return _ring(hw + off, hd + off, (ch + off * 0.4) if c is None else c, z)
+    parts.append(kit.soft(kit.loft("plinth", [r(48, 0), r(48, 16), r(38, 30), r(o + 4, 95)], "ShellSteel"), levels=1, bevel=2.0))
+    seams = [(95.0, 470.0), (500.0, 900.0), (930.0, H - 260.0)]
+    for k, (z0, z1) in enumerate(seams):
+        bulge = 20.0 if k == 1 else 0.0
+        zm = (z0 + z1) / 2
+        parts.append(kit.soft(kit.loft("seg", [r(o, z0 + 2), r(o + 3 + bulge, z0 + 22), r(o + bulge, zm), r(o + 3 + bulge, z1 - 22), r(o, z1 - 2)],
+                                       "ShellHull"), levels=1, bevel=2.5))
+        # Recessed dark seam and its blue line above this segment.
+        if k < 2:
+            ztop = seams[k + 1][0]
+            parts.append(kit.loft("gap", [r(o - 8, z1 - 2), r(o - 8, ztop + 2)], "ShellGrate"))
+            parts.append(kit.loft("seam", [r(o - 6, (z1 + ztop) / 2 - 1.5), r(o - 6, (z1 + ztop) / 2 + 1.5)], "ShellGlowBlue"))
+        # Armour plates on each face of the segment.
+        for sx, sy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            face = hw + o + bulge if sx else hd + o + bulge
+            span = (hd if sx else hw) * 2 + 2 * o - 2 * ch - 30
+            t = 6.0
+            if sx:
+                c, size = (sx * (face + t / 2 - 1), 0.0, zm), (t, span * 0.42, (z1 - z0) - 90.0)
+                for side in (-1, 1):
+                    pc = (c[0], side * span * 0.28, c[2])
+                    parts.append(kit.soft(kit.box("plate", pc, size, "ShellPlate", bevel=2.0), levels=1))
+            else:
+                c, size = (0.0, sy * (face + t / 2 - 1), zm), (span * 0.42, t, (z1 - z0) - 90.0)
+                for side in (-1, 1):
+                    pc = (side * span * 0.28, c[1], c[2])
+                    parts.append(kit.soft(kit.box("plate", pc, size, "ShellPlate", bevel=2.0), levels=1))
+        if k == 1:
+            # Amber vents in the knuckle, on the long faces.
+            for sx in ((1, -1) if W >= D else ()):
+                for dy in (-0.5, 0.0, 0.5):
+                    parts.append(kit.box("vent", (sx * (hw + o + bulge + 1.5), dy * hd, zm), (2.0, 14.0, 60.0), "ShellGlowAmber", bevel=0.0))
+            for sy in ((1, -1) if D > W else ()):
+                for dx in (-0.5, 0.0, 0.5):
+                    parts.append(kit.box("vent", (dx * hw, sy * (hd + o + bulge + 1.5), zm), (14.0, 2.0, 60.0), "ShellGlowAmber", bevel=0.0))
+    # Raised dark spine with a blue line down the middle of each face (between the plate pairs), the full shaft height.
+    for sx, sy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        if sx:
+            parts.append(kit.box("slot", (sx * (hw + o + 3.0), 0.0, (95 + H - 260) / 2), (12.0, 30.0, H - 380.0), "ShellGrate", bevel=1.0))
+            parts.append(kit.box("slotline", (sx * (hw + o + 9.5), 0.0, (95 + H - 260) / 2), (1.5, 5.0, H - 420.0), "ShellGlowBlue", bevel=0.0))
+        else:
+            parts.append(kit.box("slot", (0.0, sy * (hd + o + 3.0), (95 + H - 260) / 2), (30.0, 12.0, H - 380.0), "ShellGrate", bevel=1.0))
+            parts.append(kit.box("slotline", (0.0, sy * (hd + o + 9.5), (95 + H - 260) / 2), (5.0, 1.5, H - 420.0), "ShellGlowBlue", bevel=0.0))
+    # Corner ribs, full height.
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            cx, cy = sx * (hw + o - ch * 0.5 + 4), sy * (hd + o - ch * 0.5 + 4)
+            rib = kit.box("cornerrib", (0.0, 0.0, 0.0), (16.0, 16.0, H - 325.0), "ShellSteel", bevel=3.0)
+            rib.rotation_euler = (0.0, 0.0, math.radians(45.0 * sx * sy))
+            rib.location = (cx, cy, (95 + H - 230) / 2)
+            parts.append(kit.soft(rib, levels=1))
+    # Capital: flares into the ceiling, with four fanned brackets.
+    parts.append(kit.soft(kit.loft("capital", [r(o, H - 262), r(o + 6, H - 200), r(o + 40, H - 70), r(o + 75, H - 8), r(o + 75, H)], "ShellHull"),
+                          levels=1, bevel=3.0))
+    parts.append(kit.loft("capline", [r(o + 2, H - 236), r(o + 2, H - 232)], "ShellGlowBlue"))
+    for sx, sy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        root = Vector((sx * (hw + o + 10), sy * (hd + o + 10), H - 230.0))
+        tip = Vector((sx * (hw + o + 150), sy * (hd + o + 150), H - 6.0))
+        side = Vector((0, 1, 0)) if sx else Vector((1, 0, 0))
+        parts.append(kit.soft(sweep("bracket", [root, (root + tip) / 2 + Vector((0, 0, -30)), tip], 26.0, 18.0, "ShellSteel", side=side), levels=1))
+    return parts
+
+
 PIECES = [("VaultTruss", vault_truss), ("CableDrape", cable_drape), ("CatwalkTruss", catwalk_truss),
-          ("LouvrePanel", louvre_panel), ("WallBayMachine", wall_bay_machine)]
+          ("LouvrePanel", louvre_panel), ("WallBayMachine", wall_bay_machine),
+          ("CommandCanopy", command_canopy), ("BridgeConsole", bridge_console), ("TornRib", torn_rib)] + [
+    ("TallColumn_%dx%dx%d" % size, (lambda size=size: tall_column(*size))) for size in TALL_COLUMNS]
 
 
 def main():
@@ -293,6 +503,13 @@ def main():
         lines.append(line)
         print(line)
     (kit.OUT / "keel_depth_report.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    import json
+    palette_file = kit.ROOT / "Art/Export/palette.json"
+    palette = json.loads(palette_file.read_text())
+    for key, (colour, metallic, roughness, emission) in DEPTH_PALETTE.items():
+        palette[key] = [list(colour), metallic, roughness, emission]
+    with open(palette_file, "w", newline="") as f:
+        f.write(json.dumps(palette, indent=1).replace("\n", "\r\n") + "\r\n")
 
 
 if __name__ == "__main__":

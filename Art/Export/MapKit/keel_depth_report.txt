@@ -3,3 +3,9 @@ SM_SB_Kit_KeelShell_CableDrape: 1464 tris, X -502.0..502.0 Y -28.0..28.0 Z -128.
 SM_SB_Kit_KeelShell_CatwalkTruss: 1844 tris, X -199.9..199.9 Y -214.9..214.9 Z -78.0..-0.1, slots M_ShellSteel, M_ShellGlowBlue, M_ShellHull, M_ShellPlate, M_ShellGlowAmber
 SM_SB_Kit_KeelShell_LouvrePanel: 620 tris, X -196.0..196.0 Y -196.0..196.0 Z -107.2..0.0, slots M_ShellSteel, M_ShellPlate, M_ShellGlowBlue
 SM_SB_Kit_KeelShell_WallBayMachine: 37584 tris, X -11.3..362.2 Y -200.0..200.0 Z -9.0..782.0, slots M_ShellSteel, M_ShellHull, M_ShellGlowCyan, M_ShellGlowBlue, M_ShellPlate, M_ShellGrate, M_ShellGlowAmber
+SM_SB_Kit_KeelShell_CommandCanopy: 3800 tris, X -399.9..399.9 Y -799.9..799.9 Z -264.5..3.0, slots M_ShellHull, M_ShellGlowBlue, M_ShellGlowAmber, M_ShellSteel
+SM_SB_Kit_KeelShell_BridgeConsole: 6408 tris, X -111.1..110.9 Y -161.0..161.0 Z 0.0..159.0, slots M_ShellSteel, M_ShellHull, M_ShellScreen, M_ShellGlowAmber, M_ShellGlowCyan
+SM_SB_Kit_KeelShell_TornRib: 1956 tris, X -44.9..44.9 Y -59.9..71.5 Z -387.2..-0.0, slots M_ShellHull, M_ShellGlowAmber, M_ShellPlate, M_ShellGrate, M_ShellSteel
+SM_SB_Kit_KeelShell_TallColumn_400x300x1500: 20244 tris, X -369.4..369.4 Y -319.4..319.4 Z 0.0..1500.0, slots M_ShellSteel, M_ShellHull, M_ShellGrate, M_ShellGlowBlue, M_ShellPlate, M_ShellGlowAmber
+SM_SB_Kit_KeelShell_TallColumn_400x200x1500: 20244 tris, X -369.4..369.4 Y -269.4..269.4 Z 0.0..1500.0, slots M_ShellSteel, M_ShellHull, M_ShellGrate, M_ShellGlowBlue, M_ShellPlate, M_ShellGlowAmber
+SM_SB_Kit_KeelShell_TallColumn_300x300x1500: 20244 tris, X -319.4..319.4 Y -319.4..319.4 Z 0.0..1500.0, slots M_ShellSteel, M_ShellHull, M_ShellGrate, M_ShellGlowBlue, M_ShellPlate, M_ShellGlowAmber

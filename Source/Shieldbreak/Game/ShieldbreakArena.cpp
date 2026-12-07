@@ -1640,6 +1640,49 @@ bool AShieldbreakArena::BuildKeelPackKit()
 			&& Block.Max.X - Block.Min.X <= 600.0 && Block.Max.Y - Block.Min.Y <= 600.0 && InSlice((Block.Min + Block.Max) * 0.5f))
 		{
 			const FVector ColumnSize = Block.Max - Block.Min;
+			const FVector BlockCenter = (Block.Min + Block.Max) * 0.5f;
+			// Depth batch 3: the bridge consoles (200 x 300 x 110, beside each flag) get a sculpted helm console instead of
+			// the cast block. Shell materials as authored; +X of the mesh faces the window (blue turned round).
+			if (bPlinth && !bColumn && FMath::Abs(BlockCenter.X) >= 4000.0 && FMath::IsNearlyEqual(ColumnSize.X, 200.0, 1.0)
+				&& FMath::IsNearlyEqual(ColumnSize.Y, 300.0, 1.0) && FMath::IsNearlyEqual(ColumnSize.Z, 110.0, 1.0)
+				&& ShieldbreakArenaPrivate::KeelShellOn(MapId) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelDepth")))
+			{
+				UInstancedStaticMeshComponent*& Console = ColumnSets.FindOrAdd(TEXT("KeelShell_BridgeConsole"));
+				if (!Console)
+				{
+					if (UStaticMesh* ConsoleMesh = ShieldbreakArenaPrivate::LoadKeelShell(TEXT("BridgeConsole")))
+					{
+						Console = MakeSet(ConsoleMesh);
+					}
+				}
+				if (Console)
+				{
+					Console->AddInstance(FTransform(FRotator(0.f, BlockCenter.X > 0.0 ? 180.f : 0.f, 0.f), FVector(BlockCenter.X, BlockCenter.Y, Block.Min.Z)));
+					continue;
+				}
+			}
+			// Depth batch 4: the 15 m columns (Breach and Galleries) get a layered tall column (plinth, three lit-seam
+			// segments, a swollen knuckle, armour plates, corner ribs, a flared capital on brackets) authored at their exact
+			// size; the option B shroud read as a box at that height. Shell materials as authored. Falls back to the shroud
+			// when the piece isn't imported (only the sizes in build_keel_depth.TALL_COLUMNS exist).
+			if (bColumn && ColumnSize.Z >= 1400.0 && ShieldbreakArenaPrivate::KeelShellOn(MapId) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelDepth")))
+			{
+				const FString TallPiece = FString::Printf(TEXT("TallColumn_%dx%dx%d"), FMath::RoundToInt(ColumnSize.X), FMath::RoundToInt(ColumnSize.Y), FMath::RoundToInt(ColumnSize.Z));
+				UInstancedStaticMeshComponent*& Tall = ColumnSets.FindOrAdd(TEXT("KeelShell_") + TallPiece);
+				if (!Tall)
+				{
+					if (UStaticMesh* TallMesh = ShieldbreakArenaPrivate::LoadKeelShell(*TallPiece))
+					{
+						Tall = MakeSet(TallMesh);
+					}
+				}
+				if (Tall)
+				{
+					Tall->AddInstance(FTransform(FRotator::ZeroRotator, FVector(BlockCenter.X, BlockCenter.Y, Block.Min.Z)));
+					continue;
+				}
+				ColumnSets.Remove(TEXT("KeelShell_") + TallPiece);
+			}
 			const FString ColumnName = FString(bColumn ? TEXT("SM_SB_Kit_AlienColumn_") : TEXT("SM_SB_Kit_AlienPlinth_")) + FString::Printf(TEXT("%dx%dx%d"), FMath::RoundToInt(ColumnSize.X),
 				FMath::RoundToInt(ColumnSize.Y), FMath::RoundToInt(ColumnSize.Z));
 			UInstancedStaticMeshComponent*& Set = ColumnSets.FindOrAdd(ColumnName);
@@ -2414,6 +2457,21 @@ void AShieldbreakArena::BuildKeelDepth()
 		}
 	}
 	Place(TEXT("LouvrePanel"), Louvres);
+	// Batch 3. Bridges: a faceted command canopy over each flag (frame 1.2 m and lens 2.6 m under the ceiling, 8.9 m over
+	// the deck; clear of the overwatch edge at 48 m and the ramps at y +-11.5 m). +X faces the window: blue turned round.
+	const double CanopyX = 4300.0;
+	Place(TEXT("CommandCanopy"), TArray<FTransform>{ FTransform(FVector(-CanopyX, 0.0, CeilingZ)), FTransform(FRotator(0.f, 180.f, 0.f), FVector(CanopyX, 0.0, CeilingZ)) });
+	// Breach: broken ribs hanging 3.4-3.9 m from the ceiling over the open floor (y 26 m, between the band wall and the
+	// catwalk; nothing walkable within 5 m below them), turned a little each so the row reads as wreckage.
+	TArray<FTransform> Ribs;
+	const double RibX[] = { -2800.0, -1300.0, 0.0, 1300.0, 2800.0 };
+	const float RibYaw[] = { 8.f, -14.f, 4.f, 14.f, -8.f };
+	for (int32 Index = 0; Index < 5; ++Index)
+	{
+		// 1.6x: at authored size they were small and dark from the floor (batch 3 shots). Bottom ~8.8 m over the floor.
+		Ribs.Add(FTransform(FRotator(0.f, RibYaw[Index], 0.f), FVector(RibX[Index], 2600.0, CeilingZ), FVector(1.6f)));
+	}
+	Place(TEXT("TornRib"), Ribs);
 	// Light the structure (2026-12-05 shots: the trusses read only as glow lines). Small unshadowed lamps at each lamp pod
 	// light the chords, corbels and louvres from below; a cooler one by each corbel grazes the band wall.
 	// -SBNoKeelDepthLights leaves them off (FPS comparisons).
@@ -2446,8 +2504,22 @@ void AShieldbreakArena::BuildKeelDepth()
 			}
 			for (const double Y : { -1750.0, 1750.0 })
 			{
-				AddLamp(FVector(X, Y, CeilingZ - 420.0), FLinearColor(0.62f, 0.55f, 1.f), PodCd * 0.3f, 450.f);   // halved after the 12-07 shots (hot spots on the band walls)
+				AddLamp(FVector(X, Y, CeilingZ - 420.0), FLinearColor(0.62f, 0.55f, 1.f), PodCd * 0.15f, 350.f);   // cut twice after the 12-07 shots (hot spots on the band walls)
 			}
+		}
+		// Bridges: two warm downlights under each canopy lens, so the flag sits in a pool of light.
+		for (const double Side : { -1.0, 1.0 })
+		{
+			for (const double Y : { -160.0, 160.0 })
+			{
+				// 5 m under the ceiling, not just under the lens: at 2.9 m the lens blew out pink (batch 3 shots).
+				AddLamp(FVector(Side * CanopyX, Y, CeilingZ - 500.0), FLinearColor(1.f, 0.78f, 0.55f), PodCd, 900.f);
+			}
+		}
+		// Breach: a faint amber glow at each torn rib's exposed core.
+		for (const double X : RibX)
+		{
+			AddLamp(FVector(X, 2600.0, CeilingZ - 580.0), FLinearColor(1.f, 0.6f, 0.3f), PodCd * 0.8f, 650.f);
 		}
 	}
 	UE_LOG(LogShieldbreak, Log, TEXT("Keel depth: %d overhead pieces, %d lamps."), Placed, Lights);
