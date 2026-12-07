@@ -61,6 +61,9 @@ public:
 	/** Spawns the explosion at Location on this machine. Scale 1 is a frag grenade. Returns null on a dedicated server. */
 	static AShieldbreakExplosionFX* Spawn(UWorld* World, const FVector& Location, float Scale = 1.f);
 
+	/** Characters near the blast flinch away from it (third-person body, or the local player's gun). */
+	void FlinchNearby();
+
 	virtual void Tick(float DeltaSeconds) override;
 
 	/** Seconds since it went off. */

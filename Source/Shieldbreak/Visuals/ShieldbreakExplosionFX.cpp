@@ -13,6 +13,9 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "Visuals/ShieldbreakArt.h"
+#include "EngineUtils.h"
+#include "Player/ShieldbreakCharacter.h"
+#include "Visuals/ShieldbreakBodyAnimator.h"
 
 namespace ShieldbreakExplosionPrivate
 {
@@ -108,7 +111,29 @@ void AShieldbreakExplosionFX::BeginPlay()
 	Build();
 	SpawnScorch();
 	ShakeLocalPlayers();
+	FlinchNearby();
 	SetLifeSpan(Duration + 0.1f);
+}
+
+void AShieldbreakExplosionFX::FlinchNearby()
+{
+	// Everyone close enough reels away from the blast (cosmetic, every machine): full strength at the centre, none
+	// past 7 m (scaled with the explosion). Walls don't shield it; it's only body language.
+	UWorld* World = GetWorld();
+	if (!World) { return; }
+	const FVector Center = GetActorLocation();
+	const float Radius = 700.f * FXScale;
+	for (TActorIterator<AShieldbreakCharacter> It(World); It; ++It)
+	{
+		UShieldbreakBodyAnimator* Animator = It->IsAlive() ? It->GetBodyAnimator() : nullptr;
+		const FVector Chest = It->GetActorLocation() + FVector(0.f, 0.f, 40.f);
+		const float Distance = static_cast<float>(FVector::Dist(Chest, Center));
+		if (!Animator || Distance >= Radius) { continue; }
+		FVector Push = Chest - Center;
+		Push.Z = FMath::Max(0.0, Push.Z);
+		Push = Push.GetSafeNormal(UE_SMALL_NUMBER, It->GetActorForwardVector() * -1.f);
+		Animator->AddHitFlinch(Chest - Push * 25.f, Push, 90.f * (1.f - Distance / Radius));
+	}
 }
 
 void AShieldbreakExplosionFX::Build()

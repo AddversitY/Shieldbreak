@@ -240,7 +240,13 @@ void AShieldbreakCharacter::BeginPlay()
 	{
 		ShieldHealth->OnDeath.AddDynamic(this, &AShieldbreakCharacter::HandleDeath);
 		ShieldHealth->OnShieldChanged.AddDynamic(this, &AShieldbreakCharacter::HandleShieldChanged);
+		ShieldHealth->OnHealthChanged.AddDynamic(this, &AShieldbreakCharacter::HandleHealthChanged);
+		ShieldHealth->OnShieldImpact.AddDynamic(this, &AShieldbreakCharacter::HandleShieldImpactForZoom);
 		ShieldHealth->OnBreakPulse.AddDynamic(this, &AShieldbreakCharacter::HandleBreakPulse);
+		// The component broadcast its starting values in its own BeginPlay, before these bindings: seed them, or the
+		// first hit after a spawn only records the value and never descopes.
+		LastShieldValue = ShieldHealth->GetShield();
+		LastHealthValue = ShieldHealth->GetHealth();
 	}
 
 	if (HasAuthority())
@@ -1288,6 +1294,22 @@ void AShieldbreakCharacter::MulticastMeleeFX_Implementation(FVector_NetQuantize 
 {
 	AShieldbreakTracer::SpawnBurst(GetWorld(), ImpactLocation, 8.f, bAssassination ? 70.f : 35.f, 0.15f,
 		bAssassination ? FLinearColor(1.f, 0.1f, 0.05f) : FLinearColor(0.9f, 0.9f, 0.9f));
+	// The one struck (at ImpactLocation, its actor location on the server) reels from the blow.
+	if (GetNetMode() != NM_DedicatedServer && GetWorld())
+	{
+		AShieldbreakCharacter* Victim = nullptr;
+		float BestDistance = 80.f;
+		for (TActorIterator<AShieldbreakCharacter> It(GetWorld()); It; ++It)
+		{
+			const float Distance = static_cast<float>(FVector::Dist(It->GetActorLocation(), FVector(ImpactLocation)));
+			if (*It != this && It->IsAlive() && Distance < BestDistance) { Victim = *It; BestDistance = Distance; }
+		}
+		if (UShieldbreakBodyAnimator* Animator = Victim ? Victim->GetBodyAnimator() : nullptr)
+		{
+			const FVector Push = (Victim->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
+			Animator->AddHitFlinch(Victim->GetActorLocation() + FVector(0.f, 0.f, 45.f) - Push * 20.f, Push, MeleeDamage);
+		}
+	}
 }
 
 void AShieldbreakCharacter::ThrowGrenade()
@@ -1474,6 +1496,25 @@ void AShieldbreakCharacter::HandleShieldChanged(float NewValue, float MaxValue)
 		SetZoomed(false);
 	}
 	LastShieldValue = NewValue;
+}
+
+void AShieldbreakCharacter::HandleHealthChanged(float NewValue, float MaxValue)
+{
+	// Damage to health (shield already down) descopes too: any hit while zoomed throws you out of the scope.
+	if (LastHealthValue >= 0.f && NewValue < LastHealthValue && IsLocallyControlled())
+	{
+		SetZoomed(false);
+	}
+	LastHealthValue = NewValue;
+}
+
+void AShieldbreakCharacter::HandleShieldImpactForZoom(float AbsorbedDamage, bool bBroken, bool bOvershield)
+{
+	// Hits soaked by the overshield don't change the shield value, so they descope here.
+	if (bOvershield && AbsorbedDamage > 0.f && IsLocallyControlled())
+	{
+		SetZoomed(false);
+	}
 }
 
 void AShieldbreakCharacter::HandleBreakPulse()

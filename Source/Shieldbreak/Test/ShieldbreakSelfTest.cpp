@@ -4728,6 +4728,75 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 			return false;
 		}, 4.f });
 
+	// B is near a blast and then has its shield broken; C (out of range) is the calm reference.
+	Steps.Add({ TEXT("A blast and a shield break make the body reel"),
+		[this, FeelCam]()
+		{
+			ClearDummies();
+			B = SpawnDummy(RangeB, 180.f, false);
+			// On the clear runway, far past the blast's 7 m reach. (RangeB + 14 m Y was off the floor: a 32 degree
+			// idle difference that swamped the reel.)
+			C = SpawnDummy(RunwayStart, 180.f, false);
+			for (AShieldbreakCharacter* Dummy : { B.Get(), C.Get() })
+			{
+				if (Dummy) { Dummy->GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones; }
+			}
+			Value0 = Value1 = 0.f;
+			LastHand = FVector::ZeroVector;
+			// From in front and on the far side from the blast (the soldier faces -X; the blast is to its -Y).
+			FeelCam(RangeB + FVector(-260.f, 230.f, 40.f), RangeB + FVector(0.f, -40.f, 10.f));
+		},
+		[this, DropFeelCam](float Elapsed)
+		{
+			UShieldbreakBodyAnimator* Animator = B ? B->GetBodyAnimator() : nullptr;
+			if (!Animator || !C || !Animator->HasBodyArt()) { Check(TEXT("Blast flinch test has two soldiers"), false); DropFeelCam(); return true; }
+			static bool bShot = false;
+			if (Phase == 0) { bShot = false; }
+			if ((Phase == 1 || Phase == 2) && !bShot && Now() - Mark > 0.12f)
+			{
+				TakeShot(Phase == 1 ? TEXT("tp_blast_reel") : TEXT("tp_shield_break_stagger"), false);
+				bShot = true;
+			}
+			auto Angle = [this]()
+			{
+				const FQuat Hit = B->GetMesh()->GetSocketTransform(TEXT("spine_05"), RTS_Component).GetRotation();
+				const FQuat Calm = C->GetMesh()->GetSocketTransform(TEXT("spine_05"), RTS_Component).GetRotation();
+				return FMath::RadiansToDegrees(static_cast<float>(Hit.AngularDistance(Calm)));
+			};
+			if (Phase == 0 && Elapsed > 0.8f)
+			{
+				Value0 = Angle();
+				// 3 m to B's side: well inside the 7 m reach, so a clear sideways reel.
+				AShieldbreakExplosionFX::Spawn(GetWorld(), B->GetActorLocation() + FVector(0.f, -300.f, -60.f), 1.f);
+				Mark = Now(); Phase = 1;
+			}
+			else if (Phase == 1)
+			{
+				Value1 = FMath::Max(Value1, Angle());
+				if (Now() - Mark > 0.9f)
+				{
+					Check(TEXT("A grenade blast 3 m away rocks the body"), Value1 - Value0 > 3.f,
+						FString::Printf(TEXT("peak %s deg (idle difference %s)"), *Num(Value1), *Num(Value0)));
+					Value0 = Angle(); Value1 = 0.f;
+					Animator->AddShieldBreakStagger();
+					bShot = false; Mark = Now(); Phase = 2;
+				}
+			}
+			else if (Phase == 2)
+			{
+				Value1 = FMath::Max(Value1, Angle());
+				LastHand.X = FMath::Min(static_cast<float>(LastHand.X), Animator->GetLandingDrop());
+				if (Now() - Mark > 0.9f)
+				{
+					Check(TEXT("A shield break staggers the body and dips the knees"), Value1 - Value0 > 3.f && LastHand.X < -2.f,
+						FString::Printf(TEXT("peak %s deg, knee dip %s cm"), *Num(Value1), *Num(static_cast<float>(LastHand.X))));
+					DropFeelCam();
+					return true;
+				}
+			}
+			return false;
+		}, 4.f });
+
 	Steps.Add({ TEXT("Turning on the spot keeps the feet planted, then steps round"),
 		[this, FeelCam]()
 		{
@@ -4840,22 +4909,88 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 
 	Steps.Add({ TEXT("A runner leans into the start, then runs upright"),
 		[this]() { ClearDummies(); B = SpawnDummy(RunwayStart, 0.f, true); Value0 = Value1 = 0.f; },
-		[this](float Elapsed)
+		[this, FeelCam, DropFeelCam](float Elapsed)
 		{
 			UShieldbreakBodyAnimator* Animator = B ? B->GetBodyAnimator() : nullptr;
 			if (!Animator) { Check(TEXT("Lean test has a soldier"), false); return true; }
-			if (Elapsed > 0.5f) { B->AddMovementInput(FVector::ForwardVector, 1.f); }
-			if (Phase == 0 && Elapsed > 0.5f) { B->SetSprinting(true); Mark = Now(); Phase = 1; }
+			if (Elapsed > 0.5f && Phase <= 2) { B->AddMovementInput(FVector::ForwardVector, 1.f); }
+			// The sprint carry shot: a camera set ahead of the runner (heading +X) and to its side, then the shot.
+			static int32 SprintShot = 0;
+			if (Phase == 0) { SprintShot = 0; }
+			if (Phase == 2 && SprintShot == 0 && Now() - Mark > 0.8f)
+			{
+				const FVector At = B->GetActorLocation();
+				FeelCam(At + FVector(420.f, 240.f, 30.f), At + FVector(140.f, 0.f, 0.f));
+				SprintShot = 1;
+			}
+			else if (Phase == 2 && SprintShot == 1 && Now() - Mark > 0.9f)
+			{
+				TakeShot(TEXT("tp_sprint_carry"), false);
+				SprintShot = 2;
+			}
+			if (Phase == 0 && Elapsed > 0.5f) { Mark = Now(); Phase = 1; }
 			else if (Phase == 1)
 			{
 				Value0 = FMath::Max(Value0, Animator->GetBodyLeanDegrees());
-				if (Now() - Mark > 1.4f)
+				if (Now() - Mark > 1.2f)
 				{
-					Check(TEXT("Starting a sprint leans the body forward 1.5-7 degrees"), Value0 > 1.5f && Value0 < 7.f, FString::Printf(TEXT("peak %s deg"), *Num(Value0)));
+					Check(TEXT("Starting a run leans the body forward 1.5-7 degrees"), Value0 > 1.5f && Value0 < 7.f, FString::Printf(TEXT("peak %s deg"), *Num(Value0)));
 					Check(TEXT("...and a steady run is upright again"), Animator->GetBodyLeanDegrees() < 1.2f, FString::Printf(TEXT("%s deg"), *Num(Animator->GetBodyLeanDegrees())));
-					B->SetSprinting(false);
-					return true;
+					B->SetSprinting(true);
+					Mark = Now(); Phase = 2;
 				}
+			}
+			else if (Phase == 2 && Now() - Mark > 1.f)
+			{
+				Check(TEXT("A sprinting soldier carries the rifle low, leaned into the run"),
+					Animator->GetSprintCarry() > 0.9f && Animator->GetAimPitch() < -20.f && Animator->GetBodyLeanDegrees() > 2.5f,
+					FString::Printf(TEXT("carry %s, rifle pitch %s deg, lean %s deg"), *Num(Animator->GetSprintCarry()), *Num(Animator->GetAimPitch()), *Num(Animator->GetBodyLeanDegrees())));
+				B->SetSprinting(false);
+				DropFeelCam();
+				return true;
+			}
+			return false;
+		}, 5.f });
+
+	// Vincent 2026-12-07: getting shot while zoomed takes you out of zoom: shield hits, and health hits once it's down.
+	Steps.Add({ TEXT("Getting shot while zoomed knocks you out of the scope"),
+		[this]() { ClearDummies(); A = PossessLocalDummy(FTransform(RangeA)); },
+		[this](float Elapsed)
+		{
+			UShieldHealthComponent* Shield = A ? A->GetShieldHealth() : nullptr;
+			if (!Shield) { Check(TEXT("Descope test has a local pawn"), false); return true; }
+			auto ZoomRifle = [this]()
+			{
+				if (!A->GetCurrentWeapon() || !A->GetCurrentWeapon()->IsA<AWeapon_BattleRifle>())
+				{
+					A->GiveWeapon(AWeapon_BattleRifle::StaticClass());
+					for (TActorIterator<AWeapon_BattleRifle> It(GetWorld()); It; ++It)
+					{
+						if (It->GetOwner() == A) { A->EquipWeapon(*It); break; }
+					}
+				}
+				A->SetZoomed(true);
+			};
+			if (Phase == 0 && Elapsed > 1.f) { ZoomRifle(); Mark = Now(); Phase = 1; }
+			else if (Phase == 1 && Now() - Mark > 0.6f)
+			{
+				const bool bWasZoomed = A->IsZoomed();
+				Damage(A, 10.f, UDamageType_Ballistic::StaticClass());
+				Check(TEXT("A shield hit while zoomed descopes"), bWasZoomed && !A->IsZoomed(),
+					FString::Printf(TEXT("zoomed before %d, after %d"), bWasZoomed ? 1 : 0, A->IsZoomed() ? 1 : 0));
+				// Strip the rest of the shield, then zoom again and take a health hit.
+				Damage(A, Shield->GetShield() + 1.f, UDamageType_Ballistic::StaticClass());
+				Mark = Now(); Phase = 2;
+			}
+			else if (Phase == 2 && Now() - Mark > 0.3f)
+			{
+				ZoomRifle();
+				const bool bWasZoomed = A->IsZoomed();
+				const float HealthBefore = Shield->GetHealth();
+				Damage(A, 5.f, UDamageType_Ballistic::StaticClass());
+				Check(TEXT("...and so does a health hit with the shield down"), bWasZoomed && Shield->GetHealth() < HealthBefore && !A->IsZoomed(),
+					FString::Printf(TEXT("zoomed before %d, health %s -> %s, zoomed after %d"), bWasZoomed ? 1 : 0, *Num(HealthBefore), *Num(Shield->GetHealth()), A->IsZoomed() ? 1 : 0));
+				return true;
 			}
 			return false;
 		}, 4.f });
