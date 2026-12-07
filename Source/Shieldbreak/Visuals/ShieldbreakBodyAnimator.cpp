@@ -33,6 +33,8 @@ namespace ShieldbreakBodyAnimatorPrivate
 	TAutoConsoleVariable<float> CVarTurnInPlace(TEXT("sb.TurnInPlace"), 70.f,
 		TEXT("Third person, standing still: degrees the upper body turns before the feet step round (0 = the whole body swivels with the aim)."));
 	TAutoConsoleVariable<float> CVarBodyLean(TEXT("sb.BodyLean"), 1.f, TEXT("Third person: how far the body leans into acceleration, braking and turns (0 = upright)."));
+	TAutoConsoleVariable<float> CVarBodySprintCarry(TEXT("sb.BodySprintCarry"), -30.f,
+		TEXT("Third person, sprinting: the aim pitch (degrees) the rifle drops to for the run; 0 keeps it level."));
 	TAutoConsoleVariable<float> CVarHitFlinch(TEXT("sb.HitFlinch"), 1.f, TEXT("Bullet hits: third-person flinch and first-person gun jolt strength (0 = none). Cosmetic; the view never moves."));
 }
 
@@ -188,7 +190,16 @@ void UShieldbreakBodyAnimator::TickComponent(float DeltaTime, ELevelTick TickTyp
 	// but their shadow and other players' view of them use the same path.
 	if (const APawn* Pawn = Cast<APawn>(GetOwner()))
 	{
-		const float Pitch = FRotator::NormalizeAxis(Pawn->GetBaseAimRotation().Pitch);
+		float Pitch = FRotator::NormalizeAxis(Pawn->GetBaseAimRotation().Pitch);
+		// Sprinting: the rifle drops to a low carry (muzzle down) instead of staying aimed while the legs run flat out.
+		// Speed tells a sprint on every machine (the sprint input only exists on the owner and the server).
+		if (const UShieldbreakMovementComponent* SBMove = Cast<UShieldbreakMovementComponent>(Cast<ACharacter>(Pawn)->GetCharacterMovement()))
+		{
+			const bool bSprintRun = SBMove->IsMovingOnGround() && !SBMove->IsSliding() && !Cast<ACharacter>(Pawn)->bIsCrouched
+				&& Pawn->GetVelocity().Size2D() > SBMove->MaxWalkSpeed + 80.f && !AnimInstance->GetActionAnimation();
+			TPSprintBlend = FMath::Lerp(TPSprintBlend, bSprintRun ? 1.f : 0.f, 1.f - FMath::Exp(-(bSprintRun ? 7.f : 12.f) * FMath::Clamp(DeltaTime, 0.f, 0.05f)));
+			Pitch = FMath::Lerp(Pitch, ShieldbreakBodyAnimatorPrivate::CVarBodySprintCarry.GetValueOnGameThread(), TPSprintBlend);
+		}
 		const FVector RightInComponent = Body->GetComponentTransform().InverseTransformVectorNoScale(Pawn->GetActorRightVector());
 		AnimInstance->SetAim(Pitch, RightInComponent);
 	}
@@ -2714,6 +2725,12 @@ void UShieldbreakBodyAnimator::UpdateThirdPersonRealism(UShieldbreakBodyAnimInst
 		{
 			LeanTarget = FVector::CrossProduct(FVector::UpVector, AccelComponent.GetSafeNormal2D()) * FMath::DegreesToRadians(Degrees);
 		}
+	}
+	if (LeanScale > 0.f && TPSprintBlend > 0.01f)
+	{
+		// A sprint runs leaned into it a little, even at a steady speed.
+		const FVector ForwardComponent = ToComponent.InverseTransformVectorNoScale(Character->GetActorForwardVector()).GetSafeNormal2D();
+		LeanTarget += FVector::CrossProduct(FVector::UpVector, ForwardComponent) * FMath::DegreesToRadians(5.f * TPSprintBlend * LeanScale);
 	}
 	StepSpring(LeanVector, LeanVelocity, LeanTarget, 4.f, 0.85f, Dt);
 	Instance->SetBodyLean(LeanVector);

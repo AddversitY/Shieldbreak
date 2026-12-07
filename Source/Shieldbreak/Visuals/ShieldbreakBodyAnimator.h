@@ -119,6 +119,7 @@ public:
 	float GetFootPlacementWeight() const { return FootIKWeight; }
 	/** Third person (self-test): the landing crouch (cm, negative = down) and the acceleration lean (degrees). */
 	float GetLandingDrop() const { return LandDrop; }
+	float GetSprintCarry() const { return TPSprintBlend; }
 	float GetBodyLeanDegrees() const { return FMath::RadiansToDegrees(static_cast<float>(LeanVector.Size())); }
 	/** The procedural first-person motion (walk bob, look sway, strafe lean, sprint pose, jump and landing, shot
 	 *  kick) applied around the gun hand on top of the arms' placement. Identity when still. */
@@ -291,6 +292,8 @@ private:
 	/** Third person: turn in place, lean into acceleration, foot placement and landing crouch (TickComponent). */
 	void UpdateThirdPersonRealism(class UShieldbreakBodyAnimInstance* Instance, USkeletalMeshComponent* Body, float DeltaSeconds);
 	float TurnInPlaceYaw = 0.f;
+	/** Third person: 0-1 into the sprint carry (rifle low, body leaned in). */
+	float TPSprintBlend = 0.f;
 	float LastActorYaw = 0.f;
 	bool bHasLastActorYaw = false;
 	bool bTurnPivoting = false;

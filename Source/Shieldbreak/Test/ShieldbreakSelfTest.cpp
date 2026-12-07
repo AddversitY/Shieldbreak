@@ -4901,21 +4901,29 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 		{
 			UShieldbreakBodyAnimator* Animator = B ? B->GetBodyAnimator() : nullptr;
 			if (!Animator) { Check(TEXT("Lean test has a soldier"), false); return true; }
-			if (Elapsed > 0.5f) { B->AddMovementInput(FVector::ForwardVector, 1.f); }
-			if (Phase == 0 && Elapsed > 0.5f) { B->SetSprinting(true); Mark = Now(); Phase = 1; }
+			if (Elapsed > 0.5f && Phase <= 2) { B->AddMovementInput(FVector::ForwardVector, 1.f); }
+			if (Phase == 0 && Elapsed > 0.5f) { Mark = Now(); Phase = 1; }
 			else if (Phase == 1)
 			{
 				Value0 = FMath::Max(Value0, Animator->GetBodyLeanDegrees());
-				if (Now() - Mark > 1.4f)
+				if (Now() - Mark > 1.2f)
 				{
-					Check(TEXT("Starting a sprint leans the body forward 1.5-7 degrees"), Value0 > 1.5f && Value0 < 7.f, FString::Printf(TEXT("peak %s deg"), *Num(Value0)));
+					Check(TEXT("Starting a run leans the body forward 1.5-7 degrees"), Value0 > 1.5f && Value0 < 7.f, FString::Printf(TEXT("peak %s deg"), *Num(Value0)));
 					Check(TEXT("...and a steady run is upright again"), Animator->GetBodyLeanDegrees() < 1.2f, FString::Printf(TEXT("%s deg"), *Num(Animator->GetBodyLeanDegrees())));
-					B->SetSprinting(false);
-					return true;
+					B->SetSprinting(true);
+					Mark = Now(); Phase = 2;
 				}
 			}
+			else if (Phase == 2 && Now() - Mark > 1.f)
+			{
+				Check(TEXT("A sprinting soldier carries the rifle low, leaned into the run"),
+					Animator->GetSprintCarry() > 0.9f && Animator->GetAimPitch() < -20.f && Animator->GetBodyLeanDegrees() > 2.5f,
+					FString::Printf(TEXT("carry %s, rifle pitch %s deg, lean %s deg"), *Num(Animator->GetSprintCarry()), *Num(Animator->GetAimPitch()), *Num(Animator->GetBodyLeanDegrees())));
+				B->SetSprinting(false);
+				return true;
+			}
 			return false;
-		}, 4.f });
+		}, 5.f });
 
 	Steps.Add({ TEXT("Being shot jolts the first-person gun, never the aim"),
 		[this]() { ClearDummies(); A = PossessLocalDummy(FTransform(RangeA)); },
