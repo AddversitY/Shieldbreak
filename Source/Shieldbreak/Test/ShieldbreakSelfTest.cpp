@@ -10,6 +10,7 @@
 #include "GameFramework/HUD.h"
 #include "UnrealClient.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -4131,6 +4132,23 @@ void AShieldbreakSelfTest::BuildShotSteps()
 			AddView(TEXT("16_hero_door"), FVector(-2900.f, 1150.f, 540.f), FVector(-2550.f, 2000.f, 560.f));
 			AddView(TEXT("17_hero_mouth"), FVector(-900.f, 700.f, 260.f), FVector(-100.f, 2000.f, 260.f));
 			AddView(TEXT("18_hero_overwatch"), FVector(-4000.f, -1000.f, 540.f), FVector(-5000.f, 200.f, 760.f));
+			// Depth batch 2: up at the louvre layer over red's approach deck, and at one machine-alcove bay (found at run
+			// time, since the bays are picked procedurally; absent with -SBNoKeelDepth).
+			AddView(TEXT("19_hero_louvres"), FVector(-2000.f, 1300.f, 520.f), FVector(-2700.f, -500.f, 1420.f));
+			TArray<UInstancedStaticMeshComponent*> ShellSets;
+			Arena->GetComponents(ShellSets);
+			for (const UInstancedStaticMeshComponent* Set : ShellSets)
+			{
+				if (Set && Set->GetStaticMesh() && Set->GetStaticMesh()->GetName().Contains(TEXT("WallBayMachine")) && Set->GetInstanceCount() > 0)
+				{
+					FTransform Bay;
+					Set->GetInstanceTransform(Set->GetInstanceCount() / 2, Bay, true);
+					const FVector Out = Bay.GetUnitAxis(EAxis::X).GetSafeNormal2D();   // the bay leans into the room along +X
+					const FVector Foot = Bay.GetLocation();
+					AddView(TEXT("20_hero_alcove"), Foot + Out * 650.f + FVector(0.f, 0.f, 200.f), Foot + Out * 120.f + FVector(0.f, 0.f, 300.f));
+					break;
+				}
+			}
 		}
 		if (Arena && Arena->GetSpawnTransforms().Num() > 0)
 		{
