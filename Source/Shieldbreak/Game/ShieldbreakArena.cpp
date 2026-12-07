@@ -1164,7 +1164,7 @@ void AShieldbreakArena::BuildMapArt()
 				}
 				for (const double X : { -3900.0, 3900.0 })
 				{
-					DoorFrames.Add(FTransform(FRotator(0.f, 90.f, 0.f), FVector(X, Side * 1550.0, 350.0), FrameScale));
+					DoorFrames.Add(FTransform(FRotator(0.f, 90.f, 0.f), FVector(X, Side * 1650.0, 350.0), FrameScale));   // window-wall doors at y +-1400..1900 (2026-12-07)
 				}
 			}
 			// Option B (2026-11-21): the alien ship gets hand-modelled angular portals (Art/blender/build_keel_columns.py)
@@ -1556,7 +1556,9 @@ bool AShieldbreakArena::BuildKeelPackKit()
 			Underglow->SetMaterial(0, GlowMaterial);
 			if (UMaterialInstanceDynamic* MID = Underglow->CreateDynamicMaterialInstance(0))
 			{
-				const FLinearColor Purple(0.62f, 0.22f, 1.0f);
+				// 2026-12-07 light language: the wall line is the same deep blue as every other edge line (shell kit
+				// ShellGlowBlue), not its own purple. -SBKeelPurpleLines keeps the old colour.
+				const FLinearColor Purple = FParse::Param(FCommandLine::Get(), TEXT("SBKeelPurpleLines")) ? FLinearColor(0.62f, 0.22f, 1.0f) : FLinearColor(0.12f, 0.28f, 1.0f);
 				MID->SetVectorParameterValue(TEXT("BaseColor"), Purple * 0.2f);
 				MID->SetVectorParameterValue(TEXT("EmissiveColor"), Purple);
 				// Hull pass (2026-11-21): 6 lit pink pools on the walls round every strip; 4 keeps the line, not the wash.
@@ -1850,7 +1852,9 @@ bool AShieldbreakArena::BuildKeelPackKit()
 							const bool bGlyphCell = Row == 0 && RowHeight > 250.0 && (Column % 3) == 1;
 							// Light seams: a thin violet slit glowing in the gap between two panels, every fourth column, floor to
 							// ceiling (Midship's vertical light lines). -SBNoKeelLightSeams turns them off.
-							if (Underglow && Column % 4 == 3 && Column + 1 < Columns && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelLightSeams")))
+							// Vertical light seams every fourth cell: off since the 2026-12-07 light-language pass (they read as
+							// random slabs). -SBKeelLightSeams brings them back.
+							if (Underglow && Column % 4 == 3 && Column + 1 < Columns && FParse::Param(FCommandLine::Get(), TEXT("SBKeelLightSeams")))
 							{
 								const FVector AlongDir = Face.bAlongX ? FVector(1.0, 0.0, 0.0) : FVector(0.0, 1.0, 0.0);
 								Underglow->AddInstance(FTransform(Skin, FVector(OnFace.X, OnFace.Y, Z0 + (Row + 0.5) * RowHeight)
@@ -2526,7 +2530,7 @@ void AShieldbreakArena::BuildKeelDepth()
 	{
 		float PodCd = 30.f;
 		FParse::Value(FCommandLine::Get(), TEXT("SBKeelDepthLightCd="), PodCd);
-		auto AddLamp = [&](const FVector& At, const FLinearColor& Colour, float Candelas, float Radius)
+		auto AddLamp = [&](const FVector& At, const FLinearColor& Colour, float Candelas, float Radius, float StripLength = 0.f)
 		{
 			UPointLightComponent* Lamp = NewObject<UPointLightComponent>(this);
 			Lamp->SetupAttachment(GetRootComponent());
@@ -2535,22 +2539,33 @@ void AShieldbreakArena::BuildKeelDepth()
 			Lamp->SetIntensityUnits(ELightUnits::Candelas);
 			Lamp->SetIntensity(Candelas);
 			Lamp->SetAttenuationRadius(Radius);
-			Lamp->SetSourceRadius(25.f);
+			Lamp->SetSourceRadius(StripLength > 0.f ? 6.f : 25.f);
+			if (StripLength > 0.f)
+			{
+				// A tube along the strip: the point light's source length runs along its local X, turned onto Y.
+				Lamp->SetRelativeRotation(FRotator(0.f, 90.f, 0.f));
+				Lamp->SetSourceLength(StripLength);
+			}
 			Lamp->SetLightColor(Colour);
 			Lamp->SetCastShadows(false);
 			Lamp->RegisterComponent();
 			++Lights;
 		};
+		// Keel light language (2026-12-07, Vincent: "the random lights ... do not flow properly from the ceilings ... make
+		// them look cohesive"): every lamp sits on a visible fixture. Each truss carries a warm lamp strip under its
+		// arched chord, wall to wall, so its light is three tube lights laid along that strip (the source stretched
+		// along the strip, so highlights read as lines, not dots). The hanging pods and the corbel lamps are gone.
+		const FLinearColor LampWarm(1.f, 0.86f, 0.68f);
+		auto ArchZ = [](double Y)
+		{
+			const double U = FMath::Clamp(Y / 1700.0, -1.0, 1.0);
+			return -110.0 + (-270.0 + 110.0) * (1.0 - U * U);
+		};
 		for (const double X : TrussX)
 		{
-			for (const double Y : { -900.0, 0.0, 900.0 })
+			for (const double Y : { -1100.0, 0.0, 1100.0 })
 			{
-				// Just under the pod's lens (pods hang 2.9-3.4 m under the ceiling).
-				AddLamp(FVector(X, Y, CeilingZ - (Y == 0.0 ? 360.0 : 330.0)), FLinearColor(1.f, 0.72f, 0.45f), PodCd, 750.f);
-			}
-			for (const double Y : { -1750.0, 1750.0 })
-			{
-				AddLamp(FVector(X, Y, CeilingZ - 420.0), FLinearColor(0.62f, 0.55f, 1.f), PodCd * 0.15f, 350.f);   // cut twice after the 12-07 shots (hot spots on the band walls)
+				AddLamp(FVector(X, Y, CeilingZ + ArchZ(Y) - 40.0), LampWarm, PodCd, 800.f, 1000.f);
 			}
 		}
 		// Bridges: two warm downlights under each canopy lens, so the flag sits in a pool of light.
@@ -2558,19 +2573,12 @@ void AShieldbreakArena::BuildKeelDepth()
 		{
 			for (const double Y : { -160.0, 160.0 })
 			{
-				// 8 m under the ceiling at half strength: at 2.9 m and then 5 m the lens centre still blew out pink from the
-				// overwatch (batch 3 and 4 shots). Now it lights the deck round the flag more than the lens.
-				AddLamp(FVector(Side * CanopyX, Y, CeilingZ - 800.0), FLinearColor(1.f, 0.78f, 0.55f), PodCd, 900.f);
+				// At the canopy's downlight discs, so the light comes from its fixture (the pink lens blowout was the interior
+				// lamp above it, now left out over the canopies).
+				AddLamp(FVector(Side * CanopyX, Y, CeilingZ - 275.0), LampWarm, PodCd * 0.6f, 900.f);
 			}
 		}
-		// Breach: a faint amber glow at each torn rib's exposed core.
-		for (const double X : RibX)
-		{
-			AddLamp(FVector(X, 2600.0, CeilingZ - 580.0), FLinearColor(1.f, 0.6f, 0.3f), PodCd * 0.8f, 650.f);
-			// Batch 5: the ribs still read as dark masses from the floor (view 22), so a cool grazing lamp 2 m under
-			// each one picks out its torn edges.
-			AddLamp(FVector(X, 2450.0, CeilingZ - 900.0), FLinearColor(0.7f, 0.8f, 1.f), PodCd * 0.6f, 800.f);
-		}
+		// The torn ribs carry no lamps of their own (their blue edge lines and amber core are their light).
 		// Galleries: a warm lamp inside each reactor cell, so the room isn't one purple wash.
 		for (const FVector2D& At : CellAt)
 		{

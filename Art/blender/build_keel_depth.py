@@ -34,6 +34,9 @@ import build_keel_shell_kit as kit  # noqa: E402
 # Own palette keys (written to Art/Export/palette.json; the importer makes MI_SB_<key> from it).
 DEPTH_PALETTE = {
     "ShellScreen": ((0.10, 0.32, 0.95), 0.0, 0.2, 0.6),   # dim holo screens: read as displays, not lamps
+    # Keel light language (2026-12-07, Vincent: lights must flow from the architecture, cohesive and uniform): every lamp
+    # is a warm-white linear strip set into a structural member; blue is only for edge lines; amber only for machinery.
+    "ShellLamp": ((1.00, 0.86, 0.68), 0.0, 0.3, 3.0),
 }
 sb_kit.PALETTE.update(DEPTH_PALETTE)
 
@@ -103,9 +106,13 @@ def vault_truss():
     ys = [CHORD_END * (2.0 * i / 24 - 1.0) for i in range(25)]
     chord = [Vector((0.0, y, arch_z(y))) for y in ys]
     parts.append(kit.soft(sweep("chord", chord, 56.0, 40.0, "ShellHull", bevel=2.0), levels=1))
-    # Blue vein under the arch.
-    vein = [Vector((0.0, y, arch_z(y) - 21.0)) for y in ys[2:-2]]
-    parts.append(sweep("vein", vein, 8.0, 3.0, "ShellGlowBlue"))
+    # The truss's light: a warm lamp strip set in a steel channel under the arched chord, wall to wall (it replaced
+    # the hanging lamp pods and the blue vein; the scene's lights sit along this strip).
+    for s in (-1, 1):
+        lip = [Vector((s * 13.0, y, arch_z(y) - 22.0)) for y in ys[1:-1]]
+        parts.append(sweep("lamplip", lip, 6.0, 6.0, "ShellSteel"))
+    lamp = [Vector((0.0, y, arch_z(y) - 21.0)) for y in ys[1:-1]]
+    parts.append(sweep("lamp", lamp, 18.0, 2.5, "ShellLamp"))
     # Warren web: verticals and alternating diagonals between the chords.
     nodes = [CHORD_END * (k / 5.0) for k in range(-5, 6)]
     for k, y in enumerate(nodes):
@@ -136,9 +143,6 @@ def vault_truss():
         # A blue line down the corbel's inner edge.
         edge = [Vector((0.0, s * y, z)) for y, z in ((WALL_Y - 118.0, -120.0), (WALL_Y - 88.0, -300.0), (WALL_Y - 38.0, -500.0))]
         parts.append(sweep("corbelvein", edge, 6.0, 3.0, "ShellGlowBlue"))
-    # Lamp pods under the arch.
-    for y in (-900.0, 0.0, 900.0):
-        parts += lamp_pod("pod", y, arch_z(y) - 18.0)
     return parts
 
 
@@ -170,12 +174,11 @@ def catwalk_truss():
     parts = []
     for s in (-1, 1):
         parts.append(kit.soft(kit.box("girder", (0.0, s * 200.0, -38.0), (400.0, 30.0, 76.0), "ShellSteel", bevel=2.5), levels=1))
-        parts.append(kit.box("glow", (0.0, s * 200.0, -77.0), (360.0, 6.0, 2.0), "ShellGlowBlue", bevel=0.0))
+        parts.append(kit.box("glow", (0.0, s * 200.0, -77.0), (400.0, 8.0, 2.0), "ShellLamp", bevel=0.0))   # continuous with the next segment
         for x0, x1 in ((-190.0, -10.0), (10.0, 190.0)):
             parts.append(strut("brace", (x0, s * 200.0, -70.0), (x1, s * 200.0, -8.0), 12.0, 10.0, "ShellHull"))
     parts.append(kit.soft(kit.box("cross", (0.0, 0.0, -30.0), (46.0, 430.0, 56.0), "ShellHull", bevel=3.0), levels=1))
     parts.append(kit.soft(kit.box("crossplate", (0.0, 0.0, -60.0), (30.0, 300.0, 6.0), "ShellPlate", bevel=1.0), levels=1))
-    parts.append(sb_kit.cyl("lens", (0.0, 0.0, -64.0), 7.5, 3.0, "ShellGlowAmber", axis="Z", verts=12, bevel=0.0))   # amber lens under the crossbeam
     return parts
 
 
@@ -238,7 +241,7 @@ def wall_bay_machine():
     parts.append(kit.box(prefix + "_back", (xb + 1.5, 0.0, (z0 + z1) / 2), (3.0, 2 * w, z1 - z0), "ShellGrate", bevel=0.0))
     parts.append(kit.soft(kit.box(prefix + "_sill", ((xb + xs) / 2 + 2.0, 0.0, z0 - 3.0), (xs - xb + 10.0, 2 * w, 6.0), "ShellSteel", bevel=1.0), levels=1))
     parts.append(kit.soft(kit.box(prefix + "_head", ((xb + xh) / 2 + 2.0, 0.0, z1 + 4.0), (xh - xb + 10.0, 2 * w, 8.0), "ShellSteel", bevel=1.0), levels=1))
-    parts.append(kit.box(prefix + "_headlight", ((xb + xh) / 2, 0.0, z1 - 0.8), (xh - xb - 16.0, 2 * w - 30.0, 1.5), "ShellGlowAmber", bevel=0.0))
+    parts.append(kit.box(prefix + "_headlight", ((xb + xh) / 2, 0.0, z1 - 0.8), (xh - xb - 16.0, 2 * w - 30.0, 1.5), "ShellLamp", bevel=0.0))
     for sy in (-1, 1):
         cheek = [(xb, z0), (xs + 2.0, z0), (xh + 2.0, z1), (xb, z1)]
         bm = bmesh.new()
@@ -315,7 +318,7 @@ def command_canopy():
     parts.append(kit.soft(kit.loft("lens", lens, "ShellHull"), levels=1, bevel=2.0))
     parts.append(sweep("lensline", rect(152.0, 422.0, 60.0, -203.0) + [rect(152.0, 422.0, 60.0, -203.0)[0]], 5.0, 2.5, "ShellGlowBlue"))
     for y in (-240.0, -80.0, 80.0, 240.0):
-        parts.append(sb_kit.cyl("down", (0.0, y, -263.5), 10.0, 2.0, "ShellGlowAmber", axis="Z", verts=16, bevel=0.0))
+        parts.append(sb_kit.cyl("down", (0.0, y, -263.5), 10.0, 2.0, "ShellLamp", axis="Z", verts=16, bevel=0.0))
         parts.append(sb_kit.cyl("downrim", (0.0, y, -262.5), 21.0, 3.0, "ShellSteel", axis="Z", verts=16, bevel=0.0))
     # Ribs from the lens rim out to the frame, and hangers to the ceiling.
     for (x0, y0), (x1, y1) in (((150, 0), (hx - 25, 0)), ((-150, 0), (-hx + 25, 0)), ((120, 380), (hx - 60, hy - 60)),
@@ -361,11 +364,6 @@ def bridge_console():
     frame = kit.box("screenframe", (0.0, 0.0, top_z(0.0) + 0.2), (134.0, 204.0, 1.2), "ShellSteel", bevel=0.4)
     frame.rotation_euler = (0.0, slope, 0.0)
     parts.append(frame)
-    for sy in (-1, 1):
-        for k, x in enumerate((-40.0, 0.0, 40.0)):
-            g = kit.box("glyph", (x, sy * 128.0, top_z(x) + 0.8), (18.0 - 4 * k, 6.0, 1.0), "ShellGlowAmber", bevel=0.0)
-            g.rotation_euler = (0.0, slope, 0.0)
-            parts.append(g)
     # Holo fin at the back, and its emitter bar.
     parts.append(kit.soft(kit.box("emitter", (-100.0, 0.0, 121.0), (14.0, 150.0, 8.0), "ShellSteel", bevel=2.0), levels=1))
     # Holo fin: a dim screen, not a light (the 12-07 shots blew the full-strength cyan fin out to white).
@@ -389,14 +387,25 @@ def torn_rib():
                p + Vector((-w / 2, h / 2, jag * 14.0))]
         sections.append(sec)
     parts.append(kit.soft(kit.loft("rib", sections, "ShellHull"), levels=1, bevel=2.0))
-    core = [p + Vector((0.0, 0.0, 0.0)) for p in path[6:]] + [path[-1] + Vector((0.0, 4.0, -26.0))]
-    parts.append(sweep("core", core, 9.0, 9.0, "ShellGlowAmber"))
+    # Batch 5b: from the floor the rib read as a dark mass, so it gets an edge you can see: a steel flange down each
+    # side with a blue line on its outer edge (the same edge line as the walls and ledges), and an exposed amber core
+    # at the break with ribbed collars. No loose lamps: its light comes from those lines and the core.
+    for side in (-1, 1):
+        fl = [p + Vector((side * (32.0 - 11.0 * k / 10.0), 0.0, 0.0)) for k, p in enumerate(path[:10])]
+        parts.append(kit.soft(sweep("flange", fl, 8.0, 58.0 - 14.0 * 0.5, "ShellSteel", side=Vector((1, 0, 0))), levels=1))
+        line = [q + Vector((side * 4.5, 0.0, 0.0)) for q in fl]
+        parts.append(sweep("edgeline", line, 1.5, 5.0, "ShellGlowBlue", side=Vector((1, 0, 0))))
+    core = [p for p in path[5:]] + [path[-1] + Vector((0.0, 4.0, -40.0))]
+    parts.append(sweep("core", core, 16.0, 16.0, "ShellGlowAmber"))
+    for p in path[5:10]:
+        parts.append(kit.loft("collar", [[p + Vector((x, y, -3.0)) for x, y in ((-14, -14), (14, -14), (14, 14), (-14, 14))],
+                                         [p + Vector((x, y, 3.0)) for x, y in ((-14, -14), (14, -14), (14, 14), (-14, 14))]], "ShellSteel"))
     plate = [p + Vector((0.0, -24.0, 0.0)) for p in path[1:6]]
     parts.append(kit.soft(sweep("plate", plate, 50.0, 4.0, "ShellPlate", side=Vector((1, 0, 0))), levels=1))
-    for dx, drop in ((14.0, 90.0), (-12.0, 60.0)):
+    for dx, drop in ((14.0, 140.0), (-12.0, 90.0), (4.0, 200.0)):
         end = path[-2]
         cable = [end + Vector((dx, 0.0, 0.0)), end + Vector((dx * 1.6, 8.0, -drop * 0.5)), end + Vector((dx * 1.2, 4.0, -drop))]
-        parts.append(sweep("cable", cable, 4.0, 4.0, "ShellGrate"))
+        parts.append(sweep("cable", cable, 5.0, 5.0, "ShellGrate"))
     # Root plate at the ceiling.
     parts.append(kit.soft(kit.box("root", (0.0, 0.0, -8.0), (90.0, 120.0, 16.0), "ShellSteel", bevel=3.0), levels=1))
     return parts

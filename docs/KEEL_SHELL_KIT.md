@@ -272,3 +272,26 @@ Not yet run in Unreal: needs the desktop author/import/build, self-test, and fix
   they're hidden now (collision kept). The canopy's pink disc was the interior lamp right above it showing in the
   glossy lens: the interior lamps over the canopies are skipped (depth pass on) and the canopy downlights are back to
   full strength.
+
+## Keel light language (2026-12-07, Vincent: lights must flow from the ceilings, walls and floors; cohesive, uniform)
+
+Rule for all Keel work from now on: **every light sits on a visible fixture that is part of the structure**, in one
+consistent language. Nothing floats.
+- **Lamps:** warm white (`ShellLamp`, 1.0/0.86/0.68), always a linear strip set into a structural member: under each
+  vault truss's arched chord (wall to wall, in a steel channel), under the catwalk girders (continuous from segment to
+  segment), the alcove head lights, the canopy downlight discs. The engine lights sit on those strips (tube lights
+  with the source stretched along the strip) or right at the disc. The hanging lamp pods, corbel lamps and the loose
+  rib lamps are gone; no interior lamp hangs over the canopies.
+- **Lines:** one blue (`ShellGlowBlue`) for edge lines everywhere: wall skirting line (was its own purple;
+  `-SBKeelPurpleLines`), corbel edges, rib flanges, column seams. Cyan stays only on walkable-edge guide lines.
+- **Amber:** only machinery (reactor cells and crown, rib cores, column vents).
+- Removed as decoration with no purpose: amber circuit panels, wall glyph plaques (`-SBKeelWallGlyphs`), console
+  glyphs, vertical wall light seams (`-SBKeelLightSeams`), the torn rib's loose plates and sparks.
+
+## Door exits (2026-12-07, Vincent: "door paths that when you exit are blocked by stairs")
+
+`door_clearance()` in Design/maps/shieldbreak_maps.py (on for Keel via `check_doors`) keeps a 3.5 m apron on both
+sides of every walk-through opening: no ramp unless it starts at the door's floor, runs straight out and takes the
+whole doorway; no block over 40 cm (mouths over 10 m wide may hold cover over 40% of their width). It found the
+bridges' window-wall doors half blocked by the overwatch stairs: the doors moved to y +-1400..1900 and the stairs
+are 3 m wide at y +-1250. The other maps still fail it (14 openings on Bastion, Creekbed, Spire), for their passes.
