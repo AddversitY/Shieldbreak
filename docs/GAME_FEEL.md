@@ -164,6 +164,8 @@ Original, fully synthesized banks (`Art/audio/make_sfx.py`: `Slide`, `Jump`, `Ca
 - **Casings ring**: a spent case's first touch on the floor rings quietly (at most one ring per 40 ms, none past 12 m).
 
 Self-test: the "Sprint, slide and Momentum Carry" step also checks the slide and jump sounds start.
+Desktop-only: `-SBFeel5Watch -SBTestFilter=Feel5` counts the playing `SFX_Slide/Jump/Casing` waves (and that the slide
+scrape stops when a slide ends), then shoots Sniper, Sidearm and third-person Battle Rifle casings (`fp5_*`, `tp5_br_*`).
 
 ## Performance
 The per-frame cost is one actor loop over the 8 players for slowdown, as before. Magnetism adds one trace per shot
