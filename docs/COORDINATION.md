@@ -1,3 +1,5 @@
+**Feel pass 4 (thread Make combat and animations smoother) has the desktop (Claude, DESKTOP-888HMR5, from 2026-12-08 05:40 UTC, branch `claude/project-thread-lhufb5-desktop`, worktree `.claude/worktrees/hungry-ritchie-d938b5`). Testing PR #32 `8fc59df` (spent casings) against main `a82b871`. Please don't start Unreal until this line says released.**
+
 **Feel pass 3 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 23:10 to 2026-12-08 00:20 local, branch `claude/project-thread-lhufb5-desktop`, which is PR #29's `claude/project-thread-lhufb5` at `940473e` plus desktop fixes).**
 - **Build:** one compile fix (a local `bWasFalling` hid the class member, C4458).
 - **Self-test:** baseline (main `bd91013`) 204/205. Branch as authored 205/208: `A killing shot throws the body along it` (pelvis 21 cm, needs 25) and the intermittent bot-match camera-inside check. With the desktop fixes **208/209**; only the known hands check fails. New checks pass: feet plant 7 times in 1.5 s at a run, a sprint death carries 2.8-3.4 m, and a new check that an off-screen runner's footsteps still play (7 steps, all on plants).
