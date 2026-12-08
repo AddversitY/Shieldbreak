@@ -9,10 +9,8 @@ to be Shieldbreak's soldier for both teams. The raw GLB (160 MB, 4.9M triangles)
 desaturated, and the bare-metal plates turned into a team-paint mask (`T_SB_Soldier2_*`). In Unreal it becomes
 `/Game/Shieldbreak/Art/Armor/SK_SB_Soldier2` (`Tools/MakeSoldier2.bat`).
 
-The design is a generic armoured trooper with a full face mask, not a copy of a franchise character. **Licence: depends
-on Vincent's Tripo plan.** Paid plans give private models with commercial use; Tripo's pricing, help guide and terms
-describe free-tier output as non-commercial, with Tripo keeping the rights (some Tripo blog posts say CC BY 4.0
-instead). Confirm the plan before any commercial release.
+The design is a generic armoured trooper with a full face mask, not a copy of a franchise character. **Licence:** Vincent made it on a paid Tripo plan (confirmed 2026-12-08), which gives private models with commercial
+use. The converted game files are committed; the raw GLB is not.
 
 ## Original Spire architectural surfaces (2026-11-03)
 
