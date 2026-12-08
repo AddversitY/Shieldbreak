@@ -13,12 +13,22 @@ import os
 
 import unreal
 
-OUT = os.path.join(unreal.Paths.project_saved_dir(), "Logs", "MakeSoldierSuit.txt")
 MANNY = "/Game/Characters/Heroes/Mannequin/Meshes/SKM_Manny.SKM_Manny"
-SUIT = "/Game/Shieldbreak/Art/Armor/SM_SB_SoldierSuit.SM_SB_SoldierSuit"
-TARGET = "/Game/Shieldbreak/Art/Armor/SK_SB_Soldier"
-MATERIAL = "/Game/Shieldbreak/Art/Materials/MI_SB_Soldier.MI_SB_Soldier"
-SLOT = "M_Team_Soldier"
+# SB_SUIT=2 (Tools/MakeSoldier2.bat): the full-body soldier from Art/blender/import_tripo_soldier.py, worn over a hidden
+# mannequin (sb.Soldier2). It has no back pack to hold rigid.
+VARIANT = os.environ.get("SB_SUIT", "1").strip()
+if VARIANT == "2":
+    OUT = os.path.join(unreal.Paths.project_saved_dir(), "Logs", "MakeSoldier2.txt")
+    SUIT = "/Game/Shieldbreak/Art/Armor/SM_SB_Soldier2.SM_SB_Soldier2"
+    TARGET = "/Game/Shieldbreak/Art/Armor/SK_SB_Soldier2"
+    MATERIAL = "/Game/Shieldbreak/Art/Materials/MI_SB_Soldier2.MI_SB_Soldier2"
+    SLOT = "M_Team_Soldier2"
+else:
+    OUT = os.path.join(unreal.Paths.project_saved_dir(), "Logs", "MakeSoldierSuit.txt")
+    SUIT = "/Game/Shieldbreak/Art/Armor/SM_SB_SoldierSuit.SM_SB_SoldierSuit"
+    TARGET = "/Game/Shieldbreak/Art/Armor/SK_SB_Soldier"
+    MATERIAL = "/Game/Shieldbreak/Art/Materials/MI_SB_Soldier.MI_SB_Soldier"
+    SLOT = "M_Team_Soldier"
 lines = []
 
 
@@ -148,7 +158,8 @@ def main():
     has = getattr(bones, "mesh_has_bone_weights", None)
     if has:
         report("target has bone weights: %s" % (has(target),))
-    rigid_pack(bones, target)
+    if VARIANT != "2":
+        rigid_pack(bones, target)
 
     create = find_lib("GeometryScript_NewAssetUtils", "GeometryScript_CreateNewAssetUtils", "GeometryScriptLibrary_CreateNewAssetFunctions")
     make = first(create, "create_new_skeletal_mesh_asset_from_mesh")
@@ -170,7 +181,7 @@ def main():
     res = make(target, skeleton, TARGET, sopts)
     report("create_new_skeletal_mesh_asset_from_mesh -> %s" % (res,))
     sk = next((x for x in (res if isinstance(res, tuple) else (res,)) if isinstance(x, unreal.SkeletalMesh)), None) \
-        or unreal.load_asset(TARGET + ".SK_SB_Soldier")
+        or unreal.load_asset(TARGET + "." + TARGET.rsplit("/", 1)[1])
     if not sk:
         raise RuntimeError("no skeletal mesh created")
     # One material slot named like the static pieces, so the game's M_Team* team-colour hook finds it.

@@ -48,6 +48,7 @@ namespace ShieldbreakHUDPrivate
 
 void AShieldbreakHUD::Text(const FString& Str, float X, float Y, const FLinearColor& Color, UFont* Font, float TextScale, bool bCenter, bool bRight)
 {
+	FlushTris();
 	if (!Canvas || !Font)
 	{
 		return;
@@ -72,6 +73,7 @@ void AShieldbreakHUD::Text(const FString& Str, float X, float Y, const FLinearCo
 
 void AShieldbreakHUD::Box(float X, float Y, float W, float H, const FLinearColor& Color)
 {
+	FlushTris();
 	if (Canvas && W > 0.f && H > 0.f)
 	{
 		FCanvasTileItem Tile(FVector2D(X, Y), FVector2D(W, H), Color);
@@ -82,6 +84,7 @@ void AShieldbreakHUD::Box(float X, float Y, float W, float H, const FLinearColor
 
 void AShieldbreakHUD::Line(float X0, float Y0, float X1, float Y1, const FLinearColor& Color, float Thickness)
 {
+	FlushTris();
 	if (Canvas)
 	{
 		FCanvasLineItem Item(FVector2D(X0, Y0), FVector2D(X1, Y1));
@@ -211,6 +214,7 @@ void AShieldbreakHUD::DrawHUD()
 	{
 		DrawTips(Character);
 	}
+	FlushTris();
 }
 
 // ---- Shield / health / mastery prompts ----
@@ -227,81 +231,94 @@ void AShieldbreakHUD::DrawShieldAndHealth(AShieldbreakCharacter* Character)
 	const UShieldTuningData* Tuning = Shield->GetTuningData();
 	const float Now = LocalTime();
 
-	const float BarW = 520.f * S;
-	const float BarH = 18.f * S;
-	const float BarX = (Canvas->ClipX - BarW) * 0.5f;
-	const float BarY = 40.f * S;
-
-	Box(BarX - 3.f * S, BarY - 3.f * S, BarW + 6.f * S, BarH + 6.f * S, Panel);
-
-	const float Fraction = Shield->GetMaxShield() > 0.f ? Shield->GetShield() / Shield->GetMaxShield() : 0.f;
-	const FLinearColor Fill = Shield->IsRecharging() ? ShieldBright : ShieldBlue;
-
-	// Ten segments with small gaps.
-	constexpr int32 Segments = 10;
-	const float Gap = 3.f * S;
-	const float SegW = (BarW - Gap * (Segments - 1)) / Segments;
-	for (int32 Index = 0; Index < Segments; ++Index)
+	if (!UseClassicHUD())
 	{
-		const float SegStart = static_cast<float>(Index) / Segments;
-		const float SegFill = FMath::Clamp((Fraction - SegStart) * Segments, 0.f, 1.f);
-		const float X = BarX + Index * (SegW + Gap);
-		Box(X, BarY, SegW, BarH, FLinearColor(0.1f, 0.15f, 0.2f, 0.6f));
-		Box(X, BarY, SegW * SegFill, BarH, Fill);
-	}
-
-	// Your own shield just popped: a quick blue flash over the view (one translucent tile, fading in 0.3 s).
-	const float PopAge = Now - Shield->GetLastShieldBreakLocalTime();
-	if (Shield->GetLastShieldBreakLocalTime() >= 0.f && PopAge >= 0.f && PopAge < 0.3f)
-	{
-		Box(0.f, 0.f, Canvas->ClipX, Canvas->ClipY, FLinearColor(0.35f, 0.75f, 1.f, 0.22f * FMath::Square(1.f - PopAge / 0.3f)));
-	}
-
-	// Empty: flash red.
-	if (Shield->GetShield() <= 0.f && FMath::Fmod(Now, 0.5f) < 0.25f)
-	{
-		Box(BarX, BarY, BarW, BarH, FLinearColor(1.f, 0.1f, 0.05f, 0.55f));
-	}
-
-	// Overshield: gold strip over the top half.
-	if (Shield->GetOvershield() > 0.f && Shield->GetMaxOvershield() > 0.f)
-	{
-		Box(BarX, BarY, BarW * FMath::Clamp(Shield->GetOvershield() / Shield->GetMaxOvershield(), 0.f, 1.f), BarH * 0.45f, Overshield);
-	}
-
-	// Overcharge Vent sweep.
-	const float Marker = Shield->GetVentMarkerPosition();
-	if (Marker >= 0.f && Tuning)
-	{
-		const float SweetX = BarX + BarW * Tuning->VentSweetSpotStart;
-		const float SweetW = BarW * Tuning->VentSweetSpotWidth;
-		Box(SweetX, BarY - 6.f * S, SweetW, BarH + 12.f * S, FLinearColor(0.3f, 1.f, 0.4f, 0.35f));
-		const float MarkerX = BarX + BarW * Marker;
-		Box(MarkerX - 2.f * S, BarY - 9.f * S, 4.f * S, BarH + 18.f * S, White);
-		Text(FString::Printf(TEXT("[%s] VENT"), *UShieldbreakInputSet::Get()->GetKeyName(TEXT("ReloadVent"))), SweetX + SweetW * 0.5f, BarY + BarH + 10.f * S, Green, GEngine->GetSmallFont(), S, true);
-	}
-
-	if (Now - VentResultTime < 1.f)
-	{
-		Text(bVentSucceeded ? TEXT("VENT!") : TEXT("VENT FAILED"), Canvas->ClipX * 0.5f, BarY + BarH + 28.f * S,
-			bVentSucceeded ? Gold : Danger, GEngine->GetMediumFont(), S, true);
-	}
-
-	// Health pips, Halo style: only shown once the shield is down or health is hurt.
-	if (Shield->GetShield() <= 0.f || Shield->GetHealth() < Shield->GetMaxHealth())
-	{
-		constexpr int32 Pips = 8;
-		const float HealthFraction = Shield->GetMaxHealth() > 0.f ? Shield->GetHealth() / Shield->GetMaxHealth() : 0.f;
-		const float PipW = 28.f * S;
-		const float PipGap = 6.f * S;
-		const float PipsW = Pips * PipW + (Pips - 1) * PipGap;
-		const float PipY = BarY + BarH + 52.f * S;
-		const FLinearColor PipColor = HealthFraction < 0.35f ? Danger : FLinearColor(0.85f, 0.85f, 0.85f, 0.9f);
-		for (int32 Index = 0; Index < Pips; ++Index)
+		DrawShieldCrown(Shield, Now);
+		// Your own shield just popped: a quick white flash over the view (one translucent tile, fading in 0.3 s).
+		const float PopAge = Now - Shield->GetLastShieldBreakLocalTime();
+		if (Shield->GetLastShieldBreakLocalTime() >= 0.f && PopAge >= 0.f && PopAge < 0.3f)
 		{
-			const float X = (Canvas->ClipX - PipsW) * 0.5f + Index * (PipW + PipGap);
-			const bool bFull = HealthFraction > (static_cast<float>(Index) + 0.01f) / Pips;
-			Box(X, PipY, PipW, 7.f * S, bFull ? PipColor : FLinearColor(0.2f, 0.2f, 0.2f, 0.6f));
+			Box(0.f, 0.f, Canvas->ClipX, Canvas->ClipY, FLinearColor(0.9f, 0.92f, 0.95f, 0.16f * FMath::Square(1.f - PopAge / 0.3f)));
+		}
+	}
+	else
+	{
+		const float BarW = 520.f * S;
+		const float BarH = 18.f * S;
+		const float BarX = (Canvas->ClipX - BarW) * 0.5f;
+		const float BarY = 40.f * S;
+
+		Box(BarX - 3.f * S, BarY - 3.f * S, BarW + 6.f * S, BarH + 6.f * S, Panel);
+
+		const float Fraction = Shield->GetMaxShield() > 0.f ? Shield->GetShield() / Shield->GetMaxShield() : 0.f;
+		const FLinearColor Fill = Shield->IsRecharging() ? ShieldBright : ShieldBlue;
+
+		// Ten segments with small gaps.
+		constexpr int32 Segments = 10;
+		const float Gap = 3.f * S;
+		const float SegW = (BarW - Gap * (Segments - 1)) / Segments;
+		for (int32 Index = 0; Index < Segments; ++Index)
+		{
+			const float SegStart = static_cast<float>(Index) / Segments;
+			const float SegFill = FMath::Clamp((Fraction - SegStart) * Segments, 0.f, 1.f);
+			const float X = BarX + Index * (SegW + Gap);
+			Box(X, BarY, SegW, BarH, FLinearColor(0.1f, 0.15f, 0.2f, 0.6f));
+			Box(X, BarY, SegW * SegFill, BarH, Fill);
+		}
+
+		// Your own shield just popped: a quick blue flash over the view (one translucent tile, fading in 0.3 s).
+		const float PopAge = Now - Shield->GetLastShieldBreakLocalTime();
+		if (Shield->GetLastShieldBreakLocalTime() >= 0.f && PopAge >= 0.f && PopAge < 0.3f)
+		{
+			Box(0.f, 0.f, Canvas->ClipX, Canvas->ClipY, FLinearColor(0.35f, 0.75f, 1.f, 0.22f * FMath::Square(1.f - PopAge / 0.3f)));
+		}
+
+		// Empty: flash red.
+		if (Shield->GetShield() <= 0.f && FMath::Fmod(Now, 0.5f) < 0.25f)
+		{
+			Box(BarX, BarY, BarW, BarH, FLinearColor(1.f, 0.1f, 0.05f, 0.55f));
+		}
+
+		// Overshield: gold strip over the top half.
+		if (Shield->GetOvershield() > 0.f && Shield->GetMaxOvershield() > 0.f)
+		{
+			Box(BarX, BarY, BarW * FMath::Clamp(Shield->GetOvershield() / Shield->GetMaxOvershield(), 0.f, 1.f), BarH * 0.45f, Overshield);
+		}
+
+		// Overcharge Vent sweep.
+		const float Marker = Shield->GetVentMarkerPosition();
+		if (Marker >= 0.f && Tuning)
+		{
+			const float SweetX = BarX + BarW * Tuning->VentSweetSpotStart;
+			const float SweetW = BarW * Tuning->VentSweetSpotWidth;
+			Box(SweetX, BarY - 6.f * S, SweetW, BarH + 12.f * S, FLinearColor(0.3f, 1.f, 0.4f, 0.35f));
+			const float MarkerX = BarX + BarW * Marker;
+			Box(MarkerX - 2.f * S, BarY - 9.f * S, 4.f * S, BarH + 18.f * S, White);
+			Text(FString::Printf(TEXT("[%s] VENT"), *UShieldbreakInputSet::Get()->GetKeyName(TEXT("ReloadVent"))), SweetX + SweetW * 0.5f, BarY + BarH + 10.f * S, Green, GEngine->GetSmallFont(), S, true);
+		}
+
+		if (Now - VentResultTime < 1.f)
+		{
+			Text(bVentSucceeded ? TEXT("VENT!") : TEXT("VENT FAILED"), Canvas->ClipX * 0.5f, BarY + BarH + 28.f * S,
+				bVentSucceeded ? Gold : Danger, GEngine->GetMediumFont(), S, true);
+		}
+
+		// Health pips, Halo style: only shown once the shield is down or health is hurt.
+		if (Shield->GetShield() <= 0.f || Shield->GetHealth() < Shield->GetMaxHealth())
+		{
+			constexpr int32 Pips = 8;
+			const float HealthFraction = Shield->GetMaxHealth() > 0.f ? Shield->GetHealth() / Shield->GetMaxHealth() : 0.f;
+			const float PipW = 28.f * S;
+			const float PipGap = 6.f * S;
+			const float PipsW = Pips * PipW + (Pips - 1) * PipGap;
+			const float PipY = BarY + BarH + 52.f * S;
+			const FLinearColor PipColor = HealthFraction < 0.35f ? Danger : FLinearColor(0.85f, 0.85f, 0.85f, 0.9f);
+			for (int32 Index = 0; Index < Pips; ++Index)
+			{
+				const float X = (Canvas->ClipX - PipsW) * 0.5f + Index * (PipW + PipGap);
+				const bool bFull = HealthFraction > (static_cast<float>(Index) + 0.01f) / Pips;
+				Box(X, PipY, PipW, 7.f * S, bFull ? PipColor : FLinearColor(0.2f, 0.2f, 0.2f, 0.6f));
+			}
 		}
 	}
 
@@ -708,6 +725,11 @@ void AShieldbreakHUD::DrawWeaponInfo(AShieldbreakCharacter* Character)
 {
 	using namespace ShieldbreakHUDPrivate;
 
+	if (!UseClassicHUD())
+	{
+		DrawWeaponPanel(Character);
+		return;
+	}
 	const float Right = Canvas->ClipX - 40.f * S;
 	const float Bottom = Canvas->ClipY - 40.f * S;
 	UFont* Big = GEngine->GetLargeFont();
@@ -948,6 +970,11 @@ void AShieldbreakHUD::DrawTeammateNames(AShieldbreakCharacter* Character)
 void AShieldbreakHUD::DrawMotionTracker(AShieldbreakCharacter* Character)
 {
 	using namespace ShieldbreakHUDPrivate;
+	if (!UseClassicHUD())
+	{
+		DrawTrackerDisc(Character);
+		return;
+	}
 
 	const float Radius = 95.f * S;
 	const float CX = 40.f * S + Radius;
@@ -1015,6 +1042,11 @@ void AShieldbreakHUD::DrawMotionTracker(AShieldbreakCharacter* Character)
 
 void AShieldbreakHUD::DrawKillFeed(AShieldbreakGameState* GameState)
 {
+	if (!UseClassicHUD())
+	{
+		DrawKillFeedPlates(GameState);
+		return;
+	}
 	const float Now = ServerTime();
 	float Y = 30.f * S;
 	UFont* Font = GEngine->GetSmallFont();
@@ -1060,6 +1092,11 @@ void AShieldbreakHUD::DrawKillFeed(AShieldbreakGameState* GameState)
 
 void AShieldbreakHUD::DrawTopScores(AShieldbreakGameState* GameState)
 {
+	if (!UseClassicHUD())
+	{
+		DrawScorePlates(GameState);
+		return;
+	}
 	const TArray<APlayerState*> Sorted = GameState->GetSortedPlayers();
 	const APlayerState* Mine = PlayerOwner ? PlayerOwner->PlayerState.Get() : nullptr;
 	UFont* Font = GEngine->GetSmallFont();

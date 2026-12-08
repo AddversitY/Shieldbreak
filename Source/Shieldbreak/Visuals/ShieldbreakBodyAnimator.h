@@ -105,9 +105,37 @@ public:
 	void AddFirstPersonKick(float Strength);
 	/** Everyone else's view: a shot rocks the third-person upper body back for a moment. */
 	void AddBodyKick(float Strength);
+	/** A bullet hit this character at ImpactWorld travelling along DirectionWorld, for Damage: the third-person body
+	 *  flinches away from it (torso twist about the hips, a head snap on a head hit) and, for the local player, the
+	 *  first-person gun jolts. Cosmetic only; the view never moves. */
+	void AddHitFlinch(const FVector& ImpactWorld, const FVector& DirectionWorld, float Damage);
+	/** The shield just broke: the body staggers (a harder rock along the last hit, or back if none was seen, and a
+	 *  dip at the knees); the local player's gun jolts. Cosmetic. */
+	void AddShieldBreakStagger();
+	/** Self-test: velocity (cm/s) the ragdoll's pelvis had when it started, and whether a killing hit pushed it. */
+	FVector GetRagdollStartVelocity() const { return RagdollStartVelocity; }
+	bool WasRagdollPushedByHit() const { return bDeathHitApplied; }
+	/** Third person: foot plants seen in the drawn body's animation (a foot coming down and stopping, the lower one),
+	 *  so other players' footsteps can land on them. bTPFootfallsLive: plants are being seen right now. */
+	int32 GetTPFootfallCount() const { return TPFootfallCount; }
+	bool AreTPFootfallsLive() const;
+	/** Third person (self-test): degrees the legs are turned against the capsule while standing still. */
+	float GetTurnInPlace() const { return TurnInPlaceYaw; }
+	/** Third person (self-test): each foot's floor offset (cm) and the blend weight of the foot placement. */
+	float GetFootOffset(int32 Side) const { return FootIKOffset[FMath::Clamp(Side, 0, 1)]; }
+	float GetFootPlacementWeight() const { return FootIKWeight; }
+	/** Third person (self-test): the landing crouch (cm, negative = down) and the acceleration lean (degrees). */
+	float GetLandingDrop() const { return LandDrop; }
+	float GetSprintCarry() const { return TPSprintBlend; }
+	float GetBodyLeanDegrees() const { return FMath::RadiansToDegrees(static_cast<float>(LeanVector.Size())); }
 	/** The procedural first-person motion (walk bob, look sway, strafe lean, sprint pose, jump and landing, shot
 	 *  kick) applied around the gun hand on top of the arms' placement. Identity when still. */
 	const FTransform& GetFirstPersonMotion() const { return FirstPersonMotion; }
+	/** Local player: footfalls so far (the bottom of each first-person bob dip, while walking or running). The
+	 *  footstep sound plays on each. */
+	int32 GetFootfallCount() const { return FootfallCount; }
+	/** Ground distance (cm) per step at a 2D speed; matches UShieldbreakCharacterAudio's StrideWalk/StrideSprint. */
+	static float StrideFor(float Speed) { return FMath::GetMappedRangeValueClamped(FVector2f(300.f, 1000.f), FVector2f(170.f, 270.f), Speed); }
 	/** 0-1: how far the first-person gun has moved into its slide pose. */
 	float GetFirstPersonSlideBlend() const { return SlideBlend; }
 	/** The locomotion pose the body plays now (for the self-test). */
@@ -121,6 +149,8 @@ public:
 	int32 GetArmorPieceCount() const { return ArmorPieces.Num(); }
 	/** True when the third-person armor is the skinned suit (SK_SB_Soldier) rather than rigid pieces. */
 	bool HasSkinnedSuit() const { return SkinnedSuit != nullptr; }
+	/** True when the suit is the full-body soldier (SK_SB_Soldier2): the mannequin underneath is hidden. */
+	bool HasFullBodySuit() const { return bFullBodySuit && SkinnedSuit != nullptr; }
 	/** Paints the armor's team plates and glow strips. */
 	void SetArmorColor(const FLinearColor& TeamColor);
 	/** Team-tinted armor material instances (slots named M_Team*), for the soldier shots' log. */
@@ -169,6 +199,10 @@ private:
 	float LastPoseChangeTime = -100.f;
 	bool bHasBodyArt = false;
 	bool bRagdoll = false;
+	/** SkinnedSuit is the full-body soldier and the mannequin (still animating, ragdolling and holding the gun) is hidden. */
+	bool bFullBodySuit = false;
+	/** What the player sees of a third-person mesh: the full-body suit stands in for the hidden mannequin. */
+	const USkeletalMeshComponent* GetShownMesh(const USkeletalMeshComponent* Mesh) const;
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UStaticMeshComponent>> ArmorPieces;
@@ -179,6 +213,13 @@ private:
 	TObjectPtr<USkeletalMeshComponent> FirstPersonArms;
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UStaticMeshComponent>> FirstPersonArmor;
+	/** First person with the full-body soldier: the same mesh following FirstPersonArms by leader pose, so the hidden
+	 *  bones (head, legs, the arm a gun hides) hide on it too and the arms are the third-person soldier's. */
+	UPROPERTY(Transient)
+	TObjectPtr<USkeletalMeshComponent> FirstPersonSuit;
+	/** The full-body soldier's last plate colour and under-suit tint, for a first-person suit made after SetArmorColor. */
+	FLinearColor SuitPlate = FLinearColor(0.3125f, 0.3125f, 0.3125f);
+	FLinearColor SuitTint = FLinearColor::White;
 	/** The left arm's plates in first person, shown only while it throws a grenade. */
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UStaticMeshComponent>> FirstPersonLeftArmor;
@@ -256,6 +297,7 @@ private:
 	FVector MotionRotationVelocity = FVector::ZeroVector;
 	float BobPhase = 0.f;
 	float BobAmount = 0.f;
+	int32 FootfallCount = 0;
 	float SprintBlend = 0.f;
 	/** First person: blend into the slide pose, and whether the last frame was sliding (entry/exit impulses). */
 	float SlideBlend = 0.f;
@@ -266,6 +308,46 @@ private:
 	bool bHasLastViewRotation = false;
 	bool bWasFalling = false;
 	float LastFallSpeed = 0.f;
+
+	/** Third person: turn in place, lean into acceleration, foot placement and landing crouch (TickComponent). */
+	void UpdateThirdPersonRealism(class UShieldbreakBodyAnimInstance* Instance, USkeletalMeshComponent* Body, float DeltaSeconds);
+	float TurnInPlaceYaw = 0.f;
+	/** Third person: 0-1 into the sprint carry (rifle low, body leaned in). */
+	float TPSprintBlend = 0.f;
+	float LastActorYaw = 0.f;
+	bool bHasLastActorYaw = false;
+	bool bTurnPivoting = false;
+	float TurnPivotStart = 0.f;
+	FVector LastBodyVelocity = FVector::ZeroVector;
+	FVector SmoothedAcceleration = FVector::ZeroVector;
+	FVector LeanVector = FVector::ZeroVector;
+	FVector LeanVelocity = FVector::ZeroVector;
+	float FootIKWeight = 0.f;
+	float FootIKOffset[2] = {};
+	FVector FootIKNormal[2] = { FVector::UpVector, FVector::UpVector };
+	float LandDrop = 0.f;
+	/** The last hit flinch's torso axis (component space) and when it came, for the shield-break stagger. */
+	FVector LastFlinchAxis = FVector::ZeroVector;
+	/** The last hit (world), kept so a death a moment later falls along it rather than at random. */
+	FVector PendingHitPoint = FVector::ZeroVector;
+	FVector PendingHitDirection = FVector::ZeroVector;
+	float PendingHitDamage = 0.f;
+	float PendingHitTime = -100.f;
+	float RagdollStartTime = -100.f;
+	int32 TPFootfallCount = 0;
+	float LastTPFootfallTime = -100.f;
+	float TPFootHeight[2] = {};
+	float TPFootRate[2] = {};
+	float TPFootPlantTime[2] = { -100.f, -100.f };
+	bool bTPFootHeightValid = false;
+	bool bDeathHitApplied = false;
+	FVector RagdollStartVelocity = FVector::ZeroVector;
+	/** Pushes the ragdoll along a killing hit: the struck bone hardest, the whole body some. */
+	void ApplyDeathHit(USkeletalMeshComponent* Body, const FVector& Point, const FVector& Direction, float Damage);
+	float LastFlinchTime = -100.f;
+	float LandDropVelocity = 0.f;
+	float LastBodyFallSpeed = 0.f;
+	bool bBodyWasFalling = false;
 	FTransform FirstPersonMotion = FTransform::Identity;
 	/** Dynamic instances of the armor's team-colored slots (plates and glow strips). */
 	UPROPERTY(Transient)

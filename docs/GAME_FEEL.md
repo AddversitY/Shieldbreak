@@ -64,6 +64,79 @@ Vincent: sprinting and then sliding looked wrong. Causes found in code:
   rumbles lightly with speed, and lifts a little on exit; the bob fades out fast. `sb.FPSlidePose` (1 on, 0 = old).
 - Movement values are unchanged (sprint 1020, slide top 1450, ~1.3 s).
 
+## Feel pass 1: weight, contact and reaction (2026-12-07)
+
+Vincent: make the mechanics smoother, the combat crisper and the animations more realistic. Nothing here changes
+gameplay numbers (sprint 1020, slide top 1450, jump, damage); no recoil, the aim never moves.
+
+**Third-person bodies** (`UShieldbreakBodyAnimator::UpdateThirdPersonRealism`, applied in `ShieldbreakBodyAnimInstance`):
+- **Foot placement** (`sb.FootIK`, `sb.FootIKRange` 35 m): each foot is traced to its own floor, the pelvis drops for
+  the lower foot and a two-bone IK puts the other on its step, tipped to the slope (up to 30 degrees). Stairs, ramps
+  and ledges no longer show one foot floating or sunk. Two short traces per body on screen within range; none for the
+  local player's hidden body.
+- **Landing**: the knees take the landing (pelvis drop ~0.8 cm per 100 uu/s of fall, up to 15 cm) and straighten in
+  about 0.4 s, feet held on the floor by the same IK.
+- **Lean into acceleration** (`sb.BodyLean`): up to 6 degrees forward when starting, back when braking, into the curve
+  when turning or strafing; spread over the spine, springy, upright on a steady run.
+- **Turn in place** (`sb.TurnInPlace`, 70 degrees): standing still, the feet stay planted while the chest follows the
+  aim; past the limit the feet step round (one foot then the other lifts) to catch up. Before, the whole body swivelled
+  on the spot with every mouse turn.
+- **Hit flinch** (`sb.HitFlinch`): a bullet rocks the torso away from the hit about the hips (a chest hit tips it back,
+  a shoulder hit twists it), about 3 degrees for a Battle Rifle round and 9 for a sniper round; a head hit snaps the
+  head. It springs back in about half a second. The shooter sees it at once (from their own impact), everyone else
+  with the replicated shot. Cosmetic: no gameplay or aim effect.
+
+**First person** (local player):
+- **Hit jolt**: being shot jolts the first-person gun along the hit; the view and aim never move.
+- **Jump push-off**: the arms drop a touch as the legs push off, so a jump starts with weight.
+- **Landing dip** (`sb.LandDip`): the eye drops 2-7 cm on touchdown (scaled by the fall) and is back in about 0.4 s.
+  Height only, never rotation.
+- **Speed FOV** (`sb.MotionFOV`): sprinting widens the hip-fire view by 3 degrees and sliding by 5, eased in and out;
+  the first-person gun keeps its own FOV, and scopes are never touched.
+
+**Movement**: a slide used to stop dead at a curb or a stair riser (or turn along it). It now steps up anything the
+walk can (`bSlideStepUp`), keeping its speed, and the eye eases over the step as it does when walking.
+
+Self-tests (`BuildFeelSteps`): slide over a 20 cm curb, landing dip, sprint FOV, chest and head flinch, turn in place,
+feet at a step's edge, landing crouch, lean into a sprint start, and the hit jolt leaving the aim untouched.
+
+## Feel pass 2: blows, blasts and the run (2026-12-07)
+
+**Bodies reel from more than bullets** (cosmetic, `sb.HitFlinch`):
+- **Melee**: the victim of a melee hit rocks away from the blow, as big as the melee damage allows (12 degrees at most).
+- **Blasts**: a grenade or rocket explosion rocks every body within about 7 m away from the blast, stronger the
+  closer it is. One actor loop per explosion, no traces.
+- **Shield break**: when a shield pops, the body staggers (7 degrees along the last hit, or straight back) and the
+  knees give about 5 cm before it recovers. The local player gets a gun jolt instead; the view never moves.
+
+**Third-person sprint carry** (`sb.BodySprintCarry`, default -30 degrees): sprinting players now carry the rifle low
+across the body and lean about 5 degrees into the run, easing back to the aim in under 0.1 s when the sprint ends.
+Before, a sprinting body held the rifle at full aim, which read as gliding. Driven by speed, so it works for bots and
+remote players without new replication.
+
+**Descope on any hit** (Vincent, 2026-12-07): getting shot while zoomed always takes you out of the scope. Before,
+only shield damage did; now health damage (shield down) and hits soaked by an overshield descope too. Zoom again with
+the zoom button. The aim never moves.
+
+Self-tests: "Getting shot while zoomed knocks you out of the scope", "A blast and a shield break make the body reel" and the lean step (now also checks the sprint carry).
+
+## Feel pass 3: deaths and footsteps (2026-12-08)
+
+- **Deaths fall the way they should** (`sb.DeathPush`, 0 = the old random shove): the ragdoll keeps the momentum the
+  player had (a sprinter tumbles on), and the killing hit throws it along the shot: the struck bone hardest (a
+  headshot snaps the head back), the whole body some. About 170 cm/s for a Battle Rifle round, up to 450 for a sniper
+  round or a close blast; the whole body gets 0.8 of that (desktop 2026-12-08: 0.45 left a 60-damage kill crumpling in
+  place, ~20 cm). A kill and its hit can reach a client in either order, so a hit up to 0.3 s after the
+  ragdoll starts still pushes it, once.
+- **Other players' footsteps land on their feet**: while a soldier's body is drawn, each footstep sound plays on a
+  foot plant seen in its animation (the lower foot coming down and stopping). With the full-body soldier
+  (`sb.Soldier2 1`) the hidden mannequin always poses, so plants drive the steps off screen too (desktop check: a
+  runner behind the camera played 7 steps in 1.5 s, all on plants); with the old suit, off-screen steps keep the old
+  distance cadence. Either way you still hear enemies behind you. Two bone reads per body, no traces.
+
+Self-tests: "A killing shot and running momentum carry the body", "A running soldier's feet plant in step with its
+footsteps".
+
 ## Performance
 The per-frame cost is one actor loop over the 8 players for slowdown, as before. Magnetism adds one trace per shot
 and at most one more per nearby candidate. The pop shell draws for 0.3 s per pop. FPS was measured on the desktop

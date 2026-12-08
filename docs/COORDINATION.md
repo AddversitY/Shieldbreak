@@ -1,3 +1,64 @@
+**Keel run holding the desktop (Claude, DESKTOP-888HMR5, from 2026-12-08 ~05:20 UTC, branch `claude/project-thread-p53z0r` with main `a82b871`-era and 8ayry5 merged): shell re-import, build, self-test, canopy/ribs/parallax shots, FPS. Please don't build or launch Unreal until the done line.**
+
+**Feel pass 3 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 23:10 to 2026-12-08 00:20 local, branch `claude/project-thread-lhufb5-desktop`, which is PR #29's `claude/project-thread-lhufb5` at `940473e` plus desktop fixes).**
+- **Build:** one compile fix (a local `bWasFalling` hid the class member, C4458).
+- **Self-test:** baseline (main `bd91013`) 204/205. Branch as authored 205/208: `A killing shot throws the body along it` (pelvis 21 cm, needs 25) and the intermittent bot-match camera-inside check. With the desktop fixes **208/209**; only the known hands check fails. New checks pass: feet plant 7 times in 1.5 s at a run, a sprint death carries 2.8-3.4 m, and a new check that an off-screen runner's footsteps still play (7 steps, all on plants).
+- **Fixes:** whole-body death push 0.45 -> 0.8 of the hit speed (the body crumpled in place before); side-on death shots; footstep counters for the off-screen check.
+- **Watch:** the same kill gave 62 cm and 120 cm of pelvis travel in two runs (face-down once, slid onto its back once). No launching or stretching, but tune down if it looks floaty.
+- **FPS:** 4 bots 119.8 baseline, 120.5-123.4 branch; Keel FP fixed view 96.7 baseline, 95.7 branch. No measurable cost.
+- **Note:** another session claimed the desktop at 23:15 while this run held it (its claim was local only). Push desktop claims before starting Unreal.
+- **Details and shots:** `docs/playtests/2026-12-08_feel_pass3/`.
+
+**First-person soldier arms done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 23:15 to 2026-12-08 00:45 local, branch `claude/project-thread-g0vit4`, worktree `.claude/worktrees/quirky-hypatia-cfaeeb`).**
+- **Mesh:** `Tools/MakeFPArms.bat` (`Tools/make_fp_arms.py`, Geometry Script, after MakeSoldier2) builds `SK_SB_Soldier2_FPArms`: SK_SB_Soldier2's triangles whose vertices all follow upperarm/lowerarm bones (16,614) plus SKM_Manny's hand and finger triangles (21,138), 37,752 in all, weighted from Manny by closest point. Slot 0 `M_Team_Soldier2` (MI_SB_Soldier2), slot 1 `M_Hands`, which the game gives the body's slot-0 material, like the old first-person arms.
+- **Game:** `sb.Soldier2FirstPerson` now defaults to 1 and loads this mesh instead of the full body. The rifle's fore-grip hand is the clean mannequin glove again; the sidearm shows the soldier's forearm and cuff.
+- **Tests:** self-test 204/205 (only the known hands check). A/B fixed view, alternating: arms on 111.4 / 117.4, off 119.7 / 114.2, which is noise. Final run: 4 bots 124.4, fixed view 111.3.
+- **Details:** `docs/playtests/2026-12-08_fp_arms/`.
+
+**Soldier pass 2 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 22:45 to 23:25 local, branch `claude/project-thread-g0vit4`, worktree `.claude/worktrees/quirky-hypatia-cfaeeb`).**
+- **White from the side:** M_SB_ArmorPBR has a new `SuitTint` vector that scales what is neither plate (M.r) nor light (M.g); white by default, so the old suit is unchanged. The white team sets it to `sb.Soldier2WhiteSuit` (default 7) and its plates to `sb.Soldier2White` (0.62 to 0.75). Shots: the white soldier now reads white side-on and keeps the dark detail; the black team is unchanged. Rebuilt with ImportCharacterArt (41 expressions, no connect errors).
+- **First-person arms on the new soldier:** built (`sb.Soldier2FirstPerson`: a follower of FirstPersonArms by leader pose, which takes the hidden bones; the mannequin arms stop drawing but still pose). It works, but the scanned glove closes into a blob on the rifle's fore-grip (`fp_suit_rifle_hand_crop.png`) and fixed-view FPS was 93-98 with it versus 99 without in the same session. **Off by default**; a clean first-person glove/arm mesh is needed before turning it on.
+- **Tests (final defaults):** self-test 203/205: the known hands check, plus the intermittent "camera inside a character" in the bot match (seen before). FPS 4 bots 100.7, Keel fixed view 112.3.
+- **Details:** `docs/playtests/2026-12-08_soldier2_pass2/`.
+
+**New soldier run done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 20:55 to 2026-12-08 02:20 local, branch `claude/project-thread-g0vit4`, worktree `.claude/worktrees/quirky-hypatia-cfaeeb`).** SK_SB_Soldier2 (Vincent's Tripo model) is now the third-person body for both teams.
+- **Build:** Succeeded (126 s). ImportCharacterArt then MakeSoldier2: SM_SB_Soldier2 120,000 tris with LODs 120k/60k/30k, MI_SB_Soldier2 on M_SB_ArmorPBR, weights transferred from SKM_Manny, "RESULT OK".
+- **Self-test:** old suit 199/203 (3 reload-sampling checks, a known fresh-worktree flake, plus the known hands check). New soldier 204/205; only the known "Hands never pass through guns" fails (sidearm and third-person BR thumb, same as before). "Soldiers wear the armor set -- full-body soldier SK_SB_Soldier2".
+- **FPS:** 4 bots 100.1 before, 109.6 after (noise, not a gain). Keel first-person fixed view 108.4 before, 108.3 after. The new body costs nothing measurable at this tri count.
+- **Look:** red team reads as white plates, blue team as black plates; amber visor glow; no red, blue or emblem. From the front the teams read clearly; from the side the white soldier shows more dark under-suit, so side-on readability could use brighter plates or more plate coverage later.
+- **Not done:** first person still uses the Manny arms with the old plates. Animations are the existing Manny set; Tripo animations were not needed or used.
+- **Details and shots:** `docs/playtests/2026-12-07_soldier2/` (ingame_*.png, SelfTest before/after).
+
+**Feel pass 2 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 local, branch `claude/project-thread-lhufb5-desktop`, which is PR #26's `claude/project-thread-lhufb5` at `c549878` plus desktop fixes).**
+- **Build:** the branch compiled as authored (one existing C4996 deprecation warning in the self-test).
+- **Self-test:** baseline (main `b9312bd`) 194/198. The 3 reload-sampling checks failed on this first run in a fresh worktree, plus the known hands check. The branch as authored scored 202/205: `A shield hit while zoomed descopes` and `A shield break staggers the body and dips the knees` failed. With the desktop fixes it scores **204/205**; the only failure is the known `Hands never pass through guns`.
+- **Fixes:** (1) The first hit after every spawn never descoped. The shield component broadcasts its starting values in its own BeginPlay, before the character binds, so `LastShieldValue`/`LastHealthValue` stayed at -1. They are now seeded at bind time. This was already the case on main for shield hits. (2) The blast/stagger test's calm reference soldier stood 14 m off RangeB, off the floor: a 32 degree idle difference that swamped the reel. It now stands on the runway (idle difference 0.00). (3) Added the `tp_blast_reel`, `tp_shield_break_stagger` and `tp_sprint_carry` shots.
+- **FPS:** 4 bots: baseline 97.2, branch 124.1 / 122.2 / 117.7. Keel first-person fixed view: baseline 91.3, branch 99.7. That is noise, not a speed-up; nothing in the branch costs anything measurable.
+- **Details and shots:** `docs/playtests/2026-12-07_feel_pass2/`.
+
+**HUD crown run done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 08:25-09:55 local, branch `claude/project-thread-qit2hp-desktop`, which is PR #27's `claude/project-thread-qit2hp` plus one link fix).**
+- **Build:** it linked only after one fix. `GWhiteTexture` needs RenderCore, which the module doesn't link, so the crown's solid triangles now use `Canvas->DefaultTexture` (the same white square). The canvas-triangle code compiled as written.
+- **Self-test:** 198/200 (known hands check and the flaky eye-step check). A slow first run was 194/198, with three reload checks reporting "not sampled"; they passed on the rerun.
+- **FPS:** on Keel's first-person fixed view, back-to-back pairs gave the crown 113.4 / 108.5 and classic (`sb.HUDClassic 1`) 111.2 / 115.1. That is noise: the crown costs nothing measurable. The 4-bot Keel Slayer with the crown ran at 111.5 FPS (CSV, p99 11.7 ms).
+- **Look:** the crown renders fully, and the states at 1 / 0.6 / 0.15 / 0 drain tip-first, go amber when low, and show the health V when empty. The glow isn't blown out. The ammo number never overlaps the round ticks. The tracker disc, score plates and kill-feed plates render. Nits: the "[Q] BATTLE RIFLE" label touches the slash, the translucent plates lose contrast over bright scenery and the light gun, and Keel's lamp shows through the plate behind the core.
+- **Desktop:** 3 of 19 launches stalled at engine start (waiting for ZenServer) and were killed at the 12-minute cap. Not HUD related.
+- **Shots and README:** `docs/playtests/2026-12-07_hud_crown/desktop/`.
+
+**HUD Shield Crown authored in the cloud, needs a desktop run (Claude, 2026-12-07, branch `claude/project-thread-qit2hp`).** New HUD style in `UI/ShieldbreakHUDCrown.cpp` (docs/HUD_CROWN.md). Code only, no assets. Not compiled yet. Desktop run wanted: build, self-test, Keel fixed-view FPS with `sb.HUDClassic 0` vs `1`, FP shots with the HUD on, plus crown shots at `sb.HUDCrownPreview 1 / 0.6 / 0.15 / 0`.
+
+**New soldier model authored, waiting for the desktop (Claude, DESKTOP-888HMR5, 2026-12-07 09:00-09:35 local, branch `claude/project-thread-g0vit4`, worktree `.claude/worktrees/quirky-hypatia-cfaeeb`).** Vincent's Tripo3D soldier (`Documents\armored_soldier_H3.5_2.glb`) becomes the third-person soldier for both teams. Blender only so far; Unreal not started (the HUD run holds the desktop).
+- **Conversion:** `Art/blender/import_tripo_soldier.py` reposes the 4.9M-triangle model into the mannequin's reference pose (arms fitted 8-24 degrees, weights diffused over the surface), reduces it to 120k triangles keeping Tripo's UV atlas, re-bakes the normal map from a 2M-triangle copy, and writes 4K `T_SB_Soldier2_{BC,ORM,N,M}`. Red eye lenses become the amber visor, the blue chest badge loses its hue, and the bare-metal plates (16% of the atlas) become a team-paint mask. Previews: `docs/playtests/2026-12-07_soldier2/`.
+- **Art committed:** Vincent confirmed a paid Tripo plan (commercial use), so `Art/Export/Armor/SM_SB_Soldier2.fbx` and the four `T_SB_Soldier2_*` PNGs are in Git (plain git, like the other Art/Export files). The raw GLB stays on the desktop; rerun the script to rebuild them.
+- **Game code:** `UShieldbreakBodyAnimator` wears `SK_SB_Soldier2` when it exists (`sb.Soldier2 1`, else the old suit). The mannequin is hidden but keeps posing, ragdolling and holding the gun. Plates are white for the red team and black for the blue team (`sb.Soldier2White 0.62`, `sb.Soldier2Black 0.035`, `sb.Soldier2Look` -1/0/1); the HUD keeps its colours. Grip, trigger-hand and foot-IK checks now test the shown mesh. First person is unchanged (mannequin arms with the old plates).
+- **Desktop run, when released:** (1) FPS before: four-bot Crucible and Keel fixed view; (2) `Tools\BuildEditor.bat`; (3) `Tools\ImportCharacterArt.bat` (expect `SM_SB_Soldier2` on `MI_SB_Soldier2`); (4) `Tools\MakeSoldier2.bat`, read `Saved\Logs\MakeSoldier2.txt` (weights + 3 LODs); (5) self-test; (6) FPS after; (7) `-SBSoldierShots`, with `sb.Soldier2Look 0` and `1` for both teams. Check gloves on the gun, shoulders while aiming, ragdoll.
+
+**Feel pass 1 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 03:38-04:55 local, branch `claude/project-thread-lhufb5-desktop`, which is PR #24's `claude/project-thread-lhufb5` plus desktop fixes).**
+- **Build:** the branch compiled as authored, with no errors.
+- **Self-test:** baseline (main `43c00bf`) 180/181. The branch as authored scored 196/200, with three new checks failing: the slide curb checks (2) and the first-person hit jolt (0.41 degrees). With the desktop fixes it scores **199/200**; the only failure is the known `Hands never pass through guns`, and the final run also listed one sniper finger (likely run-to-run variation).
+- **Fixes:** `PhysSlide` follows the floor and sweeps again, so a slide reaches the curb face and steps up at full speed. Before, the glue bias's floor hit hid the curb and the slide died at it. The curb test now takes its height after the slide's crouch. The hit jolt is 1.8x (0.75 degrees for a Battle Rifle round). The death-camera C4701 fallback is fixed.
+- **FPS:** 4 bots: baseline 88.6, branch 122.8 / 113.9. Keel first-person fixed view: baseline 94.9 (22.5 and 28.1 under load), branch 107.1. The desktop load swung a lot; the feel pass has no measurable cost.
+- **Shots and full notes:** `docs/playtests/2026-12-07_feel_pass1/`. Feet sit on their floors at a step, knees bend forward on landing, and the turn in place plants then steps. No clipping and no sunk feet. The flinch is hard to judge from stills.
+
 **Keel lights/doors run done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 ~18:05 UTC, branch `claude/project-thread-p53z0r` with 8ayry5 `2ed0614` merged).**
 - **Self-test:** 180/181 (known hands check). **Keel CTF, 4 bots:** 59/60, 0 stuck, 96.1 FPS.
 - **Keel fixed-view FPS:** default 88.3, before flags 88.8. No cost; both still ~25 below batch 4 because of background load.
@@ -11,6 +72,7 @@
 - **Keel fixed-view FPS:** default 82.1, `-SBNoKeelDepth` 85.8. Within noise of each other, but about 30 below batch 4 for both, which points to background load. CTF skipped.
 - **Look:** the amber circuit panels and wall glyphs are gone. The canopy centre still blows out from the overwatch. The ribs are still unreadable in view 22. The reactor crown reads well and its conduits land on the cells, but the cells look like plain dark monoliths, likely because the solid pylon blocks still render over the cage mesh.
 - Report: `docs/playtests/2026-12-07_keel_depth5/`. No jobs running, no files reserved: **done**, the HUD thread may take the PC.
+
 **Keel depth batch 4 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 03:00-03:45 local, branch `claude/project-thread-p53z0r` at 8ayry5 `2a90767`).**
 - **Build and import:** the three TallColumn meshes and the hull-lens canopy imported with Nanite (0 errors). The build passed with no fixes. All six columns are placed (log).
 - **Self-test:** 180/181 (known hands check).

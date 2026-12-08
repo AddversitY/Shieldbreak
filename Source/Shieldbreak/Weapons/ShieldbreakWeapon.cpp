@@ -1081,6 +1081,15 @@ void AShieldbreakWeapon::PlayShotEffects(bool bLocalView)
 
 void AShieldbreakWeapon::SpawnImpactFX(const FHitResult& Hit) const
 {
+	// A character that's hit flinches away from the shot (the local player's gun jolts instead). Cosmetic, on every
+	// machine that draws the impact: the shooter sees it at once, everyone else with the replicated shot.
+	if (AShieldbreakCharacter* Victim = Cast<AShieldbreakCharacter>(Hit.GetActor()))
+	{
+		if (UShieldbreakBodyAnimator* Animator = Victim->GetBodyAnimator()) // a killing hit pushes the ragdoll
+		{
+			Animator->AddHitFlinch(Hit.ImpactPoint, FVector(Hit.TraceEnd - Hit.TraceStart).GetSafeNormal(), Stats.Damage);
+		}
+	}
 	if (UShieldbreakImpactFXSubsystem* ImpactFX = UShieldbreakImpactFXSubsystem::Get(this))
 	{
 		const bool bEnergy = Stats.FireMode == EShieldbreakFireMode::Charge || Stats.bUsesHeat;

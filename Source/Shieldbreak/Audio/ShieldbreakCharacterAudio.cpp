@@ -8,6 +8,7 @@
 #include "GameFramework/Pawn.h"
 #include "Player/ShieldbreakMovementComponent.h"
 #include "Shield/ShieldHealthComponent.h"
+#include "Visuals/ShieldbreakBodyAnimator.h"
 
 UShieldbreakCharacterAudio::UShieldbreakCharacterAudio()
 {
@@ -95,6 +96,7 @@ bool UShieldbreakCharacterAudio::IsLocalPlayer() const
 
 void UShieldbreakCharacterAudio::PlayMovementSound(EShieldbreakSound Sound, float Volume)
 {
+	if (Sound == EShieldbreakSound::Footstep) { ++FootstepCount; }
 	if (IsLocalPlayer())
 	{
 		FShieldbreakSFX::Play2D(this, Sound, Volume * 0.45f);
@@ -150,6 +152,39 @@ void UShieldbreakCharacterAudio::TickFootsteps(float DeltaTime)
 		StrideDistance = FMath::Min(StrideDistance, StrideWalk * 0.6f);
 		return;
 	}
+
+	// The local player hears each step on the first-person gun's footfall (the bottom of its bob), so the sound and
+	// the dip land together. The bob's cadence uses the same stride lengths (UShieldbreakBodyAnimator::StrideFor).
+	const UShieldbreakBodyAnimator* Animator = IsLocalPlayer() ? Character->FindComponentByClass<UShieldbreakBodyAnimator>() : nullptr;
+	if (Animator && Animator->HasFirstPersonArms())
+	{
+		const int32 Footfalls = Animator->GetFootfallCount();
+		if (SeenFootfalls >= 0 && Footfalls != SeenFootfalls)
+		{
+			const float Volume = Character->bIsCrouched ? 0.3f : FMath::GetMappedRangeValueClamped(FVector2D(300.f, 1000.f), FVector2D(0.55f, 0.9f), Speed);
+			PlayMovementSound(EShieldbreakSound::Footstep, Volume);
+		}
+		SeenFootfalls = Footfalls;
+		return;
+	}
+	// Everyone else, while their body is drawn: each step lands on the foot plant you see.
+	const UShieldbreakBodyAnimator* BodyAnimator = Animator ? nullptr : Character->FindComponentByClass<UShieldbreakBodyAnimator>();
+	if (BodyAnimator && BodyAnimator->AreTPFootfallsLive())
+	{
+		const int32 Plants = BodyAnimator->GetTPFootfallCount();
+		if (SeenTPFootfalls >= 0 && Plants != SeenTPFootfalls)
+		{
+			++PlantFootstepCount;
+			const float Volume = Character->bIsCrouched ? 0.3f : FMath::GetMappedRangeValueClamped(FVector2D(300.f, 1000.f), FVector2D(0.55f, 0.9f), Speed);
+			PlayMovementSound(EShieldbreakSound::Footstep, Volume);
+		}
+		SeenTPFootfalls = Plants;
+		SeenFootfalls = -1;
+		StrideDistance = 0.f;
+		return;
+	}
+	SeenTPFootfalls = BodyAnimator ? BodyAnimator->GetTPFootfallCount() : -1;
+	SeenFootfalls = -1;
 
 	StrideDistance += Speed * DeltaTime;
 	const float Stride = FMath::GetMappedRangeValueClamped(FVector2D(300.f, 1000.f), FVector2D(StrideWalk, StrideSprint), Speed);

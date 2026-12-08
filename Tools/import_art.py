@@ -623,9 +623,13 @@ def armor_pbr_instances():
     colour and glow are multiplied by BaseColor * TeamGain. BaseColor is the vector the game already sets on every
     slot named M_Team* (UShieldbreakBodyAnimator::SetArmorColor), so the slot is M_Team_Soldier and no code changes."""
     sets = import_weapon_textures(ARMOR_TEXTURES, ARMOR_TEXTURE_FOLDER, ("BC", "ORM", "N", "M"))
-    maps = sets.get("Soldier")
-    if not maps:
+    # Soldier: the armor suit over the mannequin; Soldier2: the full-body soldier (Art/blender/import_tripo_soldier.py).
+    # Both are instances of the same material, each with its own maps and slot.
+    variants = [(name, slot) for name, slot in (("Soldier", "M_Team_Soldier"), ("Soldier2", "M_Team_Soldier2"))
+                if all(suffix in sets.get(name, {}) for suffix in ("BC", "ORM", "N", "M"))]
+    if not variants:
         return {}
+    maps = sets[variants[0][0]]
     path = MATERIALS + "/M_SB_ArmorPBR"
     if eal.does_asset_exist(path):
         mat = unreal.load_asset(path)
@@ -671,6 +675,25 @@ def armor_pbr_instances():
     link(bc, "RGB", colour, "A")
     link(tinted, "", colour, "B")
     link(mask, "R", colour, "Alpha")
+    # SuitTint lifts what is neither plate (M.r) nor light (M.g): the full-body soldier's dark under-suit, which the white
+    # team brightens so it reads white from the side too. White (the default) leaves every suit as it was.
+    suit_tint = node(unreal.MaterialExpressionVectorParameter, -800, -900, parameter_name="SuitTint",
+                     default_value=unreal.LinearColor(1, 1, 1, 1))
+    not_plate = node(unreal.MaterialExpressionOneMinus, -600, -850)
+    link(mask, "R", not_plate, "")
+    not_light = node(unreal.MaterialExpressionOneMinus, -600, -780)
+    link(mask, "G", not_light, "")
+    suit_area = node(unreal.MaterialExpressionMultiply, -450, -820)
+    link(not_plate, "", suit_area, "A")
+    link(not_light, "", suit_area, "B")
+    white = node(unreal.MaterialExpressionConstant3Vector, -600, -950, constant=unreal.LinearColor(1, 1, 1, 1))
+    suit_gain = node(unreal.MaterialExpressionLinearInterpolate, -300, -820)
+    link(white, "", suit_gain, "A")
+    link(suit_tint, "", suit_gain, "B")
+    link(suit_area, "", suit_gain, "Alpha")
+    suited = node(unreal.MaterialExpressionMultiply, -150, -500)
+    link(colour, "", suited, "A")
+    link(suit_gain, "", suited, "B")
     rough_scale = scalar("RoughnessScale", 1.0, -800, 150)
     rough_mul = node(unreal.MaterialExpressionMultiply, -500, 120)
     link(orm, "G", rough_mul, "A")
@@ -690,7 +713,7 @@ def armor_pbr_instances():
     emissive = node(unreal.MaterialExpressionMultiply, -100, -250)
     link(colour, "", emissive, "A")
     link(em_mask, "", emissive, "B")
-    mel.connect_material_property(colour, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    mel.connect_material_property(suited, "", unreal.MaterialProperty.MP_BASE_COLOR)
     mel.connect_material_property(orm, "B", unreal.MaterialProperty.MP_METALLIC)
     mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
     mel.connect_material_property(ao, "", unreal.MaterialProperty.MP_AMBIENT_OCCLUSION)
@@ -699,17 +722,21 @@ def armor_pbr_instances():
     mel.recompile_material(mat)
     eal.save_asset(path)
     log("built %s (%d expressions)" % (path, mel.get_num_material_expressions(mat)))
-    mi_path = MATERIALS + "/MI_SB_Soldier"
-    if eal.does_asset_exist(mi_path):
-        mi = unreal.load_asset(mi_path)
-    else:
-        mi = tools.create_asset("MI_SB_Soldier", MATERIALS, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
-    mel.set_material_instance_parent(mi, mat)
-    for suffix in ("BC", "ORM", "N", "M"):
-        mel.set_material_instance_texture_parameter_value(mi, suffix, maps[suffix])
-    eal.save_asset(mi_path)
-    log("%s on M_SB_ArmorPBR" % mi_path)
-    return {"M_Team_Soldier": mi}
+    out = {}
+    for name, slot in variants:
+        mi_name = "MI_SB_" + name
+        mi_path = MATERIALS + "/" + mi_name
+        if eal.does_asset_exist(mi_path):
+            mi = unreal.load_asset(mi_path)
+        else:
+            mi = tools.create_asset(mi_name, MATERIALS, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+        mel.set_material_instance_parent(mi, mat)
+        for suffix in ("BC", "ORM", "N", "M"):
+            mel.set_material_instance_texture_parameter_value(mi, suffix, sets[name][suffix])
+        eal.save_asset(mi_path)
+        log("%s on M_SB_ArmorPBR" % mi_path)
+        out[slot] = mi
+    return out
 
 
 def import_texture(name):

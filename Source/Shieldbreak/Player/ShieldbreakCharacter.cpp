@@ -80,6 +80,14 @@ namespace ShieldbreakCharacterPrivate
 	constexpr float MaxStepCameraOffset = 32.f;
 	TAutoConsoleVariable<int32> CVarStepSmoothing(TEXT("sb.StepSmoothing"), 1,
 		TEXT("1: the first-person camera eases over steps and curbs. 0: it snaps with the capsule."));
+	TAutoConsoleVariable<float> CVarLandDip(TEXT("sb.LandDip"), 1.f,
+		TEXT("First-person landing dip: the eye drops a few cm on touchdown, scaled by the fall, and comes back up (0 = off). Height only."));
+	TAutoConsoleVariable<float> CVarMotionFOV(TEXT("sb.MotionFOV"), 1.f,
+		TEXT("Scales the small hip-fire FOV widening while sprinting (+3 degrees) and sliding (+5); 0 = off. Never while scoped."));
+	/** Time to the bottom of the landing dip (s); it is back up in about five times this. */
+	constexpr float LandDipTime = 0.075f;
+	constexpr float SprintFOVBoost = 3.f;
+	constexpr float SlideFOVBoost = 5.f;
 }
 
 AShieldbreakCharacter::AShieldbreakCharacter(const FObjectInitializer& ObjectInitializer)
@@ -232,7 +240,13 @@ void AShieldbreakCharacter::BeginPlay()
 	{
 		ShieldHealth->OnDeath.AddDynamic(this, &AShieldbreakCharacter::HandleDeath);
 		ShieldHealth->OnShieldChanged.AddDynamic(this, &AShieldbreakCharacter::HandleShieldChanged);
+		ShieldHealth->OnHealthChanged.AddDynamic(this, &AShieldbreakCharacter::HandleHealthChanged);
+		ShieldHealth->OnShieldImpact.AddDynamic(this, &AShieldbreakCharacter::HandleShieldImpactForZoom);
 		ShieldHealth->OnBreakPulse.AddDynamic(this, &AShieldbreakCharacter::HandleBreakPulse);
+		// The component broadcast its starting values in its own BeginPlay, before these bindings: seed them, or the
+		// first hit after a spawn only records the value and never descopes.
+		LastShieldValue = ShieldHealth->GetShield();
+		LastHealthValue = ShieldHealth->GetHealth();
 	}
 
 	if (HasAuthority())
@@ -659,7 +673,13 @@ void AShieldbreakCharacter::Tick(float DeltaSeconds)
 			? (ZoomLevel >= 2 && CurrentWeapon->GetStats().ZoomFOV2 > 0.f ? CurrentWeapon->GetStats().ZoomFOV2 : CurrentWeapon->GetStats().ZoomFOV) : 0.f;
 		ScopeBlend = FMath::FInterpConstantTo(ScopeBlend, ZoomFOV > 0.f ? 1.f : 0.f, DeltaSeconds, 1.f / 0.12f);
 		// Hip-fire FOV is the player's setting (DefaultFOV for bots' and spectators' views); scopes keep their zoom.
-		const float TargetFOV = ZoomFOV > 0.f ? ZoomFOV : (IsLocallyControlled() ? ShieldbreakSettings::GetFieldOfView() : DefaultFOV);
+		// Sprinting and sliding widen the hip-fire view a little, for a sense of speed (the first-person gun keeps its own FOV).
+		const UShieldbreakMovementComponent* Move = GetShieldbreakMovement();
+		const float MotionTarget = ZoomFOV > 0.f || !Move || bDeathHandled ? 0.f
+			: (Move->IsSliding() ? ShieldbreakCharacterPrivate::SlideFOVBoost : (Move->IsSprinting() ? ShieldbreakCharacterPrivate::SprintFOVBoost : 0.f))
+				* FMath::Clamp(ShieldbreakCharacterPrivate::CVarMotionFOV.GetValueOnGameThread(), 0.f, 3.f);
+		MotionFOV = FMath::FInterpTo(MotionFOV, MotionTarget, DeltaSeconds, MotionTarget > MotionFOV ? 5.f : 3.5f);
+		const float TargetFOV = ZoomFOV > 0.f ? ZoomFOV : (IsLocallyControlled() ? ShieldbreakSettings::GetFieldOfView() : DefaultFOV) + MotionFOV;
 		FirstPersonCamera->SetFieldOfView(FMath::FInterpTo(FirstPersonCamera->FieldOfView, TargetFOV, DeltaSeconds, ShieldbreakCharacterPrivate::ZoomInterpSpeed));
 	}
 }
@@ -698,6 +718,15 @@ void AShieldbreakCharacter::UpdateCrouchCamera(float DeltaSeconds)
 	if (FMath::Abs(CrouchCameraOffset) < 0.01f) { CrouchCameraOffset = 0.f; }
 	StepCameraOffset *= FMath::Exp(-ShieldbreakCharacterPrivate::StepCameraSettleRate * Dt);
 	if (FMath::Abs(StepCameraOffset) < 0.01f) { StepCameraOffset = 0.f; }
+	// Landing dip: drops to LandDipDepth at LandDipTime and eases back up ((t/T) e^(1 - t/T)).
+	LandCameraOffset = 0.f;
+	if (LandDipDepth > 0.f)
+	{
+		const float Since = GetWorld()->GetTimeSeconds() - LandDipStart;
+		const float X = Since / ShieldbreakCharacterPrivate::LandDipTime;
+		if (Since >= 0.f && X < 9.f) { LandCameraOffset = -LandDipDepth * X * FMath::Exp(1.f - X); }
+		else if (X >= 9.f) { LandDipDepth = 0.f; }
+	}
 	// Crouch callbacks execute inside the capsule's deferred movement scope.
 	// A normal MoveComponent-based setter converts against its old transform
 	// and loses this compensation. Match ACharacter's mesh-offset handling;
@@ -708,7 +737,7 @@ void AShieldbreakCharacter::UpdateCrouchCamera(float DeltaSeconds)
 void AShieldbreakCharacter::ApplyCameraHeight(bool bInsideMovementScope)
 {
 	if (!FirstPersonCamera || !GetWorld()) { return; }
-	const float Offset = CrouchCameraOffset + StepCameraOffset;
+	const float Offset = CrouchCameraOffset + StepCameraOffset + LandCameraOffset;
 	FVector Relative = FirstPersonCamera->GetRelativeLocation();
 	Relative.Z = BaseEyeHeight + Offset;
 	if (!FMath::IsNearlyZero(Offset))
@@ -954,6 +983,16 @@ void AShieldbreakCharacter::OnJumped_Implementation()
 void AShieldbreakCharacter::Landed(const FHitResult& Hit)
 {
 	Super::Landed(Hit);
+	// The local player's eye dips with the landing (Landed runs before the velocity is zeroed). Replays skip it.
+	if (IsLocallyControlled() && IsPlayerControlled() && !bClientUpdating && GetWorld())
+	{
+		const float Fall = static_cast<float>(-GetVelocity().Z);
+		if (Fall > 350.f)
+		{
+			LandDipStart = GetWorld()->GetTimeSeconds();
+			LandDipDepth = FMath::Clamp((Fall - 250.f) * 0.006f, 0.f, 7.f) * FMath::Clamp(ShieldbreakCharacterPrivate::CVarLandDip.GetValueOnGameThread(), 0.f, 3.f);
+		}
+	}
 	// A jump pressed just before touchdown goes off on landing. The engine calls Landed() before it switches to
 	// walking, and that switch (ACharacter::OnMovementModeChanged) resets jump input, so the Jump() itself waits for
 	// OnMovementModeChanged below. Physics clears jump input before it moves, so the press then carries into the next
@@ -1255,6 +1294,22 @@ void AShieldbreakCharacter::MulticastMeleeFX_Implementation(FVector_NetQuantize 
 {
 	AShieldbreakTracer::SpawnBurst(GetWorld(), ImpactLocation, 8.f, bAssassination ? 70.f : 35.f, 0.15f,
 		bAssassination ? FLinearColor(1.f, 0.1f, 0.05f) : FLinearColor(0.9f, 0.9f, 0.9f));
+	// The one struck (at ImpactLocation, its actor location on the server) reels from the blow.
+	if (GetNetMode() != NM_DedicatedServer && GetWorld())
+	{
+		AShieldbreakCharacter* Victim = nullptr;
+		float BestDistance = 80.f;
+		for (TActorIterator<AShieldbreakCharacter> It(GetWorld()); It; ++It)
+		{
+			const float Distance = static_cast<float>(FVector::Dist(It->GetActorLocation(), FVector(ImpactLocation)));
+			if (*It != this && Distance < BestDistance) { Victim = *It; BestDistance = Distance; }
+		}
+		if (UShieldbreakBodyAnimator* Animator = Victim ? Victim->GetBodyAnimator() : nullptr)
+		{
+			const FVector Push = (Victim->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
+			Animator->AddHitFlinch(Victim->GetActorLocation() + FVector(0.f, 0.f, 45.f) - Push * 20.f, Push, MeleeDamage);
+		}
+	}
 }
 
 void AShieldbreakCharacter::ThrowGrenade()
@@ -1443,6 +1498,25 @@ void AShieldbreakCharacter::HandleShieldChanged(float NewValue, float MaxValue)
 	LastShieldValue = NewValue;
 }
 
+void AShieldbreakCharacter::HandleHealthChanged(float NewValue, float MaxValue)
+{
+	// Damage to health (shield already down) descopes too: any hit while zoomed throws you out of the scope.
+	if (LastHealthValue >= 0.f && NewValue < LastHealthValue && IsLocallyControlled())
+	{
+		SetZoomed(false);
+	}
+	LastHealthValue = NewValue;
+}
+
+void AShieldbreakCharacter::HandleShieldImpactForZoom(float AbsorbedDamage, bool bBroken, bool bOvershield)
+{
+	// Hits soaked by the overshield don't change the shield value, so they descope here.
+	if (bOvershield && AbsorbedDamage > 0.f && IsLocallyControlled())
+	{
+		SetZoomed(false);
+	}
+}
+
 void AShieldbreakCharacter::HandleBreakPulse()
 {
 	float Radius = 400.f;
@@ -1536,8 +1610,9 @@ void AShieldbreakCharacter::UpdateDeathCamera(float DeltaSeconds)
 		return static_cast<float>(FVector::Dist(Pivot, Wanted));
 	};
 
-	FVector Desired;
-	const float Full = FVector::Dist(Pivot, Candidate(0));
+	// Falls back to the first side if every side is blocked (Clearance only fills it in for a clearer side).
+	FVector Desired = Candidate(0);
+	const float Full = FVector::Dist(Pivot, Desired);
 	// Keep the current side while it stays mostly clear, so the camera doesn't hop between sides as the body rolls.
 	float Best = DeathCameraSide >= 0 ? Clearance(DeathCameraSide, Desired) : -1.f;
 	if (Best < Full * 0.8f)
