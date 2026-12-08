@@ -1,4 +1,10 @@
-**Desktop reserved: new soldier run in progress (Claude, DESKTOP-888HMR5, from 2026-12-07 20:55 local, branch `claude/project-thread-g0vit4`, worktree `.claude/worktrees/quirky-hypatia-cfaeeb`).** Build, self-test and FPS before/after, import and skin SK_SB_Soldier2, soldier shots. Please do not start Unreal until this line says released.
+**New soldier run done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 20:55 to 2026-12-08 02:20 local, branch `claude/project-thread-g0vit4`, worktree `.claude/worktrees/quirky-hypatia-cfaeeb`).** SK_SB_Soldier2 (Vincent's Tripo model) is now the third-person body for both teams.
+- **Build:** Succeeded (126 s). ImportCharacterArt then MakeSoldier2: SM_SB_Soldier2 120,000 tris with LODs 120k/60k/30k, MI_SB_Soldier2 on M_SB_ArmorPBR, weights transferred from SKM_Manny, "RESULT OK".
+- **Self-test:** old suit 199/203 (3 reload-sampling checks, a known fresh-worktree flake, plus the known hands check). New soldier 204/205; only the known "Hands never pass through guns" fails (sidearm and third-person BR thumb, same as before). "Soldiers wear the armor set -- full-body soldier SK_SB_Soldier2".
+- **FPS:** 4 bots 100.1 before, 109.6 after (noise, not a gain). Keel first-person fixed view 108.4 before, 108.3 after. The new body costs nothing measurable at this tri count.
+- **Look:** red team reads as white plates, blue team as black plates; amber visor glow; no red, blue or emblem. From the front the teams read clearly; from the side the white soldier shows more dark under-suit, so side-on readability could use brighter plates or more plate coverage later.
+- **Not done:** first person still uses the Manny arms with the old plates. Animations are the existing Manny set; Tripo animations were not needed or used.
+- **Details and shots:** `docs/playtests/2026-12-07_soldier2/` (ingame_*.png, SelfTest before/after).
 
 **Feel pass 2 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 local, branch `claude/project-thread-lhufb5-desktop`, which is PR #26's `claude/project-thread-lhufb5` at `c549878` plus desktop fixes).**
 - **Build:** the branch compiled as authored (one existing C4996 deprecation warning in the self-test).
