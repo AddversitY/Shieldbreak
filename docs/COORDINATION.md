@@ -1,3 +1,5 @@
+**Feel pass 3 (thread Make combat and animations smoother) has the desktop (Claude, DESKTOP-888HMR5, from 2026-12-07 23:10 local, branch `claude/project-thread-lhufb5` at `940473e`, worktree `.claude/worktrees/wonderful-nash-701bc8`).** Build, self-test and FPS runs; please wait before starting Unreal.
+
 **New soldier run done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 20:55 to 2026-12-08 02:20 local, branch `claude/project-thread-g0vit4`, worktree `.claude/worktrees/quirky-hypatia-cfaeeb`).** SK_SB_Soldier2 (Vincent's Tripo model) is now the third-person body for both teams.
 - **Build:** Succeeded (126 s). ImportCharacterArt then MakeSoldier2: SM_SB_Soldier2 120,000 tris with LODs 120k/60k/30k, MI_SB_Soldier2 on M_SB_ArmorPBR, weights transferred from SKM_Manny, "RESULT OK".
 - **Self-test:** old suit 199/203 (3 reload-sampling checks, a known fresh-worktree flake, plus the known hands check). New soldier 204/205; only the known "Hands never pass through guns" fails (sidearm and third-person BR thumb, same as before). "Soldiers wear the armor set -- full-body soldier SK_SB_Soldier2".
