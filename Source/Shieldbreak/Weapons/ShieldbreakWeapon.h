@@ -46,6 +46,8 @@ struct SHIELDBREAK_API FShieldbreakWeaponStats
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon") FText DisplayName;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon") EShieldbreakFireMode FireMode = EShieldbreakFireMode::SemiAuto;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon") float Damage = 10.f;
+	/** Spent casing size thrown per shot (1 = a rifle round; 0 = none: energy and rocket weapons). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon") float CasingSize = 0.f;
 	/** Headshots on unshielded targets multiply damage. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon") bool bPrecision = false;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon") float HeadshotMultiplier = 1.f;

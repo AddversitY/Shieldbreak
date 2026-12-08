@@ -1,0 +1,38 @@
+PASS  Requested test filter matches a step  -- Ragdoll
+Shieldbreak self-test, 2026.12.08-02.30.24
+-- Settle
+-- Ragdoll watch in a bot match
+INFO  ragdoll colliders: CharacterMesh0[SkeletalMeshComponent ECollisionEnabled::QueryAndPhysics type 5 sim 1 attach CollisionCylinder]
+INFO  ragdoll body: PA_Mannequin, 22 of 22 bodies simulating, mesh simulating 1, blend physics 1; DefaultPhysicalMaterial friction 0.70 restitution 0.30, damping 0.00/0.01; floor Piece_000 (DefaultPhysicalMaterial, friction 0.70)
+INFO  screenshot crucible_ragsolofix_tp_ragdoll_1_15
+INFO  screenshot crucible_ragsolofix_tp_ragdoll_1_60
+INFO  screenshot crucible_ragsolofix_tp_ragdoll_1_150
+INFO  screenshot crucible_ragsolofix_tp_ragdoll_1_300
+INFO  ragdoll 1: speed at death 0.00 cm/s; pelvis travel 8.47 cm by 0.6 s, 130.38 cm by 3.2 s (105.23 cm horizontal, 76.98 cm drop); peak pelvis speed 2428.58 cm/s; pelvis-head 66.83 cm alive, peak 66.81 cm
+INFO  ragdoll 1 drift direction (-0.95, -0.33); trace (time:pelvis travel/speed cm/s): 0.56s:5cm/47(h47 actor 0 mesh 21) 0.56s:6cm/48(h39 actor 0 mesh 27) 0.76s:9cm/55(h54 actor 0 mesh 47) 1.01s:31cm/98(h56 actor 0 mesh 103) 1.25s:48cm/99(h86 actor 0 mesh 110) 1.50s:81cm/196(h103 actor 0 mesh 108) 1.75s:111cm/276(h75 actor 0 mesh 108) 2.01s:115cm/24(h24 actor 0 mesh 84) 2.25s:118cm/12(h12 actor 0 mesh 61) 2.50s:121cm/56(h56 actor 0 mesh 33) 2.75s:129cm/32(h32 actor 0 mesh 39) 3.00s:130cm/11(h11 actor 0 mesh 41)
+INFO  screenshot crucible_ragsolofix_tp_ragdoll_2_15
+INFO  screenshot crucible_ragsolofix_tp_ragdoll_2_60
+INFO  screenshot crucible_ragsolofix_tp_ragdoll_2_150
+INFO  screenshot crucible_ragsolofix_tp_ragdoll_2_300
+INFO  ragdoll 2: speed at death 0.00 cm/s; pelvis travel 37.21 cm by 0.6 s, 144.84 cm by 3.2 s (99.81 cm horizontal, 104.96 cm drop); peak pelvis speed 1769.72 cm/s; pelvis-head 66.83 cm alive, peak 66.76 cm
+INFO  ragdoll 2 drift direction (-0.20, -0.98); trace (time:pelvis travel/speed cm/s): 0.31s:5cm/69(h21 actor 0 mesh 19) 0.50s:25cm/126(h90 actor 0 mesh 51) 0.75s:39cm/135(h92 actor 0 mesh 86) 1.00s:82cm/201(h79 actor 0 mesh 102) 1.25s:103cm/32(h27 actor 0 mesh 95) 1.50s:114cm/82(h37 actor 0 mesh 81) 1.75s:130cm/172(h51 actor 0 mesh 67) 2.00s:142cm/37(h36 actor 0 mesh 24) 2.26s:143cm/18(h18 actor 0 mesh 32) 2.50s:144cm/9(h9 actor 0 mesh 50) 2.75s:145cm/8(h8 actor 0 mesh 66) 3.00s:145cm/1(h1 actor 0 mesh 72)
+INFO  screenshot crucible_ragsolofix_tp_ragdoll_3_15
+INFO  screenshot crucible_ragsolofix_tp_ragdoll_3_60
+INFO  screenshot crucible_ragsolofix_tp_ragdoll_3_150
+INFO  screenshot crucible_ragsolofix_tp_ragdoll_3_300
+INFO  ragdoll 3: speed at death 0.00 cm/s; pelvis travel 38.33 cm by 0.6 s, 109.63 cm by 3.2 s (79.23 cm horizontal, 75.77 cm drop); peak pelvis speed 2448.93 cm/s; pelvis-head 66.83 cm alive, peak 66.62 cm
+INFO  ragdoll 3 drift direction (-0.13, -0.99); trace (time:pelvis travel/speed cm/s): 0.31s:4cm/69(h17 actor 0 mesh 11) 0.51s:24cm/136(h110 actor 0 mesh 46) 0.75s:41cm/179(h92 actor 0 mesh 76) 1.00s:88cm/201(h70 actor 0 mesh 93) 1.25s:96cm/16(h16 actor 0 mesh 75) 1.50s:99cm/52(h51 actor 0 mesh 51) 1.75s:101cm/20(h20 actor 0 mesh 45) 2.01s:105cm/24(h23 actor 0 mesh 42) 2.25s:106cm/10(h10 actor 0 mesh 43) 2.50s:106cm/4(h3 actor 0 mesh 42) 2.75s:107cm/12(h11 actor 0 mesh 41) 3.01s:109cm/17(h16 actor 0 mesh 42)
+INFO  screenshot crucible_ragsolofix_tp_ragdoll_4_15
+INFO  screenshot crucible_ragsolofix_tp_ragdoll_4_60
+INFO  screenshot crucible_ragsolofix_tp_ragdoll_4_150
+INFO  screenshot crucible_ragsolofix_tp_ragdoll_4_300
+INFO  ragdoll 4: speed at death 0.00 cm/s; pelvis travel 23.20 cm by 0.6 s, 124.06 cm by 3.2 s (97.17 cm horizontal, 77.12 cm drop); peak pelvis speed 1395.72 cm/s; pelvis-head 66.83 cm alive, peak 66.66 cm
+INFO  ragdoll 4 drift direction (-0.99, 0.13); trace (time:pelvis travel/speed cm/s): 0.31s:3cm/35(h35 actor 0 mesh 19) 0.51s:15cm/81(h66 actor 0 mesh 79) 0.75s:24cm/98(h69 actor 0 mesh 102) 1.00s:45cm/118(h99 actor 0 mesh 111) 1.25s:78cm/175(h104 actor 0 mesh 110) 1.51s:114cm/28(h27 actor 0 mesh 98) 1.75s:116cm/20(h19 actor 0 mesh 85) 2.01s:117cm/43(h43 actor 0 mesh 66) 2.25s:123cm/56(h56 actor 0 mesh 67) 2.50s:123cm/10(h7 actor 0 mesh 65) 2.75s:124cm/0(h0 actor 0 mesh 59) 3.00s:124cm/0(h0 actor 0 mesh 59)
+INFO  screenshot crucible_ragsolofix_tp_ragdoll_5_15
+INFO  screenshot crucible_ragsolofix_tp_ragdoll_5_60
+INFO  screenshot crucible_ragsolofix_tp_ragdoll_5_150
+INFO  screenshot crucible_ragsolofix_tp_ragdoll_5_300
+INFO  ragdoll 5: speed at death 0.00 cm/s; pelvis travel 37.80 cm by 0.6 s, 141.83 cm by 3.2 s (95.42 cm horizontal, 104.93 cm drop); peak pelvis speed 1880.06 cm/s; pelvis-head 66.83 cm alive, peak 66.75 cm
+INFO  ragdoll 5 drift direction (-0.19, -0.98); trace (time:pelvis travel/speed cm/s): 0.31s:4cm/68(h19 actor 0 mesh 18) 0.50s:25cm/128(h102 actor 0 mesh 52) 0.75s:40cm/145(h91 actor 0 mesh 84) 1.01s:87cm/204(h75 actor 0 mesh 101) 1.25s:107cm/50(h31 actor 0 mesh 85) 1.50s:133cm/71(h71 actor 0 mesh 55) 1.75s:139cm/71(h71 actor 0 mesh 10) 2.01s:141cm/11(h10 actor 0 mesh 19) 2.25s:141cm/6(h6 actor 0 mesh 32) 2.51s:142cm/12(h12 actor 0 mesh 49) 2.76s:142cm/0(h0 actor 0 mesh 57) 3.00s:142cm/2(h2 actor 0 mesh 57)
+PASS  The camera never sits inside a character or draws the viewer's own body  -- checked every frame
+RESULT 2 passed, 0 failed

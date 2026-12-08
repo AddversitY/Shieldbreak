@@ -63,6 +63,15 @@ public:
 	/** Muzzle flash at Muzzle, along Direction, following AttachTo (the gun mesh; its first-person draw mode is copied). */
 	void MuzzleFlash(USceneComponent* AttachTo, const FVector& Muzzle, const FVector& Direction, const FLinearColor& Tint, float Strength);
 
+	/** A spent casing thrown from a gun's ejection port (Right/Up/Forward: the gun's axes; Size 1 = a rifle round).
+	 *  It tumbles out, bounces once off the floor below, lies there briefly and shrinks away (sb.Casings). */
+	void EjectCasing(const FVector& Port, const FVector& Right, const FVector& Up, const FVector& Forward,
+		const FVector& InheritVelocity, float Size, const AActor* Ignore);
+	int32 GetLiveCasingCount() const { return Casings.Num(); }
+	int32 GetCasingsEjected() const { return CasingsEjected; }
+	/** Where the last casing left from (test read). */
+	FVector GetLastCasingPort() const { return LastCasingPort; }
+
 	/** Whether Lyra's Niagara muzzle flash still plays under ours (sb.LyraMuzzleFlash). */
 	static bool UseLyraMuzzleFlash();
 
@@ -115,6 +124,25 @@ private:
 		float Drag = 3.f;
 		bool bGlow = false;
 	};
+
+	struct FCasing
+	{
+		FVector Position = FVector::ZeroVector;
+		FVector Velocity = FVector::ZeroVector;
+		FQuat Rotation = FQuat::Identity;
+		FVector Spin = FVector::ZeroVector;
+		float Age = 0.f;
+		float Life = 1.6f;
+		float FloorZ = -1.e6f;
+		float Size = 1.f;
+		int32 Bounces = 0;
+		bool bResting = false;
+	};
+	TArray<FCasing> Casings;
+	int32 CasingsEjected = 0;
+	FVector LastCasingPort = FVector::ZeroVector;
+	int32 LastCasingInstances = 0;
+	UPROPERTY(Transient) TObjectPtr<UInstancedStaticMeshComponent> CasingMesh;
 
 	struct FTimedSlot
 	{
