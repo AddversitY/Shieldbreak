@@ -854,6 +854,30 @@ def casing(i, rng):
     return normalize(end_trim(to_mono(x)), -8.0)
 
 
+@bank("NearMiss", 5)
+def near_miss(i, rng):
+    """A round passing close: a sharp supersonic snap, then a short falling whizz (Doppler) as it goes by."""
+    secs = 0.32
+    n = int(secs * SR)
+    t = np.arange(n) / SR
+    snap = noise(0.004, rng, 0.0002, 0.0012)
+    snap = hp(np.stack([snap, snap], 1), 2500)[:, 0]
+    w = rng.uniform(-1, 1, n).astype(np.float32)
+    # Sweep a resonant band down from ~5 kHz to ~900 Hz: filter short blocks at the moving centre.
+    out = np.zeros(n, np.float32)
+    block = 256
+    f_hi, f_lo = rng.uniform(4200, 5600), rng.uniform(800, 1100)
+    for start in range(0, n, block):
+        a = min(start / (0.18 * SR), 1.0)
+        f = f_hi * (f_lo / f_hi) ** a
+        seg = w[start:start + block]
+        out[start:start + len(seg)] = bp(np.stack([seg, seg], 1), f * 0.75, f * 1.3, 1)[:, 0]
+    shape = np.minimum(t / 0.012, 1.0) * np.exp(-t / 0.06)
+    m = out * shape * 1.6
+    m[: len(snap)] += snap * 1.2
+    return normalize(fade(stereo(m.astype(np.float32)), 0.0003, 0.05), -2.0)
+
+
 # ---------------------------------------------------------------------------------------------------------------
 
 

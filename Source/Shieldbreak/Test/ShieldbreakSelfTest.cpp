@@ -5465,6 +5465,40 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 			return false;
 		}, 6.f });
 
+	// Someone else's round passing just beside your head cracks past your ear; one far away or one that hits you doesn't.
+	Steps.Add({ TEXT("Rounds that just miss you crack past your ear"),
+		[this]() { ClearDummies(); A = PossessLocalDummy(FTransform(RangeA)); },
+		[this](float Elapsed)
+		{
+			APlayerController* PC = GetWorld()->GetFirstPlayerController();
+			if (!A || !PC) { Check(TEXT("Near-miss test has a local pawn"), false); return true; }
+			FVector Ear; FRotator View;
+			PC->GetPlayerViewPoint(Ear, View);
+			const FVector Side = FRotationMatrix(View).GetUnitAxis(EAxis::Y);
+			const FVector Ahead = View.Vector();
+			if (Phase == 0 && Elapsed > 0.8f)
+			{
+				Value0 = static_cast<float>(AShieldbreakWeapon::GetNearMissCount());
+				// From 30 m ahead, passing 50 cm to the right of the head, on past it.
+				const bool bClose = AShieldbreakWeapon::PlayNearMiss(GetWorld(), nullptr, Ear + Ahead * 3000.f + Side * 50.f, Ear - Ahead * 3000.f + Side * 50.f);
+				Check(TEXT("A round 50 cm from your head cracks past"), bClose && AShieldbreakWeapon::GetNearMissCount() == static_cast<int32>(Value0) + 1, TEXT(""));
+				Mark = Now(); Phase = 1;
+			}
+			else if (Phase == 1 && Now() - Mark > 0.2f)
+			{
+				const bool bFar = AShieldbreakWeapon::PlayNearMiss(GetWorld(), nullptr, Ear + Ahead * 3000.f + Side * 400.f, Ear - Ahead * 3000.f + Side * 400.f);
+				Mark = Now(); Phase = 2;
+				Check(TEXT("...one 4 m away is silent"), !bFar, TEXT(""));
+			}
+			else if (Phase == 2 && Now() - Mark > 0.2f)
+			{
+				const bool bHit = AShieldbreakWeapon::PlayNearMiss(GetWorld(), nullptr, Ear + Ahead * 3000.f, Ear + Ahead * 10.f);
+				Check(TEXT("...and one that hits you is not a near miss"), !bHit, TEXT(""));
+				return true;
+			}
+			return false;
+		}, 4.f });
+
 	Steps.Add({ TEXT("Getting shot while zoomed knocks you out of the scope"),
 		[this]() { ClearDummies(); A = PossessLocalDummy(FTransform(RangeA)); },
 		[this](float Elapsed)

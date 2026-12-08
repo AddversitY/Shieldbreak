@@ -911,6 +911,7 @@ void AShieldbreakWeapon::MulticastShotFX_Implementation(FVector_NetQuantize End)
 		return; // the replicated projectile is its own tracer
 	}
 	AShieldbreakTracer::Spawn(World, Muzzle, End, Stats.TracerColor);
+	PlayNearMiss(World, GetOwner(), Muzzle, End);
 
 	// Only the end point is replicated; a short trace there recovers the surface for the impact effect.
 	const FVector ShotDir = (FVector(End) - Muzzle).GetSafeNormal();
@@ -921,6 +922,47 @@ void AShieldbreakWeapon::MulticastShotFX_Implementation(FVector_NetQuantize End)
 	{
 		SpawnImpactFX(Hit);
 	}
+}
+
+namespace ShieldbreakNearMissPrivate
+{
+	int32 NearMissCount = 0;
+	float LastNearMissTime = -1.f;
+	TAutoConsoleVariable<float> CVarNearMiss(TEXT("sb.NearMiss"), 140.f, TEXT("Rounds passing within this many cm of your head crack past your ear (0 = off)."));
+}
+
+int32 AShieldbreakWeapon::GetNearMissCount()
+{
+	return ShieldbreakNearMissPrivate::NearMissCount;
+}
+
+bool AShieldbreakWeapon::PlayNearMiss(UWorld* World, const AActor* Shooter, const FVector& Start, const FVector& End)
+{
+	using namespace ShieldbreakNearMissPrivate;
+	const float Reach = CVarNearMiss.GetValueOnGameThread();
+	APlayerController* Viewer = World ? World->GetFirstPlayerController() : nullptr;
+	const APawn* Listener = Viewer ? Viewer->GetPawn() : nullptr;
+	const AShieldbreakCharacter* ListenerCharacter = Cast<AShieldbreakCharacter>(Listener);
+	if (Reach <= 0.f || !Listener || Listener == Shooter || !Viewer->IsLocalController() || (ListenerCharacter && !ListenerCharacter->IsAlive()))
+	{
+		return false;
+	}
+	FVector Ear; FRotator ViewRotation;
+	Viewer->GetPlayerViewPoint(Ear, ViewRotation);
+	const FVector Closest = FMath::ClosestPointOnSegment(Ear, Start, End);
+	const float Distance = static_cast<float>(FVector::Dist(Closest, Ear));
+	// A round that stops on (or in front of) you isn't a miss: the hit has its own feedback.
+	const bool bPassed = FVector::DistSquared(Closest, End) > FMath::Square(30.f);
+	const float Now = World->GetTimeSeconds();
+	if (Distance > Reach || !bPassed || Now - LastNearMissTime < 0.05f)
+	{
+		return false;
+	}
+	LastNearMissTime = Now;
+	++NearMissCount;
+	const float Volume = FMath::GetMappedRangeValueClamped(FVector2D(30.f, Reach), FVector2D(1.f, 0.35f), Distance);
+	FShieldbreakSFX::PlayAt(World, EShieldbreakSound::NearMiss, Closest, Volume);
+	return true;
 }
 
 UStaticMesh* AShieldbreakWeapon::LoadArtMesh(const FShieldbreakWeaponStats& WeaponStats)
@@ -1082,14 +1124,14 @@ void AShieldbreakWeapon::PlayShotEffects(bool bLocalView)
 				// the receiver's right face: from the trigger's height the case started inside the stock and only
 				// showed once it had flown clear of the gun (desktop, 2026-12-08).
 				const float BoreLift = static_cast<float>(FVector::DotProduct(Muzzle - Trigger, Up));
-				Port = Trigger + Forward * (0.2f * static_cast<float>(FVector::Dist(Trigger, Muzzle))) + Up * (BoreLift + 1.f) + Right * 3.f;
+				Port = Trigger + Forward * (Stats.CasingPortForward * static_cast<float>(FVector::Dist(Trigger, Muzzle))) + Up * (BoreLift + 1.f) + Right * 3.f;
 			}
 			else
 			{
 				Port = Muzzle - Forward * 35.f + Up * 3.f;
 			}
 			const AActor* Shooter = GetOwner();
-			ImpactFX->EjectCasing(Port, Right, Up, Forward, Shooter ? Shooter->GetVelocity() * 0.9f : FVector::ZeroVector, Stats.CasingSize, Shooter);
+			ImpactFX->EjectCasing(Port, Right, Up, Forward, Shooter ? Shooter->GetVelocity() * 0.9f : FVector::ZeroVector, Stats.CasingSize, Shooter, Stats.CasingThrow);
 		}
 	}
 	if (bHasArt && !Stats.MuzzleFlash.IsNull() && (!ImpactFX || UShieldbreakImpactFXSubsystem::UseLyraMuzzleFlash()))
