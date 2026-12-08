@@ -1302,7 +1302,7 @@ void AShieldbreakCharacter::MulticastMeleeFX_Implementation(FVector_NetQuantize 
 		for (TActorIterator<AShieldbreakCharacter> It(GetWorld()); It; ++It)
 		{
 			const float Distance = static_cast<float>(FVector::Dist(It->GetActorLocation(), FVector(ImpactLocation)));
-			if (*It != this && It->IsAlive() && Distance < BestDistance) { Victim = *It; BestDistance = Distance; }
+			if (*It != this && Distance < BestDistance) { Victim = *It; BestDistance = Distance; }
 		}
 		if (UShieldbreakBodyAnimator* Animator = Victim ? Victim->GetBodyAnimator() : nullptr)
 		{

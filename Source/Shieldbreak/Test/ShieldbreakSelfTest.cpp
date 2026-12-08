@@ -4907,6 +4907,34 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 			return false;
 		}, 4.f });
 
+	// Other players' footsteps land on the plants you see: a running soldier's animation should show a plant about
+	// every 0.25-0.6 s (two per stride), each one the lower foot.
+	Steps.Add({ TEXT("A running soldier's feet plant in step with its footsteps"),
+		[this, FeelCam]()
+		{
+			ClearDummies();
+			B = SpawnDummy(RunwayStart, 0.f, true);
+			if (B) { B->GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones; }
+			FeelCam(RunwayStart + FVector(900.f, 450.f, 60.f), RunwayStart + FVector(500.f, 0.f, 0.f));
+			Value0 = Value1 = 0.f;
+		},
+		[this, DropFeelCam](float Elapsed)
+		{
+			UShieldbreakBodyAnimator* Animator = B ? B->GetBodyAnimator() : nullptr;
+			if (!Animator || !Animator->HasBodyArt()) { Check(TEXT("Footfall test has a soldier"), false); DropFeelCam(); return true; }
+			if (Elapsed > 0.3f) { B->AddMovementInput(FVector::ForwardVector, 1.f); }
+			if (Phase == 0 && Elapsed > 1.f) { Value0 = static_cast<float>(Animator->GetTPFootfallCount()); Mark = Now(); Phase = 1; }
+			else if (Phase == 1 && Now() - Mark > 1.5f)
+			{
+				const float Plants = static_cast<float>(Animator->GetTPFootfallCount()) - Value0;
+				Check(TEXT("A running soldier's feet plant 2-5 times a second"), Plants >= 3.f && Plants <= 8.f && Animator->AreTPFootfallsLive(),
+					FString::Printf(TEXT("%s plants in 1.5 s at %s cm/s"), *Num(Plants), *Num(static_cast<float>(B->GetVelocity().Size2D()))));
+				DropFeelCam();
+				return true;
+			}
+			return false;
+		}, 4.f });
+
 	Steps.Add({ TEXT("A runner leans into the start, then runs upright"),
 		[this]() { ClearDummies(); B = SpawnDummy(RunwayStart, 0.f, true); Value0 = Value1 = 0.f; },
 		[this, FeelCam, DropFeelCam](float Elapsed)
@@ -4953,6 +4981,49 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 		}, 5.f });
 
 	// Vincent 2026-12-07: getting shot while zoomed takes you out of zoom: shield hits, and health hits once it's down.
+	// Deaths: B is killed by a shot from behind (it should pitch forward along it); C dies mid-sprint (it should carry on).
+	Steps.Add({ TEXT("A killing shot and running momentum carry the body"),
+		[this]()
+		{
+			ClearDummies();
+			C = SpawnDummy(RunwayStart, 0.f, false);
+			B = SpawnDummy(RunwayStart + FVector(0.f, 220.f, 0.f), 0.f, false);
+			LastHand = FVector::ZeroVector;
+		},
+		[this](float Elapsed)
+		{
+			UShieldbreakBodyAnimator* AnimB = B ? B->GetBodyAnimator() : nullptr;
+			UShieldbreakBodyAnimator* AnimC = C ? C->GetBodyAnimator() : nullptr;
+			if (!AnimB || !AnimC || !AnimB->HasBodyArt()) { Check(TEXT("Death push test has two soldiers"), false); return true; }
+			auto PelvisOf = [](AShieldbreakCharacter* S) { return S->GetMesh()->GetBoneLocation(TEXT("pelvis")); };
+			const UShieldTuningData* Tuning = GetDefault<UShieldTuningData>();
+			const float Lethal = Tuning->MaxShield + Tuning->MaxHealth + 20.f;
+			if (Phase == 0 && Elapsed > 0.8f)
+			{
+				// Momentum first: the movement is stopped in the death handler, after the ragdoll takes the velocity.
+				C->GetCharacterMovement()->Velocity = FVector(900.f, 0.f, 0.f);
+				LastHand = PelvisOf(C);
+				Damage(C, Lethal, UDamageType_Ballistic::StaticClass());
+				const FVector Pelvis = PelvisOf(B);
+				Value0 = static_cast<float>(Pelvis.X);
+				AnimB->AddHitFlinch(Pelvis + FVector(-15.f, 0.f, 35.f), FVector(1.f, 0.f, 0.f), 60.f);
+				Damage(B, Lethal, UDamageType_Ballistic::StaticClass());
+				Mark = Now(); Phase = 1;
+			}
+			else if (Phase == 1 && Now() - Mark > 0.8f)
+			{
+				const float PushedB = static_cast<float>(PelvisOf(B).X) - Value0;
+				const float CarriedC = static_cast<float>(PelvisOf(C).X - LastHand.X);
+				Check(TEXT("A killing shot throws the body along it"), AnimB->WasRagdollPushedByHit() && PushedB > 25.f,
+					FString::Printf(TEXT("pushed %d, pelvis moved %s cm along the shot"), AnimB->WasRagdollPushedByHit() ? 1 : 0, *Num(PushedB)));
+				Check(TEXT("...and a body killed mid-sprint keeps going"), AnimC->GetRagdollStartVelocity().X > 400.f && CarriedC > 40.f,
+					FString::Printf(TEXT("start speed %s cm/s, pelvis moved %s cm"), *Num(static_cast<float>(AnimC->GetRagdollStartVelocity().X)), *Num(CarriedC)));
+				TakeShot(TEXT("tp_death_push"), false);
+				return true;
+			}
+			return false;
+		}, 4.f });
+
 	Steps.Add({ TEXT("Getting shot while zoomed knocks you out of the scope"),
 		[this]() { ClearDummies(); A = PossessLocalDummy(FTransform(RangeA)); },
 		[this](float Elapsed)

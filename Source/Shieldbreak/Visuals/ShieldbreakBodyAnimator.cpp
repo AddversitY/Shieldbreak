@@ -35,6 +35,8 @@ namespace ShieldbreakBodyAnimatorPrivate
 	TAutoConsoleVariable<float> CVarBodyLean(TEXT("sb.BodyLean"), 1.f, TEXT("Third person: how far the body leans into acceleration, braking and turns (0 = upright)."));
 	TAutoConsoleVariable<float> CVarBodySprintCarry(TEXT("sb.BodySprintCarry"), -30.f,
 		TEXT("Third person, sprinting: the aim pitch (degrees) the rifle drops to for the run; 0 keeps it level."));
+	TAutoConsoleVariable<float> CVarDeathPush(TEXT("sb.DeathPush"), 1.f,
+		TEXT("Deaths: how hard the killing hit pushes the ragdoll, and how much running momentum it keeps (0 = the old small random shove)."));
 	TAutoConsoleVariable<float> CVarHitFlinch(TEXT("sb.HitFlinch"), 1.f, TEXT("Bullet hits: third-person flinch and first-person gun jolt strength (0 = none). Cosmetic; the view never moves."));
 }
 
@@ -354,7 +356,50 @@ void UShieldbreakBodyAnimator::StartRagdoll(const FVector& Impulse)
 	Body->SetSimulatePhysics(true);
 	Body->WakeAllRigidBodies();
 	Body->bBlendPhysics = true;
-	Body->AddImpulse(Impulse, NAME_None, true);
+	using namespace ShieldbreakBodyAnimatorPrivate;
+	const float Push = FMath::Max(0.f, CVarDeathPush.GetValueOnGameThread());
+	const UWorld* World = GetWorld();
+	RagdollStartTime = World ? World->GetTimeSeconds() : 0.f;
+	bDeathHitApplied = false;
+	if (Push > 0.f)
+	{
+		// The body keeps the momentum it had: a sprinting player tumbles on instead of dropping dead on the spot.
+		FVector Momentum = GetOwner() ? GetOwner()->GetVelocity() : FVector::ZeroVector;
+		Momentum = Momentum.GetClampedToMaxSize(1500.f) * 0.85f * FMath::Min(Push, 1.f);
+		Body->SetAllPhysicsLinearVelocity(Momentum, false);
+		// A smaller random shove than before, so the hit and the momentum lead.
+		Body->AddImpulse(Impulse * 0.4f, NAME_None, true);
+		if (World && World->GetTimeSeconds() - PendingHitTime < 0.3f && PendingHitDamage > 0.f)
+		{
+			ApplyDeathHit(Body, PendingHitPoint, PendingHitDirection, PendingHitDamage);
+		}
+	}
+	else
+	{
+		Body->AddImpulse(Impulse, NAME_None, true);
+	}
+	const FBodyInstance* PelvisBody = Body->GetBodyInstance(TEXT("pelvis"));
+	RagdollStartVelocity = PelvisBody ? PelvisBody->GetUnrealWorldVelocity() : FVector::ZeroVector;
+}
+
+void UShieldbreakBodyAnimator::ApplyDeathHit(USkeletalMeshComponent* Body, const FVector& Point, const FVector& Direction, float Damage)
+{
+	using namespace ShieldbreakBodyAnimatorPrivate;
+	const float Scale = FMath::Max(0.f, CVarDeathPush.GetValueOnGameThread());
+	const FVector Dir = Direction.GetSafeNormal();
+	if (!Body || bDeathHitApplied || Scale <= 0.f || Dir.IsNearlyZero())
+	{
+		return;
+	}
+	bDeathHitApplied = true;
+	// Velocity change in cm/s: a Battle Rifle round about 170, a sniper round or a close blast up to 450.
+	const float Speed = FMath::Clamp(150.f + 1.5f * Damage, 150.f, 450.f) * Scale;
+	Body->AddImpulseToAllBodiesBelow(Dir * Speed * 0.45f, TEXT("pelvis"), true, true);
+	const FName Bone = Body->FindClosestBone(Point, nullptr, 0.f, true);
+	if (!Bone.IsNone())
+	{
+		Body->AddImpulse(Dir * Speed, Bone, true);
+	}
 }
 
 namespace ShieldbreakBodyAnimatorPrivate
@@ -2796,9 +2841,47 @@ void UShieldbreakBodyAnimator::UpdateThirdPersonRealism(UShieldbreakBodyAnimInst
 		FootIKOffset[Side] = FMath::Lerp(FootIKOffset[Side], Target, 1.f - FMath::Exp(-18.f * Dt));
 		FootIKNormal[Side] = FMath::Lerp(FootIKNormal[Side], Normal, 1.f - FMath::Exp(-12.f * Dt)).GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
 	}
+	// ---- Foot plants (for other players' footstep sounds): a foot that was coming down and stops, while it is the
+	//      lower foot, is a plant. Only while the pose is being drawn (or forced to refresh); the sound falls back to
+	//      a distance cadence otherwise. ----
+	const bool bPoseLive = Body->WasRecentlyRendered(0.25f) || Body->VisibilityBasedAnimTickOption == EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+	if (!bLocalHidden && bPoseLive && bGrounded && Speed > 120.f)
+	{
+		float Heights[2];
+		for (int32 Side = 0; Side < 2; ++Side) { Heights[Side] = static_cast<float>(Body->GetBoneLocation(FootBones[Side]).Z) - Base; }
+		const float Now = World->GetTimeSeconds();
+		for (int32 Side = 0; Side < 2 && bTPFootHeightValid; ++Side)
+		{
+			const float Rate = (Heights[Side] - TPFootHeight[Side]) / Dt;
+			const bool bWasFalling = TPFootRate[Side] < -15.f;
+			if (bWasFalling && Rate > -5.f && Heights[Side] < Heights[1 - Side] - 2.f && Now - TPFootPlantTime[Side] > 0.18f)
+			{
+				TPFootPlantTime[Side] = Now;
+				LastTPFootfallTime = Now;
+				++TPFootfallCount;
+			}
+			TPFootRate[Side] = FMath::Lerp(TPFootRate[Side], Rate, 0.6f);
+		}
+		TPFootHeight[0] = Heights[0];
+		TPFootHeight[1] = Heights[1];
+		bTPFootHeightValid = true;
+	}
+	else
+	{
+		bTPFootHeightValid = false;
+		TPFootRate[0] = TPFootRate[1] = 0.f;
+	}
+
 	// Landings and turn-in-place steps still need the leg solve when the floor traces are off (or the body is far).
 	const float LegWeight = FMath::Max(FootIKWeight, (LandDrop < -0.05f || Lifts[0] > 0.f || Lifts[1] > 0.f) && !bLocalHidden ? 1.f : 0.f);
 	Instance->SetFootPlacement(LegWeight, FootIKOffset, FootIKNormal, Lifts, LandDrop);
+}
+
+bool UShieldbreakBodyAnimator::AreTPFootfallsLive() const
+{
+	// A jog plants a foot about every 0.3 s and a walk about every 0.5 s.
+	const UWorld* World = GetWorld();
+	return World && bTPFootHeightValid && World->GetTimeSeconds() - LastTPFootfallTime < 0.7f;
 }
 
 void UShieldbreakBodyAnimator::AddHitFlinch(const FVector& ImpactWorld, const FVector& DirectionWorld, float Damage)
@@ -2806,6 +2889,20 @@ void UShieldbreakBodyAnimator::AddHitFlinch(const FVector& ImpactWorld, const FV
 	using namespace ShieldbreakBodyAnimatorPrivate;
 	const float Scale = FMath::Max(0.f, CVarHitFlinch.GetValueOnGameThread());
 	USkeletalMeshComponent* Body = GetBodyMesh();
+	if (const UWorld* World = GetWorld(); World && Damage > 0.f && bHasBodyArt && Body)
+	{
+		// Remember the hit: if it kills, the ragdoll falls along it. The kill and the hit can arrive in either order
+		// on a client, so a hit just after the ragdoll started still pushes it (once).
+		if (bRagdoll)
+		{
+			if (World->GetTimeSeconds() - RagdollStartTime < 0.3f) { ApplyDeathHit(Body, ImpactWorld, DirectionWorld, Damage); }
+			return;
+		}
+		PendingHitPoint = ImpactWorld;
+		PendingHitDirection = DirectionWorld;
+		PendingHitDamage = Damage;
+		PendingHitTime = World->GetTimeSeconds();
+	}
 	if (Scale <= 0.f || !bHasBodyArt || bRagdoll || !Body || Damage <= 0.f)
 	{
 		return;

@@ -166,6 +166,22 @@ void UShieldbreakCharacterAudio::TickFootsteps(float DeltaTime)
 		SeenFootfalls = Footfalls;
 		return;
 	}
+	// Everyone else, while their body is drawn: each step lands on the foot plant you see.
+	const UShieldbreakBodyAnimator* BodyAnimator = Animator ? nullptr : Character->FindComponentByClass<UShieldbreakBodyAnimator>();
+	if (BodyAnimator && BodyAnimator->AreTPFootfallsLive())
+	{
+		const int32 Plants = BodyAnimator->GetTPFootfallCount();
+		if (SeenTPFootfalls >= 0 && Plants != SeenTPFootfalls)
+		{
+			const float Volume = Character->bIsCrouched ? 0.3f : FMath::GetMappedRangeValueClamped(FVector2D(300.f, 1000.f), FVector2D(0.55f, 0.9f), Speed);
+			PlayMovementSound(EShieldbreakSound::Footstep, Volume);
+		}
+		SeenTPFootfalls = Plants;
+		SeenFootfalls = -1;
+		StrideDistance = 0.f;
+		return;
+	}
+	SeenTPFootfalls = BodyAnimator ? BodyAnimator->GetTPFootfallCount() : -1;
 	SeenFootfalls = -1;
 
 	StrideDistance += Speed * DeltaTime;
