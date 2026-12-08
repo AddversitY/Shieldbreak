@@ -177,6 +177,22 @@ scrape stops when a slide ends), then shoots Sniper, Sidearm and third-person Ba
 
 Self-test: "Rounds that just miss you crack past your ear".
 
+## Physics pass 7: steps at any frame rate, bodies that pile up (2026-12-08)
+
+- **Step smoothing at any frame rate**: the first-person eye used to treat any move that rose faster than 1.05 x its
+  run as a step. That depended on the frame rate: at 30-60 FPS a frame runs 15-20 cm, so a 19 cm step-up frame passed
+  as a "slope" and the eye snapped; at 144 FPS the capsule rides up a curb's edge over several short frames and most of
+  them passed too (trail 8 cm of a 30 cm curb, the flaky "eye trails the step" check). Now each move is judged against
+  the slope of the floor actually under the feet (its surface normal, before and after the move): only the rise beyond
+  that floor's own slope is eased, so ramps never lag and every frame of a step-up is caught.
+- **Bodies pile up** (`sb.RagdollPileUp`, 1): a dead body switches to a copy of its physics asset with every pair of
+  its own bodies switched off (made once per asset), so its parts never push each other apart (the 1-22 m slide) while
+  it still blocks other dead bodies. Soldiers killed together fall on each other instead of sinking through.
+  0 = the old fallback (bodies ignore each other).
+
+Self-tests: "The eye trails the step" (now expected to pass at every frame rate), "A body killed over another dead
+body lands on it".
+
 ## Performance
 The per-frame cost is one actor loop over the 8 players for slowdown, as before. Magnetism adds one trace per shot
 and at most one more per nearby candidate. The pop shell draws for 0.3 s per pop. FPS was measured on the desktop

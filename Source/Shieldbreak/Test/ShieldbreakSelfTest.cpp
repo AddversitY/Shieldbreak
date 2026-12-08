@@ -5403,6 +5403,54 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 			return false;
 		}, 6.f });
 
+	// Bodies pile up: a soldier killed above another dead soldier lands on it instead of sinking through it. Its own parts
+	// still never touch each other (the step above), because the body swaps to a copy of its physics asset with every
+	// pair of its own bodies switched off (sb.RagdollPileUp).
+	Steps.Add({ TEXT("A body killed over another dead body lands on it"),
+		[this]() { ClearDummies(); B = SpawnDummy(RangeA, 0.f, false); C = nullptr; Value0 = 1.0e6f; },
+		[this](float Elapsed)
+		{
+			if (!B) { Check(TEXT("Pile test has a soldier"), false); return true; }
+			auto Pelvis = [](const AShieldbreakCharacter* Who) { return Who->GetMesh()->GetBoneLocation(TEXT("pelvis")); };
+			const UShieldTuningData* Tuning = GetDefault<UShieldTuningData>();
+			if (Phase == 0 && Elapsed > 0.5f)
+			{
+				Damage(B, Tuning->MaxShield + Tuning->MaxHealth + 20.f, UDamageType_Ballistic::StaticClass());
+				Mark = Now(); Phase = 1;
+			}
+			else if (Phase == 1 && Now() - Mark > 2.f)
+			{
+				LastHand = Pelvis(B); // the lower body, lying down
+				C = SpawnDummy(LastHand + FVector(0.f, 0.f, 200.f), 90.f, false);
+				Mark = Now(); Phase = 2;
+			}
+			else if (Phase == 2 && C && Now() - Mark > 0.3f)
+			{
+				Damage(C, Tuning->MaxShield + Tuning->MaxHealth + 20.f, UDamageType_Ballistic::StaticClass());
+				Mark = Now(); Phase = 3;
+			}
+			else if (Phase == 3 && C)
+			{
+				// Lowest the upper body's pelvis gets while it is over the lower one's.
+				const FVector Upper = Pelvis(C);
+				if (FVector::Dist2D(Upper, LastHand) < 45.f)
+				{
+					Value0 = FMath::Min(Value0, static_cast<float>(Upper.Z - LastHand.Z));
+				}
+				if (Now() - Mark > 2.5f)
+				{
+					const UShieldbreakBodyAnimator* Animator = C->FindComponentByClass<UShieldbreakBodyAnimator>();
+					Check(TEXT("A body killed over another dead body lands on it (no sinking through)"),
+						Value0 < 1.0e5f && Value0 > 12.f && Animator && Animator->DoesRagdollPileUp(),
+						Value0 < 1.0e5f ? FString::Printf(TEXT("upper pelvis stayed %s cm above the lower one's while over it"), *Num(Value0))
+							: FString::Printf(TEXT("the upper body never came within 45 cm of the lower one (ended %s cm away)"),
+								*Num(static_cast<float>(FVector::Dist2D(Pelvis(C), LastHand)))));
+					return true;
+				}
+			}
+			return false;
+		}, 8.f });
+
 	// A Battle Rifle burst throws three spent casings out of the right side; they land and are gone in under 2 s.
 	Steps.Add({ TEXT("A rifle burst throws spent casings that land and clear"),
 		[this]() { ClearDummies(); A = PossessLocalDummy(FTransform(RangeA)); },

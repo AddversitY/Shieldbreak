@@ -11,6 +11,9 @@
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "PhysicsEngine/PhysicsAsset.h"
+#include "PhysicsEngine/SkeletalBodySetup.h"
+#include "UObject/Package.h"
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/PlayerController.h"
@@ -37,6 +40,8 @@ namespace ShieldbreakBodyAnimatorPrivate
 		TEXT("Third person, sprinting: the aim pitch (degrees) the rifle drops to for the run; 0 keeps it level."));
 	TAutoConsoleVariable<float> CVarDeathPush(TEXT("sb.DeathPush"), 1.f,
 		TEXT("Deaths: how hard the killing hit pushes the ragdoll, and how much running momentum it keeps (0 = the old small random shove)."));
+	TAutoConsoleVariable<int32> CVarRagdollPileUp(TEXT("sb.RagdollPileUp"), 1,
+		TEXT("1: dead bodies collide with each other (pile up) while each body's own parts never touch. 0: bodies pass through each other (the 12-08 fallback)."));
 	TAutoConsoleVariable<float> CVarHitFlinch(TEXT("sb.HitFlinch"), 1.f, TEXT("Bullet hits: third-person flinch and first-person gun jolt strength (0 = none). Cosmetic; the view never moves."));
 }
 
@@ -314,6 +319,45 @@ UAnimSequenceBase* UShieldbreakBodyAnimator::GetPoseAnimation(EShieldbreakBodyPo
 	return ShieldbreakArt::Load<UAnimSequenceBase>(*Path);
 }
 
+namespace ShieldbreakBodyAnimatorPrivate
+{
+	/** The body's physics asset with collision between its own bodies switched off, made once per source asset. The
+	 *  copy is kept alive by the meshes that use it (their physics asset override); the cache only points at it. */
+	UPhysicsAsset* GetRagdollAsset(UPhysicsAsset* Source)
+	{
+		static TMap<TWeakObjectPtr<UPhysicsAsset>, TWeakObjectPtr<UPhysicsAsset>> Cache;
+		if (!Source)
+		{
+			return nullptr;
+		}
+		if (const TWeakObjectPtr<UPhysicsAsset>* Found = Cache.Find(Source))
+		{
+			if (UPhysicsAsset* Existing = Found->Get())
+			{
+				return Existing;
+			}
+		}
+		UPhysicsAsset* Copy = DuplicateObject<UPhysicsAsset>(Source, GetTransientPackage(),
+			MakeUniqueObjectName(GetTransientPackage(), UPhysicsAsset::StaticClass(), FName(*(Source->GetName() + TEXT("_Ragdoll")))));
+		if (!Copy)
+		{
+			return nullptr;
+		}
+		Copy->UpdateBodySetupIndexMap();
+		Copy->UpdateBoundsBodiesArray();
+		const int32 Count = Copy->SkeletalBodySetups.Num();
+		for (int32 First = 0; First < Count; ++First)
+		{
+			for (int32 Second = First + 1; Second < Count; ++Second)
+			{
+				Copy->DisableCollision(First, Second);
+			}
+		}
+		Cache.Add(Source, Copy);
+		return Copy;
+	}
+}
+
 void UShieldbreakBodyAnimator::StartRagdoll(const FVector& Impulse)
 {
 	USkeletalMeshComponent* Body = GetBodyMesh();
@@ -358,18 +402,36 @@ void UShieldbreakBodyAnimator::StartRagdoll(const FVector& Impulse)
 	{
 		SkinnedSuit->SetOwnerNoSee(false);
 	}
+	// The ragdoll's own bodies must not collide with each other. PA_Mannequin's overlapping bodies pushed each other
+	// apart every frame, and a dead soldier slid on its own across the floor, speeding up: 1-22 m in 3 s, even killed
+	// standing still with sb.DeathPush 0 (desktop, 2026-12-08). The first fix ignored the whole PhysicsBody channel, so
+	// bodies also fell through each other. Now the body switches to a copy of its physics asset with every pair of its
+	// own bodies disabled, and keeps blocking other ragdolls: soldiers killed together pile up.
+	using namespace ShieldbreakBodyAnimatorPrivate;
+	bool bOwnPairsOff = false;
+	if (CVarRagdollPileUp.GetValueOnGameThread() != 0)
+	{
+		if (UPhysicsAsset* Ragdoll = GetRagdollAsset(Body->GetPhysicsAsset()))
+		{
+			if (Ragdoll != Body->GetPhysicsAsset())
+			{
+				Body->SetPhysicsAsset(Ragdoll, true);
+			}
+			bOwnPairsOff = Body->GetPhysicsAsset() == Ragdoll;
+		}
+	}
 	Body->SetCollisionProfileName(TEXT("Ragdoll"));
 	Body->SetCollisionResponseToChannel(ECC_Weapon, ECR_Ignore);
 	Body->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
-	// The ragdoll's bodies must not collide with each other. PA_Mannequin's overlapping bodies pushed each other apart
-	// every frame, and a dead soldier slid on its own across the floor, speeding up: 1-22 m in 3 s, even killed
-	// standing still with sb.DeathPush 0 (desktop, 2026-12-08). The world still blocks them; other ragdolls don't.
-	Body->SetCollisionResponseToChannel(ECC_PhysicsBody, ECR_Ignore);
+	if (!bOwnPairsOff)
+	{
+		Body->SetCollisionResponseToChannel(ECC_PhysicsBody, ECR_Ignore);
+	}
+	bRagdollPilesUp = bOwnPairsOff;
 	Body->SetAllBodiesSimulatePhysics(true);
 	Body->SetSimulatePhysics(true);
 	Body->WakeAllRigidBodies();
 	Body->bBlendPhysics = true;
-	using namespace ShieldbreakBodyAnimatorPrivate;
 	const float Push = FMath::Max(0.f, CVarDeathPush.GetValueOnGameThread());
 	const UWorld* World = GetWorld();
 	RagdollStartTime = World ? World->GetTimeSeconds() : 0.f;
