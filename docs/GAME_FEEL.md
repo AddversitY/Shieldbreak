@@ -167,6 +167,16 @@ Self-test: the "Sprint, slide and Momentum Carry" step also checks the slide and
 Desktop-only: `-SBFeel5Watch -SBTestFilter=Feel5` counts the playing `SFX_Slide/Jump/Casing` waves (and that the slide
 scrape stops when a slide ends), then shoots Sniper, Sidearm and third-person Battle Rifle casings (`fp5_*`, `tp5_br_*`).
 
+## Feel pass 6: near misses and casing tuning (2026-12-08)
+
+- **Near misses** (`sb.NearMiss`, 140 cm): someone else's round passing close to your head (and not hitting you)
+  cracks past your ear: a supersonic snap and a short falling whizz, louder the closer it went, placed where it
+  passed (original synthesized bank `NearMiss`). One closest-point test per drawn shot, no traces.
+- **Casings**: the Sidearm throws its case lower (`CasingThrow` 0.65) and the Battle Rifle's port sits a little
+  further back on the receiver (`CasingPortForward` 0.12), from the feel pass 5 shots.
+
+Self-test: "Rounds that just miss you crack past your ear".
+
 ## Performance
 The per-frame cost is one actor loop over the 8 players for slowdown, as before. Magnetism adds one trace per shot
 and at most one more per nearby candidate. The pop shell draws for 0.3 s per pop. FPS was measured on the desktop

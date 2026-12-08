@@ -5465,6 +5465,40 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 			return false;
 		}, 6.f });
 
+	// Someone else's round passing just beside your head cracks past your ear; one far away or one that hits you doesn't.
+	Steps.Add({ TEXT("Rounds that just miss you crack past your ear"),
+		[this]() { ClearDummies(); A = PossessLocalDummy(FTransform(RangeA)); },
+		[this](float Elapsed)
+		{
+			APlayerController* PC = GetWorld()->GetFirstPlayerController();
+			if (!A || !PC) { Check(TEXT("Near-miss test has a local pawn"), false); return true; }
+			FVector Ear; FRotator View;
+			PC->GetPlayerViewPoint(Ear, View);
+			const FVector Side = FRotationMatrix(View).GetUnitAxis(EAxis::Y);
+			const FVector Ahead = View.Vector();
+			if (Phase == 0 && Elapsed > 0.8f)
+			{
+				Value0 = static_cast<float>(AShieldbreakWeapon::GetNearMissCount());
+				// From 30 m ahead, passing 50 cm to the right of the head, on past it.
+				const bool bClose = AShieldbreakWeapon::PlayNearMiss(GetWorld(), nullptr, Ear + Ahead * 3000.f + Side * 50.f, Ear - Ahead * 3000.f + Side * 50.f);
+				Check(TEXT("A round 50 cm from your head cracks past"), bClose && AShieldbreakWeapon::GetNearMissCount() == static_cast<int32>(Value0) + 1, TEXT(""));
+				Mark = Now(); Phase = 1;
+			}
+			else if (Phase == 1 && Now() - Mark > 0.2f)
+			{
+				const bool bFar = AShieldbreakWeapon::PlayNearMiss(GetWorld(), nullptr, Ear + Ahead * 3000.f + Side * 400.f, Ear - Ahead * 3000.f + Side * 400.f);
+				Mark = Now(); Phase = 2;
+				Check(TEXT("...one 4 m away is silent"), !bFar, TEXT(""));
+			}
+			else if (Phase == 2 && Now() - Mark > 0.2f)
+			{
+				const bool bHit = AShieldbreakWeapon::PlayNearMiss(GetWorld(), nullptr, Ear + Ahead * 3000.f, Ear + Ahead * 10.f);
+				Check(TEXT("...and one that hits you is not a near miss"), !bHit, TEXT(""));
+				return true;
+			}
+			return false;
+		}, 4.f });
+
 	Steps.Add({ TEXT("Getting shot while zoomed knocks you out of the scope"),
 		[this]() { ClearDummies(); A = PossessLocalDummy(FTransform(RangeA)); },
 		[this](float Elapsed)
@@ -5767,5 +5801,112 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 				}
 				return false;
 			}, 20.f });
+	}
+
+	// ---- Feel pass 6 desktop check (-SBFeel6Watch, with -SBTestFilter=Feel6) ----
+	// A soldier 15 m away fires Battle Rifle bursts past the local player's head, then into their chest. Reads the
+	// world's playing audio components for SFX_NearMiss waves (an imported bank plays SFX_NearMiss_NN; NearMiss has no
+	// synth fallback, so a missing bank would be silent) next to the weapon's own near-miss counter.
+	if (FParse::Param(FCommandLine::Get(), TEXT("SBFeel6Watch")))
+	{
+		struct FNearMissWatch { int32 Phase = 0; float Mark = 0.f; int32 Before = 0; int32 Peak = 0; float ShieldBefore = 0.f; float HealthBefore = 0.f; };
+		TSharedRef<FNearMissWatch> N = MakeShared<FNearMissWatch>();
+		auto PlayingNearMiss = [this]()
+		{
+			int32 Count = 0;
+			for (TObjectIterator<UAudioComponent> It; It; ++It)
+			{
+				const UAudioComponent* Comp = *It;
+				if (IsValid(Comp) && Comp->GetWorld() == GetWorld() && Comp->IsPlaying() && Comp->Sound && Comp->Sound->GetName().StartsWith(TEXT("SFX_NearMiss")))
+				{
+					++Count;
+				}
+			}
+			return Count;
+		};
+		auto AimShooterAt = [](AShieldbreakCharacter* Shooter, const FVector& Target)
+		{
+			if (AAIController* AI = Cast<AAIController>(Shooter ? Shooter->GetController() : nullptr))
+			{
+				AI->SetActorTickEnabled(false);
+				AI->ClearFocus(EAIFocusPriority::Gameplay);
+				AI->bSetControlRotationFromPawnOrientation = false;
+				AI->SetControlRotation((Target - Shooter->GetAimOrigin()).Rotation());
+			}
+		};
+		auto ShieldOf6 = [](const AShieldbreakCharacter* C) { return C && C->GetShieldHealth() ? C->GetShieldHealth()->GetShield() : 0.f; };
+		auto HealthOf6 = [](const AShieldbreakCharacter* C) { return C && C->GetShieldHealth() ? C->GetShieldHealth()->GetHealth() : 0.f; };
+		Steps.Add({ TEXT("Feel6 near-miss: a soldier's rounds past you, then into you"),
+			[this, N]()
+			{
+				ClearDummies();
+				*N = FNearMissWatch();
+				A = PossessLocalDummy(FTransform(RangeA));
+				B = SpawnDummy(RangeA + FVector(1500.f, 0.f, 0.f), 180.f, true);
+				if (B)
+				{
+					B->GiveWeapon(AWeapon_BattleRifle::StaticClass());
+					for (TActorIterator<AShieldbreakWeapon> It(GetWorld()); It; ++It)
+					{
+						if (It->GetOwner() == B && It->IsA(AWeapon_BattleRifle::StaticClass())) { B->EquipWeapon(*It); break; }
+					}
+				}
+				int32 Loaded = 0;
+				const FString Missing = FShieldbreakSFX::DescribeMissingBanks(Loaded);
+				Lines.Add(FString::Printf(TEXT("INFO  sound banks: %d variants loaded, missing: %s"), Loaded, Missing.IsEmpty() ? TEXT("none") : *Missing));
+			},
+			[this, N, PlayingNearMiss, AimShooterAt, ShieldOf6, HealthOf6](float Elapsed)
+			{
+				APlayerController* PC = GetWorld()->GetFirstPlayerController();
+				if (!A || !B || !PC || !B->GetCurrentWeapon()) { Check(TEXT("Feel6 near-miss watch has a player and a shooter with a rifle"), false); return true; }
+				const float T = Now();
+				N->Peak = FMath::Max(N->Peak, PlayingNearMiss());
+				FVector Ear; FRotator View;
+				PC->GetPlayerViewPoint(Ear, View);
+				const FVector Side = FRotationMatrix(View).GetUnitAxis(EAxis::Y);
+				if (N->Phase == 0 && Elapsed > 1.2f)
+				{
+					// Aim 60 cm to the right of the player's eye: the burst passes beside the head on its way to the wall.
+					AimShooterAt(B, Ear + Side * 60.f);
+					N->Before = AShieldbreakWeapon::GetNearMissCount(); N->Peak = 0;
+					N->ShieldBefore = ShieldOf6(A); N->HealthBefore = HealthOf6(A);
+					B->StartFire(); N->Mark = T; N->Phase = 1;
+				}
+				else if (N->Phase == 1 && T - N->Mark > 0.3f && T - N->Mark < 0.35f)
+				{
+					B->StopFire();
+				}
+				else if (N->Phase == 1 && T - N->Mark > 1.2f)
+				{
+					B->StopFire();
+					const int32 Heard = AShieldbreakWeapon::GetNearMissCount() - N->Before;
+					const float Lost = (N->ShieldBefore - ShieldOf6(A)) + (N->HealthBefore - HealthOf6(A));
+					Check(TEXT("Feel6: a burst 60 cm past your head plays SFX_NearMiss"), Heard > 0 && N->Peak > 0 && Lost <= 0.f,
+						FString::Printf(TEXT("%d near misses counted, peak %d SFX_NearMiss waves playing, %.1f damage taken"), Heard, N->Peak, Lost));
+					N->Mark = T; N->Phase = 2;
+				}
+				else if (N->Phase == 2 && T - N->Mark > 1.f)
+				{
+					// Into the chest: every round stops on the player.
+					AimShooterAt(B, A->GetActorLocation() + FVector(0.f, 0.f, 30.f));
+					N->Before = AShieldbreakWeapon::GetNearMissCount(); N->Peak = 0;
+					N->ShieldBefore = ShieldOf6(A); N->HealthBefore = HealthOf6(A);
+					B->StartFire(); N->Mark = T; N->Phase = 3;
+				}
+				else if (N->Phase == 3 && T - N->Mark > 0.3f && T - N->Mark < 0.35f)
+				{
+					B->StopFire();
+				}
+				else if (N->Phase == 3 && T - N->Mark > 1.2f)
+				{
+					B->StopFire();
+					const int32 Heard = AShieldbreakWeapon::GetNearMissCount() - N->Before;
+					const float Lost = (N->ShieldBefore - ShieldOf6(A)) + (N->HealthBefore - HealthOf6(A));
+					Check(TEXT("Feel6: a burst that hits you plays no SFX_NearMiss"), Lost > 0.f && Heard == 0 && N->Peak == 0,
+						FString::Printf(TEXT("%.1f damage taken, %d near misses counted, peak %d SFX_NearMiss waves playing"), Lost, Heard, N->Peak));
+					return true;
+				}
+				return false;
+			}, 10.f });
 	}
 }

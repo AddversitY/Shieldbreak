@@ -14,6 +14,7 @@ AWeapon_BattleRifle::AWeapon_BattleRifle()
 	Stats.TimeBetweenShots = 0.42f;
 	Stats.Damage = 6.5f;
 	Stats.CasingSize = 1.f;
+	Stats.CasingPortForward = 0.12f; // desktop shots: 0.2 put the BR's case a little far forward
 	Stats.bPrecision = true;
 	Stats.HeadshotMultiplier = 10.f;
 	Stats.BaseSpreadDegrees = 0.25f;
@@ -118,6 +119,7 @@ AWeapon_Sidearm::AWeapon_Sidearm()
 	// 70 shield: six body shots strip it; then one headshot (x5) kills.
 	Stats.Damage = 12.f;
 	Stats.CasingSize = 0.8f;
+	Stats.CasingThrow = 0.65f;
 	Stats.bPrecision = true;
 	Stats.HeadshotMultiplier = 5.f;
 	Stats.BaseSpreadDegrees = 0.2f;
