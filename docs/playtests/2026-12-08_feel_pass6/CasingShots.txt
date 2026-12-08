@@ -1,0 +1,29 @@
+PASS  Requested test filter matches a step  -- Feel5 casing
+Shieldbreak self-test, 2026.12.08-08.02.32
+-- Settle
+-- Feel5 casing shots: Sniper, Sidearm, third-person Battle Rifle
+INFO  sniper casing port in gun space V(X=-3.06, Y=24.97, Z=3.05) (trigger V(Y=3.70, Z=-7.00), gun bounds V(X=-2.78, Y=-48.65, Z=-16.20) to V(X=6.50, Y=105.56, Z=15.83), scale V(X=1.00, Y=1.00, Z=1.00))
+INFO  sniper casing port in camera space: 52.4 forward, 16.2 right, -8.7 up
+INFO  screenshot crucible_shot_fp5_sniper_0
+INFO  screenshot crucible_shot_fp5_sniper_100
+INFO  screenshot crucible_shot_fp5_sniper_200
+INFO  screenshot crucible_shot_fp5_sniper_350
+INFO  screenshot crucible_shot_fp5_sniper_600
+INFO  sniper: 1 casings thrown
+INFO  sidearm casing port in gun space V(X=-2.91, Y=6.97, Z=3.08) (trigger V(Y=2.40, Z=-4.80), gun bounds V(X=-1.90, Y=-8.33, Z=-11.93) to V(X=1.83, Y=21.31, Z=6.45), scale V(X=1.00, Y=1.00, Z=1.00))
+INFO  sidearm casing port in camera space: 52.6 forward, 22.5 right, -5.1 up
+INFO  screenshot crucible_shot_fp5_sidearm_0
+INFO  screenshot crucible_shot_fp5_sidearm_100
+INFO  screenshot crucible_shot_fp5_sidearm_200
+INFO  screenshot crucible_shot_fp5_sidearm_350
+INFO  screenshot crucible_shot_fp5_sidearm_600
+INFO  sidearm: 1 casings thrown
+INFO  br casing port in gun space V(X=-3.40, Y=11.07, Z=1.89) (trigger V(Y=3.70, Z=-7.00), gun bounds V(X=-3.55, Y=-40.95, Z=-17.45) to V(X=3.40, Y=60.40, Z=16.94), scale V(X=1.00, Y=1.00, Z=1.00))
+INFO  screenshot crucible_shot_tp5_br_0
+INFO  screenshot crucible_shot_tp5_br_100
+INFO  screenshot crucible_shot_tp5_br_200
+INFO  screenshot crucible_shot_tp5_br_350
+INFO  screenshot crucible_shot_tp5_br_600
+INFO  br: 3 casings thrown
+PASS  The camera never sits inside a character or draws the viewer's own body  -- checked every frame
+RESULT 2 passed, 0 failed

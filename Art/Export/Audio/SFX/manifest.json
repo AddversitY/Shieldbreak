@@ -200,6 +200,17 @@
    0.365
   ]
  },
+ "NearMiss": {
+  "count": 5,
+  "mono": true,
+  "seconds": [
+   0.32,
+   0.32,
+   0.32,
+   0.32,
+   0.32
+  ]
+ },
  "Rail_Charge": {
   "count": 1,
   "mono": false,

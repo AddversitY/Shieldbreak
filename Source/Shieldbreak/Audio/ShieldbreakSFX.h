@@ -69,6 +69,8 @@ enum class EShieldbreakSound : uint8
 	Jump,
 	/** A spent casing landing. */
 	CasingTink,
+	/** A round cracking past your ear. */
+	NearMiss,
 	Count
 };
 

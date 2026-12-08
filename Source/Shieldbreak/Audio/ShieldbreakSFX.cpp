@@ -408,6 +408,7 @@ namespace ShieldbreakSFXPrivate
 		case S::Slide: { static const FBank B{ TEXT("Slide"), 3, nullptr, 0, nullptr, 0, EAtten::Foley, 0.f, 0.f, true }; return &B; }
 		case S::Jump: { static const FBank B{ TEXT("Jump"), 4, nullptr, 0, nullptr, 0, EAtten::Foley, 0.f, 0.f, true }; return &B; }
 		case S::CasingTink: { static const FBank B{ TEXT("Casing"), 6, nullptr, 0, nullptr, 0, EAtten::Foley, 0.f, 0.f, true }; return &B; }
+		case S::NearMiss: { static const FBank B{ TEXT("NearMiss"), 5, nullptr, 0, nullptr, 0, EAtten::Foley, 0.f, 0.f, false }; return &B; }
 		default: return nullptr;
 		}
 	}
@@ -422,7 +423,7 @@ namespace ShieldbreakSFXPrivate
 		case S::BattleRifleTail: case S::SidearmTail: case S::SniperTail: case S::RocketTail: case S::RailTail:
 		case S::SniperBolt: case S::ReloadBattleRifle: case S::ReloadSidearm: case S::ReloadSniper: case S::ReloadRocket:
 		case S::DryFireLight: case S::DryFireRifle: case S::DryFireHeavy: case S::DryFireEnergy: case S::WeaponRaise:
-		case S::Footstep: case S::Land: case S::Slide: case S::Jump: case S::CasingTink:
+		case S::Footstep: case S::Land: case S::Slide: case S::Jump: case S::CasingTink: case S::NearMiss:
 			return S::Count;
 		default: return Sound;
 		}
