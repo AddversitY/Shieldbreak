@@ -63,6 +63,18 @@
    2.123
   ]
  },
+ "Casing": {
+  "count": 6,
+  "mono": true,
+  "seconds": [
+   0.3,
+   0.3,
+   0.3,
+   0.3,
+   0.3,
+   0.3
+  ]
+ },
  "DryFire_Energy": {
   "count": 2,
   "mono": true,
@@ -166,6 +178,16 @@
    0.315,
    0.316,
    0.316
+  ]
+ },
+ "Jump": {
+  "count": 4,
+  "mono": true,
+  "seconds": [
+   0.2,
+   0.2,
+   0.2,
+   0.2
   ]
  },
  "Land": {
@@ -370,6 +392,15 @@
    1.444,
    1.447,
    1.45
+  ]
+ },
+ "Slide": {
+  "count": 3,
+  "mono": true,
+  "seconds": [
+   1.5,
+   1.5,
+   1.5
   ]
  },
  "Sniper_Bolt": {

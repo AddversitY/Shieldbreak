@@ -806,6 +806,54 @@ def land(i, rng):
     return normalize(end_trim(to_mono(x)), -2.0)
 
 
+# ---- Movement and brass (fully synthesized, no recorded layers) ------------------------------------------------
+
+
+@bank("Slide", 3)
+def slide(i, rng):
+    """Armoured knee and boot scraping along metal: grainy band-limited noise that eases off as the slide slows."""
+    secs = 1.5
+    n = int(secs * SR)
+    t = np.arange(n) / SR
+    grit = rng.uniform(-1, 1, n).astype(np.float32)
+    # Grain: the surface catches and releases in tiny bursts.
+    grain = np.clip(rng.normal(0.6, 0.35, n // 240 + 1), 0.1, 1.4).repeat(240)[:n].astype(np.float32)
+    grain = lp(np.stack([grain, grain], 1), 60)[:, 0]
+    body = bp(np.stack([grit, grit], 1), 500 * rng.uniform(0.9, 1.1), 3200, 2)[:, 0] * grain
+    hiss = hp(np.stack([grit, grit], 1), 4500, 2)[:, 0] * 0.18
+    rumble = lp(np.stack([grit, grit], 1), 160, 2)[:, 0] * 1.4
+    shape = np.minimum(t / 0.035, 1.0) * np.exp(-t / 0.75) * (1 - np.clip((t - (secs - 0.3)) / 0.3, 0, 1))
+    m = (body + hiss + rumble) * shape
+    clink = ring(0.2, [(rng.uniform(600, 700), 1.0), (rng.uniform(1500, 1700), 0.5), (2900, 0.25)], 0.03, rng)
+    m[: len(clink)] += clink * 0.35 * np.max(np.abs(m))
+    return normalize(fade(stereo(m.astype(np.float32)), 0.004, 0.2), -4.0)
+
+
+@bank("Jump", 4)
+def jump(i, rng):
+    """Push-off: a soft armour rattle and a scuff, quiet (the jump itself is a feel, not an event)."""
+    x = silence(0.35)
+    scuff = noise(0.12, rng, 0.003, 0.035)
+    x = mix(x, stereo(bp(np.stack([scuff, scuff], 1), 250, 1800)[:, 0]), 0.0, 0.8)
+    for k in range(3):
+        r = ring(0.14, [(rng.uniform(1100, 1500), 1.0), (rng.uniform(2400, 3100), 0.5)], 0.018, rng)
+        x = mix(x, stereo(r), 0.02 + k * rng.uniform(0.025, 0.045), 0.18 * rng.uniform(0.6, 1.0))
+    x = mix(x, sub_thump(rng, 85, 55, 0.025, 0.12), 0.0, 0.25)
+    return normalize(end_trim(to_mono(x)), -6.0)
+
+
+@bank("Casing", 6)
+def casing(i, rng):
+    """A spent brass case landing: a bright, tiny ring with a second, softer bounce."""
+    x = silence(0.4)
+    base = rng.uniform(3600, 4600)
+    for k, (at, g) in enumerate(((0.0, 1.0), (rng.uniform(0.06, 0.11), 0.45), (rng.uniform(0.15, 0.2), 0.18))):
+        r = ring(0.2, [(base * rng.uniform(0.98, 1.02), 1.0), (base * 1.63, 0.6), (base * 2.41, 0.35), (base * 0.47, 0.2)], 0.035, rng)
+        tick = noise(0.006, rng, 0.0003, 0.0015)
+        x = mix(x, stereo(r + np.pad(tick, (0, len(r) - len(tick))) * 0.6), at, g)
+    return normalize(end_trim(to_mono(x)), -8.0)
+
+
 # ---------------------------------------------------------------------------------------------------------------
 
 

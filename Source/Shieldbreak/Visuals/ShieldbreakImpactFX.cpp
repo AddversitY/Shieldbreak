@@ -1,5 +1,7 @@
 #include "Visuals/ShieldbreakImpactFX.h"
 
+#include "Audio/ShieldbreakSFX.h"
+
 #include "Shieldbreak.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/DecalComponent.h"
@@ -868,6 +870,13 @@ void UShieldbreakImpactFXSubsystem::Tick(float DeltaTime)
 			if (Casing.Position.Z < Casing.FloorZ + Radius)
 			{
 				Casing.Position.Z = Casing.FloorZ + Radius;
+				// The first touch rings (quietly; at most one ring per 40 ms so a burst doesn't stack, none far away).
+				if (Casing.Bounces == 0 && Now - LastCasingTinkTime > 0.04f
+					&& FVector::DistSquared(Casing.Position, GetViewLocation()) < FMath::Square(1200.f))
+				{
+					LastCasingTinkTime = Now;
+					FShieldbreakSFX::PlayAt(World, EShieldbreakSound::CasingTink, Casing.Position, 0.35f * FMath::Min(Casing.Size, 1.3f));
+				}
 				if (Casing.Velocity.Z < -90.f && Casing.Bounces < 2)
 				{
 					++Casing.Bounces;

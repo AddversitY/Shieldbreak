@@ -108,6 +108,25 @@ void UShieldbreakCharacterAudio::PlayMovementSound(EShieldbreakSound Sound, floa
 	}
 }
 
+UAudioComponent* UShieldbreakCharacterAudio::PlayMovementSoundTracked(EShieldbreakSound Sound, float Volume)
+{
+	if (IsLocalPlayer())
+	{
+		return FShieldbreakSFX::Play2D(this, Sound, Volume * 0.45f);
+	}
+	const ACharacter* Character = Cast<ACharacter>(GetOwner());
+	return Character ? FShieldbreakSFX::PlayAttached(Character->GetRootComponent(), Sound, Volume) : nullptr;
+}
+
+void UShieldbreakCharacterAudio::StopSlideSound()
+{
+	if (SlideSound && SlideSound->IsPlaying())
+	{
+		SlideSound->FadeOut(0.18f, 0.f);
+	}
+	SlideSound = nullptr;
+}
+
 void UShieldbreakCharacterAudio::TickFootsteps(float DeltaTime)
 {
 	const ACharacter* Character = Cast<ACharacter>(GetOwner());
@@ -115,11 +134,35 @@ void UShieldbreakCharacterAudio::TickFootsteps(float DeltaTime)
 	const UShieldHealthComponent* ShieldComponent = ObservedShield.Get();
 	if (!Movement || (ShieldComponent && ShieldComponent->IsDead()))
 	{
+		StopSlideSound();
+		bWasSliding = false;
 		return;
 	}
 
+	// The slide scrapes for as long as it lasts (the sound is a 1.5 s scrape that eases off; a short slide fades it).
+	const UShieldbreakMovementComponent* SlideMovement = Cast<UShieldbreakMovementComponent>(Movement);
+	const bool bSliding = SlideMovement && SlideMovement->IsSliding();
+	if (bSliding && !bWasSliding)
+	{
+		StopSlideSound();
+		const float SlideVolume = FMath::GetMappedRangeValueClamped(FVector2D(600.f, 1450.f), FVector2D(0.5f, 0.9f), static_cast<float>(Movement->Velocity.Size2D()));
+		SlideSound = PlayMovementSoundTracked(EShieldbreakSound::Slide, SlideVolume);
+		++SlideSoundCount;
+	}
+	else if (!bSliding && bWasSliding)
+	{
+		StopSlideSound();
+	}
+	bWasSliding = bSliding;
+
 	if (Movement->IsFalling())
 	{
+		// Leaving the ground upward fast is a jump (walking off a ledge starts at about zero): a soft push-off rattle.
+		if (!bWasFalling && Movement->Velocity.Z > 250.f)
+		{
+			PlayMovementSound(EShieldbreakSound::Jump, 0.7f);
+			++JumpSoundCount;
+		}
 		bWasFalling = true;
 		FallSpeed = FMath::Max(FallSpeed, -Movement->Velocity.Z);
 		StrideDistance = 0.f;
@@ -261,6 +304,7 @@ void UShieldbreakCharacterAudio::HandleVentResult(bool bSuccess)
 void UShieldbreakCharacterAudio::HandleDeath(AController* Killer)
 {
 	StopRechargeWhine();
+	StopSlideSound();
 	if (GetOwner())
 	{
 		FShieldbreakSFX::PlayAt(this, EShieldbreakSound::Death, GetOwner()->GetActorLocation(), 0.8f);

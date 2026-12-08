@@ -1682,6 +1682,10 @@ void AShieldbreakSelfTest::BuildSteps()
 				Check(TEXT("A slide starts faster than a sprint"), Speed > Move->SprintSpeed,
 					FString::Printf(TEXT("%s uu/s 0.15 s in (sprint %s)"), *Num(Speed), *Num(Move->SprintSpeed)));
 				Value0 = Speed;
+				if (const UShieldbreakCharacterAudio* Audio = A->FindComponentByClass<UShieldbreakCharacterAudio>())
+				{
+					Check(TEXT("A slide starts its scrape sound"), Audio->GetSlideSoundCount() > 0, FString::Printf(TEXT("%d slides heard"), Audio->GetSlideSoundCount()));
+				}
 				Phase = 3;
 			}
 			else if (Phase == 3 && Now() - Mark > 0.45f)
@@ -1702,6 +1706,10 @@ void AShieldbreakSelfTest::BuildSteps()
 			{
 				Check(TEXT("Jumping out of a slide sets Momentum Carry"), Move->IsMomentumCarrying() && Move->IsFalling(),
 					FString::Printf(TEXT("carry=%d falling=%d"), Move->IsMomentumCarrying(), Move->IsFalling()));
+				if (const UShieldbreakCharacterAudio* Audio = A->FindComponentByClass<UShieldbreakCharacterAudio>())
+				{
+					Check(TEXT("...and the jump makes its push-off sound"), Audio->GetJumpSoundCount() > 0, FString::Printf(TEXT("%d jumps heard"), Audio->GetJumpSoundCount()));
+				}
 				// Compare with the speed at take-off: slide decay depends on frame rate on slow machines.
 				Check(TEXT("...and keeps the speed in the air"), Speed >= Value1 * 0.95f && Speed > 500.f,
 					FString::Printf(TEXT("%s uu/s in the air, %s at take-off"), *Num(Speed), *Num(Value1)));

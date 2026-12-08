@@ -155,6 +155,16 @@ Self-tests: "A rifle burst throws spent casings that land and clear" (+ `fp_casi
 bots in a 4-bot match and logs/shoots five deaths; add `-SBRagdollSolo` for a lone soldier killed standing) and
 `-SBCasingFPS "-SBTestFilter=Casing cost"` (Battle Rifle nonstop, casings on/off).
 
+## Feel pass 5: movement and brass sounds (2026-12-08)
+
+Original, fully synthesized banks (`Art/audio/make_sfx.py`: `Slide`, `Jump`, `Casing`; no recorded layers):
+- **Slide scrape**: armoured knees and boots grinding on metal, louder for a faster slide, faded out the moment the
+  slide ends (a slide used to be silent). Follows the slider for everyone else.
+- **Jump push-off**: a soft armour rattle and scuff when leaving the ground upward (not when walking off a ledge).
+- **Casings ring**: a spent case's first touch on the floor rings quietly (at most one ring per 40 ms, none past 12 m).
+
+Self-test: the "Sprint, slide and Momentum Carry" step also checks the slide and jump sounds start.
+
 ## Performance
 The per-frame cost is one actor loop over the 8 players for slowdown, as before. Magnetism adds one trace per shot
 and at most one more per nearby candidate. The pop shell draws for 0.3 s per pop. FPS was measured on the desktop
