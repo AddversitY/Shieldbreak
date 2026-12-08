@@ -1,3 +1,5 @@
+**Feel pass 6 (thread Make combat and animations smoother) has the desktop (Claude, DESKTOP-888HMR5, from 2026-12-08 12:26 UTC, branch `claude/project-thread-lhufb5-desktop`, testing PR #34 at `784070b`; worktree `.claude/worktrees/hungry-ritchie-d938b5`). Wait for the "desktop released" line before starting Unreal.**
+
 **Feel pass 5 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-08 07:46 to about 08:25 UTC, branch `claude/project-thread-lhufb5-desktop`, which is PR #33's `claude/project-thread-lhufb5` at `6449346` plus desktop results; worktree `.claude/worktrees/hungry-ritchie-d938b5`).**
 - **Sound banks:** `ImportSFX` imported 186/186, missing none; the 13 new Slide/Jump/Casing assets are committed (LFS). The import's re-saves of the other 173 sounds and its `DefaultEngine.ini` edit were reverted.
 - **Build:** compiled as authored, no fixes. **Self-test:** baseline (main `f232bd8`) 211/212; branch **213/214**. Both new sound checks pass; only the known hands check fails. **FPS (4 bots):** 157.4 baseline, 153.3 branch (noise).
