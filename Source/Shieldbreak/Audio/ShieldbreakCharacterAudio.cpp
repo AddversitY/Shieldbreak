@@ -96,6 +96,7 @@ bool UShieldbreakCharacterAudio::IsLocalPlayer() const
 
 void UShieldbreakCharacterAudio::PlayMovementSound(EShieldbreakSound Sound, float Volume)
 {
+	if (Sound == EShieldbreakSound::Footstep) { ++FootstepCount; }
 	if (IsLocalPlayer())
 	{
 		FShieldbreakSFX::Play2D(this, Sound, Volume * 0.45f);
@@ -173,6 +174,7 @@ void UShieldbreakCharacterAudio::TickFootsteps(float DeltaTime)
 		const int32 Plants = BodyAnimator->GetTPFootfallCount();
 		if (SeenTPFootfalls >= 0 && Plants != SeenTPFootfalls)
 		{
+			++PlantFootstepCount;
 			const float Volume = Character->bIsCrouched ? 0.3f : FMath::GetMappedRangeValueClamped(FVector2D(300.f, 1000.f), FVector2D(0.55f, 0.9f), Speed);
 			PlayMovementSound(EShieldbreakSound::Footstep, Volume);
 		}

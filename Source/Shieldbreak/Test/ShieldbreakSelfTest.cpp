@@ -1,6 +1,7 @@
 #include "Test/ShieldbreakSelfTest.h"
 
 #include "Shieldbreak.h"
+#include "Audio/ShieldbreakCharacterAudio.h"
 #include "Audio/ShieldbreakSFX.h"
 #include "AIController.h"
 #include "AI/ShieldbreakBotController.h"
@@ -4936,6 +4937,42 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 			return false;
 		}, 4.f });
 
+	// Desktop 2026-12-08: footsteps must still sound for a runner the viewer can't see (behind the camera), with the
+	// pose left at its game settings (no forced tick).
+	Steps.Add({ TEXT("An off-screen runner's footsteps still play"),
+		[this, FeelCam]()
+		{
+			ClearDummies();
+			B = SpawnDummy(RunwayStart, 0.f, true);
+			// The camera stands ahead of the runway looking further away from it: the runner is behind it.
+			FeelCam(RunwayStart + FVector(-600.f, 0.f, 150.f), RunwayStart + FVector(-1600.f, 0.f, 150.f));
+			Value0 = Value1 = 0.f;
+		},
+		[this, DropFeelCam](float Elapsed)
+		{
+			const UShieldbreakCharacterAudio* Audio = B ? B->FindComponentByClass<UShieldbreakCharacterAudio>() : nullptr;
+			if (!Audio) { Check(TEXT("Off-screen footstep test has a soldier with audio"), false); DropFeelCam(); return true; }
+			if (Elapsed > 0.3f) { B->AddMovementInput(FVector::ForwardVector, 1.f); }
+			if (Phase == 0 && Elapsed > 1.f)
+			{
+				Value0 = static_cast<float>(Audio->GetFootstepCount());
+				Value1 = static_cast<float>(Audio->GetPlantFootstepCount());
+				Mark = Now(); Phase = 1;
+			}
+			else if (Phase == 1 && Now() - Mark > 1.5f)
+			{
+				const float Heard = static_cast<float>(Audio->GetFootstepCount()) - Value0;
+				const float OnPlants = static_cast<float>(Audio->GetPlantFootstepCount()) - Value1;
+				const UShieldbreakBodyAnimator* Animator = B->GetBodyAnimator();
+				Check(TEXT("An off-screen runner's footsteps still play"), Heard >= 2.f,
+					FString::Printf(TEXT("%s steps in 1.5 s (%s on foot plants), plants live %d"), *Num(Heard), *Num(OnPlants),
+						Animator && Animator->AreTPFootfallsLive() ? 1 : 0));
+				DropFeelCam();
+				return true;
+			}
+			return false;
+		}, 4.f });
+
 	Steps.Add({ TEXT("A runner leans into the start, then runs upright"),
 		[this]() { ClearDummies(); B = SpawnDummy(RunwayStart, 0.f, true); Value0 = Value1 = 0.f; },
 		[this, FeelCam, DropFeelCam](float Elapsed)
@@ -4984,14 +5021,16 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 	// Vincent 2026-12-07: getting shot while zoomed takes you out of zoom: shield hits, and health hits once it's down.
 	// Deaths: B is killed by a shot from behind (it should pitch forward along it); C dies mid-sprint (it should carry on).
 	Steps.Add({ TEXT("A killing shot and running momentum carry the body"),
-		[this]()
+		[this, FeelCam]()
 		{
 			ClearDummies();
 			C = SpawnDummy(RunwayStart, 0.f, false);
 			B = SpawnDummy(RunwayStart + FVector(0.f, 220.f, 0.f), 0.f, false);
 			LastHand = FVector::ZeroVector;
+			// Side-on, both bodies in frame: B is shot along +X, C sprints along +X.
+			FeelCam(RunwayStart + FVector(180.f, 900.f, 150.f), RunwayStart + FVector(180.f, 110.f, 0.f));
 		},
-		[this](float Elapsed)
+		[this, DropFeelCam](float Elapsed)
 		{
 			UShieldbreakBodyAnimator* AnimB = B ? B->GetBodyAnimator() : nullptr;
 			UShieldbreakBodyAnimator* AnimC = C ? C->GetBodyAnimator() : nullptr;
@@ -5009,10 +5048,18 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 				Value0 = static_cast<float>(Pelvis.X);
 				AnimB->AddHitFlinch(Pelvis + FVector(-15.f, 0.f, 35.f), FVector(1.f, 0.f, 0.f), 60.f);
 				Damage(B, Lethal, UDamageType_Ballistic::StaticClass());
+				Value1 = static_cast<float>(B->GetMesh()->GetBoneLocation(TEXT("spine_03")).X);
 				Mark = Now(); Phase = 1;
 			}
-			else if (Phase == 1 && Now() - Mark > 0.8f)
+			else if (Phase == 1 && Now() - Mark > 0.3f)
 			{
+				TakeShot(TEXT("tp_death_push_mid"), false);
+				Phase = 2;
+			}
+			else if (Phase == 2 && Now() - Mark > 0.8f)
+			{
+				Lines.Add(FString::Printf(TEXT("INFO  death push: B chest (spine_03) moved %s cm along the shot"),
+					*Num(static_cast<float>(B->GetMesh()->GetBoneLocation(TEXT("spine_03")).X) - Value1)));
 				const float PushedB = static_cast<float>(PelvisOf(B).X) - Value0;
 				const float CarriedC = static_cast<float>(PelvisOf(C).X - LastHand.X);
 				Check(TEXT("A killing shot throws the body along it"), AnimB->WasRagdollPushedByHit() && PushedB > 25.f,
@@ -5020,6 +5067,11 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 				Check(TEXT("...and a body killed mid-sprint keeps going"), AnimC->GetRagdollStartVelocity().X > 400.f && CarriedC > 40.f,
 					FString::Printf(TEXT("start speed %s cm/s, pelvis moved %s cm"), *Num(static_cast<float>(AnimC->GetRagdollStartVelocity().X)), *Num(CarriedC)));
 				TakeShot(TEXT("tp_death_push"), false);
+				Phase = 3;
+			}
+			else if (Phase == 3 && Now() - Mark > 1.f)
+			{
+				DropFeelCam(); // after the screenshot is taken (it is captured on a later frame)
 				return true;
 			}
 			return false;

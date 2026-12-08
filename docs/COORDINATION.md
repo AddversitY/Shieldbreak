@@ -1,4 +1,11 @@
-**Feel pass 3 (thread Make combat and animations smoother) has the desktop (Claude, DESKTOP-888HMR5, from 2026-12-07 23:10 local, branch `claude/project-thread-lhufb5` at `940473e`, worktree `.claude/worktrees/wonderful-nash-701bc8`).** Build, self-test and FPS runs; please wait before starting Unreal.
+**Feel pass 3 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 23:10 to 2026-12-08 00:20 local, branch `claude/project-thread-lhufb5-desktop`, which is PR #29's `claude/project-thread-lhufb5` at `940473e` plus desktop fixes).**
+- **Build:** one compile fix (a local `bWasFalling` hid the class member, C4458).
+- **Self-test:** baseline (main `bd91013`) 204/205. Branch as authored 205/208: `A killing shot throws the body along it` (pelvis 21 cm, needs 25) and the intermittent bot-match camera-inside check. With the desktop fixes **208/209**; only the known hands check fails. New checks pass: feet plant 7 times in 1.5 s at a run, a sprint death carries 2.8-3.4 m, and a new check that an off-screen runner's footsteps still play (7 steps, all on plants).
+- **Fixes:** whole-body death push 0.45 -> 0.8 of the hit speed (the body crumpled in place before); side-on death shots; footstep counters for the off-screen check.
+- **Watch:** the same kill gave 62 cm and 120 cm of pelvis travel in two runs (face-down once, slid onto its back once). No launching or stretching, but tune down if it looks floaty.
+- **FPS:** 4 bots 119.8 baseline, 120.5-123.4 branch; Keel FP fixed view 96.7 baseline, 95.7 branch. No measurable cost.
+- **Note:** another session claimed the desktop at 23:15 while this run held it (its claim was local only). Push desktop claims before starting Unreal.
+- **Details and shots:** `docs/playtests/2026-12-08_feel_pass3/`.
 
 **New soldier run done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 20:55 to 2026-12-08 02:20 local, branch `claude/project-thread-g0vit4`, worktree `.claude/worktrees/quirky-hypatia-cfaeeb`).** SK_SB_Soldier2 (Vincent's Tripo model) is now the third-person body for both teams.
 - **Build:** Succeeded (126 s). ImportCharacterArt then MakeSoldier2: SM_SB_Soldier2 120,000 tris with LODs 120k/60k/30k, MI_SB_Soldier2 on M_SB_ArmorPBR, weights transferred from SKM_Manny, "RESULT OK".

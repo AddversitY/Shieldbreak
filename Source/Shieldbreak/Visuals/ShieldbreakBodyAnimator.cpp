@@ -399,7 +399,9 @@ void UShieldbreakBodyAnimator::ApplyDeathHit(USkeletalMeshComponent* Body, const
 	bDeathHitApplied = true;
 	// Velocity change in cm/s: a Battle Rifle round about 170, a sniper round or a close blast up to 450.
 	const float Speed = FMath::Clamp(150.f + 1.5f * Damage, 150.f, 450.f) * Scale;
-	Body->AddImpulseToAllBodiesBelow(Dir * Speed * 0.45f, TEXT("pelvis"), true, true);
+	// Desktop 2026-12-08: at 0.45 the body crumpled almost in place (pelvis ~19 cm in 0.8 s for a 60-damage kill);
+	// 0.8 carries it visibly along the shot without launching it.
+	Body->AddImpulseToAllBodiesBelow(Dir * Speed * 0.8f, TEXT("pelvis"), true, true);
 	const FName Bone = Body->FindClosestBone(Point, nullptr, 0.f, true);
 	if (!Bone.IsNone())
 	{
@@ -2918,8 +2920,8 @@ void UShieldbreakBodyAnimator::UpdateThirdPersonRealism(UShieldbreakBodyAnimInst
 		for (int32 Side = 0; Side < 2 && bTPFootHeightValid; ++Side)
 		{
 			const float Rate = (Heights[Side] - TPFootHeight[Side]) / Dt;
-			const bool bWasFalling = TPFootRate[Side] < -15.f;
-			if (bWasFalling && Rate > -5.f && Heights[Side] < Heights[1 - Side] - 2.f && Now - TPFootPlantTime[Side] > 0.18f)
+			const bool bFootWasFalling = TPFootRate[Side] < -15.f;
+			if (bFootWasFalling && Rate > -5.f && Heights[Side] < Heights[1 - Side] - 2.f && Now - TPFootPlantTime[Side] > 0.18f)
 			{
 				TPFootPlantTime[Side] = Now;
 				LastTPFootfallTime = Now;
