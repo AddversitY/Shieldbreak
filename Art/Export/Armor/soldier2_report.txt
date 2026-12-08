@@ -1,0 +1,3 @@
+source: armored_soldier_H3.5_2.glb (import_tripo_soldier.py)
+SM_SB_Soldier2: 120000 tris, 92554 verts, bounds X -54.8..55.2 Y -19.3..25.9 Z -0.3..184.0
+textures: T_SB_Soldier2_{BC,ORM,N,M} 4096 px
