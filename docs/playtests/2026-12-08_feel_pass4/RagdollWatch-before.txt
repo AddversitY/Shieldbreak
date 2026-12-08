@@ -1,0 +1,37 @@
+PASS  Requested test filter matches a step  -- Ragdoll
+Shieldbreak self-test, 2026.12.08-02.04.06
+-- Settle
+-- Ragdoll watch in a bot match
+INFO  ragdoll body: PA_Mannequin, 22 of 22 bodies simulating, mesh simulating 1, blend physics 1; DefaultPhysicalMaterial friction 0.70 restitution 0.30, damping 0.00/0.01; floor Piece_000 (DefaultPhysicalMaterial, friction 0.70)
+INFO  screenshot crucible_rag4_tp_ragdoll_1_15
+INFO  screenshot crucible_rag4_tp_ragdoll_1_60
+INFO  screenshot crucible_rag4_tp_ragdoll_1_150
+INFO  screenshot crucible_rag4_tp_ragdoll_1_300
+INFO  ragdoll 1: speed at death 572.09 cm/s; pelvis travel 51.95 cm by 0.6 s, 172.63 cm by 3.2 s (156.49 cm horizontal, 72.87 cm drop); peak pelvis speed 3569.86 cm/s; pelvis-head 66.52 cm alive, peak 69.77 cm
+INFO  ragdoll 1 trace (time:pelvis travel/speed cm/s): 0.55s:52cm/350(h334) 0.95s:63cm/369(h350) 1.18s:75cm/368(h346) 1.19s:87cm/354(h327) 1.26s:103cm/286(h279) 1.50s:125cm/158(h67) 1.75s:126cm/172(h149) 2.00s:129cm/202(h199) 2.26s:133cm/191(h190) 2.51s:110cm/275(h275) 2.76s:98cm/516(h515) 3.01s:144cm/534(h534)
+INFO  screenshot crucible_rag4_tp_ragdoll_2_15
+INFO  screenshot crucible_rag4_tp_ragdoll_2_60
+INFO  screenshot crucible_rag4_tp_ragdoll_2_150
+INFO  screenshot crucible_rag4_tp_ragdoll_2_300
+INFO  ragdoll 2: speed at death 660.00 cm/s; pelvis travel 120.44 cm by 0.6 s, 1060.23 cm by 3.2 s (1057.75 cm horizontal, 72.60 cm drop); peak pelvis speed 7444.54 cm/s; pelvis-head 66.07 cm alive, peak 72.96 cm
+INFO  ragdoll 2 trace (time:pelvis travel/speed cm/s): 0.31s:64cm/354(h354) 0.50s:112cm/306(h144) 0.76s:120cm/136(h131) 1.00s:151cm/373(h373) 1.26s:178cm/113(h113) 1.50s:204cm/283(h282) 1.75s:228cm/325(h324) 2.00s:302cm/489(h489) 2.25s:417cm/634(h634) 2.50s:569cm/784(h784) 2.76s:761cm/941(h941) 3.01s:980cm/1085(h1085)
+INFO  screenshot crucible_rag4_tp_ragdoll_3_15
+INFO  screenshot crucible_rag4_tp_ragdoll_3_60
+INFO  screenshot crucible_rag4_tp_ragdoll_3_150
+INFO  screenshot crucible_rag4_tp_ragdoll_3_300
+INFO  ragdoll 3: speed at death 1132.40 cm/s; pelvis travel 548.24 cm by 0.6 s, 1352.34 cm by 3.2 s (1349.94 cm horizontal, 80.68 cm drop); peak pelvis speed 7062.35 cm/s; pelvis-head 66.75 cm alive, peak 72.96 cm
+INFO  ragdoll 3 trace (time:pelvis travel/speed cm/s): 0.27s:189cm/1112(h1111) 0.50s:464cm/1068(h1052) 0.76s:587cm/873(h873) 1.00s:772cm/748(h747) 1.26s:945cm/830(h829) 1.50s:1128cm/943(h941) 1.75s:1231cm/942(h942) 2.00s:1378cm/148(h147) 2.25s:1447cm/146(h134) 2.50s:1450cm/311(h311) 2.75s:1410cm/488(h488) 3.01s:1364cm/584(h584)
+INFO  screenshot crucible_rag4_tp_ragdoll_4_15
+INFO  screenshot crucible_rag4_tp_ragdoll_4_60
+INFO  screenshot crucible_rag4_tp_ragdoll_4_150
+INFO  screenshot crucible_rag4_tp_ragdoll_4_300
+INFO  ragdoll 4: speed at death 660.00 cm/s; pelvis travel 255.07 cm by 0.6 s, 740.62 cm by 3.2 s (737.50 cm horizontal, 67.97 cm drop); peak pelvis speed 4059.90 cm/s; pelvis-head 66.56 cm alive, peak 74.24 cm
+INFO  ragdoll 4 trace (time:pelvis travel/speed cm/s): 0.30s:108cm/568(h564) 0.50s:217cm/554(h486) 0.76s:259cm/359(h359) 1.00s:336cm/419(h419) 1.26s:431cm/393(h393) 1.50s:458cm/34(h34) 1.75s:448cm/54(h54) 2.01s:433cm/153(h153) 2.26s:469cm/325(h325) 2.50s:539cm/424(h424) 2.75s:610cm/415(h415) 3.01s:703cm/529(h529)
+INFO  screenshot crucible_rag4_tp_ragdoll_5_15
+INFO  screenshot crucible_rag4_tp_ragdoll_5_60
+INFO  screenshot crucible_rag4_tp_ragdoll_5_150
+INFO  screenshot crucible_rag4_tp_ragdoll_5_300
+INFO  ragdoll 5: speed at death 660.00 cm/s; pelvis travel 195.19 cm by 0.6 s, 390.82 cm by 3.2 s (384.68 cm horizontal, 69.03 cm drop); peak pelvis speed 2663.35 cm/s; pelvis-head 66.39 cm alive, peak 72.98 cm
+INFO  ragdoll 5 trace (time:pelvis travel/speed cm/s): 0.30s:88cm/470(h436) 0.50s:169cm/426(h407) 0.75s:199cm/467(h393) 1.00s:233cm/436(h412) 1.25s:284cm/268(h267) 1.50s:317cm/114(h114) 1.75s:324cm/176(h176) 2.00s:356cm/330(h330) 2.25s:409cm/322(h319) 2.50s:403cm/73(h71) 2.75s:366cm/70(h70) 3.01s:381cm/224(h223)
+PASS  The camera never sits inside a character or draws the viewer's own body  -- checked every frame
+RESULT 2 passed, 0 failed

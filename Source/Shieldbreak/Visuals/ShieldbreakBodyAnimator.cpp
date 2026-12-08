@@ -361,6 +361,10 @@ void UShieldbreakBodyAnimator::StartRagdoll(const FVector& Impulse)
 	Body->SetCollisionProfileName(TEXT("Ragdoll"));
 	Body->SetCollisionResponseToChannel(ECC_Weapon, ECR_Ignore);
 	Body->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+	// The ragdoll's bodies must not collide with each other. PA_Mannequin's overlapping bodies pushed each other apart
+	// every frame, and a dead soldier slid on its own across the floor, speeding up: 1-22 m in 3 s, even killed
+	// standing still with sb.DeathPush 0 (desktop, 2026-12-08). The world still blocks them; other ragdolls don't.
+	Body->SetCollisionResponseToChannel(ECC_PhysicsBody, ECR_Ignore);
 	Body->SetAllBodiesSimulatePhysics(true);
 	Body->SetSimulatePhysics(true);
 	Body->WakeAllRigidBodies();

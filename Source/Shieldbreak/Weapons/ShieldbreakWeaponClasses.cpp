@@ -13,6 +13,7 @@ AWeapon_BattleRifle::AWeapon_BattleRifle()
 	Stats.BurstInterval = 0.055f;
 	Stats.TimeBetweenShots = 0.42f;
 	Stats.Damage = 6.5f;
+	Stats.CasingSize = 1.f;
 	Stats.bPrecision = true;
 	Stats.HeadshotMultiplier = 10.f;
 	Stats.BaseSpreadDegrees = 0.25f;
@@ -49,6 +50,7 @@ AWeapon_SniperRifle::AWeapon_SniperRifle()
 	Stats.TimeBetweenShots = 0.7f;
 	// 70 shield + 45 health = 115: two body shots kill; a headshot (x3) kills outright.
 	Stats.Damage = 60.f;
+	Stats.CasingSize = 1.5f;
 	Stats.bPrecision = true;
 	Stats.HeadshotMultiplier = 3.f;
 	Stats.bHeadshotIgnoresShields = true;
@@ -115,6 +117,7 @@ AWeapon_Sidearm::AWeapon_Sidearm()
 	Stats.TimeBetweenShots = 0.24f;
 	// 70 shield: six body shots strip it; then one headshot (x5) kills.
 	Stats.Damage = 12.f;
+	Stats.CasingSize = 0.8f;
 	Stats.bPrecision = true;
 	Stats.HeadshotMultiplier = 5.f;
 	Stats.BaseSpreadDegrees = 0.2f;
