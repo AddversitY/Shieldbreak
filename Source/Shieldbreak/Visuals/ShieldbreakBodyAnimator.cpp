@@ -50,6 +50,11 @@ USkeletalMeshComponent* UShieldbreakBodyAnimator::GetBodyMesh() const
 	return Character ? Character->GetMesh() : nullptr;
 }
 
+const USkeletalMeshComponent* UShieldbreakBodyAnimator::GetShownMesh(const USkeletalMeshComponent* Mesh) const
+{
+	return bFullBodySuit && SkinnedSuit && Mesh == GetBodyMesh() ? SkinnedSuit.Get() : Mesh;
+}
+
 void UShieldbreakBodyAnimator::BeginPlay()
 {
 	Super::BeginPlay();
@@ -371,6 +376,16 @@ namespace ShieldbreakBodyAnimatorPrivate
 	/** The AI-generated suit tore open at the joints as rigid pieces (S4/S5); skinned, it bends with the body. */
 	TAutoConsoleVariable<int32> CVarSkinnedSuit(TEXT("sb.SkinnedSuit"), 1, TEXT("1: third-person soldiers wear the skinned suit SK_SB_Soldier when it exists; 0: rigid pieces (new spawns)."));
 
+	/** The full-body soldier (Art/blender/import_tripo_soldier.py, Tools/MakeSoldier2.bat). Falls back to SK_SB_Soldier. */
+	const TCHAR* const Soldier2MeshPath = TEXT("/Game/Shieldbreak/Art/Armor/SK_SB_Soldier2.SK_SB_Soldier2");
+	TAutoConsoleVariable<int32> CVarSoldier2(TEXT("sb.Soldier2"), 1, TEXT("1: third-person soldiers are the full-body SK_SB_Soldier2 when it exists; 0: the previous suit (new spawns)."));
+	/** No team hue on the soldier (Vincent): one team's plates are white, the other's black; the HUD keeps its colours.
+	 *  Grey levels of the plate tint (the material multiplies it by TeamGain 3.2 over a ~0.34 albedo). */
+	TAutoConsoleVariable<float> CVarSoldier2White(TEXT("sb.Soldier2White"), 0.62f, TEXT("Plate tint of the white team's soldier (new colour changes)."));
+	TAutoConsoleVariable<float> CVarSoldier2Black(TEXT("sb.Soldier2Black"), 0.035f, TEXT("Plate tint of the black team's soldier (new colour changes)."));
+	/** -1: by team colour; 0: all white; 1: all black (for shots and A/B). */
+	TAutoConsoleVariable<int32> CVarSoldier2Look(TEXT("sb.Soldier2Look"), -1, TEXT("-1: white or black plates by team; 0: all white; 1: all black."));
+
 	/** Plates are a little darker than the HUD's team color so they don't wash out in sunlight. */
 	constexpr float PlateBrightness = 0.55f;
 	constexpr float GlowBrightness = 1.6f;
@@ -397,6 +412,41 @@ void UShieldbreakBodyAnimator::AttachArmor(USkeletalMeshComponent* Body, bool bF
 		|| (GetWorld() && GetWorld()->GetNetMode() == NM_DedicatedServer))
 	{
 		return;
+	}
+
+	// The full-body soldier: helmet, body and gloves in one skinned mesh on the mannequin skeleton, following the body by
+	// leader pose. The mannequin underneath is hidden but keeps animating, ragdolling and holding the weapon.
+	if (!bFirstPerson && !SkinnedSuit && CVarSoldier2.GetValueOnGameThread() != 0)
+	{
+		if (USkeletalMesh* SoldierMesh = ShieldbreakArt::Load<USkeletalMesh>(Soldier2MeshPath))
+		{
+			SkinnedSuit = NewObject<USkeletalMeshComponent>(GetOwner(), TEXT("Soldier2"));
+			SkinnedSuit->SetSkeletalMesh(SoldierMesh);
+			SkinnedSuit->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			SkinnedSuit->SetGenerateOverlapEvents(false);
+			SkinnedSuit->SetCanEverAffectNavigation(false);
+			SkinnedSuit->bAffectDistanceFieldLighting = false;
+			SkinnedSuit->SetOwnerNoSee(true);
+			SkinnedSuit->bCastHiddenShadow = true;
+			SkinnedSuit->SetCastShadow(CVarArmorShadows.GetValueOnGameThread() != 0);
+			SkinnedSuit->SetupAttachment(Body);
+			SkinnedSuit->RegisterComponent();
+			SkinnedSuit->SetLeaderPoseComponent(Body);
+			// Hidden, the mannequin must still pose every frame: the suit, the gun and the hit boxes follow its bones.
+			Body->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+			Body->SetVisibility(false, false);
+			Body->SetCastShadow(false);
+			bFullBodySuit = true;
+			for (int32 Slot = 0; Slot < SkinnedSuit->GetNumMaterials(); ++Slot)
+			{
+				if (UMaterialInstanceDynamic* MID = SkinnedSuit->CreateDynamicMaterialInstance(Slot))
+				{
+					ArmorTeamMIDs.Add(MID);
+				}
+			}
+			UE_LOG(LogShieldbreak, Log, TEXT("%s: full-body soldier, %d team materials"), *GetOwner()->GetName(), ArmorTeamMIDs.Num());
+			return;
+		}
 	}
 
 	if (!bFirstPerson && !SkinnedSuit && CVarSkinnedSuit.GetValueOnGameThread() != 0)
@@ -508,6 +558,21 @@ void UShieldbreakBodyAnimator::AttachArmor(USkeletalMeshComponent* Body, bool bF
 void UShieldbreakBodyAnimator::SetArmorColor(const FLinearColor& TeamColor)
 {
 	using namespace ShieldbreakBodyAnimatorPrivate;
+	if (bFullBodySuit)
+	{
+		// The HUD keeps the team colours; the soldier's plates are white (red team) or black (blue team). Free-for-all
+		// palette colours are neither, and tint the plates as before.
+		const int32 Look = CVarSoldier2Look.GetValueOnGameThread();
+		const bool bBlack = Look >= 0 ? Look == 1 : TeamColor.B > TeamColor.R + 0.1f && TeamColor.B > TeamColor.G;
+		const bool bWhite = Look >= 0 ? Look == 0 : TeamColor.R > TeamColor.B + 0.1f && TeamColor.R > TeamColor.G + 0.1f;
+		const float Grey = bBlack ? CVarSoldier2Black.GetValueOnGameThread() : CVarSoldier2White.GetValueOnGameThread();
+		const FLinearColor Plate = bBlack || bWhite ? FLinearColor(Grey, Grey, Grey * 0.97f) : TeamColor * PlateBrightness;
+		for (UMaterialInstanceDynamic* MID : ArmorTeamMIDs)
+		{
+			MID->SetVectorParameterValue(TEXT("BaseColor"), Plate);
+		}
+		return;
+	}
 	for (UMaterialInstanceDynamic* MID : ArmorTeamMIDs)
 	{
 		MID->SetVectorParameterValue(TEXT("BaseColor"), TeamColor * PlateBrightness);
@@ -1765,7 +1830,7 @@ void UShieldbreakBodyAnimator::FitTriggerHand(USkeletalMeshComponent* Mesh)
 	}
 	// The bones must be posed (a body that hasn't been rendered yet may still be at its origin).
 	const FVector Wrist = Mesh->GetBoneIndex(TEXT("hand_r")) != INDEX_NONE ? Mesh->GetBoneLocation(TEXT("hand_r")) : FVector::ZeroVector;
-	if (Wrist.Equals(Mesh->GetComponentLocation(), 1.0) || !Mesh->WasRecentlyRendered(0.5f)
+	if (Wrist.Equals(Mesh->GetComponentLocation(), 1.0) || !GetShownMesh(Mesh)->WasRecentlyRendered(0.5f)
 		|| Mesh->GetBoneIndex(TEXT("middle_01_r")) == INDEX_NONE || Mesh->GetBoneIndex(TEXT("index_01_r")) == INDEX_NONE
 		|| Mesh->GetBoneIndex(TEXT("pinky_01_r")) == INDEX_NONE)
 	{
@@ -2031,7 +2096,7 @@ void UShieldbreakBodyAnimator::UpdateThirdPersonGrip(UShieldbreakBodyAnimInstanc
 	}
 	const bool bNear = Viewer && FVector::DistSquared(ViewLocation, Body->GetComponentLocation()) < FMath::Square(CVarGripRange.GetValueOnGameThread());
 	const bool bHeld = Weapon && Weapon->GetRootComponent() && Weapon->GetRootComponent()->GetAttachParent() == Body;
-	const bool bActive = bHeld && bNear && Body->WasRecentlyRendered(0.25f) && !Instance->GetActionAnimation() && CVarGripContact.GetValueOnGameThread() != 0;
+	const bool bActive = bHeld && bNear && GetShownMesh(Body)->WasRecentlyRendered(0.25f) && !Instance->GetActionAnimation() && CVarGripContact.GetValueOnGameThread() != 0;
 	UStaticMeshComponent* Gun = bActive && Weapon->GetWeaponMesh()->DoesSocketExist(TEXT("SupportHand")) && CVarSupportHand.GetValueOnGameThread() != 0
 		? Weapon->GetWeaponMesh() : nullptr;
 
@@ -2770,7 +2835,7 @@ void UShieldbreakBodyAnimator::UpdateThirdPersonRealism(UShieldbreakBodyAnimInst
 		Viewer->GetPlayerViewPoint(ViewLocation, ViewRotation);
 		bNear = FVector::DistSquared(ViewLocation, Character->GetActorLocation()) < FMath::Square(CVarFootIKRange.GetValueOnGameThread());
 	}
-	const bool bFeet = CVarFootIK.GetValueOnGameThread() != 0 && bGrounded && !bLocalHidden && bNear && Body->WasRecentlyRendered(0.25f);
+	const bool bFeet = CVarFootIK.GetValueOnGameThread() != 0 && bGrounded && !bLocalHidden && bNear && GetShownMesh(Body)->WasRecentlyRendered(0.25f);
 	FootIKWeight = FMath::Lerp(FootIKWeight, bFeet ? 1.f : 0.f, 1.f - FMath::Exp(-(bFeet ? 10.f : 16.f) * Dt));
 	if (FootIKWeight < 0.01f && !bFeet) { FootIKWeight = 0.f; }
 	const UCapsuleComponent* Capsule = Character->GetCapsuleComponent();
