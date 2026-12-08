@@ -330,6 +330,10 @@ void UShieldbreakBodyAnimator::StartRagdoll(const FVector& Impulse)
 	if (FirstPersonArms)
 	{
 		FirstPersonArms->SetHiddenInGame(true);
+		if (FirstPersonSuit)
+		{
+			FirstPersonSuit->SetHiddenInGame(true);
+		}
 		for (UStaticMeshComponent* Piece : FirstPersonArmor)
 		{
 			Piece->SetHiddenInGame(true);
@@ -381,9 +385,14 @@ namespace ShieldbreakBodyAnimatorPrivate
 	TAutoConsoleVariable<int32> CVarSoldier2(TEXT("sb.Soldier2"), 1, TEXT("1: third-person soldiers are the full-body SK_SB_Soldier2 when it exists; 0: the previous suit (new spawns)."));
 	/** No team hue on the soldier (Vincent): one team's plates are white, the other's black; the HUD keeps its colours.
 	 *  Grey levels of the plate tint (the material multiplies it by TeamGain 3.2 over a ~0.34 albedo). */
-	TAutoConsoleVariable<float> CVarSoldier2White(TEXT("sb.Soldier2White"), 0.62f, TEXT("Plate tint of the white team's soldier (new colour changes)."));
+	TAutoConsoleVariable<float> CVarSoldier2White(TEXT("sb.Soldier2White"), 0.75f, TEXT("Plate tint of the white team's soldier (new colour changes)."));
 	TAutoConsoleVariable<float> CVarSoldier2Black(TEXT("sb.Soldier2Black"), 0.035f, TEXT("Plate tint of the black team's soldier (new colour changes)."));
 	/** -1: by team colour; 0: all white; 1: all black (for shots and A/B). */
+	TAutoConsoleVariable<float> CVarSoldier2WhiteSuit(TEXT("sb.Soldier2WhiteSuit"), 7.f,
+		TEXT("How much the white team's dark under-suit is lifted toward grey, so the soldier reads white from the side too (1: unchanged)."));
+	TAutoConsoleVariable<int32> CVarSoldier2FirstPerson(TEXT("sb.Soldier2FirstPerson"), 0,
+		TEXT("1: first-person arms are the full-body soldier's (new spawns); 0: the mannequin arms with the old plates. Off by default:")
+		TEXT(" the scanned gloves close into a blob on the rifle's fore-grip and the fixed view lost a few FPS (desktop 2026-12-08)."));
 	TAutoConsoleVariable<int32> CVarSoldier2Look(TEXT("sb.Soldier2Look"), -1, TEXT("-1: white or black plates by team; 0: all white; 1: all black."));
 
 	/** Plates are a little darker than the HUD's team color so they don't wash out in sunlight. */
@@ -445,6 +454,43 @@ void UShieldbreakBodyAnimator::AttachArmor(USkeletalMeshComponent* Body, bool bF
 				}
 			}
 			UE_LOG(LogShieldbreak, Log, TEXT("%s: full-body soldier, %d team materials"), *GetOwner()->GetName(), ArmorTeamMIDs.Num());
+			return;
+		}
+	}
+
+	// First person: the same soldier on the first-person arms. The mannequin arms stop drawing (they still pose, hold
+	// the gun and hide bones, which the follower obeys) and no first-person plates are made.
+	if (bFirstPerson && !FirstPersonSuit && CVarSoldier2.GetValueOnGameThread() != 0 && CVarSoldier2FirstPerson.GetValueOnGameThread() != 0)
+	{
+		if (USkeletalMesh* SoldierMesh = ShieldbreakArt::Load<USkeletalMesh>(Soldier2MeshPath))
+		{
+			FirstPersonSuit = NewObject<USkeletalMeshComponent>(GetOwner(), TEXT("FPSoldier2"));
+			FirstPersonSuit->SetSkeletalMesh(SoldierMesh);
+			FirstPersonSuit->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			FirstPersonSuit->SetGenerateOverlapEvents(false);
+			FirstPersonSuit->SetCanEverAffectNavigation(false);
+			FirstPersonSuit->bAffectDistanceFieldLighting = false;
+			FirstPersonSuit->SetOnlyOwnerSee(true);
+			FirstPersonSuit->SetCastShadow(false);
+			FirstPersonSuit->FirstPersonPrimitiveType = EFirstPersonPrimitiveType::FirstPerson;
+			FirstPersonSuit->LightingChannels.bChannel1 = true; // the first-person fill light
+			FirstPersonSuit->SetupAttachment(Body);
+			FirstPersonSuit->RegisterComponent();
+			FirstPersonSuit->SetLeaderPoseComponent(Body);
+			FirstPersonSuit->SetVisibility(Body->IsVisible());
+			FirstPersonSuit->SetHiddenInGame(Body->bHiddenInGame);
+			Body->SetRenderInMainPass(false);
+			Body->SetRenderInDepthPass(false);
+			for (int32 Slot = 0; Slot < FirstPersonSuit->GetNumMaterials(); ++Slot)
+			{
+				if (UMaterialInstanceDynamic* MID = FirstPersonSuit->CreateDynamicMaterialInstance(Slot))
+				{
+					MID->SetVectorParameterValue(TEXT("BaseColor"), SuitPlate);
+					MID->SetVectorParameterValue(TEXT("SuitTint"), SuitTint);
+					ArmorTeamMIDs.Add(MID);
+				}
+			}
+			UE_LOG(LogShieldbreak, Log, TEXT("%s: first-person full-body soldier arms"), *GetOwner()->GetName());
 			return;
 		}
 	}
@@ -566,10 +612,15 @@ void UShieldbreakBodyAnimator::SetArmorColor(const FLinearColor& TeamColor)
 		const bool bBlack = Look >= 0 ? Look == 1 : TeamColor.B > TeamColor.R + 0.1f && TeamColor.B > TeamColor.G;
 		const bool bWhite = Look >= 0 ? Look == 0 : TeamColor.R > TeamColor.B + 0.1f && TeamColor.R > TeamColor.G + 0.1f;
 		const float Grey = bBlack ? CVarSoldier2Black.GetValueOnGameThread() : CVarSoldier2White.GetValueOnGameThread();
-		const FLinearColor Plate = bBlack || bWhite ? FLinearColor(Grey, Grey, Grey * 0.97f) : TeamColor * PlateBrightness;
+		SuitPlate = bBlack || bWhite ? FLinearColor(Grey, Grey, Grey * 0.97f) : TeamColor * PlateBrightness;
+		// The white soldier's dark under-suit is lifted toward grey: from the side the plates alone left it mostly dark
+		// (desktop shots 2026-12-08).
+		const float Lift = bWhite ? FMath::Max(CVarSoldier2WhiteSuit.GetValueOnGameThread(), 0.f) : 1.f;
+		SuitTint = FLinearColor(Lift, Lift, Lift);
 		for (UMaterialInstanceDynamic* MID : ArmorTeamMIDs)
 		{
-			MID->SetVectorParameterValue(TEXT("BaseColor"), Plate);
+			MID->SetVectorParameterValue(TEXT("BaseColor"), SuitPlate);
+			MID->SetVectorParameterValue(TEXT("SuitTint"), SuitTint);
 		}
 		return;
 	}
@@ -864,6 +915,10 @@ void UShieldbreakBodyAnimator::SetFirstPersonArmsVisible(bool bVisible)
 {
 	// Not propagated: the gun in the hand is a child too, and must keep its own visibility.
 	FirstPersonArms->SetVisibility(bVisible);
+	if (FirstPersonSuit)
+	{
+		FirstPersonSuit->SetVisibility(bVisible);
+	}
 	for (UStaticMeshComponent* Piece : FirstPersonArmor)
 	{
 		Piece->SetVisibility(bVisible);
@@ -879,6 +934,7 @@ void UShieldbreakBodyAnimator::ClearScopeHide()
 			PC->HiddenActors.Remove(Old);
 		}
 		PC->HiddenPrimitiveComponents.Remove(TWeakObjectPtr<UPrimitiveComponent>(FirstPersonArms.Get()));
+		PC->HiddenPrimitiveComponents.Remove(TWeakObjectPtr<UPrimitiveComponent>(FirstPersonSuit.Get()));
 		for (UStaticMeshComponent* Piece : FirstPersonArmor)
 		{
 			PC->HiddenPrimitiveComponents.Remove(TWeakObjectPtr<UPrimitiveComponent>(Piece));
@@ -909,6 +965,10 @@ void UShieldbreakBodyAnimator::UpdateScopeHide(AShieldbreakCharacter* OwnerChara
 		ScopeHiddenWeapon = Weapon;
 		PC->HiddenActors.AddUnique(Weapon);
 		PC->HiddenPrimitiveComponents.AddUnique(TWeakObjectPtr<UPrimitiveComponent>(FirstPersonArms.Get()));
+		if (FirstPersonSuit)
+		{
+			PC->HiddenPrimitiveComponents.AddUnique(TWeakObjectPtr<UPrimitiveComponent>(FirstPersonSuit.Get()));
+		}
 		for (UStaticMeshComponent* Piece : FirstPersonArmor)
 		{
 			PC->HiddenPrimitiveComponents.AddUnique(TWeakObjectPtr<UPrimitiveComponent>(Piece));
