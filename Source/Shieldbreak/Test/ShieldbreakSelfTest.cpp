@@ -46,6 +46,8 @@
 #include "Visuals/ShieldbreakArt.h"
 #include "Visuals/ShieldbreakExplosionFX.h"
 #include "Camera/CameraComponent.h"
+#include "PhysicalMaterials/PhysicalMaterial.h"
+#include "PhysicsEngine/PhysicsAsset.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/StaticMeshActor.h"
 #include "Engine/CollisionProfile.h"
@@ -2890,6 +2892,291 @@ void AShieldbreakSelfTest::BuildSteps()
 			Check(TEXT("Bots find and fight each other"), Kills > 0, FString::Printf(TEXT("%d kills+deaths in 75 s"), Kills));
 			return true;
 		}, 90.f });
+
+	// Desktop look at ragdolls in a live bot match (-SBRagdollWatch, with -SBTestFilter=Ragdoll): follow a bot; when it dies,
+	// freeze a side-on camera on the body, shoot it at 0.15/0.6/1.5/3 s and log how far and fast it travelled and whether
+	// the skeleton stretched (pelvis-head distance against the living pose).
+	if (FParse::Param(FCommandLine::Get(), TEXT("SBRagdollWatch")))
+	{
+		struct FRagdollWatch
+		{
+			TWeakObjectPtr<AShieldbreakCharacter> Subject;
+			FVector LastVelocity = FVector::ZeroVector;
+			float AliveSpan = 0.f;
+			float DeathTime = -1.f;
+			FVector DeathPelvis = FVector::ZeroVector;
+			FVector LastPelvis = FVector::ZeroVector;
+			float PeakSpeed = 0.f;
+			float PeakSpan = 0.f;
+			float TravelEarly = 0.f;
+			int32 ShotsTaken = 0;
+			int32 Deaths = 0;
+			int32 Samples = 0;
+			FString Trace;
+			FVector DeathActor = FVector::ZeroVector;
+			FVector DeathComponent = FVector::ZeroVector;
+		};
+		TSharedRef<FRagdollWatch> Watch = MakeShared<FRagdollWatch>();
+		Steps.Add({ TEXT("Ragdoll watch in a bot match"),
+			[this, Watch]()
+			{
+				ClearDummies();
+				*Watch = FRagdollWatch();
+				if (AShieldbreakGameMode* GameMode = GetWorld()->GetAuthGameMode<AShieldbreakGameMode>())
+				{
+					GameMode->SetBotCount(4);
+				}
+			},
+			[this, Watch](float Elapsed)
+			{
+				APlayerController* Viewer = GetWorld()->GetFirstPlayerController();
+				if (!Viewer || Elapsed < 5.f)
+				{
+					return false;
+				}
+				if (!ChaseCamera)
+				{
+					FActorSpawnParameters CameraParams;
+					CameraParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+					ChaseCamera = GetWorld()->SpawnActor<ACameraActor>(ACameraActor::StaticClass(), FTransform::Identity, CameraParams);
+				}
+				if (Viewer->GetViewTarget() != ChaseCamera)
+				{
+					Viewer->SetViewTarget(ChaseCamera);
+				}
+				AShieldbreakCharacter* Subject = Watch->Subject.Get();
+				auto Bone = [](AShieldbreakCharacter* S, const TCHAR* Name) { return S->GetMesh()->GetBoneLocation(Name); };
+				if (Watch->DeathTime < 0.f)
+				{
+					// Following a living bot (a dead subject is the death below, not a reason to switch).
+					// -SBRagdollSolo: no bots; a lone soldier standing on open floor is killed outright every few seconds.
+					static const bool bSolo = FParse::Param(FCommandLine::Get(), TEXT("SBRagdollSolo"));
+					if (bSolo)
+					{
+						if (!Subject)
+						{
+							if (AShieldbreakGameMode* GameMode = GetWorld()->GetAuthGameMode<AShieldbreakGameMode>()) { GameMode->SetBotCount(0); }
+							Watch->Subject = SpawnDummy(RangeA + FVector(0.f, 300.f * (Watch->Deaths % 3), 0.f), 0.f, false);
+							Watch->LastVelocity = FVector::ZeroVector;
+							Mark = Now();
+							Subject = Watch->Subject.Get();
+							if (!Subject) { return Elapsed > 170.f; }
+						}
+						else if (Subject->IsAlive() && Now() - Mark > 1.5f)
+						{
+							Damage(Subject, 500.f, UDamageType_Ballistic::StaticClass());
+						}
+					}
+					if (!Subject)
+					{
+						Watch->Subject = nullptr;
+						for (TActorIterator<AShieldbreakCharacter> It(GetWorld()); It; ++It)
+						{
+							if (It->IsAlive() && It->GetController() && !It->GetController()->IsPlayerController())
+							{
+								Watch->Subject = *It;
+								Watch->LastVelocity = FVector::ZeroVector;
+								break;
+							}
+						}
+						Subject = Watch->Subject.Get();
+						if (!Subject || !Subject->IsAlive())
+						{
+							return Elapsed > 170.f;
+						}
+					}
+					if (Subject->IsAlive())
+					{
+						Watch->LastVelocity = Subject->GetVelocity();
+						Watch->AliveSpan = static_cast<float>(FVector::Dist(Bone(Subject, TEXT("pelvis")), Bone(Subject, TEXT("head"))));
+						const FVector Back = Subject->GetActorForwardVector() * -380.f + Subject->GetActorRightVector() * 120.f + FVector(0.f, 0.f, 130.f);
+						const FVector CameraLocation = Subject->GetActorLocation() + Back;
+						ChaseCamera->SetActorLocationAndRotation(CameraLocation, (Subject->GetActorLocation() + FVector(0.f, 0.f, 30.f) - CameraLocation).Rotation());
+						return Elapsed > 170.f;
+					}
+					// It just died: freeze a side-on camera on the body.
+					Watch->DeathTime = Now();
+					Watch->DeathPelvis = Watch->LastPelvis = Bone(Subject, TEXT("pelvis"));
+					Watch->PeakSpeed = 0.f;
+					Watch->PeakSpan = 0.f;
+					Watch->TravelEarly = 0.f;
+					Watch->ShotsTaken = 0;
+					Watch->Samples = 0;
+					Watch->Trace.Reset();
+					Watch->DeathActor = Subject->GetActorLocation();
+					Watch->DeathComponent = Subject->GetMesh()->GetComponentLocation();
+					if (Watch->Deaths == 0)
+					{
+						// What the ragdoll is made of: bodies simulating, their material and damping.
+						USkeletalMeshComponent* Mesh = Subject->GetMesh();
+						int32 Simulating = 0;
+						FString Materials;
+						for (FBodyInstance* Body : Mesh->Bodies)
+						{
+							if (!Body) { continue; }
+							Simulating += Body->IsInstanceSimulatingPhysics() ? 1 : 0;
+						}
+						if (Mesh->Bodies.Num() > 0 && Mesh->Bodies[0])
+						{
+							const UPhysicalMaterial* Material = Mesh->Bodies[0]->GetSimplePhysicalMaterial();
+							Materials = FString::Printf(TEXT("%s friction %.2f restitution %.2f, damping %.2f/%.2f"), *GetNameSafe(Material),
+								Material ? Material->Friction : -1.f, Material ? Material->Restitution : -1.f,
+								Mesh->Bodies[0]->LinearDamping, Mesh->Bodies[0]->AngularDamping);
+						}
+						FHitResult Floor;
+						FCollisionQueryParams FloorParams(SCENE_QUERY_STAT(ShieldbreakRagdollFloor), false, Subject);
+						FloorParams.bReturnPhysicalMaterial = true;
+						const bool bFloor = GetWorld()->LineTraceSingleByChannel(Floor, Watch->DeathPelvis, Watch->DeathPelvis - FVector(0.f, 0.f, 300.f), ECC_Visibility, FloorParams);
+						// Everything on the dead soldier that can collide (a kinematic piece touching the ragdoll pushes it).
+						TArray<UPrimitiveComponent*> Parts;
+						Subject->GetComponents(Parts);
+						FString Colliders;
+						for (const UPrimitiveComponent* Part : Parts)
+						{
+							if (Part->GetCollisionEnabled() != ECollisionEnabled::NoCollision)
+							{
+								Colliders += FString::Printf(TEXT(" %s[%s %s type %d sim %d attach %s]"), *Part->GetName(), *Part->GetClass()->GetName(),
+									*UEnum::GetValueAsString(Part->GetCollisionEnabled()), static_cast<int32>(Part->GetCollisionObjectType()),
+									Part->IsSimulatingPhysics() ? 1 : 0, *GetNameSafe(Part->GetAttachParent()));
+							}
+						}
+						Lines.Add(FString::Printf(TEXT("INFO  ragdoll colliders:%s"), *Colliders));
+						Lines.Add(FString::Printf(TEXT("INFO  ragdoll body: %s, %d of %d bodies simulating, mesh simulating %d, blend physics %d; %s; floor %s (%s, friction %.2f)"),
+							*GetNameSafe(Mesh->GetPhysicsAsset()), Simulating, Mesh->Bodies.Num(), Mesh->IsSimulatingPhysics() ? 1 : 0, Mesh->bBlendPhysics ? 1 : 0, *Materials,
+							bFloor ? *GetNameSafe(Floor.GetComponent()) : TEXT("none"), bFloor ? *GetNameSafe(Floor.PhysMaterial.Get()) : TEXT("-"),
+							bFloor && Floor.PhysMaterial.IsValid() ? Floor.PhysMaterial->Friction : -1.f));
+					}
+					FVector Along = Watch->LastVelocity.GetSafeNormal2D();
+					if (Along.IsNearlyZero()) { Along = Subject->GetActorForwardVector().GetSafeNormal2D(); }
+					const FVector Side = FVector::CrossProduct(FVector::UpVector, Along);
+					const FVector Focus = Watch->DeathPelvis + Along * 90.f;
+					const FVector CameraLocation = Focus + Side * 480.f + FVector(0.f, 0.f, 170.f);
+					ChaseCamera->SetActorLocationAndRotation(CameraLocation, (Focus - FVector(0.f, 0.f, 40.f) - CameraLocation).Rotation());
+					return false;
+				}
+				// Watching a body.
+				const float Since = Now() - Watch->DeathTime;
+				if (Subject)
+				{
+					const FVector Pelvis = Bone(Subject, TEXT("pelvis"));
+					const float Dt = FMath::Max(GetWorld()->GetDeltaSeconds(), 0.001f);
+					Watch->PeakSpeed = FMath::Max(Watch->PeakSpeed, static_cast<float>(FVector::Dist(Pelvis, Watch->LastPelvis)) / Dt);
+					Watch->LastPelvis = Pelvis;
+					Watch->PeakSpan = FMath::Max(Watch->PeakSpan, static_cast<float>(FVector::Dist(Pelvis, Bone(Subject, TEXT("head")))));
+					if (Since <= 0.6f) { Watch->TravelEarly = static_cast<float>(FVector::Dist(Pelvis, Watch->DeathPelvis)); }
+					// A trace of the slide: pelvis distance from where it died and its physics speed, every 0.25 s.
+					if (Since >= 0.25f * (Watch->Samples + 1) && Watch->Samples < 12)
+					{
+						++Watch->Samples;
+						const FVector Speed = Subject->GetMesh()->GetPhysicsLinearVelocity(TEXT("pelvis"));
+						Watch->Trace += FString::Printf(TEXT(" %.2fs:%.0fcm/%.0f(h%.0f actor %.0f mesh %.0f)"), Since, FVector::Dist(Pelvis, Watch->DeathPelvis), Speed.Size(), Speed.Size2D(),
+							FVector::Dist(Subject->GetActorLocation(), Watch->DeathActor), FVector::Dist(Subject->GetMesh()->GetComponentLocation(), Watch->DeathComponent));
+					}
+				}
+				static const float ShotTimes[] = { 0.15f, 0.6f, 1.5f, 3.f };
+				if (Watch->ShotsTaken < 4 && Since >= ShotTimes[Watch->ShotsTaken])
+				{
+					TakeShot(FString::Printf(TEXT("tp_ragdoll_%d_%d"), Watch->Deaths + 1, FMath::RoundToInt(ShotTimes[Watch->ShotsTaken] * 100.f)), false);
+					++Watch->ShotsTaken;
+				}
+				if (Since >= 3.2f)
+				{
+					const FVector EndPelvis = Subject ? Bone(Subject, TEXT("pelvis")) : Watch->LastPelvis;
+					++Watch->Deaths;
+					Lines.Add(FString::Printf(TEXT("INFO  ragdoll %d: speed at death %s cm/s; pelvis travel %s cm by 0.6 s, %s cm by 3.2 s (%s cm horizontal, %s cm drop); peak pelvis speed %s cm/s; pelvis-head %s cm alive, peak %s cm"),
+						Watch->Deaths, *Num(static_cast<float>(Watch->LastVelocity.Size())), *Num(Watch->TravelEarly),
+						*Num(static_cast<float>(FVector::Dist(EndPelvis, Watch->DeathPelvis))),
+						*Num(static_cast<float>(FVector::Dist2D(EndPelvis, Watch->DeathPelvis))),
+						*Num(static_cast<float>(Watch->DeathPelvis.Z - EndPelvis.Z)), *Num(Watch->PeakSpeed), *Num(Watch->AliveSpan), *Num(Watch->PeakSpan)));
+					const FVector Drift = (EndPelvis - Watch->DeathPelvis).GetSafeNormal2D();
+					Lines.Add(FString::Printf(TEXT("INFO  ragdoll %d drift direction (%.2f, %.2f); trace (time:pelvis travel/speed cm/s):%s"), Watch->Deaths, Drift.X, Drift.Y, *Watch->Trace));
+					Watch->DeathTime = -1.f;
+					Watch->Subject = nullptr;
+					return Watch->Deaths >= 5 || Elapsed > 170.f;
+				}
+				return false;
+			}, 180.f });
+	}
+
+	// Desktop cost check for spent casings (-SBCasingFPS, with -SBTestFilter=Casing): the local soldier fires Battle Rifle
+	// bursts nonstop for 4 x 12 s, casings on, off, on, off, and the frame rate of each half is logged.
+	if (FParse::Param(FCommandLine::Get(), TEXT("SBCasingFPS")))
+	{
+		struct FCasingRun
+		{
+			int32 Block = -1;
+			uint64 Frames = 0;
+			double Seconds = 0.0;
+			float NextTrigger = 0.f;
+			bool bHeld = false;
+			double FramesOn = 0.0, SecondsOn = 0.0, FramesOff = 0.0, SecondsOff = 0.0;
+			int32 Peak = 0;
+		};
+		TSharedRef<FCasingRun> Run = MakeShared<FCasingRun>();
+		Steps.Add({ TEXT("Casing cost: Battle Rifle fire FPS"),
+			[this, Run]()
+			{
+				ClearDummies();
+				*Run = FCasingRun();
+				A = PossessLocalDummy(FTransform(RangeA));
+			},
+			[this, Run](float Elapsed)
+			{
+				UShieldbreakImpactFXSubsystem* FX = UShieldbreakImpactFXSubsystem::Get(this);
+				IConsoleVariable* Casings = IConsoleManager::Get().FindConsoleVariable(TEXT("sb.Casings"));
+				if (!A || !FX || !Casings) { Check(TEXT("Casing cost run has a soldier, effects and sb.Casings"), false); return true; }
+				if (Elapsed < 1.f)
+				{
+					return false;
+				}
+				if (!A->GetCurrentWeapon() || !A->GetCurrentWeapon()->IsA<AWeapon_BattleRifle>())
+				{
+					A->GiveWeapon(AWeapon_BattleRifle::StaticClass());
+					for (TActorIterator<AWeapon_BattleRifle> It(GetWorld()); It; ++It)
+					{
+						if (It->GetOwner() == A) { A->EquipWeapon(*It); break; }
+					}
+				}
+				const int32 Block = FMath::Min(static_cast<int32>((Elapsed - 2.f) / 12.f), 4);
+				if (Elapsed < 2.f)
+				{
+					return false;
+				}
+				if (Block != Run->Block)
+				{
+					if (Run->Block >= 0)
+					{
+						const double Frames = static_cast<double>(GFrameCounter - Run->Frames);
+						const double Seconds = FPlatformTime::Seconds() - Run->Seconds;
+						const bool bWasOn = Run->Block % 2 == 0;
+						Lines.Add(FString::Printf(TEXT("INFO  casings %s: %.1f FPS over %.1f s"), bWasOn ? TEXT("on") : TEXT("off"), Frames / Seconds, Seconds));
+						(bWasOn ? Run->FramesOn : Run->FramesOff) += Frames;
+						(bWasOn ? Run->SecondsOn : Run->SecondsOff) += Seconds;
+					}
+					if (Block >= 4)
+					{
+						A->StopFire();
+						Casings->Set(1, ECVF_SetByCode);
+						Lines.Add(FString::Printf(TEXT("INFO  Battle Rifle nonstop: casings on %.1f FPS, off %.1f FPS; at most %d casings live, %d thrown"),
+							Run->FramesOn / FMath::Max(Run->SecondsOn, 0.001), Run->FramesOff / FMath::Max(Run->SecondsOff, 0.001), Run->Peak, FX->GetCasingsEjected()));
+						return true;
+					}
+					Run->Block = Block;
+					Run->Frames = GFrameCounter;
+					Run->Seconds = FPlatformTime::Seconds();
+					Casings->Set(Block % 2 == 0 ? 1 : 0, ECVF_SetByCode);
+				}
+				// Pull the trigger every 0.45 s (a burst is 3 rounds, 0.42 s apart); reloads happen on their own.
+				if (Now() >= Run->NextTrigger)
+				{
+					if (Run->bHeld) { A->StopFire(); Run->NextTrigger = Now() + 0.05f; }
+					else { A->StartFire(); Run->NextTrigger = Now() + 0.4f; }
+					Run->bHeld = !Run->bHeld;
+				}
+				Run->Peak = FMath::Max(Run->Peak, FX->GetLiveCasingCount());
+				return false;
+			}, 60.f });
+	}
 }
 
 // ---- Map tour (launch with ?Map=Keel|Bastion|Sanctum|Creekbed|Spire; see Tools/MapTour.bat) ----
@@ -5077,6 +5364,35 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 			return false;
 		}, 4.f });
 
+	// A body comes to rest: a soldier killed standing still crumples and then lies still. Its ragdoll's own bodies used to
+	// collide with each other and the body slid away on its own, speeding up, 1-22 m in 3 s (desktop, 2026-12-08).
+	Steps.Add({ TEXT("A dead body comes to rest"),
+		[this]() { ClearDummies(); B = SpawnDummy(RangeA, 0.f, false); },
+		[this](float Elapsed)
+		{
+			if (!B) { Check(TEXT("Rest test has a soldier"), false); return true; }
+			auto Pelvis = [this]() { return B->GetMesh()->GetBoneLocation(TEXT("pelvis")); };
+			if (Phase == 0 && Elapsed > 0.5f)
+			{
+				const UShieldTuningData* Tuning = GetDefault<UShieldTuningData>();
+				Damage(B, Tuning->MaxShield + Tuning->MaxHealth + 20.f, UDamageType_Ballistic::StaticClass());
+				Mark = Now(); Phase = 1;
+			}
+			else if (Phase == 1 && Now() - Mark > 2.f)
+			{
+				LastHand = Pelvis(); // pelvis once the body is down
+				Mark = Now(); Phase = 2;
+			}
+			else if (Phase == 2 && Now() - Mark > 2.f)
+			{
+				const float Moved = static_cast<float>(FVector::Dist2D(Pelvis(), LastHand));
+				Check(TEXT("A dead body lies still once it is down (no sliding off on its own)"), Moved < 60.f,
+					FString::Printf(TEXT("pelvis moved %s cm between 2 and 4 s after the death"), *Num(Moved)));
+				return true;
+			}
+			return false;
+		}, 6.f });
+
 	// A Battle Rifle burst throws three spent casings out of the right side; they land and are gone in under 2 s.
 	Steps.Add({ TEXT("A rifle burst throws spent casings that land and clear"),
 		[this]() { ClearDummies(); A = PossessLocalDummy(FTransform(RangeA)); },
@@ -5100,6 +5416,27 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 			{
 				Value0 = static_cast<float>(FX->GetCasingsEjected());
 				A->StartFire(); Mark = Now(); Phase = 2;
+				Value1 = 0.f;
+			}
+			else if (Phase == 2 && Value1 < 0.5f && Now() - Mark > 0.03f && FX->GetCasingsEjected() > static_cast<int32>(Value0))
+			{
+				// The first casing just left: where is its port as seen (first-person primitives draw scaled toward the
+				// camera, so the gun is seen at FirstPersonScale of its distance), and a shot while it is still at the gun.
+				if (const UCameraComponent* Camera = A->GetFirstPersonCamera())
+				{
+					const FTransform View = Camera->GetComponentTransform();
+					const FVector Local = View.InverseTransformPosition(FX->GetLastCasingPort());
+					Lines.Add(FString::Printf(TEXT("INFO  casing port in camera space: %s cm forward, %s right, %s up (first-person scale %s)"),
+						*Num(static_cast<float>(Local.X)), *Num(static_cast<float>(Local.Y)), *Num(static_cast<float>(Local.Z)),
+						*Num(Camera->bEnableFirstPersonScale ? Camera->FirstPersonScale : 1.f)));
+				}
+				TakeShot(TEXT("fp_casings_early"), false);
+				Value1 = 1.f;
+			}
+			else if (Phase == 2 && Value1 < 1.5f && Now() - Mark > 0.2f)
+			{
+				TakeShot(TEXT("fp_casings_burst"), false);
+				Value1 = 2.f;
 			}
 			else if (Phase == 2 && Now() - Mark > 0.3f)
 			{

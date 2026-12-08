@@ -1078,7 +1078,11 @@ void AShieldbreakWeapon::PlayShotEffects(bool bLocalView)
 			else if (WeaponMesh->DoesSocketExist(TEXT("Trigger")))
 			{
 				const FVector Trigger = WeaponMesh->GetSocketLocation(TEXT("Trigger"));
-				Port = Trigger + Forward * (0.2f * static_cast<float>(FVector::Dist(Trigger, Muzzle))) + Up * 4.f + Right * 1.5f;
+				// The port is on the bore line (the muzzle's height above the trigger, about 7 cm on these guns), on
+				// the receiver's right face: from the trigger's height the case started inside the stock and only
+				// showed once it had flown clear of the gun (desktop, 2026-12-08).
+				const float BoreLift = static_cast<float>(FVector::DotProduct(Muzzle - Trigger, Up));
+				Port = Trigger + Forward * (0.2f * static_cast<float>(FVector::Dist(Trigger, Muzzle))) + Up * (BoreLift + 1.f) + Right * 3.f;
 			}
 			else
 			{

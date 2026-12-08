@@ -737,8 +737,10 @@ void UShieldbreakImpactFXSubsystem::EjectCasing(const FVector& Port, const FVect
 	FCasing& Casing = Casings.AddDefaulted_GetRef();
 	Casing.Position = Port;
 	Casing.Size = Size;
-	// Out to the right and up, a little back, plus the shooter's own movement.
-	Casing.Velocity = Right * FMath::FRandRange(150.f, 230.f) + Up * FMath::FRandRange(110.f, 180.f) - Forward * FMath::FRandRange(10.f, 40.f)
+	// Up and out to the right, a little back, plus the shooter's own movement. Mostly up: the first-person gun fills the
+	// lower right of the screen, so a flatter throw stayed behind it and left the screen unseen (desktop, 2026-12-08);
+	// this one rises 20-35 cm, clear of the receiver, before it falls away to the right.
+	Casing.Velocity = Right * FMath::FRandRange(100.f, 160.f) + Up * FMath::FRandRange(200.f, 260.f) - Forward * FMath::FRandRange(10.f, 40.f)
 		+ InheritVelocity;
 	Casing.Rotation = FRotationMatrix::MakeFromZ(Forward).ToQuat();
 	Casing.Spin = (Up * FMath::FRandRange(18.f, 30.f) + Forward * FMath::FRandRange(-8.f, 8.f));
@@ -748,6 +750,7 @@ void UShieldbreakImpactFXSubsystem::EjectCasing(const FVector& Port, const FVect
 	Casing.FloorZ = World->LineTraceSingleByChannel(Hit, Port, Port - FVector(0.f, 0.f, 250.f), ECC_Visibility, Params)
 		? static_cast<float>(Hit.ImpactPoint.Z) : static_cast<float>(Port.Z) - 250.f;
 	++CasingsEjected;
+	LastCasingPort = Port;
 	bActive = true;
 }
 

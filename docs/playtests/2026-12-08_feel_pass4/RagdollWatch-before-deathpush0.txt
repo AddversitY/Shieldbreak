@@ -1,0 +1,36 @@
+PASS  Requested test filter matches a step  -- Ragdoll
+Shieldbreak self-test, 2026.12.08-02.01.43
+-- Settle
+-- Ragdoll watch in a bot match
+INFO  screenshot crucible_ragp0_tp_ragdoll_1_15
+INFO  screenshot crucible_ragp0_tp_ragdoll_1_60
+INFO  screenshot crucible_ragp0_tp_ragdoll_1_150
+INFO  screenshot crucible_ragp0_tp_ragdoll_1_300
+INFO  ragdoll 1: speed at death 618.40 cm/s; pelvis travel 141.14 cm by 0.6 s, 829.61 cm by 3.2 s (826.30 cm horizontal, 74.02 cm drop); peak pelvis speed 5172.69 cm/s; pelvis-head 66.61 cm alive, peak 72.65 cm
+INFO  ragdoll 1 trace (time:pelvis travel/speed cm/s): 0.55s:97cm/633(h627) 0.56s:118cm/615(h606) 0.75s:149cm/553(h541) 1.00s:246cm/399(h399) 1.25s:340cm/596(h596) 1.51s:466cm/714(h714) 1.75s:537cm/719(h719) 2.01s:661cm/494(h494) 2.26s:737cm/444(h443) 2.50s:773cm/521(h519) 2.76s:779cm/534(h529) 3.01s:806cm/497(h486)
+INFO  screenshot crucible_ragp0_tp_ragdoll_2_15
+INFO  screenshot crucible_ragp0_tp_ragdoll_2_60
+INFO  screenshot crucible_ragp0_tp_ragdoll_2_150
+INFO  screenshot crucible_ragp0_tp_ragdoll_2_300
+INFO  ragdoll 2: speed at death 660.00 cm/s; pelvis travel 244.16 cm by 0.6 s, 746.24 cm by 3.2 s (742.79 cm horizontal, 71.73 cm drop); peak pelvis speed 3318.06 cm/s; pelvis-head 66.54 cm alive, peak 72.84 cm
+INFO  ragdoll 2 trace (time:pelvis travel/speed cm/s): 0.30s:103cm/631(h629) 0.50s:211cm/572(h503) 0.75s:247cm/393(h387) 1.01s:336cm/412(h412) 1.25s:427cm/501(h501) 1.50s:542cm/631(h631) 1.75s:618cm/670(h670) 2.01s:711cm/584(h578) 2.25s:802cm/449(h449) 2.50s:822cm/58(h42) 2.75s:781cm/166(h166) 3.01s:745cm/87(h84)
+INFO  screenshot crucible_ragp0_tp_ragdoll_3_15
+INFO  screenshot crucible_ragp0_tp_ragdoll_3_60
+INFO  screenshot crucible_ragp0_tp_ragdoll_3_150
+INFO  screenshot crucible_ragp0_tp_ragdoll_3_300
+INFO  ragdoll 3: speed at death 691.93 cm/s; pelvis travel 334.67 cm by 0.6 s, 756.31 cm by 3.2 s (694.93 cm horizontal, 298.46 cm drop); peak pelvis speed 7056.62 cm/s; pelvis-head 66.46 cm alive, peak 73.09 cm
+INFO  ragdoll 3 trace (time:pelvis travel/speed cm/s): 0.30s:109cm/701(h701) 0.50s:262cm/784(h670) 0.76s:347cm/840(h636) 1.00s:562cm/540(h540) 1.25s:655cm/355(h355) 1.50s:723cm/508(h508) 1.75s:770cm/492(h491) 2.00s:837cm/351(h351) 2.25s:866cm/159(h159) 2.50s:858cm/53(h47) 2.75s:824cm/153(h151) 3.01s:773cm/232(h229)
+INFO  screenshot crucible_ragp0_tp_ragdoll_4_15
+INFO  screenshot crucible_ragp0_tp_ragdoll_4_60
+INFO  screenshot crucible_ragp0_tp_ragdoll_4_150
+INFO  screenshot crucible_ragp0_tp_ragdoll_4_300
+INFO  ragdoll 4: speed at death 225.55 cm/s; pelvis travel 302.15 cm by 0.6 s, 471.80 cm by 3.2 s (333.95 cm horizontal, 333.28 cm drop); peak pelvis speed 3898.79 cm/s; pelvis-head 65.33 cm alive, peak 72.72 cm
+INFO  ragdoll 4 trace (time:pelvis travel/speed cm/s): 0.30s:60cm/414(h170) 0.50s:216cm/786(h116) 0.76s:311cm/567(h384) 1.00s:348cm/427(h427) 1.25s:360cm/468(h467) 1.50s:388cm/287(h286) 1.75s:399cm/259(h259) 2.00s:423cm/357(h357) 2.26s:452cm/233(h233) 2.50s:471cm/155(h155) 2.75s:475cm/79(h76) 3.01s:473cm/71(h71)
+INFO  screenshot crucible_ragp0_tp_ragdoll_5_15
+INFO  screenshot crucible_ragp0_tp_ragdoll_5_60
+INFO  screenshot crucible_ragp0_tp_ragdoll_5_150
+INFO  screenshot crucible_ragp0_tp_ragdoll_5_300
+INFO  ragdoll 5: speed at death 660.00 cm/s; pelvis travel 201.64 cm by 0.6 s, 463.48 cm by 3.2 s (457.93 cm horizontal, 71.50 cm drop); peak pelvis speed 4645.29 cm/s; pelvis-head 66.40 cm alive, peak 72.33 cm
+INFO  ragdoll 5 trace (time:pelvis travel/speed cm/s): 0.30s:80cm/516(h447) 0.51s:171cm/365(h341) 0.76s:207cm/459(h352) 1.00s:271cm/96(h87) 1.25s:254cm/312(h311) 1.50s:183cm/583(h582) 1.75s:138cm/695(h694) 2.00s:142cm/213(h209) 2.25s:159cm/215(h210) 2.50s:204cm/359(h359) 2.75s:277cm/467(h467) 3.01s:414cm/653(h653)
+PASS  The camera never sits inside a character or draws the viewer's own body  -- checked every frame
+RESULT 2 passed, 0 failed

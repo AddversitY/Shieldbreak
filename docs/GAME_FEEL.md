@@ -140,12 +140,20 @@ footsteps".
 ## Feel pass 4: spent casings (2026-12-08)
 
 - **Casings** (`sb.Casings`): the Battle Rifle, Sniper and Sidearm throw a spent case per round out of the right side
-  of the receiver (an `Eject` socket wins where a gun has one; otherwise just ahead of and above the trigger). It
-  tumbles out with the shooter's own movement added, bounces once or twice off the floor below, lies there and shrinks
-  away after about 1.5 s. One shared instanced mesh and material, at most 24 live, none past 25 m from the viewer,
+  of the receiver (an `Eject` socket wins where a gun has one; otherwise on the bore line, a little ahead of the
+  trigger, on the receiver's right face). It is tossed mostly up (rising 20-35 cm) and out to the right, so it clears
+  the first-person gun before it falls away; a flatter throw stayed hidden behind the gun. The shooter's own movement is
+  added; it bounces once or twice off the floor below, lies there and shrinks away after about 1.5 s. One shared instanced mesh and material, at most 24 live, none past 25 m from the viewer,
   one short line trace per casing. Energy weapons and the rocket launcher throw none.
 
-Self-test: "A rifle burst throws spent casings that land and clear" (+ `fp_casings` shot).
+- **Ragdolls rest** (desktop fix): the ragdoll's own bodies no longer collide with each other. With PA_Mannequin's
+  overlapping bodies colliding, a dead soldier slid across the floor on its own and sped up (1-22 m in 3 s, even killed
+  standing still with `sb.DeathPush 0`). Bodies now stop within about 1.75 s; limbs can pass through the torso.
+
+Self-tests: "A rifle burst throws spent casings that land and clear" (+ `fp_casings_early`, `fp_casings_burst`,
+`fp_casings` shots), "A dead body comes to rest". Desktop-only looks: `-SBRagdollWatch -SBTestFilter=Ragdoll` (follows
+bots in a 4-bot match and logs/shoots five deaths; add `-SBRagdollSolo` for a lone soldier killed standing) and
+`-SBCasingFPS "-SBTestFilter=Casing cost"` (Battle Rifle nonstop, casings on/off).
 
 ## Performance
 The per-frame cost is one actor loop over the 8 players for slowdown, as before. Magnetism adds one trace per shot

@@ -69,6 +69,8 @@ public:
 		const FVector& InheritVelocity, float Size, const AActor* Ignore);
 	int32 GetLiveCasingCount() const { return Casings.Num(); }
 	int32 GetCasingsEjected() const { return CasingsEjected; }
+	/** Where the last casing left from (test read). */
+	FVector GetLastCasingPort() const { return LastCasingPort; }
 
 	/** Whether Lyra's Niagara muzzle flash still plays under ours (sb.LyraMuzzleFlash). */
 	static bool UseLyraMuzzleFlash();
@@ -138,6 +140,7 @@ private:
 	};
 	TArray<FCasing> Casings;
 	int32 CasingsEjected = 0;
+	FVector LastCasingPort = FVector::ZeroVector;
 	int32 LastCasingInstances = 0;
 	UPROPERTY(Transient) TObjectPtr<UInstancedStaticMeshComponent> CasingMesh;
 

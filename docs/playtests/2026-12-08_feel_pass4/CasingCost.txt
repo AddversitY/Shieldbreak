@@ -1,0 +1,11 @@
+PASS  Requested test filter matches a step  -- Casing cost
+Shieldbreak self-test, 2026.12.08-01.51.30
+-- Settle
+-- Casing cost: Battle Rifle fire FPS
+INFO  casings on: 162.3 FPS over 12.0 s
+INFO  casings off: 163.5 FPS over 12.0 s
+INFO  casings on: 164.2 FPS over 12.0 s
+INFO  casings off: 165.9 FPS over 12.0 s
+INFO  Battle Rifle nonstop: casings on 163.2 FPS, off 164.7 FPS; at most 11 casings live, 93 thrown
+PASS  The camera never sits inside a character or draws the viewer's own body  -- checked every frame
+RESULT 2 passed, 0 failed
