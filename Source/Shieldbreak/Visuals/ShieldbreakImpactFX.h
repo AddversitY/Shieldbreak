@@ -142,6 +142,7 @@ private:
 	int32 CasingsEjected = 0;
 	FVector LastCasingPort = FVector::ZeroVector;
 	int32 LastCasingInstances = 0;
+	float LastCasingTinkTime = -1.f;
 	UPROPERTY(Transient) TObjectPtr<UInstancedStaticMeshComponent> CasingMesh;
 
 	struct FTimedSlot

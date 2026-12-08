@@ -1,0 +1,37 @@
+PASS  Requested test filter matches a step  -- Feel5
+Shieldbreak self-test, 2026.12.08-03.06.16
+-- Settle
+-- Feel5 sounds: slide, jump and casings play
+INFO  sound banks: 186 variants loaded, missing: none
+INFO  0.5 s into the slides: local slide scrapes playing 1 (heard 1), other runner's 1 (heard 1)
+PASS  Feel5: a slide cut short stops its scrape (local, 2D)  -- peak 1 playing; 0 still playing 0.35 s after standing up (sliding=0); the wave is 1.5 s
+INFO  the other runner's slide lasted 1.27 s; its scrape playing at the end: 1
+PASS  Feel5: a slide that runs out stops its scrape (other runner, attached)  -- peak 1 playing; 0 still playing 0.35 s after the slide ended
+PASS  Feel5: a jump plays its push-off wave  -- peak 2 SFX_Jump playing; jumps heard: local 1, other 1
+PASS  Feel5: casings ring when they land  -- peak 3 SFX_Casing playing; 3 casings thrown
+-- Feel5 casing shots: Sniper, Sidearm, third-person Battle Rifle
+INFO  sniper casing port in gun space V(X=-3.15, Y=24.98, Z=3.00) (trigger V(Y=3.70, Z=-7.00), gun bounds V(X=-2.78, Y=-48.65, Z=-16.20) to V(X=6.50, Y=105.56, Z=15.83), scale V(X=1.00, Y=1.00, Z=1.00))
+INFO  sniper casing port in camera space: 52.2 forward, 16.1 right, -8.5 up
+INFO  screenshot crucible_shot_fp5_sniper_0
+INFO  screenshot crucible_shot_fp5_sniper_100
+INFO  screenshot crucible_shot_fp5_sniper_200
+INFO  screenshot crucible_shot_fp5_sniper_350
+INFO  screenshot crucible_shot_fp5_sniper_600
+INFO  sniper: 1 casings thrown
+INFO  sidearm casing port in gun space V(X=-2.91, Y=6.98, Z=3.08) (trigger V(Y=2.40, Z=-4.80), gun bounds V(X=-1.90, Y=-8.33, Z=-11.93) to V(X=1.83, Y=21.31, Z=6.45), scale V(X=1.00, Y=1.00, Z=1.00))
+INFO  sidearm casing port in camera space: 52.6 forward, 22.5 right, -5.1 up
+INFO  screenshot crucible_shot_fp5_sidearm_0
+INFO  screenshot crucible_shot_fp5_sidearm_100
+INFO  screenshot crucible_shot_fp5_sidearm_200
+INFO  screenshot crucible_shot_fp5_sidearm_350
+INFO  screenshot crucible_shot_fp5_sidearm_600
+INFO  sidearm: 1 casings thrown
+INFO  br casing port in gun space V(X=-3.38, Y=15.68, Z=1.80) (trigger V(Y=3.70, Z=-7.00), gun bounds V(X=-3.55, Y=-40.95, Z=-17.45) to V(X=3.40, Y=60.40, Z=16.94), scale V(X=1.00, Y=1.00, Z=1.00))
+INFO  screenshot crucible_shot_tp5_br_0
+INFO  screenshot crucible_shot_tp5_br_100
+INFO  screenshot crucible_shot_tp5_br_200
+INFO  screenshot crucible_shot_tp5_br_350
+INFO  screenshot crucible_shot_tp5_br_600
+INFO  br: 3 casings thrown
+PASS  The camera never sits inside a character or draws the viewer's own body  -- checked every frame
+RESULT 6 passed, 0 failed

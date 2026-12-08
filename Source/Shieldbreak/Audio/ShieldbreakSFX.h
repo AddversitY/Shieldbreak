@@ -63,6 +63,12 @@ enum class EShieldbreakSound : uint8
 	WeaponRaise,
 	Footstep,
 	Land,
+	/** Armoured slide scrape (1.5 s; stopped early when the slide ends). */
+	Slide,
+	/** Jump push-off rattle. */
+	Jump,
+	/** A spent casing landing. */
+	CasingTink,
 	Count
 };
 

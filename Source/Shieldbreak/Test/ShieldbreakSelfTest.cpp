@@ -6,6 +6,8 @@
 #include "AIController.h"
 #include "AI/ShieldbreakBotController.h"
 #include "Camera/CameraActor.h"
+#include "Components/AudioComponent.h"
+#include "UObject/UObjectIterator.h"
 #include "Game/ShieldbreakTeams.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/HUD.h"
@@ -1682,6 +1684,10 @@ void AShieldbreakSelfTest::BuildSteps()
 				Check(TEXT("A slide starts faster than a sprint"), Speed > Move->SprintSpeed,
 					FString::Printf(TEXT("%s uu/s 0.15 s in (sprint %s)"), *Num(Speed), *Num(Move->SprintSpeed)));
 				Value0 = Speed;
+				if (const UShieldbreakCharacterAudio* Audio = A->FindComponentByClass<UShieldbreakCharacterAudio>())
+				{
+					Check(TEXT("A slide starts its scrape sound"), Audio->GetSlideSoundCount() > 0, FString::Printf(TEXT("%d slides heard"), Audio->GetSlideSoundCount()));
+				}
 				Phase = 3;
 			}
 			else if (Phase == 3 && Now() - Mark > 0.45f)
@@ -1702,6 +1708,10 @@ void AShieldbreakSelfTest::BuildSteps()
 			{
 				Check(TEXT("Jumping out of a slide sets Momentum Carry"), Move->IsMomentumCarrying() && Move->IsFalling(),
 					FString::Printf(TEXT("carry=%d falling=%d"), Move->IsMomentumCarrying(), Move->IsFalling()));
+				if (const UShieldbreakCharacterAudio* Audio = A->FindComponentByClass<UShieldbreakCharacterAudio>())
+				{
+					Check(TEXT("...and the jump makes its push-off sound"), Audio->GetJumpSoundCount() > 0, FString::Printf(TEXT("%d jumps heard"), Audio->GetJumpSoundCount()));
+				}
 				// Compare with the speed at take-off: slide decay depends on frame rate on slow machines.
 				Check(TEXT("...and keeps the speed in the air"), Speed >= Value1 * 0.95f && Speed > 500.f,
 					FString::Printf(TEXT("%s uu/s in the air, %s at take-off"), *Num(Speed), *Num(Value1)));
@@ -5526,4 +5536,236 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 			}
 			return false;
 		}, 4.f });
+
+	// ---- Feel pass 5 desktop checks (-SBFeel5Watch, with -SBTestFilter=Feel5) ----
+	// Sounds: what the new slide / jump / casing banks actually play, read from the world's playing audio components
+	// (an imported bank plays an SFX_<Bank>_NN wave; a missing one plays nothing at all for these three).
+	if (FParse::Param(FCommandLine::Get(), TEXT("SBFeel5Watch")))
+	{
+		struct FSoundCount { int32 Local = 0; int32 Attached = 0; int32 Placed = 0; int32 All() const { return Local + Attached + Placed; } };
+		auto Playing = [this](const TCHAR* Prefix, const AActor* AttachedTo = nullptr)
+		{
+			FSoundCount Count;
+			for (TObjectIterator<UAudioComponent> It; It; ++It)
+			{
+				const UAudioComponent* Comp = *It;
+				if (!IsValid(Comp) || Comp->GetWorld() != GetWorld() || !Comp->IsPlaying() || !Comp->Sound || !Comp->Sound->GetName().StartsWith(Prefix))
+				{
+					continue;
+				}
+				const USceneComponent* Parent = Comp->GetAttachParent();
+				if (Parent && AttachedTo && Parent->GetOwner() == AttachedTo) { ++Count.Attached; }
+				else if (!Comp->bAllowSpatialization || Comp->bIsUISound) { ++Count.Local; }
+				else { ++Count.Placed; }
+			}
+			return Count;
+		};
+		auto EquipClass = [this](AShieldbreakCharacter* P, TSubclassOf<AShieldbreakWeapon> Class)
+		{
+			if (!P || (P->GetCurrentWeapon() && P->GetCurrentWeapon()->IsA(Class))) { return; }
+			P->GiveWeapon(Class);
+			for (TActorIterator<AShieldbreakWeapon> It(GetWorld()); It; ++It)
+			{
+				if (It->GetOwner() == P && It->IsA(Class)) { P->EquipWeapon(*It); break; }
+			}
+		};
+		struct FSoundWatch
+		{
+			int32 Phase = 0;
+			float Mark = 0.f, SlideStartA = -1.f, SlideStartB = -1.f, SlideEndB = -1.f, CutA = -1.f, JumpAt = -1.f, FireAt = -1.f;
+			int32 PeakSlideA = 0, PeakSlideB = 0, PeakJump = 0, PeakCasing = 0, CasingsBefore = 0;
+			bool bCutChecked = false, bEndChecked = false;
+		};
+		TSharedRef<FSoundWatch> W = MakeShared<FSoundWatch>();
+		Steps.Add({ TEXT("Feel5 sounds: slide, jump and casings play"),
+			[this, W]()
+			{
+				ClearDummies();
+				*W = FSoundWatch();
+				A = PossessLocalDummy(FTransform(FRotator::ZeroRotator, RunwayStart));
+				B = SpawnDummy(RunwayStart + FVector(0.f, 260.f, 0.f), 0.f, true);
+				int32 Loaded = 0;
+				const FString Missing = FShieldbreakSFX::DescribeMissingBanks(Loaded);
+				Lines.Add(FString::Printf(TEXT("INFO  sound banks: %d variants loaded, missing: %s"), Loaded, Missing.IsEmpty() ? TEXT("none") : *Missing));
+			},
+			[this, W, Playing, EquipClass](float Elapsed)
+			{
+				UShieldbreakMovementComponent* MoveA = A ? A->GetShieldbreakMovement() : nullptr;
+				UShieldbreakMovementComponent* MoveB = B ? B->GetShieldbreakMovement() : nullptr;
+				const UShieldbreakCharacterAudio* AudioA = A ? A->FindComponentByClass<UShieldbreakCharacterAudio>() : nullptr;
+				const UShieldbreakCharacterAudio* AudioB = B ? B->FindComponentByClass<UShieldbreakCharacterAudio>() : nullptr;
+				if (!MoveA || !MoveB || !AudioA || !AudioB) { Check(TEXT("Feel5 sound watch has two runners with audio"), false); return true; }
+				const float T = Now();
+				const FSoundCount Slide = Playing(TEXT("SFX_Slide"), B);
+				W->PeakSlideA = FMath::Max(W->PeakSlideA, Slide.Local);
+				W->PeakSlideB = FMath::Max(W->PeakSlideB, Slide.Attached);
+				W->PeakJump = FMath::Max(W->PeakJump, Playing(TEXT("SFX_Jump")).All());
+				W->PeakCasing = FMath::Max(W->PeakCasing, Playing(TEXT("SFX_Casing")).All());
+				if (W->Phase <= 2 && Elapsed > 0.5f)
+				{
+					A->AddMovementInput(FVector::ForwardVector, 1.f);
+					B->AddMovementInput(FVector::ForwardVector, 1.f);
+				}
+				if (W->Phase == 0 && Elapsed > 0.6f)
+				{
+					A->SetSprinting(true); B->SetSprinting(true); W->Phase = 1;
+				}
+				else if (W->Phase == 1 && ((A->GetVelocity().Size2D() >= MoveA->SprintSpeed - 30.f && B->GetVelocity().Size2D() >= MoveB->SprintSpeed - 30.f) || Elapsed > 3.5f))
+				{
+					A->StartCrouchOrSlide(); B->StartCrouchOrSlide();
+					W->Mark = T; W->Phase = 2;
+				}
+				else if (W->Phase == 2)
+				{
+					if (W->SlideStartA < 0.f && MoveA->IsSliding()) { W->SlideStartA = T; }
+					if (W->SlideStartB < 0.f && MoveB->IsSliding()) { W->SlideStartB = T; }
+					// A stands up 0.5 s in (a slide cut short); B holds crouch until its slide runs out.
+					if (W->CutA < 0.f && T - W->Mark > 0.5f)
+					{
+						Lines.Add(FString::Printf(TEXT("INFO  0.5 s into the slides: local slide scrapes playing %d (heard %d), other runner's %d (heard %d)"),
+							Slide.Local, AudioA->GetSlideSoundCount(), Slide.Attached, AudioB->GetSlideSoundCount()));
+						A->StopCrouchOrSlide(); A->SetSprinting(false);
+						W->CutA = T;
+					}
+					if (W->CutA > 0.f && !W->bCutChecked && T - W->CutA > 0.35f)
+					{
+						Check(TEXT("Feel5: a slide cut short stops its scrape (local, 2D)"), W->PeakSlideA > 0 && Slide.Local == 0,
+							FString::Printf(TEXT("peak %d playing; %d still playing 0.35 s after standing up (sliding=%d); the wave is 1.5 s"),
+								W->PeakSlideA, Slide.Local, MoveA->IsSliding() ? 1 : 0));
+						W->bCutChecked = true;
+					}
+					if (W->SlideStartB > 0.f && W->SlideEndB < 0.f && !MoveB->IsSliding())
+					{
+						W->SlideEndB = T;
+						Lines.Add(FString::Printf(TEXT("INFO  the other runner's slide lasted %.2f s; its scrape playing at the end: %d"), T - W->SlideStartB, Slide.Attached));
+					}
+					if (W->SlideEndB > 0.f && !W->bEndChecked && T - W->SlideEndB > 0.35f)
+					{
+						Check(TEXT("Feel5: a slide that runs out stops its scrape (other runner, attached)"), W->PeakSlideB > 0 && Slide.Attached == 0,
+							FString::Printf(TEXT("peak %d playing; %d still playing 0.35 s after the slide ended"), W->PeakSlideB, Slide.Attached));
+						W->bEndChecked = true;
+					}
+					if ((W->bCutChecked && W->bEndChecked) || T - W->Mark > 4.f)
+					{
+						if (!W->bEndChecked) { Check(TEXT("Feel5: the other runner's slide ended within 4 s"), false, FString::Printf(TEXT("sliding=%d"), MoveB->IsSliding() ? 1 : 0)); }
+						B->StopCrouchOrSlide(); B->SetSprinting(false);
+						W->Mark = T; W->Phase = 3;
+					}
+				}
+				else if (W->Phase == 3 && T - W->Mark > 0.6f)
+				{
+					W->PeakJump = 0;
+					A->Jump(); B->Jump();
+					W->JumpAt = T; W->Phase = 4;
+				}
+				else if (W->Phase == 4 && T - W->JumpAt > 0.4f)
+				{
+					Check(TEXT("Feel5: a jump plays its push-off wave"), W->PeakJump > 0,
+						FString::Printf(TEXT("peak %d SFX_Jump playing; jumps heard: local %d, other %d"), W->PeakJump, AudioA->GetJumpSoundCount(), AudioB->GetJumpSoundCount()));
+					EquipClass(A, AWeapon_BattleRifle::StaticClass());
+					W->Mark = T; W->Phase = 5;
+				}
+				else if (W->Phase == 5 && T - W->Mark > 1.f)
+				{
+					const UShieldbreakImpactFXSubsystem* FX = UShieldbreakImpactFXSubsystem::Get(this);
+					W->CasingsBefore = FX ? FX->GetCasingsEjected() : 0;
+					W->PeakCasing = 0;
+					A->StartFire(); W->FireAt = T; W->Phase = 6;
+				}
+				else if (W->Phase == 6 && T - W->FireAt > 0.35f && T - W->FireAt < 0.4f)
+				{
+					A->StopFire();
+				}
+				else if (W->Phase == 6 && T - W->FireAt > 1.6f)
+				{
+					const UShieldbreakImpactFXSubsystem* FX = UShieldbreakImpactFXSubsystem::Get(this);
+					Check(TEXT("Feel5: casings ring when they land"), W->PeakCasing > 0,
+						FString::Printf(TEXT("peak %d SFX_Casing playing; %d casings thrown"), W->PeakCasing, FX ? FX->GetCasingsEjected() - W->CasingsBefore : -1));
+					A->StopFire();
+					return true;
+				}
+				return false;
+			}, 14.f });
+
+		// Casings from the Sniper and the Sidearm in first person, then a soldier firing the Battle Rifle seen side-on.
+		// Shots: <map>_shot_fp5_<gun>_<ms>.png and tp5_br_<n>.png; the port is logged in the gun's own space too.
+		struct FCasingLook { int32 Gun = 0; int32 Phase = 0; float Mark = 0.f; int32 Before = 0; int32 Shot = 0; };
+		TSharedRef<FCasingLook> L = MakeShared<FCasingLook>();
+		auto LogPort = [this](const TCHAR* Gun, const AShieldbreakCharacter* P)
+		{
+			const UShieldbreakImpactFXSubsystem* FX = UShieldbreakImpactFXSubsystem::Get(this);
+			const AShieldbreakWeapon* Weapon = P ? P->GetCurrentWeapon() : nullptr;
+			const UStaticMeshComponent* Mesh = Weapon ? Weapon->GetWeaponMesh() : nullptr;
+			if (!FX || !Mesh) { return; }
+			const FVector Port = FX->GetLastCasingPort();
+			const FVector Local = Mesh->GetComponentTransform().InverseTransformPosition(Port);
+			const FBox Box = Mesh->GetStaticMesh() ? Mesh->GetStaticMesh()->GetBoundingBox() : FBox(ForceInit);
+			const FVector Trigger = Mesh->DoesSocketExist(TEXT("Trigger")) ? Mesh->GetSocketTransform(TEXT("Trigger"), RTS_Component).GetLocation() : FVector::ZeroVector;
+			Lines.Add(FString::Printf(TEXT("INFO  %s casing port in gun space %s (trigger %s, gun bounds %s to %s, scale %s)"), Gun,
+				*Local.ToCompactString(), *Trigger.ToCompactString(), *Box.Min.ToCompactString(), *Box.Max.ToCompactString(), *Mesh->GetComponentScale().ToCompactString()));
+			if (const UCameraComponent* Camera = P->IsLocallyControlled() && P->IsPlayerControlled() ? P->GetFirstPersonCamera() : nullptr)
+			{
+				const FVector View = Camera->GetComponentTransform().InverseTransformPosition(Port);
+				Lines.Add(FString::Printf(TEXT("INFO  %s casing port in camera space: %.1f forward, %.1f right, %.1f up"), Gun, View.X, View.Y, View.Z));
+			}
+		};
+		Steps.Add({ TEXT("Feel5 casing shots: Sniper, Sidearm, third-person Battle Rifle"),
+			[this, L]() { ClearDummies(); *L = FCasingLook(); A = PossessLocalDummy(FTransform(RangeA)); },
+			[this, L, EquipClass, LogPort, FeelCam, DropFeelCam](float Elapsed)
+			{
+				UShieldbreakImpactFXSubsystem* FX = UShieldbreakImpactFXSubsystem::Get(this);
+				if (!A || !FX) { Check(TEXT("Feel5 casing shots have a pawn and effects"), false); return true; }
+				const float T = Now();
+				static const TCHAR* Names[] = { TEXT("sniper"), TEXT("sidearm"), TEXT("br") };
+				static const float ShotTimes[] = { 0.f, 0.1f, 0.2f, 0.35f, 0.6f };
+				AShieldbreakCharacter* Shooter = L->Gun == 2 ? B : A;
+				if (L->Phase == 0)
+				{
+					if (L->Gun == 0) { EquipClass(A, AWeapon_SniperRifle::StaticClass()); }
+					else if (L->Gun == 1) { EquipClass(A, AWeapon_Sidearm::StaticClass()); }
+					else
+					{
+						// A second soldier on the range, side-on to a fixed camera on its right (the ejection side).
+						B = SpawnDummy(RangeA + FVector(400.f, 300.f, 0.f), 0.f, true);
+						EquipClass(B, AWeapon_BattleRifle::StaticClass());
+						const FVector Gun = (B ? B->GetActorLocation() : RangeA) + FVector(30.f, 0.f, 45.f);
+						FeelCam(Gun + FVector(-40.f, 210.f, 25.f), Gun + FVector(10.f, 0.f, 0.f));
+					}
+					L->Mark = T; L->Phase = 1;
+				}
+				else if (L->Phase == 1 && T - L->Mark > 1.2f && Shooter)
+				{
+					L->Before = FX->GetCasingsEjected();
+					Shooter->StartFire(); L->Mark = T; L->Shot = 0; L->Phase = 2;
+				}
+				else if (L->Phase == 2 && Shooter)
+				{
+					if (L->Shot == 0 && FX->GetCasingsEjected() > L->Before)
+					{
+						LogPort(Names[L->Gun], Shooter);
+						L->Mark = T; // shot times count from the first casing
+						TakeShot(FString::Printf(TEXT("%s_%s_0"), L->Gun == 2 ? TEXT("tp5") : TEXT("fp5"), Names[L->Gun]), false);
+						L->Shot = 1;
+					}
+					else if (L->Shot > 0 && L->Shot < UE_ARRAY_COUNT(ShotTimes) && T - L->Mark > ShotTimes[L->Shot])
+					{
+						TakeShot(FString::Printf(TEXT("%s_%s_%d"), L->Gun == 2 ? TEXT("tp5") : TEXT("fp5"), Names[L->Gun], FMath::RoundToInt(ShotTimes[L->Shot] * 1000.f)), false);
+						if (++L->Shot == 2) { Shooter->StopFire(); }
+					}
+					else if (L->Shot >= UE_ARRAY_COUNT(ShotTimes) || T - L->Mark > 3.f)
+					{
+						Shooter->StopFire();
+						Lines.Add(FString::Printf(TEXT("INFO  %s: %d casings thrown"), Names[L->Gun], FX->GetCasingsEjected() - L->Before));
+						if (L->Shot == 0) { Check(FString::Printf(TEXT("Feel5: the %s throws a casing"), Names[L->Gun]), false); }
+						L->Mark = T; L->Phase = 3;
+					}
+				}
+				else if (L->Phase == 3 && T - L->Mark > 1.5f)
+				{
+					if (++L->Gun > 2) { DropFeelCam(); return true; }
+					L->Phase = 0;
+				}
+				return false;
+			}, 20.f });
+	}
 }

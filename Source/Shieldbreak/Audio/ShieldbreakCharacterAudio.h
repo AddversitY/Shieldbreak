@@ -39,6 +39,9 @@ public:
 
 	/** Self-test: footstep sounds played so far, and how many of them landed on a seen third-person foot plant. */
 	int32 GetFootstepCount() const { return FootstepCount; }
+	/** Self-test: slides and jumps heard so far. */
+	int32 GetSlideSoundCount() const { return SlideSoundCount; }
+	int32 GetJumpSoundCount() const { return JumpSoundCount; }
 	int32 GetPlantFootstepCount() const { return PlantFootstepCount; }
 
 protected:
@@ -60,6 +63,15 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UAudioComponent> RechargeWhine;
+	/** The slide scrape in progress (faded out when the slide ends). */
+	UPROPERTY(Transient)
+	TObjectPtr<UAudioComponent> SlideSound;
+	bool bWasSliding = false;
+	int32 SlideSoundCount = 0;
+	int32 JumpSoundCount = 0;
+	/** Plays a movement sound and returns it (2D for the local player, following the body for everyone else). */
+	UAudioComponent* PlayMovementSoundTracked(EShieldbreakSound Sound, float Volume);
+	void StopSlideSound();
 
 	TWeakObjectPtr<UShieldHealthComponent> ObservedShield;
 	float LastShieldValue = -1.f;
