@@ -125,7 +125,7 @@ void AShieldbreakExplosionFX::FlinchNearby()
 	const float Radius = 700.f * FXScale;
 	for (TActorIterator<AShieldbreakCharacter> It(World); It; ++It)
 	{
-		UShieldbreakBodyAnimator* Animator = It->IsAlive() ? It->GetBodyAnimator() : nullptr;
+		UShieldbreakBodyAnimator* Animator = It->GetBodyAnimator(); // the dead too: a killing blast throws the ragdoll
 		const FVector Chest = It->GetActorLocation() + FVector(0.f, 0.f, 40.f);
 		const float Distance = static_cast<float>(FVector::Dist(Chest, Center));
 		if (!Animator || Distance >= Radius) { continue; }

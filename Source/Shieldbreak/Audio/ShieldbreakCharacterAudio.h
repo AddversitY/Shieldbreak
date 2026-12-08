@@ -37,6 +37,10 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Audio")
 	float StrideSprint = 270.f;
 
+	/** Self-test: footstep sounds played so far, and how many of them landed on a seen third-person foot plant. */
+	int32 GetFootstepCount() const { return FootstepCount; }
+	int32 GetPlantFootstepCount() const { return PlantFootstepCount; }
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
@@ -63,6 +67,10 @@ private:
 	float StrideDistance = 0.f;
 	/** Local player: the first-person footfall count last heard (steps play on the gun bob's footfalls). */
 	int32 SeenFootfalls = -1;
+	/** Other players: the third-person foot-plant count last heard (UShieldbreakBodyAnimator::GetTPFootfallCount). */
+	int32 SeenTPFootfalls = -1;
+	int32 FootstepCount = 0;
+	int32 PlantFootstepCount = 0;
 	float FallSpeed = 0.f;
 	bool bWasFalling = false;
 };

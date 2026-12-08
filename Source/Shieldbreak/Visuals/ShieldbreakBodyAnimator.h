@@ -112,6 +112,13 @@ public:
 	/** The shield just broke: the body staggers (a harder rock along the last hit, or back if none was seen, and a
 	 *  dip at the knees); the local player's gun jolts. Cosmetic. */
 	void AddShieldBreakStagger();
+	/** Self-test: velocity (cm/s) the ragdoll's pelvis had when it started, and whether a killing hit pushed it. */
+	FVector GetRagdollStartVelocity() const { return RagdollStartVelocity; }
+	bool WasRagdollPushedByHit() const { return bDeathHitApplied; }
+	/** Third person: foot plants seen in the drawn body's animation (a foot coming down and stopping, the lower one),
+	 *  so other players' footsteps can land on them. bTPFootfallsLive: plants are being seen right now. */
+	int32 GetTPFootfallCount() const { return TPFootfallCount; }
+	bool AreTPFootfallsLive() const;
 	/** Third person (self-test): degrees the legs are turned against the capsule while standing still. */
 	float GetTurnInPlace() const { return TurnInPlaceYaw; }
 	/** Third person (self-test): each foot's floor offset (cm) and the blend weight of the foot placement. */
@@ -321,6 +328,22 @@ private:
 	float LandDrop = 0.f;
 	/** The last hit flinch's torso axis (component space) and when it came, for the shield-break stagger. */
 	FVector LastFlinchAxis = FVector::ZeroVector;
+	/** The last hit (world), kept so a death a moment later falls along it rather than at random. */
+	FVector PendingHitPoint = FVector::ZeroVector;
+	FVector PendingHitDirection = FVector::ZeroVector;
+	float PendingHitDamage = 0.f;
+	float PendingHitTime = -100.f;
+	float RagdollStartTime = -100.f;
+	int32 TPFootfallCount = 0;
+	float LastTPFootfallTime = -100.f;
+	float TPFootHeight[2] = {};
+	float TPFootRate[2] = {};
+	float TPFootPlantTime[2] = { -100.f, -100.f };
+	bool bTPFootHeightValid = false;
+	bool bDeathHitApplied = false;
+	FVector RagdollStartVelocity = FVector::ZeroVector;
+	/** Pushes the ragdoll along a killing hit: the struck bone hardest, the whole body some. */
+	void ApplyDeathHit(USkeletalMeshComponent* Body, const FVector& Point, const FVector& Direction, float Damage);
 	float LastFlinchTime = -100.f;
 	float LandDropVelocity = 0.f;
 	float LastBodyFallSpeed = 0.f;

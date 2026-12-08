@@ -120,6 +120,23 @@ the zoom button. The aim never moves.
 
 Self-tests: "Getting shot while zoomed knocks you out of the scope", "A blast and a shield break make the body reel" and the lean step (now also checks the sprint carry).
 
+## Feel pass 3: deaths and footsteps (2026-12-08)
+
+- **Deaths fall the way they should** (`sb.DeathPush`, 0 = the old random shove): the ragdoll keeps the momentum the
+  player had (a sprinter tumbles on), and the killing hit throws it along the shot: the struck bone hardest (a
+  headshot snaps the head back), the whole body some. About 170 cm/s for a Battle Rifle round, up to 450 for a sniper
+  round or a close blast; the whole body gets 0.8 of that (desktop 2026-12-08: 0.45 left a 60-damage kill crumpling in
+  place, ~20 cm). A kill and its hit can reach a client in either order, so a hit up to 0.3 s after the
+  ragdoll starts still pushes it, once.
+- **Other players' footsteps land on their feet**: while a soldier's body is drawn, each footstep sound plays on a
+  foot plant seen in its animation (the lower foot coming down and stopping). With the full-body soldier
+  (`sb.Soldier2 1`) the hidden mannequin always poses, so plants drive the steps off screen too (desktop check: a
+  runner behind the camera played 7 steps in 1.5 s, all on plants); with the old suit, off-screen steps keep the old
+  distance cadence. Either way you still hear enemies behind you. Two bone reads per body, no traces.
+
+Self-tests: "A killing shot and running momentum carry the body", "A running soldier's feet plant in step with its
+footsteps".
+
 ## Performance
 The per-frame cost is one actor loop over the 8 players for slowdown, as before. Magnetism adds one trace per shot
 and at most one more per nearby candidate. The pop shell draws for 0.3 s per pop. FPS was measured on the desktop

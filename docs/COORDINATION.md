@@ -1,3 +1,12 @@
+**Feel pass 3 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 23:10 to 2026-12-08 00:20 local, branch `claude/project-thread-lhufb5-desktop`, which is PR #29's `claude/project-thread-lhufb5` at `940473e` plus desktop fixes).**
+- **Build:** one compile fix (a local `bWasFalling` hid the class member, C4458).
+- **Self-test:** baseline (main `bd91013`) 204/205. Branch as authored 205/208: `A killing shot throws the body along it` (pelvis 21 cm, needs 25) and the intermittent bot-match camera-inside check. With the desktop fixes **208/209**; only the known hands check fails. New checks pass: feet plant 7 times in 1.5 s at a run, a sprint death carries 2.8-3.4 m, and a new check that an off-screen runner's footsteps still play (7 steps, all on plants).
+- **Fixes:** whole-body death push 0.45 -> 0.8 of the hit speed (the body crumpled in place before); side-on death shots; footstep counters for the off-screen check.
+- **Watch:** the same kill gave 62 cm and 120 cm of pelvis travel in two runs (face-down once, slid onto its back once). No launching or stretching, but tune down if it looks floaty.
+- **FPS:** 4 bots 119.8 baseline, 120.5-123.4 branch; Keel FP fixed view 96.7 baseline, 95.7 branch. No measurable cost.
+- **Note:** another session claimed the desktop at 23:15 while this run held it (its claim was local only). Push desktop claims before starting Unreal.
+- **Details and shots:** `docs/playtests/2026-12-08_feel_pass3/`.
+
 **First-person soldier arms done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 23:15 to 2026-12-08 00:45 local, branch `claude/project-thread-g0vit4`, worktree `.claude/worktrees/quirky-hypatia-cfaeeb`).**
 - **Mesh:** `Tools/MakeFPArms.bat` (`Tools/make_fp_arms.py`, Geometry Script, after MakeSoldier2) builds `SK_SB_Soldier2_FPArms`: SK_SB_Soldier2's triangles whose vertices all follow upperarm/lowerarm bones (16,614) plus SKM_Manny's hand and finger triangles (21,138), 37,752 in all, weighted from Manny by closest point. Slot 0 `M_Team_Soldier2` (MI_SB_Soldier2), slot 1 `M_Hands`, which the game gives the body's slot-0 material, like the old first-person arms.
 - **Game:** `sb.Soldier2FirstPerson` now defaults to 1 and loads this mesh instead of the full body. The rifle's fore-grip hand is the clean mannequin glove again; the sidearm shows the soldier's forearm and cuff.

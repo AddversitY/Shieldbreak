@@ -1085,7 +1085,7 @@ void AShieldbreakWeapon::SpawnImpactFX(const FHitResult& Hit) const
 	// machine that draws the impact: the shooter sees it at once, everyone else with the replicated shot.
 	if (AShieldbreakCharacter* Victim = Cast<AShieldbreakCharacter>(Hit.GetActor()))
 	{
-		if (UShieldbreakBodyAnimator* Animator = Victim->IsAlive() ? Victim->GetBodyAnimator() : nullptr)
+		if (UShieldbreakBodyAnimator* Animator = Victim->GetBodyAnimator()) // a killing hit pushes the ragdoll
 		{
 			Animator->AddHitFlinch(Hit.ImpactPoint, FVector(Hit.TraceEnd - Hit.TraceStart).GetSafeNormal(), Stats.Damage);
 		}
