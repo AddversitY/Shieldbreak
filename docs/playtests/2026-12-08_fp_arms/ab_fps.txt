@@ -1,0 +1,8 @@
+armsA fixed-view FPS 
+fixed-view FPS 111.4
+offA fixed-view FPS 
+fixed-view FPS 119.7
+armsB fixed-view FPS 
+fixed-view FPS 117.4
+offB fixed-view FPS 
+fixed-view FPS 114.2

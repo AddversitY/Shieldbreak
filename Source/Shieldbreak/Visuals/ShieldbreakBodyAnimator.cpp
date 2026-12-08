@@ -382,6 +382,9 @@ namespace ShieldbreakBodyAnimatorPrivate
 
 	/** The full-body soldier (Art/blender/import_tripo_soldier.py, Tools/MakeSoldier2.bat). Falls back to SK_SB_Soldier. */
 	const TCHAR* const Soldier2MeshPath = TEXT("/Game/Shieldbreak/Art/Armor/SK_SB_Soldier2.SK_SB_Soldier2");
+	/** First person: the soldier's upper arms and forearms with the mannequin's hands (Tools/MakeFPArms.bat). Slot 0 is
+	 *  the team-tinted soldier, slot 1 (M_Hands) takes the first-person arms' own material. */
+	const TCHAR* const Soldier2FPArmsPath = TEXT("/Game/Shieldbreak/Art/Armor/SK_SB_Soldier2_FPArms.SK_SB_Soldier2_FPArms");
 	TAutoConsoleVariable<int32> CVarSoldier2(TEXT("sb.Soldier2"), 1, TEXT("1: third-person soldiers are the full-body SK_SB_Soldier2 when it exists; 0: the previous suit (new spawns)."));
 	/** No team hue on the soldier (Vincent): one team's plates are white, the other's black; the HUD keeps its colours.
 	 *  Grey levels of the plate tint (the material multiplies it by TeamGain 3.2 over a ~0.34 albedo). */
@@ -390,9 +393,8 @@ namespace ShieldbreakBodyAnimatorPrivate
 	/** -1: by team colour; 0: all white; 1: all black (for shots and A/B). */
 	TAutoConsoleVariable<float> CVarSoldier2WhiteSuit(TEXT("sb.Soldier2WhiteSuit"), 7.f,
 		TEXT("How much the white team's dark under-suit is lifted toward grey, so the soldier reads white from the side too (1: unchanged)."));
-	TAutoConsoleVariable<int32> CVarSoldier2FirstPerson(TEXT("sb.Soldier2FirstPerson"), 0,
-		TEXT("1: first-person arms are the full-body soldier's (new spawns); 0: the mannequin arms with the old plates. Off by default:")
-		TEXT(" the scanned gloves close into a blob on the rifle's fore-grip and the fixed view lost a few FPS (desktop 2026-12-08)."));
+	TAutoConsoleVariable<int32> CVarSoldier2FirstPerson(TEXT("sb.Soldier2FirstPerson"), 1,
+		TEXT("1: first-person arms are the soldier's (SK_SB_Soldier2_FPArms: its arms with the mannequin's hands, new spawns); 0: the mannequin arms with the old plates."));
 	TAutoConsoleVariable<int32> CVarSoldier2Look(TEXT("sb.Soldier2Look"), -1, TEXT("-1: white or black plates by team; 0: all white; 1: all black."));
 
 	/** Plates are a little darker than the HUD's team color so they don't wash out in sunlight. */
@@ -462,7 +464,7 @@ void UShieldbreakBodyAnimator::AttachArmor(USkeletalMeshComponent* Body, bool bF
 	// the gun and hide bones, which the follower obeys) and no first-person plates are made.
 	if (bFirstPerson && !FirstPersonSuit && CVarSoldier2.GetValueOnGameThread() != 0 && CVarSoldier2FirstPerson.GetValueOnGameThread() != 0)
 	{
-		if (USkeletalMesh* SoldierMesh = ShieldbreakArt::Load<USkeletalMesh>(Soldier2MeshPath))
+		if (USkeletalMesh* SoldierMesh = ShieldbreakArt::Load<USkeletalMesh>(Soldier2FPArmsPath))
 		{
 			FirstPersonSuit = NewObject<USkeletalMeshComponent>(GetOwner(), TEXT("FPSoldier2"));
 			FirstPersonSuit->SetSkeletalMesh(SoldierMesh);
@@ -483,6 +485,10 @@ void UShieldbreakBodyAnimator::AttachArmor(USkeletalMeshComponent* Body, bool bF
 			Body->SetRenderInDepthPass(false);
 			for (int32 Slot = 0; Slot < FirstPersonSuit->GetNumMaterials(); ++Slot)
 			{
+				if (FirstPersonSuit->GetMaterialSlotNames().IsValidIndex(Slot) && FirstPersonSuit->GetMaterialSlotNames()[Slot] == FName(TEXT("M_Hands")))
+				{
+					continue; // the hands: the first-person arms' material (UpdateFirstPersonArms)
+				}
 				if (UMaterialInstanceDynamic* MID = FirstPersonSuit->CreateDynamicMaterialInstance(Slot))
 				{
 					MID->SetVectorParameterValue(TEXT("BaseColor"), SuitPlate);
@@ -1106,6 +1112,16 @@ void UShieldbreakBodyAnimator::UpdateFirstPersonArms()
 		if (FirstPersonArms->GetMaterial(Slot) != Material)
 		{
 			FirstPersonArms->SetMaterial(Slot, Material);
+		}
+	}
+	if (FirstPersonSuit)
+	{
+		// The mannequin hands on the first-person soldier arms wear what the mannequin arms would (its slot 0).
+		const int32 HandSlot = FirstPersonSuit->GetMaterialIndex(TEXT("M_Hands"));
+		UMaterialInterface* HandMaterial = Body->GetNumMaterials() > 0 ? Body->GetMaterial(0) : nullptr;
+		if (HandSlot != INDEX_NONE && HandMaterial && FirstPersonSuit->GetMaterial(HandSlot) != HandMaterial)
+		{
+			FirstPersonSuit->SetMaterial(HandSlot, HandMaterial);
 		}
 	}
 

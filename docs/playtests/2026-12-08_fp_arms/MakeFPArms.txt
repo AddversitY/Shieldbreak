@@ -1,0 +1,15 @@
+soldier tris 120000
+soldier arm tris kept 16614
+manny tris 92178
+manny hand tris kept 21138
+material lib: ['acquire_editor_element_handle', 'call_method', 'cast', 'clear_material_i_ds', 'compact_material_i_ds', 'delete_triangles_by_material_id', 'enable_material_i_ds', 'get_all_triangle_material_i_ds', 'get_class', 'get_default_object', 'get_editor_property', 'get_fname', 'get_full_name', 'get_material_i_ds_of_triangles', 'get_max_material_id', 'get_name', 'get_outer', 'get_outermost', 'get_package', 'get_path_name', 'get_triangle_material_id', 'get_triangles_by_material_id', 'get_typed_outer', 'get_world', 'is_editor_property_overridden', 'is_package_external', 'modify', 'remap_and_combine_materials', 'remap_material_i_ds', 'remap_to_new_material_i_ds_by_material', 'rename', 'reset_editor_property', 'set_all_triangle_material_i_ds', 'set_editor_properties', 'set_editor_property', 'set_material_id_for_mesh_selection', 'set_material_id_on_triangles', 'set_polygroup_material_id', 'set_triangle_material_id', 'static_class']
+manny hand material ids [0]
+soldier material ids (<Object '/Engine/Transient.DynamicMesh_0' (0x000001B49B32AF00) Class 'DynamicMesh'>, <Struct 'GeometryScriptIndexList' (0x000001B4B029BD60) {index_type: MaterialID}>, True)
+max material id (1, True)
+combined tris 37752
+transfer -> <Object '/Engine/Transient.DynamicMesh_0' (0x000001B49B32AF00) Class 'DynamicMesh'>
+manny slots ['M_torso', 'M_HeadLegs']; hand material <Object '/Game/Characters/Heroes/Mannequin/Materials/Instances/Manny/MI_Manny_02_Blue.MI_Manny_02_Blue' (0x000001B49B455000) Class 'MaterialInstanceConstant'>
+slots before: ['M_Team_Soldier2', 'M_Hands']
+slots: [('M_Team_Soldier2', 'MI_SB_Soldier2'), ('M_Hands', 'MI_Manny_02_Blue')]
+hand slot index in SKM_Manny: 0
+RESULT OK /Game/Shieldbreak/Art/Armor/SK_SB_Soldier2_FPArms
