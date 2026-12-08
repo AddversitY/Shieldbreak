@@ -518,6 +518,20 @@ bool AShieldbreakHUD::DrawScope(AShieldbreakCharacter* Character, bool bOnEnemy)
 	// The lens opens out from slightly smaller as the scope comes up.
 	const float Open = FMath::Lerp(0.9f, 1.f, Alpha);
 	const float RangeMeters = AimDistance / 100.f;
+	if (!UseClassicScopes())
+	{
+		UpdateScopeState(Character, bOnEnemy, Blend);
+		if (Weapon->GetStats().Scope == EShieldbreakScope::LongRange)
+		{
+			DrawLongRangeOptic(Character, CX, CY, Canvas->ClipY * 0.46f * Open, Alpha, bOnEnemy, RangeMeters);
+		}
+		else
+		{
+			DrawMarksmanOptic(Character, CX, CY, Canvas->ClipY * 0.39f * Open, Alpha, bOnEnemy, RangeMeters);
+		}
+		FlushTris();
+		return Blend > 0.5f;
+	}
 	if (Weapon->GetStats().Scope == EShieldbreakScope::LongRange)
 	{
 		DrawLongRangeScope(Character, CX, CY, Canvas->ClipY * 0.475f * Open, Alpha, bOnEnemy, RangeMeters);
