@@ -44,6 +44,8 @@
 
 namespace ShieldbreakCharacterPrivate
 {
+	TAutoConsoleVariable<float> CVarScopeGrade(TEXT("sb.ScopeGrade"), 1.f,
+		TEXT("Strength (0-1) of the lens grade while looking through a scope: edge colour fringing, vignette and a little contrast. 0 = none."));
 	const FLinearColor VisorColor(1.f, 0.65f, 0.08f);
 	const FLinearColor AegisColor(0.2f, 0.75f, 1.f);
 	const FLinearColor UndersuitColor(0.035f, 0.036f, 0.04f);
@@ -115,6 +117,22 @@ AShieldbreakCharacter::AShieldbreakCharacter(const FObjectInitializer& ObjectIni
 	FirstPersonCamera->FirstPersonFieldOfView = ShieldbreakSettings::DefaultFieldOfView;
 	FirstPersonCamera->bEnableFirstPersonScale = true;
 	FirstPersonCamera->FirstPersonScale = 0.6f;
+	// The lens grade while scoped (weight follows the scope blend in Tick, 0 at the hip): glass colour fringing toward
+	// the rim, a darker edge and a touch more contrast, so the zoomed view reads as looking through real optics.
+	{
+		FPostProcessSettings& Lens = FirstPersonCamera->PostProcessSettings;
+		Lens.bOverride_SceneFringeIntensity = true;
+		Lens.SceneFringeIntensity = 1.6f;
+		Lens.bOverride_ChromaticAberrationStartOffset = true;
+		Lens.ChromaticAberrationStartOffset = 0.45f;
+		Lens.bOverride_VignetteIntensity = true;
+		Lens.VignetteIntensity = 0.55f;
+		Lens.bOverride_ColorContrast = true;
+		Lens.ColorContrast = FVector4(1.08f, 1.08f, 1.08f, 1.f);
+		Lens.bOverride_ColorSaturation = true;
+		Lens.ColorSaturation = FVector4(1.06f, 1.06f, 1.06f, 1.f);
+		FirstPersonCamera->PostProcessBlendWeight = 0.f;
+	}
 
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeFinder(TEXT("/Engine/BasicShapes/Cube.Cube"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereFinder(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
@@ -672,6 +690,9 @@ void AShieldbreakCharacter::Tick(float DeltaSeconds)
 		const float ZoomFOV = (bZoomed && CurrentWeapon)
 			? (ZoomLevel >= 2 && CurrentWeapon->GetStats().ZoomFOV2 > 0.f ? CurrentWeapon->GetStats().ZoomFOV2 : CurrentWeapon->GetStats().ZoomFOV) : 0.f;
 		ScopeBlend = FMath::FInterpConstantTo(ScopeBlend, ZoomFOV > 0.f ? 1.f : 0.f, DeltaSeconds, 1.f / 0.12f);
+		const bool bOptic = CurrentWeapon && CurrentWeapon->GetStats().Scope != EShieldbreakScope::None;
+		FirstPersonCamera->PostProcessBlendWeight = bOptic && IsLocallyControlled()
+			? ScopeBlend * FMath::Clamp(ShieldbreakCharacterPrivate::CVarScopeGrade.GetValueOnGameThread(), 0.f, 1.f) : 0.f;
 		// Hip-fire FOV is the player's setting (DefaultFOV for bots' and spectators' views); scopes keep their zoom.
 		// Sprinting and sliding widen the hip-fire view a little, for a sense of speed (the first-person gun keeps its own FOV).
 		const UShieldbreakMovementComponent* Move = GetShieldbreakMovement();

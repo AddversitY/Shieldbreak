@@ -1,0 +1,71 @@
+<!DOCTYPE html><html><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script>
+const P=new URLSearchParams(location.search);
+const kind=P.get('k')||'mk', boot=+(P.get('boot')||2), lock=+(P.get('lock')||0), level=+(P.get('lvl')||1), iris=+(P.get('iris')||-1);
+const drift=[+(P.get('dx')||0),+(P.get('dy')||0)], bgsrc=P.get('bg')||'bg2.jpg';
+const c=document.getElementById('c'), x=c.getContext('2d'); const W=1920,H=1080,S=1,CX=W/2,CY=H/2;
+const col=(c,a)=>`rgba(${Math.round(Math.min(1,c[0])*255)},${Math.round(Math.min(1,c[1])*255)},${Math.round(Math.min(1,c[2])*255)},${Math.max(0,Math.min(1,a))})`;
+const Ivory=[.93,.95,.96],Amber=[1,.66,.2],AmberHot=[1,.78,.38],Hostile=[1,.22,.1],Plate=[.018,.02,.024],Graphite=[.075,.08,.088],GraphiteHi=[.2,.21,.23],Etch=[.02,.02,.022];
+// canvas colours are sRGB; the game colours are linear: convert for the mock
+const lin2s=v=>v<=0.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-0.055;
+const C=(c,a)=>col(c.map(lin2s),a);
+const lerpc=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const ease=t=>{t=Math.min(1,Math.max(0,t));return 1-Math.pow(1-t,3)};
+const polar=(cx,cy,r,d)=>[cx+r*Math.cos(d*Math.PI/180),cy+r*Math.sin(d*Math.PI/180)];
+const key=d=>0.5+0.5*Math.cos((d-225)*Math.PI/180);
+function poly(pts,c,a){if(a<=0.003)return;x.globalCompositeOperation='source-over';x.fillStyle=C(c,a);x.beginPath();x.moveTo(...pts[0]);for(const p of pts.slice(1))x.lineTo(...p);x.closePath();x.fill();}
+function seg(p0,p1,c,a,t){const dx=p1[0]-p0[0],dy=p1[1]-p0[1],l=Math.hypot(dx,dy);if(l<.01)return;const n=[-dy/l*t/2,dx/l*t/2];poly([[p0[0]+n[0],p0[1]+n[1]],[p1[0]+n[0],p1[1]+n[1]],[p1[0]-n[0],p1[1]-n[1]],[p0[0]-n[0],p0[1]-n[1]]],c,a);}
+function outline(pts,c,a,t){for(let i=0;i<pts.length;i++)seg(pts[i],pts[(i+1)%pts.length],c,a,t);}
+function annulus(cx,cy,r0,r1,a0,a1,c,a,n=48){if(a<=0.003)return;const st=(a1-a0)/n;for(let i=0;i<n;i++){const b0=a0+st*i,b1=b0+st;poly([polar(cx,cy,r0,b0),polar(cx,cy,r1,b0),polar(cx,cy,r1,b1+0.3),polar(cx,cy,r0,b1+0.3)],c,a);}}
+function glowQuad(q,c,a){if(a<=0.003)return;x.save();x.globalCompositeOperation='lighter';const xs=q.map(p=>p[0]),ys=q.map(p=>p[1]);const w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys);x.filter=`blur(${Math.max(1,Math.min(w,h)*0.18)}px)`;x.fillStyle=C(c,a);x.beginPath();x.moveTo(...q[0]);for(const p of q.slice(1))x.lineTo(...p);x.closePath();x.fill();x.restore();}
+function text(s,X,Y,c,a,size){if(a<=0.003)return;x.globalCompositeOperation='source-over';x.fillStyle=C(c,a);x.font=`${size}px Roboto, Arial`;x.textAlign='center';x.textBaseline='top';x.fillText(s,X,Y);}
+function lensMask(lx,ly,r,c,a){x.globalCompositeOperation='source-over';x.fillStyle=C(c,a);x.beginPath();x.rect(0,0,W,H);x.arc(lx,ly,r,0,Math.PI*2,true);x.fill();
+ const g=x.createRadialGradient(lx,ly,0.7*r,lx,ly,r);g.addColorStop(0,C(c,0));g.addColorStop(0.9,C(c,0.35));g.addColorStop(0.92,C(c,0.45));g.addColorStop(1,C(c,1));x.fillStyle=g;x.beginPath();x.arc(lx,ly,r,0,Math.PI*2);x.fill();}
+function housing(lx,ly,r,hc,a){lensMask(lx,ly,r,hc,a);const dl=Math.hypot(...drift);if(dl>0.5){const am=Math.min(1,dl/24),ang=Math.atan2(-drift[1],-drift[0])*180/Math.PI;for(let L=0;L<4;L++){annulus(lx,ly,r*(1-(0.05+0.035*L)*am),r+1,ang-80+L*8,ang+80-L*8,hc,0.22*am*a,24);}}}
+function glass(lx,ly,r,coat,ca,a){glowQuad([[lx-r,ly-r],[lx+r,ly-r],[lx+r,ly+r],[lx-r,ly+r]],coat,ca*a);
+ annulus(lx+1.5,ly+.5,r-6,r-1,0,360,Amber,.2*a,72);annulus(lx-1.5,ly-.5,r-4,r-1.5,0,360,Ivory,.1*a,72);
+ for(let i=0;i<48;i++){const a0=360*i/48,a1=a0+7.5,l=key((a0+a1)/2);annulus(lx,ly,r-1,r+3,a0,a1,lerpc(Plate,GraphiteHi,l*.7),a,1);annulus(lx,ly,r+3,r+4.5,a0,a1,Ivory,(.05+.55*l*l)*a,1);annulus(lx,ly,r+4.5,r+19,a0,a1,lerpc(Plate,Graphite,.4+.6*l),a,1);annulus(lx,ly,r+19,r+21,a0,a1,Ivory,(.04+.3*l)*a,1);}
+ for(let i=0;i<120;i++){const d=360*i/120,l=key(d);seg(polar(lx,ly,r+8,d),polar(lx,ly,r+16,d),i%2?Plate:GraphiteHi,(.35+.5*l)*a,1.5);}
+ for(const cc of [270,90]){const l=key(cc),fc=lerpc(Plate,Graphite,.5+.5*l);annulus(lx,ly,r+21,r+40,cc-26,cc+26,fc,a,16);annulus(lx,ly,r+38,r+40,cc-24,cc+24,Ivory,(.1+.35*l)*a,16);for(const e of [-1,1]){const d=cc+e*26;poly([polar(lx,ly,r+21,d),polar(lx,ly,r+40,d),polar(lx,ly,r+21,d+e*5)],fc,a);}}
+ for(const d of [200,160,340,20,235,305]){seg(polar(lx,ly,r+44,d),polar(lx,ly,r+900,d),Graphite,.5*a,2);seg(polar(lx,ly,r+44,d+.4),polar(lx,ly,r+900,d+.4),Ivory,.04*a,1);}
+ for(const d of [45,135,225,315]){const p=polar(lx,ly,r+12,d);poly([[p[0],p[1]-3],[p[0]+3,p[1]],[p[0],p[1]+3],[p[0]-3,p[1]]],Amber,.9*a);glowQuad([[p[0]-10,p[1]-10],[p[0]+10,p[1]-10],[p[0]+10,p[1]+10],[p[0]-10,p[1]+10]],Amber,.5*a);}
+ const slide=(drift[0]-drift[1])*.25;for(const G of [[.8,222,30,7,.09],[.66,236,16,4,.06],[.86,48,12,4,.05]]){const st=G[1]+slide-G[2]/2;for(let p=0;p<5;p++){const b0=st+G[2]*p/5,b1=b0+G[2]/5,tp=Math.sin(Math.PI*(p+.5)/5),w=G[3]*tp;glowQuad([polar(lx,ly,r*G[0]-w,b0),polar(lx,ly,r*G[0]-w,b1),polar(lx,ly,r*G[0]+w,b1),polar(lx,ly,r*G[0]+w,b0)],Ivory,G[4]*tp*a);}}}
+function flick(b,s){if(b>=s+.3)return 1;if(b<s)return 0;return ((b*23)%1)>.35?1:.25;}
+function marksman(R,a){const Draw=ease(boot/.32),lx=CX+drift[0],ly=CY+drift[1];const Holo=lerpc(Amber,Hostile,lock),HoloHi=lerpc(AmberHot,Hostile,lock);
+ housing(lx,ly,R,[.006,.007,.009],a);glass(lx,ly,R,[1,.7,.3],.03,a);
+ const Out=R+21;for(const sd of [-1,1]){const X0=lx+sd*(Out-2),X1=lx+sd*(Out+46),X2=lx+sd*(Out+64);const sh=[[X0,ly-R*.62],[X1,ly-R*.5],[X2,ly-R*.3],[X2,ly+R*.3],[X1,ly+R*.5],[X0,ly+R*.62]];poly(sh,Graphite,a);outline(sh,Plate,a,2);seg(sh[0],sh[1],Ivory,.5*a,1.5);seg(sh[1],sh[2],Ivory,.35*a,1.5);
+  poly([[X1+sd*4,ly-R*.4],[X2-sd*3,ly-R*.24],[X2-sd*3,ly-R*.06],[X1+sd*4,ly-R*.14]],Ivory,.82*a);const pu=.6,SX=X1+sd*10;seg([SX,ly+R*.04],[SX,ly+R*.34],Amber,pu*a*Draw,2);glowQuad([[SX-7,ly+R*.02],[SX+7,ly+R*.02],[SX+7,ly+R*.36],[SX-7,ly+R*.36]],Amber,.35*pu*a*Draw);}
+ const ks=[[lx-R*.42,ly+Out-6],[lx+R*.42,ly+Out-6],[lx+R*.3,ly+Out+44],[lx-R*.3,ly+Out+44]];poly(ks,Graphite,a);outline(ks,Plate,a,2);seg(ks[0],ks[1],Ivory,.4*a,1.5);
+ if(boot<.4){const T=boot/.4,Y=ly-R+2*R*ease(T),hf=Math.sqrt(Math.max(0,R*R-(Y-ly)**2));glowQuad([[lx-hf,Y-8],[lx+hf,Y-8],[lx+hf,Y+8],[lx-hf,Y+8]],Amber,.35*(1-T)*a);}
+ for(let i=0;i<72;i++){const d=i*5-90,mj=i%6==0,L=(mj?12:5)*Draw;seg(polar(lx,ly,R-6,d),polar(lx,ly,R-6-L,d),Holo,(i==0?.9:mj?.5:.22)*a,mj?2:1);}
+ const hs=(p0,p1,t,c,al)=>{const dx=p1[0]-p0[0],dy=p1[1]-p0[1],l=Math.hypot(dx,dy),D=[dx/l,dy/l],N=[-D[1],D[0]],w=t*3;glowQuad([[p0[0]-D[0]*w-N[0]*w,p0[1]-D[1]*w-N[1]*w],[p1[0]+D[0]*w-N[0]*w,p1[1]+D[1]*w-N[1]*w],[p1[0]+D[0]*w+N[0]*w,p1[1]+D[1]*w+N[1]*w],[p0[0]-D[0]*w+N[0]*w,p0[1]-D[1]*w+N[1]*w]],c,.22*al);seg(p0,p1,Plate,.45*al,t+2);seg(p0,p1,c,al,t);};
+ const Gap=20,Mid=R*.44*Draw;for(const D of [[-1,0],[1,0],[0,1]]){if(Mid>Gap)hs([CX+D[0]*Gap,CY+D[1]*Gap],[CX+D[0]*Mid,CY+D[1]*Mid],2.5,Holo,.95*a);const N=[-D[1],D[0]],p0=R*(1+(0.7-1)*Draw),p1=R-4;const po=[[CX+D[0]*p0+N[0]*1.5,CY+D[1]*p0+N[1]*1.5],[CX+D[0]*p1+N[0]*5,CY+D[1]*p1+N[1]*5],[CX+D[0]*p1-N[0]*5,CY+D[1]*p1-N[1]*5],[CX+D[0]*p0-N[0]*1.5,CY+D[1]*p0-N[1]*1.5]];poly(po,Plate,.92*a);outline(po,Holo,.7*a,1.2);}
+ hs([CX,CY-R+6],[CX,CY-R+6+R*.12*Draw],1.5,Holo,.6*a);
+ poly([[CX,CY-3],[CX+3,CY],[CX,CY+3],[CX-3,CY]],Ivory,a);glowQuad([[CX-9,CY-9],[CX+9,CY-9],[CX+9,CY+9],[CX-9,CY+9]],HoloHi,.5*a);hs([CX-8,CY+7],[CX,CY+13],2,Holo,.95*a);hs([CX,CY+13],[CX+8,CY+7],2,Holo,.95*a);
+ for(let i=1;i<=3;i++){const Y=CY+Gap+i*R*.085;if(Y<CY+Mid){const w=15-i*3;hs([CX-w,Y],[CX+w,Y],1.5,Holo,.8*a);}}
+ for(const sd of [-1,1]){const X=CX+sd*(Gap+28);hs([X,CY-9],[X+sd*9,CY],2,Holo,.95*a);hs([X+sd*9,CY],[X,CY+9],2,Holo,.95*a);}
+ const spin=(1-Draw)*70;for(let q=0;q<4;q++){const cc=45+90*q+spin;annulus(CX,CY,R*.3-1,R*.3+1,cc-28,cc+28,Holo,.45*a,12);}
+ if(lock>.02){const B=R*(.32+(.13-.32)*ease(lock)),L=B*.4,tn=(1-ease(lock))*45;for(let q=0;q<4;q++){const d=45+90*q+tn,co=polar(CX,CY,B*1.41,d),a1=polar(0,0,L,d+135),a2=polar(0,0,L,d-135);hs(co,[co[0]+a1[0],co[1]+a1[1]],2.5,Hostile,lock*a);hs(co,[co[0]+a2[0],co[1]+a2[1]],2.5,Hostile,lock*a);}}
+ const rd=flick(boot,.18)*a;text('MKS-4 VANGUARD',lx-R*.5,ly-R*.66,Ivory,.45*rd,13);text('2.2x',lx-R*.5,ly-R*.66+16,HoloHi,.9*rd,20);text('034',lx+R*.5,ly-R*.66+8,HoloHi,.9*rd,20);text('RNG M',lx+R*.5,ly-R*.66-8,Ivory,.45*rd,13);
+ for(let i=0;i<10;i++){const X=lx+R*.5-45+i*9,Y=ly-R*.66+34,on=i<2;poly([[X+2,Y],[X+8,Y],[X+6,Y+6],[X,Y+6]],on?Holo:Ivory,(on?.85:.12)*rd);}
+ const Max=36,Left=27,cw=Math.min(7,(R*.56)/Max-1.5),pit=cw+1.5,X0=lx-pit*Max/2,Y0=ly+Out+8;for(let i=0;i<Max;i++){const X=X0+i*pit,lv=i<Left;poly([[X+2,Y0],[X+cw+2,Y0],[X+cw,Y0+10],[X,Y0+10]],lv?Ivory:Plate,(lv?.9:.8)*a);}text(''+Left,lx,Y0+13,Amber,rd,14);}
+function longrange(R,a){const Draw=ease(boot/.36),lx=CX+drift[0],ly=CY+drift[1],Lit=lerpc(Amber,Hostile,lock);
+ housing(lx,ly,R,[.004,.004,.005],a);glass(lx,ly,R,[.85,.9,1],.02,a);const Out=R+21;
+ for(const sd of [-1,1]){const X0=lx+sd*(Out-4),X1=lx+sd*(Out+70),X2=lx+sd*(Out+120);const sh=[[X0,ly-R*.78],[X1,ly-R*.66],[X2,ly-R*.36],[X2,ly+R*.36],[X1,ly+R*.66],[X0,ly+R*.78]];poly(sh,Graphite,a);outline(sh,Plate,a,2);seg(sh[0],sh[1],Ivory,.45*a,1.5);seg(sh[1],sh[2],Ivory,.3*a,1.5);
+  poly([[X1-sd*6,ly-R*.5],[X2-sd*8,ly-R*.3],[X2-sd*8,ly-R*.12],[X1-sd*6,ly-R*.26]],Ivory,.8*a);for(let s=0;s<3;s++){const SX=X1+sd*(8+s*12),on=s<level+1?1:.2;seg([SX,ly+R*.02],[SX,ly+R*.3],Amber,.75*on*a*Draw,2);glowQuad([[SX-6,ly],[SX+6,ly],[SX+6,ly+R*.32],[SX-6,ly+R*.32]],Amber,.25*on*a*Draw);}}
+ if(iris>=0&&iris<.2){const cl=Math.sin(Math.PI*iris/.2),inn=R*(1-.72*cl),st=45,tw=cl*25;for(let b=0;b<8;b++){const a0=st*b+tw,a1=a0+st;const fc=lerpc(Plate,Graphite,.35+.65*key(a0+st/2));const I0=polar(lx,ly,inn,a0),I1=polar(lx,ly,inn,a1);const sh=[I0,polar(lx,ly,R+2,a0),polar(lx,ly,R+2,a0+st/4),polar(lx,ly,R+2,a0+st/2),polar(lx,ly,R+2,a0+3*st/4),polar(lx,ly,R+2,a1),I1];poly(sh,fc,a);seg(I0,polar(lx,ly,R,a0-38),Plate,.8*a,3);seg(I0,polar(lx,ly,R,a0-38),Ivory,.25*a,1);seg(I0,I1,Ivory,.4*a,1.5);}}
+ const Reach=R*Draw,PS=R*.6;for(const D of [[-1,0],[1,0],[0,-1],[0,1]]){const N=[-D[1],D[0]];seg([CX+D[0]*5,CY+D[1]*5],[CX+D[0]*Math.min(Reach,PS),CY+D[1]*Math.min(Reach,PS)],Etch,.95*a,1.6);if(Reach>PS){const po=[[CX+D[0]*PS+N[0]*2,CY+D[1]*PS+N[1]*2],[CX+D[0]*Reach+N[0]*6,CY+D[1]*Reach+N[1]*6],[CX+D[0]*Reach-N[0]*6,CY+D[1]*Reach-N[1]*6],[CX+D[0]*PS-N[0]*2,CY+D[1]*PS-N[1]*2]];poly(po,Etch,.95*a);outline(po,Lit,.55*a,1);}}
+ const Mil=R*.05;for(let i=1;i<=11;i++){if(i*Mil>Reach)break;const d=i%5==0?4:2.5;for(const p of [[CX-i*Mil,CY],[CX+i*Mil,CY],[CX,CY+i*Mil]])poly([[p[0],p[1]-d],[p[0]+d,p[1]],[p[0],p[1]+d],[p[0]-d,p[1]]],Etch,.95*a);if(i%5==0)seg([CX-10,CY+i*Mil],[CX+10,CY+i*Mil],Etch,.95*a,1.6);}
+ outline([[CX,CY-7],[CX+7,CY],[CX,CY+7],[CX-7,CY]],Lit,.95*a,1.5);poly([[CX-1.5,CY-1.5],[CX+1.5,CY-1.5],[CX+1.5,CY+1.5],[CX-1.5,CY+1.5]],AmberHot,a);glowQuad([[CX-12,CY-12],[CX+12,CY-12],[CX+12,CY+12],[CX-12,CY+12]],Lit,.45*a);
+ if(level>=2){const B=R*.15,L=B*.35;for(const c2 of [[-1,-1],[1,-1],[-1,1],[1,1]]){seg([CX+c2[0]*B,CY+c2[1]*B],[CX+c2[0]*(B-L),CY+c2[1]*B],Lit,.8*a,2);seg([CX+c2[0]*B,CY+c2[1]*B],[CX+c2[0]*B,CY+c2[1]*(B-L)],Lit,.8*a,2);}}
+ if(lock>.02){const B=R*(.2+(.07-.2)*ease(lock)),tn=(1-ease(lock))*45;for(let q=0;q<4;q++){const d=45+90*q+tn,co=polar(CX,CY,B*1.41,d),a1=polar(0,0,B*.45,d+135),a2=polar(0,0,B*.45,d-135);seg(co,[co[0]+a1[0],co[1]+a1[1]],Hostile,lock*a,2.5);seg(co,[co[0]+a2[0],co[1]+a2[1]],Hostile,lock*a,2.5);}}
+ const rd=flick(boot,.2)*a,Yaw=212,TapeY=ly-R*.8,ppd=R*.55/30;for(let d=Math.floor(Yaw/5)*5-30;d<=Yaw+30;d+=5){const X=lx+(d-Yaw)*ppd,mj=((d%15)+15)%15==0,f=1-Math.abs(d-Yaw)/32;seg([X,TapeY],[X,TapeY+(mj?10:5)],Amber,.6*f*rd,1.5);if(mj)text(String(((d%360)+360)%360).padStart(3,'0'),X,TapeY-18,Amber,.6*f*rd,13);}
+ poly([[lx,TapeY+12],[lx+6,TapeY+21],[lx-6,TapeY+21]],AmberHot,rd);const RowY=ly+R*.66;text('RANGE',lx-R*.42,RowY-16,Ivory,.45*rd,13);text('412 M',lx-R*.42,RowY,AmberHot,.95*rd,20);text('ZOOM',lx+R*.42,RowY-16,Ivory,.45*rd,13);text(level>=2?'10.4x':'4.2x',lx+R*.42,RowY,AmberHot,.95*rd,20);
+ for(let i=0;i<2;i++){const PX=lx+R*.42-12+i*24,PY=RowY+28;poly([[PX-8,PY],[PX,PY+6],[PX+8,PY],[PX,PY+2]],i<level?Amber:Ivory,(i<level?.95:.18)*rd);}
+ const Max=4,Left=3;for(let i=0;i<Max;i++){const X=lx-Max*8+i*16,Y=ly+R*.8;poly([[X+3,Y],[X+13,Y],[X+10,Y+14],[X,Y+14]],i<Left?Ivory:Plate,(i<Left?.9:.85)*rd);}text('12',lx+Max*8+16,ly+R*.8-1,Ivory,.5*rd,14);}
+const img=new Image();img.onload=()=>{const z=kind=='mk'?2.2:4.2;const sw=1280/z*1.5,sh=720/z*1.5;const fx=+(P.get('fx')||560),fy=+(P.get('fy')||330);
+ x.filter='saturate(1.06) contrast(1.08)';x.drawImage(img,fx-sw/2,fy-sh/2,sw,sh,0,0,W,H);x.filter='none';
+ // edge fringe + vignette approximations of the lens grade
+ const g=x.createRadialGradient(CX,CY,H*.25,CX,CY,H*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,0.45)');x.fillStyle=g;x.fillRect(0,0,W,H);
+ if(kind=='mk')marksman(H*.39,1);else longrange(H*.46,1);document.title='done';};img.src=bgsrc;
+</script></body></html>
