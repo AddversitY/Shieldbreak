@@ -1,0 +1,76 @@
+Shieldbreak self-test, 2026.12.08-08.37.29
+-- Settle
+-- Front end and match capacity
+PASS  Session capacity is eight players
+PASS  Every combat sound bank is imported  -- 191 variations loaded
+PASS  Runtime session enforces eight players
+PASS  Configured game instance preserves connection recovery across travel
+PASS  Direct join accepts IPv4 and hostnames
+PASS  Direct join rejects invalid ports and travel options
+-- Arena movement-base network references
+PASS  Arena has a stable network path
+PASS  All arena collision pieces have stable network paths  -- 210 pieces
+-- No bots
+-- GunLook: possess a soldier at the first spawn
+INFO  sb.FPSheen 0.00
+-- gl_idle_br
+INFO  screenshot keel_nosheen_gl_idle_br
+-- gl_idle_sniper
+INFO  screenshot keel_nosheen_gl_idle_sniper
+-- gl_idle_sidearm
+INFO  screenshot keel_nosheen_gl_idle_sidearm
+-- GunLook: an enemy soldier down the view
+INFO  enemy placed 23.1 m ahead
+-- GunLook round 1: sb.ScopeClassic 0, Battle Rifle
+-- gl_br_scope_optic
+INFO  screenshot keel_nosheen_gl_br_scope_optic_0
+INFO  screenshot keel_nosheen_gl_br_scope_optic_1
+-- GunLook FPS round 1, Battle Rifle zoomed, optic
+INFO  round 1, Battle Rifle zoomed, optic: 85.8 FPS over 9.2 s
+-- GunLook round 1: Sniper
+-- gl_sniper1_optic
+INFO  screenshot keel_nosheen_gl_sniper1_optic
+-- gl_sniper2_optic
+INFO  screenshot keel_nosheen_gl_sniper2_optic_0
+INFO  screenshot keel_nosheen_gl_sniper2_optic_1
+-- GunLook FPS round 1, Sniper zoom 2, optic
+INFO  round 1, Sniper zoom 2, optic: 89.2 FPS over 9.7 s
+-- GunLook round 1: zoom out
+-- GunLook round 2: sb.ScopeClassic 1, Battle Rifle
+-- gl_br_scope_classic
+INFO  screenshot keel_nosheen_gl_br_scope_classic_0
+INFO  screenshot keel_nosheen_gl_br_scope_classic_1
+-- GunLook FPS round 2, Battle Rifle zoomed, classic
+INFO  round 2, Battle Rifle zoomed, classic: 82.4 FPS over 9.5 s
+-- GunLook round 2: Sniper
+-- gl_sniper1_classic
+INFO  screenshot keel_nosheen_gl_sniper1_classic
+-- gl_sniper2_classic
+INFO  screenshot keel_nosheen_gl_sniper2_classic_0
+INFO  screenshot keel_nosheen_gl_sniper2_classic_1
+-- GunLook FPS round 2, Sniper zoom 2, classic
+INFO  round 2, Sniper zoom 2, classic: 86.7 FPS over 10.0 s
+-- GunLook round 2: zoom out
+-- GunLook round 3: sb.ScopeClassic 0, Battle Rifle
+-- gl_br_scope_optic
+-- GunLook FPS round 3, Battle Rifle zoomed, optic
+INFO  round 3, Battle Rifle zoomed, optic: 80.3 FPS over 9.9 s
+-- GunLook round 3: Sniper
+-- gl_sniper1_optic
+-- gl_sniper2_optic
+-- GunLook FPS round 3, Sniper zoom 2, optic
+INFO  round 3, Sniper zoom 2, optic: 83.9 FPS over 10.4 s
+-- GunLook round 3: zoom out
+-- GunLook round 4: sb.ScopeClassic 1, Battle Rifle
+-- gl_br_scope_classic
+-- GunLook FPS round 4, Battle Rifle zoomed, classic
+INFO  round 4, Battle Rifle zoomed, classic: 77.6 FPS over 10.2 s
+-- GunLook round 4: Sniper
+-- gl_sniper1_classic
+-- gl_sniper2_classic
+-- GunLook FPS round 4, Sniper zoom 2, classic
+INFO  round 4, Sniper zoom 2, classic: 81.5 FPS over 10.7 s
+-- GunLook round 4: zoom out
+-- GunLook: done
+PASS  The camera never sits inside a character or draws the viewer's own body  -- checked every frame
+RESULT 9 passed, 0 failed

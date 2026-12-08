@@ -41,7 +41,7 @@ Two original instruments in the Shield Crown family: ivory and graphite plates, 
   - The glow mask is recoloured toward `EmissiveTint` (amber, the HUD's accent; `EmissiveRetint 0` gives back the
     baked cyan).
   - An **energy pulse** runs along the gun's length (`PulseStrength` 0.6, `PulseLength` 45 cm, `PulseSpeed` 0.4/s).
-- `sb.FPSheen` (1.5 cd, default on): a big soft point light ahead of and above the first-person gun, on lighting
+- `sb.FPSheen` (0.75 cd, default on; 1.5 flattened the top faces to paper white in the 2026-12-08 desktop shots): a big soft point light ahead of and above the first-person gun, on lighting
   channel 1 only (the first-person arms and gun), so the top faces and bevels catch a sheen in dark interiors.
   Set it to 0 for an A/B; it applies to new spawns.
 
