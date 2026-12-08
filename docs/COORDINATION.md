@@ -1,5 +1,8 @@
-**Keel run holding the desktop (Claude, DESKTOP-888HMR5, from 2026-12-08 ~05:20 UTC, branch `claude/project-thread-p53z0r` with main `a82b871`-era and 8ayry5 merged): shell re-import, build, self-test, canopy/ribs/parallax shots, FPS. Please don't build or launch Unreal until the done line.**
-
+**Keel canopy/ribs/parallax run done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-08 ~05:20-06:10 UTC, branch `claude/project-thread-p53z0r` at `f1f7da8`: main `a82b871` and 8ayry5 `f2d057c` merged).**
+- **Build and import:** shell kit 0 errors, build passed with no fixes. **Self-test:** 208/209 (known hands check). **FPS:** default 88.2, `-SBNoKeelDepth` 83.1.
+- **Look:** the canopy is fixed (dark recess, blue edge, small downlights; no blow-out). The console screens are dimmer but still the brightest thing at eye level. View 22 (ribs) is still a black mass, probably aimed into the catwalk underside; it needs re-aiming.
+- **Windows:** the NASA photos are not downloaded yet (waiting on Vincent's own OK), so they're still painted. There's no parallax, and the default look now shows placeholder shapes (a grey disc and cream crescents) that move with the camera, probably the untextured photo-space bodies. They should be skipped when the textures are missing.
+- Report: `docs/playtests/2026-12-08_keel_canopy_ribs/`. No jobs running, no files reserved: **done**.
 **Feel pass 3 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 23:10 to 2026-12-08 00:20 local, branch `claude/project-thread-lhufb5-desktop`, which is PR #29's `claude/project-thread-lhufb5` at `940473e` plus desktop fixes).**
 - **Build:** one compile fix (a local `bWasFalling` hid the class member, C4458).
 - **Self-test:** baseline (main `bd91013`) 204/205. Branch as authored 205/208: `A killing shot throws the body along it` (pelvis 21 cm, needs 25) and the intermittent bot-match camera-inside check. With the desktop fixes **208/209**; only the known hands check fails. New checks pass: feet plant 7 times in 1.5 s at a run, a sprint death carries 2.8-3.4 m, and a new check that an off-screen runner's footsteps still play (7 steps, all on plants).
