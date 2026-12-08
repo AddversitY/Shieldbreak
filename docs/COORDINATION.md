@@ -7,6 +7,18 @@
 - **Note:** another session claimed the desktop at 23:15 while this run held it (its claim was local only). Push desktop claims before starting Unreal.
 - **Details and shots:** `docs/playtests/2026-12-08_feel_pass3/`.
 
+**First-person soldier arms done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 23:15 to 2026-12-08 00:45 local, branch `claude/project-thread-g0vit4`, worktree `.claude/worktrees/quirky-hypatia-cfaeeb`).**
+- **Mesh:** `Tools/MakeFPArms.bat` (`Tools/make_fp_arms.py`, Geometry Script, after MakeSoldier2) builds `SK_SB_Soldier2_FPArms`: SK_SB_Soldier2's triangles whose vertices all follow upperarm/lowerarm bones (16,614) plus SKM_Manny's hand and finger triangles (21,138), 37,752 in all, weighted from Manny by closest point. Slot 0 `M_Team_Soldier2` (MI_SB_Soldier2), slot 1 `M_Hands`, which the game gives the body's slot-0 material, like the old first-person arms.
+- **Game:** `sb.Soldier2FirstPerson` now defaults to 1 and loads this mesh instead of the full body. The rifle's fore-grip hand is the clean mannequin glove again; the sidearm shows the soldier's forearm and cuff.
+- **Tests:** self-test 204/205 (only the known hands check). A/B fixed view, alternating: arms on 111.4 / 117.4, off 119.7 / 114.2, which is noise. Final run: 4 bots 124.4, fixed view 111.3.
+- **Details:** `docs/playtests/2026-12-08_fp_arms/`.
+
+**Soldier pass 2 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 22:45 to 23:25 local, branch `claude/project-thread-g0vit4`, worktree `.claude/worktrees/quirky-hypatia-cfaeeb`).**
+- **White from the side:** M_SB_ArmorPBR has a new `SuitTint` vector that scales what is neither plate (M.r) nor light (M.g); white by default, so the old suit is unchanged. The white team sets it to `sb.Soldier2WhiteSuit` (default 7) and its plates to `sb.Soldier2White` (0.62 to 0.75). Shots: the white soldier now reads white side-on and keeps the dark detail; the black team is unchanged. Rebuilt with ImportCharacterArt (41 expressions, no connect errors).
+- **First-person arms on the new soldier:** built (`sb.Soldier2FirstPerson`: a follower of FirstPersonArms by leader pose, which takes the hidden bones; the mannequin arms stop drawing but still pose). It works, but the scanned glove closes into a blob on the rifle's fore-grip (`fp_suit_rifle_hand_crop.png`) and fixed-view FPS was 93-98 with it versus 99 without in the same session. **Off by default**; a clean first-person glove/arm mesh is needed before turning it on.
+- **Tests (final defaults):** self-test 203/205: the known hands check, plus the intermittent "camera inside a character" in the bot match (seen before). FPS 4 bots 100.7, Keel fixed view 112.3.
+- **Details:** `docs/playtests/2026-12-08_soldier2_pass2/`.
+
 **New soldier run done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 20:55 to 2026-12-08 02:20 local, branch `claude/project-thread-g0vit4`, worktree `.claude/worktrees/quirky-hypatia-cfaeeb`).** SK_SB_Soldier2 (Vincent's Tripo model) is now the third-person body for both teams.
 - **Build:** Succeeded (126 s). ImportCharacterArt then MakeSoldier2: SM_SB_Soldier2 120,000 tris with LODs 120k/60k/30k, MI_SB_Soldier2 on M_SB_ArmorPBR, weights transferred from SKM_Manny, "RESULT OK".
 - **Self-test:** old suit 199/203 (3 reload-sampling checks, a known fresh-worktree flake, plus the known hands check). New soldier 204/205; only the known "Hands never pass through guns" fails (sidearm and third-person BR thumb, same as before). "Soldiers wear the armor set -- full-body soldier SK_SB_Soldier2".

@@ -213,6 +213,13 @@ private:
 	TObjectPtr<USkeletalMeshComponent> FirstPersonArms;
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UStaticMeshComponent>> FirstPersonArmor;
+	/** First person with the full-body soldier: the same mesh following FirstPersonArms by leader pose, so the hidden
+	 *  bones (head, legs, the arm a gun hides) hide on it too and the arms are the third-person soldier's. */
+	UPROPERTY(Transient)
+	TObjectPtr<USkeletalMeshComponent> FirstPersonSuit;
+	/** The full-body soldier's last plate colour and under-suit tint, for a first-person suit made after SetArmorColor. */
+	FLinearColor SuitPlate = FLinearColor(0.3125f, 0.3125f, 0.3125f);
+	FLinearColor SuitTint = FLinearColor::White;
 	/** The left arm's plates in first person, shown only while it throws a grenade. */
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UStaticMeshComponent>> FirstPersonLeftArmor;
