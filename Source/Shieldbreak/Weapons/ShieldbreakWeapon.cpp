@@ -954,7 +954,7 @@ bool AShieldbreakWeapon::PlayNearMiss(UWorld* World, const AActor* Shooter, cons
 	// A round that stops on (or in front of) you isn't a miss: the hit has its own feedback.
 	const bool bPassed = FVector::DistSquared(Closest, End) > FMath::Square(30.f);
 	const float Now = World->GetTimeSeconds();
-	if (Distance > Reach || !bPassed || Now - LastNearMissTime < 0.05f)
+	if (Distance > Reach || !bPassed || Now - LastNearMissTime < 0.03f)
 	{
 		return false;
 	}
