@@ -33,7 +33,7 @@ import build_keel_shell_kit as kit  # noqa: E402
 
 # Own palette keys (written to Art/Export/palette.json; the importer makes MI_SB_<key> from it).
 DEPTH_PALETTE = {
-    "ShellScreen": ((0.10, 0.32, 0.95), 0.0, 0.2, 0.15),   # dim holo screens: read as displays, not lamps
+    "ShellScreen": ((0.10, 0.32, 0.95), 0.0, 0.2, 0.06),   # dim holo screens: read as displays, not lamps
     # Keel light language (2026-12-07, Vincent: lights must flow from the architecture, cohesive and uniform): every lamp
     # is a warm-white linear strip set into a structural member; blue is only for edge lines; amber only for machinery.
     "ShellLamp": ((1.00, 0.86, 0.68), 0.0, 0.3, 3.0),

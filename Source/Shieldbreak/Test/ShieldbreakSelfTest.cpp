@@ -4143,7 +4143,7 @@ void AShieldbreakSelfTest::BuildShotSteps()
 			// Inside red's bridge (window wall at x -39 m): the -y helm console (x -46..-44, y -9..-6 m), the flag at
 			// (-44, 0) and the canopy overhead.
 			AddView(TEXT("21_hero_canopy"), FVector(-4000.f, -1600.f, 620.f), FVector(-4500.f, 300.f, 820.f));
-			AddView(TEXT("22_hero_ribs"), FVector(-2000.f, 2300.f, 250.f), FVector(0.f, 2700.f, 1250.f));
+			AddView(TEXT("22_hero_ribs"), FVector(-550.f, 2200.f, 170.f), FVector(0.f, 2600.f, 1150.f));   // re-aimed 12-08: the old camera sat in a Breach column
 			// Depth batch 4: up a tall column from the floor, in the Breach (-20..-16 m, 23..26 m) and the Galleries
 			// (-22..-19 m, -26.5..-23.5 m).
 			AddView(TEXT("23_hero_column_breach"), FVector(-1300.f, 2150.f, 160.f), FVector(-1800.f, 2450.f, 1150.f));
