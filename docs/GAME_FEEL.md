@@ -137,6 +137,16 @@ Self-tests: "Getting shot while zoomed knocks you out of the scope", "A blast an
 Self-tests: "A killing shot and running momentum carry the body", "A running soldier's feet plant in step with its
 footsteps".
 
+## Feel pass 4: spent casings (2026-12-08)
+
+- **Casings** (`sb.Casings`): the Battle Rifle, Sniper and Sidearm throw a spent case per round out of the right side
+  of the receiver (an `Eject` socket wins where a gun has one; otherwise just ahead of and above the trigger). It
+  tumbles out with the shooter's own movement added, bounces once or twice off the floor below, lies there and shrinks
+  away after about 1.5 s. One shared instanced mesh and material, at most 24 live, none past 25 m from the viewer,
+  one short line trace per casing. Energy weapons and the rocket launcher throw none.
+
+Self-test: "A rifle burst throws spent casings that land and clear" (+ `fp_casings` shot).
+
 ## Performance
 The per-frame cost is one actor loop over the 8 players for slowdown, as before. Magnetism adds one trace per shot
 and at most one more per nearby candidate. The pop shell draws for 0.3 s per pop. FPS was measured on the desktop

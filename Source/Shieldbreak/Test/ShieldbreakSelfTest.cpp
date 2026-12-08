@@ -5077,6 +5077,47 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 			return false;
 		}, 4.f });
 
+	// A Battle Rifle burst throws three spent casings out of the right side; they land and are gone in under 2 s.
+	Steps.Add({ TEXT("A rifle burst throws spent casings that land and clear"),
+		[this]() { ClearDummies(); A = PossessLocalDummy(FTransform(RangeA)); },
+		[this](float Elapsed)
+		{
+			const UShieldbreakImpactFXSubsystem* FX = UShieldbreakImpactFXSubsystem::Get(this);
+			if (!A || !FX) { Check(TEXT("Casing test has a local pawn and the effects"), false); return true; }
+			if (Phase == 0 && Elapsed > 0.8f)
+			{
+				if (!A->GetCurrentWeapon() || !A->GetCurrentWeapon()->IsA<AWeapon_BattleRifle>())
+				{
+					A->GiveWeapon(AWeapon_BattleRifle::StaticClass());
+					for (TActorIterator<AWeapon_BattleRifle> It(GetWorld()); It; ++It)
+					{
+						if (It->GetOwner() == A) { A->EquipWeapon(*It); break; }
+					}
+				}
+				Mark = Now(); Phase = 1;
+			}
+			else if (Phase == 1 && Now() - Mark > 0.8f)
+			{
+				Value0 = static_cast<float>(FX->GetCasingsEjected());
+				A->StartFire(); Mark = Now(); Phase = 2;
+			}
+			else if (Phase == 2 && Now() - Mark > 0.3f)
+			{
+				A->StopFire();
+				const float Thrown = static_cast<float>(FX->GetCasingsEjected()) - Value0;
+				Check(TEXT("A Battle Rifle burst throws three casings"), Thrown >= 3.f && FX->GetLiveCasingCount() >= 3,
+					FString::Printf(TEXT("%s thrown, %d in the air"), *Num(Thrown), FX->GetLiveCasingCount()));
+				TakeShot(TEXT("fp_casings"), true);
+				Mark = Now(); Phase = 3;
+			}
+			else if (Phase == 3 && Now() - Mark > 2.2f)
+			{
+				Check(TEXT("...and they are gone two seconds later"), FX->GetLiveCasingCount() == 0, FString::Printf(TEXT("%d left"), FX->GetLiveCasingCount()));
+				return true;
+			}
+			return false;
+		}, 6.f });
+
 	Steps.Add({ TEXT("Getting shot while zoomed knocks you out of the scope"),
 		[this]() { ClearDummies(); A = PossessLocalDummy(FTransform(RangeA)); },
 		[this](float Elapsed)

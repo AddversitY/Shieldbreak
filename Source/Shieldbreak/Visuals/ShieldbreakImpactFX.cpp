@@ -26,6 +26,10 @@ namespace ShieldbreakImpactPrivate
 	TAutoConsoleVariable<int32> CVarDecals(TEXT("sb.ImpactDecals"), 64, TEXT("Bullet holes kept at once (0 = none, max 128)."));
 	TAutoConsoleVariable<float> CVarDecalLife(TEXT("sb.ImpactDecalLife"), 20.f, TEXT("Seconds a bullet hole stays before it fades."));
 	TAutoConsoleVariable<int32> CVarLights(TEXT("sb.ImpactLights"), 1, TEXT("1: hits and muzzle flashes throw a short, shadowless light."));
+	TAutoConsoleVariable<int32> CVarCasings(TEXT("sb.Casings"), 1, TEXT("1: ballistic guns throw spent casings from the ejection port (0 = none)."));
+	const TCHAR* const CylinderMesh = TEXT("/Engine/BasicShapes/Cylinder.Cylinder");
+	const TCHAR* const CasingMaterial = TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial");
+	constexpr int32 MaxCasings = 24;
 	TAutoConsoleVariable<float> CVarSparks(TEXT("sb.ImpactSparks"), 1.f, TEXT("Spark count scale (0 = none)."));
 	TAutoConsoleVariable<float> CVarMuzzleLight(TEXT("sb.MuzzleLight"), 6.f, TEXT("Muzzle flash light candelas at strength 1 (0 = no light)."));
 	TAutoConsoleVariable<int32> CVarDebug(TEXT("sb.ImpactFXDebug"), 0, TEXT("1: muzzle flash cards stay lit and log where they are (capture diagnosis)."));
@@ -256,6 +260,18 @@ bool UShieldbreakImpactFXSubsystem::EnsureActor()
 	SparkMesh = MakeInstanced(CubeMesh, SparkMaterial, 4, 2);
 	GlowMesh = MakeInstanced(PlaneMesh, GlowMaterial, 4, 3);
 	PuffMesh = MakeInstanced(PlaneMesh, PuffMaterial, 5, 1);
+	// Casings: one lit, opaque mesh shared by every gun (they leave the gun at once, so they draw in the world, not in
+	// the first-person pass: the first-person view uses the same field of view, so they leave the port where it's seen).
+	CasingMesh = MakeInstanced(CylinderMesh, CasingMaterial, 0, 0);
+	if (CasingMesh)
+	{
+		if (UMaterialInterface* Base = CasingMesh->GetMaterial(0))
+		{
+			UMaterialInstanceDynamic* Brass = UMaterialInstanceDynamic::Create(Base, FXActor);
+			Brass->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.62f, 0.42f, 0.14f));
+			CasingMesh->SetMaterial(0, Brass);
+		}
+	}
 
 	for (int32 Index = 0; Index < LightCount; ++Index)
 	{
@@ -698,6 +714,43 @@ UShieldbreakImpactFXSubsystem::FMuzzleRig* UShieldbreakImpactFXSubsystem::FindOr
 	return &Rig;
 }
 
+// ---- Casings ----
+
+void UShieldbreakImpactFXSubsystem::EjectCasing(const FVector& Port, const FVector& Right, const FVector& Up, const FVector& Forward,
+	const FVector& InheritVelocity, float Size, const AActor* Ignore)
+{
+	using namespace ShieldbreakImpactPrivate;
+	UWorld* World = GetWorld();
+	if (CVarCasings.GetValueOnGameThread() == 0 || Size <= 0.f || !World || !EnsureActor() || !CasingMesh)
+	{
+		return;
+	}
+	// Far from the viewer a casing is a pixel: skip it.
+	if (FVector::DistSquared(GetViewLocation(), Port) > FMath::Square(2500.f))
+	{
+		return;
+	}
+	if (Casings.Num() >= MaxCasings)
+	{
+		Casings.RemoveAt(0, EAllowShrinking::No);
+	}
+	FCasing& Casing = Casings.AddDefaulted_GetRef();
+	Casing.Position = Port;
+	Casing.Size = Size;
+	// Out to the right and up, a little back, plus the shooter's own movement.
+	Casing.Velocity = Right * FMath::FRandRange(150.f, 230.f) + Up * FMath::FRandRange(110.f, 180.f) - Forward * FMath::FRandRange(10.f, 40.f)
+		+ InheritVelocity;
+	Casing.Rotation = FRotationMatrix::MakeFromZ(Forward).ToQuat();
+	Casing.Spin = (Up * FMath::FRandRange(18.f, 30.f) + Forward * FMath::FRandRange(-8.f, 8.f));
+	Casing.Life = FMath::FRandRange(1.3f, 1.8f);
+	FHitResult Hit;
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(ShieldbreakCasingFloor), false, Ignore);
+	Casing.FloorZ = World->LineTraceSingleByChannel(Hit, Port, Port - FVector(0.f, 0.f, 250.f), ECC_Visibility, Params)
+		? static_cast<float>(Hit.ImpactPoint.Z) : static_cast<float>(Port.Z) - 250.f;
+	++CasingsEjected;
+	bActive = true;
+}
+
 // ---- Simulation ----
 
 FVector UShieldbreakImpactFXSubsystem::GetViewLocation() const
@@ -782,6 +835,70 @@ void UShieldbreakImpactFXSubsystem::Tick(float DeltaTime)
 			SparkMesh->BatchUpdateInstancesTransforms(0, Transforms, false, false, true);
 		}
 		UpdateInstances(SparkMesh, Live, LastSparkInstances);
+		bStillActive |= Live > 0;
+	}
+
+	// Casings: tumble out, one bounce off the floor, lie still, then shrink away.
+	if (CasingMesh)
+	{
+		static TArray<FTransform> CasingTransforms;
+		CasingTransforms.Reset(Casings.Num());
+		for (int32 Index = Casings.Num() - 1; Index >= 0; --Index)
+		{
+			FCasing& Casing = Casings[Index];
+			Casing.Age += Dt;
+			if (Casing.Age >= Casing.Life)
+			{
+				Casings.RemoveAt(Index, EAllowShrinking::No);
+				continue;
+			}
+			if (Casing.bResting)
+			{
+				continue;
+			}
+			Casing.Velocity.Z -= 980.f * Dt;
+			Casing.Velocity *= FMath::Exp(-0.4f * Dt);
+			Casing.Position += Casing.Velocity * Dt;
+			const float Angle = static_cast<float>(Casing.Spin.Size()) * Dt;
+			if (Angle > 0.f) { Casing.Rotation = FQuat(Casing.Spin.GetSafeNormal(), Angle) * Casing.Rotation; }
+			const float Radius = 0.45f * Casing.Size;
+			if (Casing.Position.Z < Casing.FloorZ + Radius)
+			{
+				Casing.Position.Z = Casing.FloorZ + Radius;
+				if (Casing.Velocity.Z < -90.f && Casing.Bounces < 2)
+				{
+					++Casing.Bounces;
+					Casing.Velocity = FVector(Casing.Velocity.X * 0.45f, Casing.Velocity.Y * 0.45f, -Casing.Velocity.Z * 0.3f);
+					Casing.Spin *= 0.5f;
+				}
+				else
+				{
+					// Lie on its side, keeping the heading it landed with.
+					FVector Along = Casing.Rotation.GetAxisZ();
+					Along.Z = 0.f;
+					Casing.Rotation = FRotationMatrix::MakeFromZ(Along.GetSafeNormal(UE_SMALL_NUMBER, FVector::ForwardVector)).ToQuat();
+					Casing.Velocity = FVector::ZeroVector;
+					Casing.bResting = true;
+				}
+			}
+		}
+		const int32 Live = Casings.Num();
+		while (CasingMesh->GetInstanceCount() < Live)
+		{
+			CasingMesh->AddInstance(FTransform::Identity, false);
+		}
+		for (const FCasing& Casing : Casings)
+		{
+			// A rifle case: 2.4 cm long, 0.9 cm across (the engine cylinder is 100 x 100 cm).
+			const float Shrink = FMath::Clamp((Casing.Life - Casing.Age) / 0.25f, 0.f, 1.f);
+			const float Across = 0.009f * Casing.Size * Shrink;
+			CasingTransforms.Emplace(Casing.Rotation, Casing.Position, FVector(Across, Across, 0.024f * Casing.Size * Shrink));
+		}
+		if (Live > 0)
+		{
+			CasingMesh->BatchUpdateInstancesTransforms(0, CasingTransforms, false, false, true);
+		}
+		UpdateInstances(CasingMesh, Live, LastCasingInstances);
 		bStillActive |= Live > 0;
 	}
 

@@ -1063,6 +1063,30 @@ void AShieldbreakWeapon::PlayShotEffects(bool bLocalView)
 		const FLinearColor FlashColor = bEnergy ? Stats.TracerColor : FLinearColor(1.f, 0.66f, 0.32f);
 		const float FlashStrength = Stats.ProjectileClass ? 2.f : UShieldbreakImpactFXSubsystem::StrengthForDamage(Stats.Damage);
 		ImpactFX->MuzzleFlash(WeaponMesh, Muzzle, GetBarrelDirection(), FlashColor, FlashStrength);
+		if (Stats.CasingSize > 0.f && WeaponMesh)
+		{
+			// The spent case leaves the right side of the receiver, just ahead of and above the trigger (an "Eject"
+			// socket wins where the gun has one).
+			const FVector Forward = GetBarrelDirection();
+			const FVector Up = (FVector::UpVector - Forward * FVector::DotProduct(Forward, FVector::UpVector)).GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
+			const FVector Right = FVector::CrossProduct(Up, Forward);
+			FVector Port;
+			if (WeaponMesh->DoesSocketExist(TEXT("Eject")))
+			{
+				Port = WeaponMesh->GetSocketLocation(TEXT("Eject"));
+			}
+			else if (WeaponMesh->DoesSocketExist(TEXT("Trigger")))
+			{
+				const FVector Trigger = WeaponMesh->GetSocketLocation(TEXT("Trigger"));
+				Port = Trigger + Forward * (0.2f * static_cast<float>(FVector::Dist(Trigger, Muzzle))) + Up * 4.f + Right * 1.5f;
+			}
+			else
+			{
+				Port = Muzzle - Forward * 35.f + Up * 3.f;
+			}
+			const AActor* Shooter = GetOwner();
+			ImpactFX->EjectCasing(Port, Right, Up, Forward, Shooter ? Shooter->GetVelocity() * 0.9f : FVector::ZeroVector, Stats.CasingSize, Shooter);
+		}
 	}
 	if (bHasArt && !Stats.MuzzleFlash.IsNull() && (!ImpactFX || UShieldbreakImpactFXSubsystem::UseLyraMuzzleFlash()))
 	{
