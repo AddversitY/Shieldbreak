@@ -1,0 +1,25 @@
+PASS  Requested test filter matches a step  -- Phys7
+Shieldbreak self-test, 2026.12.08-19.08.01
+-- Settle
+-- Phys7 walk: ramps, stairs and a curb in first person
+INFO  phys7 walk on Crucible, 3 walks
+INFO  phys7 stairs 4 x 15 cm: 273 frames at 151.2 FPS, rose 59.92 cm; on slope 0 frames (floor nz min 1.000 = 0.0 deg), largest step offset there 0.00 cm, frames over 0.5 cm 0, largest eye-capsule speed gap 0.00 cm/s; overall largest offset 14.65 cm, eye frame 2.46 cm, capsule frame 4.42 cm
+PASS  Phys7: the eye trails the stairs 4 x 15 cm  -- largest trail 14.65 cm, largest eye frame 2.46 cm
+INFO  phys7 stairs 4 x 15 cm: offset 0.00 cm 0.6 s after the walk
+INFO  phys7 curb 30 cm: 296 frames at 163.9 FPS, rose 29.75 cm; on slope 0 frames (floor nz min 1.000 = 0.0 deg), largest step offset there 0.00 cm, frames over 0.5 cm 0, largest eye-capsule speed gap 0.00 cm/s; overall largest offset 19.40 cm, eye frame 2.55 cm, capsule frame 9.08 cm
+PASS  Phys7: the eye trails the curb 30 cm  -- largest trail 19.40 cm, largest eye frame 2.55 cm
+INFO  phys7 curb 30 cm: offset 0.00 cm 0.6 s after the walk
+INFO  phys7 stairs 4 x 15 cm down: 300 frames at 166.3 FPS, rose 5.25 cm; on slope 0 frames (floor nz min 1.000 = 0.0 deg), largest step offset there 0.00 cm, frames over 0.5 cm 0, largest eye-capsule speed gap 0.00 cm/s; overall largest offset 14.25 cm, eye frame 2.00 cm, capsule frame 4.25 cm
+PASS  Phys7: the eye trails the stairs 4 x 15 cm down  -- largest trail 14.25 cm, largest eye frame 2.00 cm
+INFO  phys7 stairs 4 x 15 cm down: offset 0.00 cm 0.6 s after the walk
+-- Phys7 pile-up: one body killed over another, shot
+INFO  phys7 pile: upper body physics asset PA_Mannequin_Ragdoll_0, piles up 1; lower body PA_Mannequin_Ragdoll_0
+INFO  screenshot crucible_p7_pile_35
+INFO  screenshot crucible_p7_pile_150
+INFO  screenshot crucible_p7_pile_300
+INFO  screenshot crucible_p7_pile_320
+INFO  screenshot crucible_p7_pile_600
+INFO  phys7 pile: upper pelvis lowest -3.24 cm above the lower one's while over it; at 6 s upper 0.00 cm above, 0.00 cm across from it; lower body moved 1837.90 cm since the upper landed; from 3 s to 6 s upper moved 1811.95 cm, lower 1838.68 cm
+FAIL  Phys7: the pile stays put (neither body moves over 10 cm from 3 s to 6 s)  -- upper 1811.95 cm, lower 1838.68 cm
+PASS  The camera never sits inside a character or draws the viewer's own body  -- checked every frame
+RESULT 5 passed, 1 failed

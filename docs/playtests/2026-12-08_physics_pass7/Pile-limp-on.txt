@@ -1,0 +1,18 @@
+PASS  Requested test filter matches a step  -- Phys7 pile
+Shieldbreak self-test, 2026.12.08-19.12.41
+-- Settle
+-- Phys7 pile-up: one body killed over another, shot
+INFO  phys7 pile with sb.RagdollPileUp 1
+INFO  phys7 pile: upper spawned 300 cm over the lower pelvis, yaw 90, killed after 0.02 s
+INFO  phys7 pile: upper body physics asset PA_Mannequin_Ragdoll_0, piles up 1; lower body PA_Mannequin_Ragdoll_0
+INFO  screenshot crucible_p7d300on_pile_on_20
+INFO  screenshot crucible_p7d300on_pile_on_50
+INFO  screenshot crucible_p7d300on_pile_on_100
+INFO  screenshot crucible_p7d300on_pile_on_200
+INFO  screenshot crucible_p7d300on_pile_on_220
+INFO  phys7 pile: upper pelvis lowest 25.52 cm above the lower one's while within 45 cm; at 3.4 s upper pelvis 43.83 cm above the floor, 26.74 cm above the lower pelvis, 15.13 cm across; upper parts resting on lower parts: 17 at 1.5 s, 16 at 3.4 s, peak 20 of 22; lower body moved 14.20 cm since the upper's death; from 1.5 s to 3.4 s upper moved 2.71 cm, lower 1.94 cm
+INFO  phys7 pile trace (time: upper pelvis height above floor / above lower pelvis / across / parts stacked): 0.1s:h295/dz278/d8/s20 0.2s:h278/dz260/d11/s20 0.6s:h276/dz259/d11/s20 0.7s:h268/dz250/d12/s19 0.7s:h258/dz241/d12/s17 0.8s:h257/dz239/d12/s17 0.8s:h256/dz238/d11/s18 0.8s:h243/dz225/d10/s18 0.9s:h202/dz184/d8/s16 1.0s:h150/dz133/d6/s16 1.2s:h147/dz129/d6/s16 1.2s:h100/dz83/d5/s17 1.3s:h46/dz29/d9/s17 1.5s:h45/dz27/d15/s18 1.5s:h43/dz26/d17/s17 1.6s:h43/dz26/d18/s17 1.7s:h43/dz25/d19/s16 1.8s:h42/dz25/d20/s16 1.9s:h42/dz24/d20/s17 2.0s:h42/dz25/d19/s17 2.2s:h42/dz25/d19/s17 2.2s:h45/dz27/d17/s17 2.4s:h45/dz27/d17/s17 2.4s:h44/dz27/d15/s17 2.5s:h44/dz27/d14/s17 2.6s:h44/dz27/d15/s17 2.7s:h44/dz27/d15/s16 2.8s:h44/dz27/d15/s16 2.9s:h44/dz27/d15/s16 3.0s:h44/dz27/d15/s16 3.1s:h44/dz27/d15/s16 3.2s:h44/dz27/d15/s16 3.3s:h44/dz27/d15/s16 3.4s:h44/dz27/d15/s16
+PASS  Phys7: part of the upper body rests on the lower one  -- 17 parts at 1.5 s, 16 at 3.4 s
+PASS  Phys7: the pile stays put (neither body moves over 10 cm from 1.5 s to 3.4 s)  -- upper 2.71 cm, lower 1.94 cm
+PASS  The camera never sits inside a character or draws the viewer's own body  -- checked every frame
+RESULT 4 passed, 0 failed

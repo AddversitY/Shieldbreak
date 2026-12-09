@@ -1,0 +1,16 @@
+PASS  Requested test filter matches a step  -- Phys7 walk
+Shieldbreak self-test, 2026.12.08-19.23.10
+-- Settle
+-- Phys7 walk: ramps, stairs and a curb in first person
+INFO  phys7 walk on Crucible, 3 walks
+INFO  phys7 stairs 4 x 15 cm: 72 frames at 40.0 FPS, rose 60.00 cm; on slope 0 frames (floor nz min 1.000 = 0.0 deg), largest step offset there 0.00 cm, frames over 0.5 cm 0, largest eye-capsule speed gap 0.00 cm/s; overall largest offset 18.64 cm, eye frame 7.98 cm, capsule frame 12.08 cm
+PASS  Phys7: the eye trails the stairs 4 x 15 cm  -- largest trail 18.64 cm, largest eye frame 7.98 cm
+INFO  phys7 stairs 4 x 15 cm: offset 0.00 cm 0.6 s after the walk
+INFO  phys7 curb 30 cm: 72 frames at 40.0 FPS, rose 30.00 cm; on slope 0 frames (floor nz min 1.000 = 0.0 deg), largest step offset there 0.00 cm, frames over 0.5 cm 0, largest eye-capsule speed gap 0.00 cm/s; overall largest offset 19.37 cm, eye frame 8.05 cm, capsule frame 14.66 cm
+PASS  Phys7: the eye trails the curb 30 cm  -- largest trail 19.37 cm, largest eye frame 8.05 cm
+INFO  phys7 curb 30 cm: offset 0.00 cm 0.6 s after the walk
+INFO  phys7 stairs 4 x 15 cm down: 72 frames at 40.0 FPS, rose 5.36 cm; on slope 0 frames (floor nz min 1.000 = 0.0 deg), largest step offset there 0.00 cm, frames over 0.5 cm 0, largest eye-capsule speed gap 0.00 cm/s; overall largest offset 19.80 cm, eye frame 8.12 cm, capsule frame 11.60 cm
+PASS  Phys7: the eye trails the stairs 4 x 15 cm down  -- largest trail 19.80 cm, largest eye frame 8.12 cm
+INFO  phys7 stairs 4 x 15 cm down: offset 0.00 cm 0.6 s after the walk
+PASS  The camera never sits inside a character or draws the viewer's own body  -- checked every frame
+RESULT 5 passed, 0 failed
