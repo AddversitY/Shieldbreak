@@ -1,6 +1,6 @@
 @echo off
 rem Builds SK_SB_Soldier2_FPArms (first-person soldier arms with the mannequin hands), headless.
-rem Run after ToolsMakeSoldier2.bat (needs SK_SB_Soldier2).
+rem Run after Tools\MakeSoldier2.bat (needs SK_SB_Soldier2).
 rem Results: Saved\Logs\MakeFPArms.txt (log: Saved\Logs\MakeFPArms.log)
 setlocal
 set "PROJ=%~dp0..\Shieldbreak.uproject"

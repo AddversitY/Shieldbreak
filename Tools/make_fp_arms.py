@@ -7,6 +7,12 @@ whose fingers are modeled to wrap a grip, at the wrists. The parts are joined, w
 and saved as a skeletal mesh on the mannequin skeleton with two slots: M_Team_Soldier2 (MI_SB_Soldier2, team tinted)
 and M_Hands (the mannequin's material; the game gives it the first-person arms' material).
 Report: Saved/Logs/MakeFPArms.txt.
+
+SB_ARMS_MODE=body (Tools/MakeSoldier2Body.bat) builds SK_SB_Soldier2_Body the same way for third person: the whole
+soldier except its hands, with the mannequin's hands, plus LODs. The scanned gloves did not curl with the finger bones
+(their fingers are fused, so closest-point weights put them on the palm) and stuck straight out through the guns
+(Vincent, 2026-12-08: "Fingers of the character model protrude through the guns").
+Report: Saved/Logs/MakeSoldier2Body.txt.
 """
 import os
 
@@ -14,11 +20,12 @@ import unreal
 
 MANNY = "/Game/Characters/Heroes/Mannequin/Meshes/SKM_Manny.SKM_Manny"
 SOLDIER = "/Game/Shieldbreak/Art/Armor/SK_SB_Soldier2.SK_SB_Soldier2"
-TARGET = "/Game/Shieldbreak/Art/Armor/SK_SB_Soldier2_FPArms"
+BODY = os.environ.get("SB_ARMS_MODE", "").strip().lower() == "body"
+TARGET = "/Game/Shieldbreak/Art/Armor/" + ("SK_SB_Soldier2_Body" if BODY else "SK_SB_Soldier2_FPArms")
 MATERIAL = "/Game/Shieldbreak/Art/Materials/MI_SB_Soldier2.MI_SB_Soldier2"
 SUIT_SLOT = "M_Team_Soldier2"
 HAND_SLOT = "M_Hands"
-OUT = os.path.join(unreal.Paths.project_saved_dir(), "Logs", "MakeFPArms.txt")
+OUT = os.path.join(unreal.Paths.project_saved_dir(), "Logs", "MakeSoldier2Body.txt" if BODY else "MakeFPArms.txt")
 lines = []
 
 FINGERS = ("thumb", "index", "middle", "ring", "pinky")
@@ -155,7 +162,7 @@ def main():
 
     arms = mesh_out(asset_utils.copy_mesh_from_skeletal_mesh(soldier, unreal.DynamicMesh(), copy_opts, lod), None)
     report("soldier tris %d" % arms.get_triangle_count())
-    kept = keep_only(arms, bones, is_arm)
+    kept = keep_only(arms, bones, (lambda name: not is_hand(name)) if BODY else is_arm)
     report("soldier arm tris kept %d" % kept)
 
     hands = mesh_out(asset_utils.copy_mesh_from_skeletal_mesh(manny, unreal.DynamicMesh(), copy_opts, lod), None)
@@ -221,7 +228,7 @@ def main():
     if unreal.EditorAssetLibrary.does_asset_exist(TARGET):
         unreal.EditorAssetLibrary.delete_asset(TARGET)
     res = make(arms, skeleton, TARGET, sopts)
-    sk = pick(res, unreal.SkeletalMesh) or unreal.load_asset(TARGET + ".SK_SB_Soldier2_FPArms")
+    sk = pick(res, unreal.SkeletalMesh) or unreal.load_asset(TARGET + "." + TARGET.rsplit("/", 1)[1])
     if not sk:
         raise RuntimeError("no skeletal mesh created: %s" % (res,))
     slots = sk.get_editor_property("materials")
@@ -232,6 +239,13 @@ def main():
         m.set_editor_property("material_slot_name", unreal.Name(SUIT_SLOT if i == 0 else HAND_SLOT))
         fixed.append(m)
     sk.set_editor_property("materials", fixed)
+    if BODY:
+        # Third person is seen at a distance: Unreal's skeletal reduction at 50% and 25%, as SK_SB_Soldier2 has.
+        try:
+            sub = unreal.get_editor_subsystem(unreal.SkeletalMeshEditorSubsystem)
+            report("regenerate_lod: %s" % (sub.regenerate_lod(sk, 3, True, True),))
+        except Exception as e:  # noqa: BLE001
+            report("LODs skipped: %s" % e)
     unreal.EditorAssetLibrary.save_asset(TARGET)
     report("slots: %s" % [(str(m.material_slot_name), m.material_interface.get_name() if m.material_interface else None) for m in sk.get_editor_property("materials")])
     report("hand slot index in SKM_Manny: %s" % (min(hand_ids) if hand_ids else None))

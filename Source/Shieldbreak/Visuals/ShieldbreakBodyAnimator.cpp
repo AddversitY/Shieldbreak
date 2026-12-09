@@ -127,6 +127,16 @@ void UShieldbreakBodyAnimator::TickComponent(float DeltaTime, ELevelTick TickTyp
 	{
 		return;
 	}
+	if (bFullBodySuit && SkinnedSuit)
+	{
+		// The soldier's mannequin hands wear what the hidden mannequin wears (its plain suit material under armor).
+		const int32 HandSlot = SkinnedSuit->GetMaterialIndex(TEXT("M_Hands"));
+		UMaterialInterface* HandMaterial = Body->GetNumMaterials() > 0 ? Body->GetMaterial(0) : nullptr;
+		if (HandSlot != INDEX_NONE && HandMaterial && SkinnedSuit->GetMaterial(HandSlot) != HandMaterial)
+		{
+			SkinnedSuit->SetMaterial(HandSlot, HandMaterial);
+		}
+	}
 	UpdateFirstPersonArms();
 	// Everyone else sees the grenade in the body's left hand from the toss's start until the hand lets it go.
 	const float SinceToss = World->GetTimeSeconds() - BodyThrowStart;
@@ -435,6 +445,11 @@ namespace ShieldbreakBodyAnimatorPrivate
 	const TCHAR* const Soldier2MeshPath = TEXT("/Game/Shieldbreak/Art/Armor/SK_SB_Soldier2.SK_SB_Soldier2");
 	/** First person: the soldier's upper arms and forearms with the mannequin's hands (Tools/MakeFPArms.bat). Slot 0 is
 	 *  the team-tinted soldier, slot 1 (M_Hands) takes the first-person arms' own material. */
+	/** Third person: SK_SB_Soldier2 with the mannequin's hands (Tools/MakeSoldier2Body.bat), whose fingers curl round the
+	 *  grips; the scanned gloves' fused fingers stuck straight out through the guns. Falls back to SK_SB_Soldier2. */
+	const TCHAR* const Soldier2BodyPath = TEXT("/Game/Shieldbreak/Art/Armor/SK_SB_Soldier2_Body.SK_SB_Soldier2_Body");
+	TAutoConsoleVariable<int32> CVarSoldier2Hands(TEXT("sb.Soldier2Hands"), 1,
+		TEXT("1: third-person soldiers wear SK_SB_Soldier2_Body (the mannequin's hands, which wrap the grips); 0: SK_SB_Soldier2's scanned gloves (new spawns)."));
 	const TCHAR* const Soldier2FPArmsPath = TEXT("/Game/Shieldbreak/Art/Armor/SK_SB_Soldier2_FPArms.SK_SB_Soldier2_FPArms");
 	TAutoConsoleVariable<int32> CVarSoldier2(TEXT("sb.Soldier2"), 1, TEXT("1: third-person soldiers are the full-body SK_SB_Soldier2 when it exists; 0: the previous suit (new spawns)."));
 	/** No team hue on the soldier (Vincent): one team's plates are white, the other's black; the HUD keeps its colours.
@@ -480,7 +495,9 @@ void UShieldbreakBodyAnimator::AttachArmor(USkeletalMeshComponent* Body, bool bF
 	// leader pose. The mannequin underneath is hidden but keeps animating, ragdolling and holding the weapon.
 	if (!bFirstPerson && !SkinnedSuit && CVarSoldier2.GetValueOnGameThread() != 0)
 	{
-		if (USkeletalMesh* SoldierMesh = ShieldbreakArt::Load<USkeletalMesh>(Soldier2MeshPath))
+		USkeletalMesh* SoldierMesh = CVarSoldier2Hands.GetValueOnGameThread() != 0 ? ShieldbreakArt::Load<USkeletalMesh>(Soldier2BodyPath) : nullptr;
+		SoldierMesh = SoldierMesh ? SoldierMesh : ShieldbreakArt::Load<USkeletalMesh>(Soldier2MeshPath);
+		if (SoldierMesh)
 		{
 			SkinnedSuit = NewObject<USkeletalMeshComponent>(GetOwner(), TEXT("Soldier2"));
 			SkinnedSuit->SetSkeletalMesh(SoldierMesh);
@@ -501,6 +518,10 @@ void UShieldbreakBodyAnimator::AttachArmor(USkeletalMeshComponent* Body, bool bF
 			bFullBodySuit = true;
 			for (int32 Slot = 0; Slot < SkinnedSuit->GetNumMaterials(); ++Slot)
 			{
+				if (SkinnedSuit->GetMaterialSlotNames().IsValidIndex(Slot) && SkinnedSuit->GetMaterialSlotNames()[Slot] == FName(TEXT("M_Hands")))
+				{
+					continue; // the hands wear the body's own suit material (TickComponent)
+				}
 				if (UMaterialInstanceDynamic* MID = SkinnedSuit->CreateDynamicMaterialInstance(Slot))
 				{
 					ArmorTeamMIDs.Add(MID);
