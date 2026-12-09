@@ -11,6 +11,9 @@
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "PhysicsEngine/PhysicsAsset.h"
+#include "PhysicsEngine/SkeletalBodySetup.h"
+#include "UObject/Package.h"
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/PlayerController.h"
@@ -37,6 +40,8 @@ namespace ShieldbreakBodyAnimatorPrivate
 		TEXT("Third person, sprinting: the aim pitch (degrees) the rifle drops to for the run; 0 keeps it level."));
 	TAutoConsoleVariable<float> CVarDeathPush(TEXT("sb.DeathPush"), 1.f,
 		TEXT("Deaths: how hard the killing hit pushes the ragdoll, and how much running momentum it keeps (0 = the old small random shove)."));
+	TAutoConsoleVariable<int32> CVarRagdollPileUp(TEXT("sb.RagdollPileUp"), 1,
+		TEXT("1: dead bodies collide with each other (pile up) while each body's own parts never touch. 0: bodies pass through each other (the 12-08 fallback)."));
 	TAutoConsoleVariable<float> CVarHitFlinch(TEXT("sb.HitFlinch"), 1.f, TEXT("Bullet hits: third-person flinch and first-person gun jolt strength (0 = none). Cosmetic; the view never moves."));
 }
 
@@ -324,6 +329,45 @@ UAnimSequenceBase* UShieldbreakBodyAnimator::GetPoseAnimation(EShieldbreakBodyPo
 	return ShieldbreakArt::Load<UAnimSequenceBase>(*Path);
 }
 
+namespace ShieldbreakBodyAnimatorPrivate
+{
+	/** The body's physics asset with collision between its own bodies switched off, made once per source asset. The
+	 *  copy is kept alive by the meshes that use it (their physics asset override); the cache only points at it. */
+	UPhysicsAsset* GetRagdollAsset(UPhysicsAsset* Source)
+	{
+		static TMap<TWeakObjectPtr<UPhysicsAsset>, TWeakObjectPtr<UPhysicsAsset>> Cache;
+		if (!Source)
+		{
+			return nullptr;
+		}
+		if (const TWeakObjectPtr<UPhysicsAsset>* Found = Cache.Find(Source))
+		{
+			if (UPhysicsAsset* Existing = Found->Get())
+			{
+				return Existing;
+			}
+		}
+		UPhysicsAsset* Copy = DuplicateObject<UPhysicsAsset>(Source, GetTransientPackage(),
+			MakeUniqueObjectName(GetTransientPackage(), UPhysicsAsset::StaticClass(), FName(*(Source->GetName() + TEXT("_Ragdoll")))));
+		if (!Copy)
+		{
+			return nullptr;
+		}
+		Copy->UpdateBodySetupIndexMap();
+		Copy->UpdateBoundsBodiesArray();
+		const int32 Count = Copy->SkeletalBodySetups.Num();
+		for (int32 First = 0; First < Count; ++First)
+		{
+			for (int32 Second = First + 1; Second < Count; ++Second)
+			{
+				Copy->DisableCollision(First, Second);
+			}
+		}
+		Cache.Add(Source, Copy);
+		return Copy;
+	}
+}
+
 void UShieldbreakBodyAnimator::StartRagdoll(const FVector& Impulse)
 {
 	USkeletalMeshComponent* Body = GetBodyMesh();
@@ -368,18 +412,36 @@ void UShieldbreakBodyAnimator::StartRagdoll(const FVector& Impulse)
 	{
 		SkinnedSuit->SetOwnerNoSee(false);
 	}
+	// The ragdoll's own bodies must not collide with each other. PA_Mannequin's overlapping bodies pushed each other
+	// apart every frame, and a dead soldier slid on its own across the floor, speeding up: 1-22 m in 3 s, even killed
+	// standing still with sb.DeathPush 0 (desktop, 2026-12-08). The first fix ignored the whole PhysicsBody channel, so
+	// bodies also fell through each other. Now the body switches to a copy of its physics asset with every pair of its
+	// own bodies disabled, and keeps blocking other ragdolls: soldiers killed together pile up.
+	using namespace ShieldbreakBodyAnimatorPrivate;
+	bool bOwnPairsOff = false;
+	if (CVarRagdollPileUp.GetValueOnGameThread() != 0)
+	{
+		if (UPhysicsAsset* Ragdoll = GetRagdollAsset(Body->GetPhysicsAsset()))
+		{
+			if (Ragdoll != Body->GetPhysicsAsset())
+			{
+				Body->SetPhysicsAsset(Ragdoll, true);
+			}
+			bOwnPairsOff = Body->GetPhysicsAsset() == Ragdoll;
+		}
+	}
 	Body->SetCollisionProfileName(TEXT("Ragdoll"));
 	Body->SetCollisionResponseToChannel(ECC_Weapon, ECR_Ignore);
 	Body->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
-	// The ragdoll's bodies must not collide with each other. PA_Mannequin's overlapping bodies pushed each other apart
-	// every frame, and a dead soldier slid on its own across the floor, speeding up: 1-22 m in 3 s, even killed
-	// standing still with sb.DeathPush 0 (desktop, 2026-12-08). The world still blocks them; other ragdolls don't.
-	Body->SetCollisionResponseToChannel(ECC_PhysicsBody, ECR_Ignore);
+	if (!bOwnPairsOff)
+	{
+		Body->SetCollisionResponseToChannel(ECC_PhysicsBody, ECR_Ignore);
+	}
+	bRagdollPilesUp = bOwnPairsOff;
 	Body->SetAllBodiesSimulatePhysics(true);
 	Body->SetSimulatePhysics(true);
 	Body->WakeAllRigidBodies();
 	Body->bBlendPhysics = true;
-	using namespace ShieldbreakBodyAnimatorPrivate;
 	const float Push = FMath::Max(0.f, CVarDeathPush.GetValueOnGameThread());
 	const UWorld* World = GetWorld();
 	RagdollStartTime = World ? World->GetTimeSeconds() : 0.f;
@@ -739,6 +801,8 @@ namespace ShieldbreakBodyAnimatorPrivate
 	/** Bounce fill from below and in front for the gun's undersides (task 11: the BR read near black under the rail,
 	 *  lit only from the ceiling). Candelas; 0 = off. Lights only the first-person arms and gun (channel 1). */
 	TAutoConsoleVariable<float> CVarFirstPersonBounce(TEXT("sb.FPBounce"), 1.f, TEXT("Candelas of a fill from below for the first-person gun (0 = off, new spawns)."));
+	TAutoConsoleVariable<float> CVarFirstPersonSheen(TEXT("sb.FPSheen"), 0.75f, // 1.5 flattened the Sniper's top face to paper white (desktop run 2026-12-08)
+		TEXT("Candelas of a big soft light ahead of and above the first-person gun, so its top faces and edges catch a sheen (0 = off, new spawns)."));
 	TAutoConsoleVariable<float> CVarFirstPersonLight(TEXT("sb.FPLight"), 0.f, TEXT("Candelas of the fill light that lights only the first-person arms and gun (0 = off)."));
 	TAutoConsoleVariable<int32> CVarFirstPersonArms(TEXT("sb.FPArms"), 1, TEXT("1: the local player sees first-person arms holding the gun; 0: the old floating viewmodel."));
 	// Where the gun hand sits in camera space (cm forward, right, down) and where the barrel points (degrees; yaw
@@ -1137,6 +1201,29 @@ void UShieldbreakBodyAnimator::UpdateFirstPersonArms()
 			Bounce->LightingChannels.bChannel0 = false;
 			Bounce->LightingChannels.bChannel1 = true;
 			Bounce->RegisterComponent();
+		}
+		const float SheenCandelas = CVarFirstPersonSheen.GetValueOnGameThread();
+		if (SheenCandelas > 0.f)
+		{
+			// Ahead of and above the gun, like a skylight the player walks under: the white ceramic's top faces and
+			// bevels reflect it toward the eye, so the gun reads glossy instead of flat grey in dark interiors
+			// (Vincent 2026-12-08: the guns "look extremely dull"). A big source radius keeps the highlights soft.
+			UPointLightComponent* Sheen = NewObject<UPointLightComponent>(OwnerCharacter, TEXT("FirstPersonSheen"));
+			Sheen->SetupAttachment(OwnerCharacter->GetFirstPersonCamera());
+			Sheen->SetRelativeLocation(FVector(130.f, 15.f, 85.f));
+			Sheen->SetMobility(EComponentMobility::Movable);
+			Sheen->SetIntensityUnits(ELightUnits::Candelas);
+			Sheen->SetIntensity(SheenCandelas);
+			Sheen->SetAttenuationRadius(300.f);
+			Sheen->SetSourceRadius(60.f);
+			Sheen->SetSoftSourceRadius(40.f);
+			Sheen->SetLightColor(FLinearColor(1.f, 0.96f, 0.9f));
+			Sheen->SetCastShadows(false);
+			Sheen->SetAffectTranslucentLighting(false);
+			Sheen->SetVolumetricScatteringIntensity(0.f);
+			Sheen->LightingChannels.bChannel0 = false;
+			Sheen->LightingChannels.bChannel1 = true;
+			Sheen->RegisterComponent();
 		}
 		FirstPersonArms->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
 		FirstPersonArms->SetupAttachment(OwnerCharacter->GetFirstPersonCamera());

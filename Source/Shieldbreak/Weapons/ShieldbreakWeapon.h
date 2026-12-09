@@ -48,6 +48,10 @@ struct SHIELDBREAK_API FShieldbreakWeaponStats
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon") float Damage = 10.f;
 	/** Spent casing size thrown per shot (1 = a rifle round; 0 = none: energy and rocket weapons). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon") float CasingSize = 0.f;
+	/** How hard the case is thrown (1 = a rifle; a pistol about 0.65). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon") float CasingThrow = 1.f;
+	/** Where the port sits along the gun from the trigger, as a fraction of the trigger-to-muzzle distance. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon") float CasingPortForward = 0.2f;
 	/** Headshots on unshielded targets multiply damage. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon") bool bPrecision = false;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon") float HeadshotMultiplier = 1.f;
@@ -121,6 +125,11 @@ public:
 	const FShieldbreakWeaponStats& GetStats() const { return Stats; }
 	/** The weapon's art mesh (ArtMesh, else ArtMeshFallback), or null for the greybox. */
 	static UStaticMesh* LoadArtMesh(const FShieldbreakWeaponStats& WeaponStats);
+	/** A round that passes close to the local player's head (and doesn't hit them) cracks past their ear. Returns
+	 *  whether it played. Called on every machine that draws someone else's shot. */
+	static bool PlayNearMiss(UWorld* World, const AActor* Shooter, const FVector& Start, const FVector& End);
+	/** Self-test: near misses heard so far. */
+	static int32 GetNearMissCount();
 
 	AShieldbreakCharacter* GetOwningCharacter() const;
 	/** Server: sets Owner and Instigator. */

@@ -66,7 +66,7 @@ public:
 	/** A spent casing thrown from a gun's ejection port (Right/Up/Forward: the gun's axes; Size 1 = a rifle round).
 	 *  It tumbles out, bounces once off the floor below, lies there briefly and shrinks away (sb.Casings). */
 	void EjectCasing(const FVector& Port, const FVector& Right, const FVector& Up, const FVector& Forward,
-		const FVector& InheritVelocity, float Size, const AActor* Ignore);
+		const FVector& InheritVelocity, float Size, const AActor* Ignore, float Throw = 1.f);
 	int32 GetLiveCasingCount() const { return Casings.Num(); }
 	int32 GetCasingsEjected() const { return CasingsEjected; }
 	/** Where the last casing left from (test read). */

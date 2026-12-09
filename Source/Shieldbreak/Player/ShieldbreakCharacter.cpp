@@ -44,6 +44,8 @@
 
 namespace ShieldbreakCharacterPrivate
 {
+	TAutoConsoleVariable<float> CVarScopeGrade(TEXT("sb.ScopeGrade"), 1.f,
+		TEXT("Strength (0-1) of the lens grade while looking through a scope: edge colour fringing, vignette and a little contrast. 0 = none."));
 	const FLinearColor VisorColor(1.f, 0.65f, 0.08f);
 	const FLinearColor AegisColor(0.2f, 0.75f, 1.f);
 	const FLinearColor UndersuitColor(0.035f, 0.036f, 0.04f);
@@ -73,8 +75,11 @@ namespace ShieldbreakCharacterPrivate
 	// Movement feel: forgiving jump timing and a camera that rides over steps instead of snapping.
 	/** A jump pressed this long before landing still goes off on touchdown. */
 	constexpr float JumpBufferTime = 0.12f;
-	/** Steepest per-move rise still treated as walking a slope (tan of the 44.8 degree walkable limit is ~0.99). */
-	constexpr float StepSlope = 1.05f;
+	/** Rise per cm of run allowed on top of the floor's own slope before the extra counts as a step (a little slack for
+	 *  bumpy collision). */
+	constexpr float StepSlopeSlack = 0.1f;
+	/** Floors steeper than this (rise per run, ~60 degrees) are not walkable anyway; caps a bad normal. */
+	constexpr float MaxFloorRisePerRun = 1.75f;
 	/** How fast the eye catches up after a step (1/s): 30 cm closes to under 2 cm in 0.2 s. */
 	constexpr float StepCameraSettleRate = 15.f;
 	constexpr float MaxStepCameraOffset = 32.f;
@@ -115,6 +120,22 @@ AShieldbreakCharacter::AShieldbreakCharacter(const FObjectInitializer& ObjectIni
 	FirstPersonCamera->FirstPersonFieldOfView = ShieldbreakSettings::DefaultFieldOfView;
 	FirstPersonCamera->bEnableFirstPersonScale = true;
 	FirstPersonCamera->FirstPersonScale = 0.6f;
+	// The lens grade while scoped (weight follows the scope blend in Tick, 0 at the hip): glass colour fringing toward
+	// the rim, a darker edge and a touch more contrast, so the zoomed view reads as looking through real optics.
+	{
+		FPostProcessSettings& Lens = FirstPersonCamera->PostProcessSettings;
+		Lens.bOverride_SceneFringeIntensity = true;
+		Lens.SceneFringeIntensity = 1.6f;
+		Lens.bOverride_ChromaticAberrationStartOffset = true;
+		Lens.ChromaticAberrationStartOffset = 0.45f;
+		Lens.bOverride_VignetteIntensity = true;
+		Lens.VignetteIntensity = 0.55f;
+		Lens.bOverride_ColorContrast = true;
+		Lens.ColorContrast = FVector4(1.08f, 1.08f, 1.08f, 1.f);
+		Lens.bOverride_ColorSaturation = true;
+		Lens.ColorSaturation = FVector4(1.06f, 1.06f, 1.06f, 1.f);
+		FirstPersonCamera->PostProcessBlendWeight = 0.f;
+	}
 
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeFinder(TEXT("/Engine/BasicShapes/Cube.Cube"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereFinder(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
@@ -672,6 +693,9 @@ void AShieldbreakCharacter::Tick(float DeltaSeconds)
 		const float ZoomFOV = (bZoomed && CurrentWeapon)
 			? (ZoomLevel >= 2 && CurrentWeapon->GetStats().ZoomFOV2 > 0.f ? CurrentWeapon->GetStats().ZoomFOV2 : CurrentWeapon->GetStats().ZoomFOV) : 0.f;
 		ScopeBlend = FMath::FInterpConstantTo(ScopeBlend, ZoomFOV > 0.f ? 1.f : 0.f, DeltaSeconds, 1.f / 0.12f);
+		const bool bOptic = CurrentWeapon && CurrentWeapon->GetStats().Scope != EShieldbreakScope::None;
+		FirstPersonCamera->PostProcessBlendWeight = bOptic && IsLocallyControlled()
+			? ScopeBlend * FMath::Clamp(ShieldbreakCharacterPrivate::CVarScopeGrade.GetValueOnGameThread(), 0.f, 1.f) : 0.f;
 		// Hip-fire FOV is the player's setting (DefaultFOV for bots' and spectators' views); scopes keep their zoom.
 		// Sprinting and sliding widen the hip-fire view a little, for a sense of speed (the first-person gun keeps its own FOV).
 		const UShieldbreakMovementComponent* Move = GetShieldbreakMovement();
@@ -771,6 +795,17 @@ void AShieldbreakCharacter::HandleMovementUpdated(float DeltaSeconds, FVector Ol
 	const bool bCheck = bGrounded && bWasGroundedForStep && !bSkipStepCheck;
 	bWasGroundedForStep = bGrounded;
 	bSkipStepCheck = false;
+	// The slope of the floor actually under the feet (the surface's own normal, not the capsule's contact normal, which
+	// tilts while the capsule rides a curb's edge).
+	float FloorRisePerRun = 0.f;
+	if (bGrounded && Movement->CurrentFloor.bBlockingHit)
+	{
+		const float Nz = static_cast<float>(FMath::Clamp(Movement->CurrentFloor.HitResult.ImpactNormal.Z, 0.f, 1.f));
+		FloorRisePerRun = Nz > KINDA_SMALL_NUMBER ? FMath::Min(FMath::Sqrt(FMath::Max(0.f, 1.f - Nz * Nz)) / Nz, MaxFloorRisePerRun)
+			: MaxFloorRisePerRun;
+	}
+	const float SlopeRisePerRun = FMath::Max(FloorRisePerRun, LastFloorRisePerRun);
+	LastFloorRisePerRun = FloorRisePerRun;
 	if (!bCheck || bDeathHandled || !IsLocallyControlled() || !IsPlayerControlled() || CVarStepSmoothing.GetValueOnGameThread() == 0)
 	{
 		return;
@@ -779,10 +814,17 @@ void AShieldbreakCharacter::HandleMovementUpdated(float DeltaSeconds, FVector Ol
 	const FVector NewLocation = GetActorLocation();
 	const float Rise = static_cast<float>(NewLocation.Z - OldLocation.Z);
 	const float Across = static_cast<float>(FVector::Dist2D(NewLocation, OldLocation));
-	// Slopes rise at most about as fast as they run; a step lifts the capsule much faster. Teleports are bigger.
-	if (FMath::Abs(Rise) > Across * StepSlope + 1.f && FMath::Abs(Rise) <= Movement->MaxStepHeight + 5.f)
+	// A slope accounts for at most Across x its own rise per run; whatever the capsule rose or dropped beyond that was a
+	// step. This used to be one fixed slope for every floor (rise > 1.05 x run), which was frame-rate dependent: at
+	// 30-60 FPS a frame runs 15-20 cm, so a 19 cm step-up frame passed as a "slope" and the eye snapped; at 144 FPS the
+	// capsule rides up the curb's edge over several short frames and most of them passed as well (eye trail 8 cm of 30).
+	// Judged against the real floor, every frame of a step-up counts and only the slope's own rise is left to the capsule.
+	// Rises over the step height are teleports, respawns or corrections and are never smoothed.
+	const float SlopeRise = Across * (SlopeRisePerRun + StepSlopeSlack) + 0.5f;
+	if (FMath::Abs(Rise) > SlopeRise && FMath::Abs(Rise) <= Movement->MaxStepHeight + 5.f)
 	{
-		StepCameraOffset = FMath::Clamp(StepCameraOffset - Rise, -MaxStepCameraOffset, MaxStepCameraOffset);
+		const float StepPart = Rise - FMath::Sign(Rise) * SlopeRise;
+		StepCameraOffset = FMath::Clamp(StepCameraOffset - StepPart, -MaxStepCameraOffset, MaxStepCameraOffset);
 		ApplyCameraHeight(false);
 	}
 }

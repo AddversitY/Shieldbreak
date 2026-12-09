@@ -1,0 +1,9 @@
+PASS  Requested test filter matches a step  -- Feel6
+Shieldbreak self-test, 2026.12.08-08.00.34
+-- Settle
+-- Feel6 near-miss: a soldier's rounds past you, then into you
+INFO  sound banks: 191 variants loaded, missing: none
+PASS  Feel6: a burst 60 cm past your head plays SFX_NearMiss  -- 2 near misses counted, peak 2 SFX_NearMiss waves playing, 0.0 damage taken
+PASS  Feel6: a burst that hits you plays no SFX_NearMiss  -- 19.5 damage taken, 0 near misses counted, peak 0 SFX_NearMiss waves playing
+PASS  The camera never sits inside a character or draws the viewer's own body  -- checked every frame
+RESULT 4 passed, 0 failed
