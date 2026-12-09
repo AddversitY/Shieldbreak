@@ -1,0 +1,19 @@
+PASS  Requested test filter matches a step  -- Phys7 walk
+Shieldbreak self-test, 2026.12.08-19.21.08
+-- Settle
+-- Phys7 walk: ramps, stairs and a curb in first person
+INFO  phys7 walk on Keel, 4 walks
+INFO  phys7 ramp A up (23.6 deg): 331 frames at 126.9 FPS, rose 356.00 cm; on slope 163 frames (floor nz min 0.916 = 23.6 deg), largest step offset there 0.00 cm, frames over 0.5 cm 0, largest eye-capsule speed gap 0.00 cm/s; overall largest offset 0.00 cm, eye frame 3.13 cm, capsule frame 3.13 cm
+PASS  Phys7: the eye rides ramp A up (23.6 deg) with no step offset  -- 163 slope frames, largest offset 0.00 cm
+INFO  phys7 ramp A up (23.6 deg): offset 0.00 cm 0.6 s after the walk
+INFO  phys7 ramp A down: 313 frames at 120.0 FPS, rose 6.00 cm; on slope 149 frames (floor nz min 0.916 = 23.6 deg), largest step offset there 0.00 cm, frames over 0.5 cm 0, largest eye-capsule speed gap 0.00 cm/s; overall largest offset 0.00 cm, eye frame 3.33 cm, capsule frame 3.33 cm
+PASS  Phys7: the eye rides ramp A down with no step offset  -- 149 slope frames, largest offset 0.00 cm
+INFO  phys7 ramp A down: offset 0.00 cm 0.6 s after the walk
+INFO  phys7 ramp B up (26.6 deg): 318 frames at 137.9 FPS, rose 356.71 cm; on slope 158 frames (floor nz min 0.894 = 26.6 deg), largest step offset there 0.00 cm, frames over 0.5 cm 0, largest eye-capsule speed gap 0.01 cm/s; overall largest offset 0.00 cm, eye frame 3.02 cm, capsule frame 3.02 cm
+PASS  Phys7: the eye rides ramp B up (26.6 deg) with no step offset  -- 158 slope frames, largest offset 0.00 cm
+INFO  phys7 ramp B up (26.6 deg): offset 0.00 cm 0.6 s after the walk
+INFO  phys7 ramp B down: 275 frames at 119.2 FPS, rose 6.70 cm; on slope 132 frames (floor nz min 0.894 = 26.6 deg), largest step offset there 0.00 cm, frames over 0.5 cm 0, largest eye-capsule speed gap 0.01 cm/s; overall largest offset 0.00 cm, eye frame 3.73 cm, capsule frame 3.73 cm
+PASS  Phys7: the eye rides ramp B down with no step offset  -- 132 slope frames, largest offset 0.00 cm
+INFO  phys7 ramp B down: offset 0.00 cm 0.6 s after the walk
+PASS  The camera never sits inside a character or draws the viewer's own body  -- checked every frame
+RESULT 6 passed, 0 failed

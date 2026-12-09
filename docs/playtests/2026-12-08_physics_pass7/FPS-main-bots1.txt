@@ -1,0 +1,12 @@
+PASS  Requested test filter matches a step  -- Bot match
+Shieldbreak self-test, 2026.12.08-18.48.17
+-- Settle
+-- Bot match sanity (75 s)
+INFO  3 third-person screenshots in Saved/Screenshots/SelfTest
+INFO  Filtered team score after the bot match: red 5, blue 8
+PASS  No bot stays stuck in one spot for 20 s  -- 0 stuck: 
+INFO  average 108.9 FPS over 80 real seconds with 4 bots
+PASS  4 bots joined  -- 4 bots
+PASS  Bots find and fight each other  -- 26 kills+deaths in 75 s
+PASS  The camera never sits inside a character or draws the viewer's own body  -- checked every frame
+RESULT 5 passed, 0 failed

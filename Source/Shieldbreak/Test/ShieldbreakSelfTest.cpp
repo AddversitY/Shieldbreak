@@ -1262,6 +1262,10 @@ void AShieldbreakSelfTest::BuildSteps()
 	{
 		ModeTag = Arena->GetMapId().ToString() + (Mode != EShieldbreakGameType::Slayer ? TEXT("-") + ModeTag : FString());
 		BuildMapSteps(Arena);
+		if (FParse::Param(FCommandLine::Get(), TEXT("SBPhys7Watch")))
+		{
+			BuildFeelSteps(); // the physics pass 7 desktop walk on this map's ramps (use with -SBTestFilter=Phys7)
+		}
 		if (Mode != EShieldbreakGameType::Slayer)
 		{
 			BuildModeSteps(Mode);
@@ -5550,6 +5554,56 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 			return false;
 		}, 6.f });
 
+	// Bodies pile up: a soldier killed above another dead soldier lands on it instead of sinking through it. Its own parts
+	// still never touch each other (the step above), because the body swaps to a copy of its physics asset with every
+	// pair of its own bodies switched off (sb.RagdollPileUp).
+	Steps.Add({ TEXT("A body killed over another dead body lands on it"),
+		[this]() { ClearDummies(); B = SpawnDummy(RangeA, 0.f, false); C = nullptr; Value0 = 1.0e6f; },
+		[this](float Elapsed)
+		{
+			if (!B) { Check(TEXT("Pile test has a soldier"), false); return true; }
+			auto Pelvis = [](const AShieldbreakCharacter* Who) { return Who->GetMesh()->GetBoneLocation(TEXT("pelvis")); };
+			const UShieldTuningData* Tuning = GetDefault<UShieldTuningData>();
+			if (Phase == 0 && Elapsed > 0.5f)
+			{
+				Damage(B, Tuning->MaxShield + Tuning->MaxHealth + 20.f, UDamageType_Ballistic::StaticClass());
+				Mark = Now(); Phase = 1;
+			}
+			else if (Phase == 1 && Now() - Mark > 2.f)
+			{
+				LastHand = Pelvis(B); // the lower body, lying down
+				// Killed limp 3 m up, a frame after it appears. (Spawned 2 m up and killed 0.3 s later, standing, it knelt on the
+				// lower body and then toppled off beside it, pelvis on the floor, whether or not bodies collide: desktop, 12-08.)
+				C = SpawnDummy(LastHand + FVector(0.f, 0.f, 300.f), 90.f, false);
+				Mark = Now(); Phase = 2;
+			}
+			else if (Phase == 2 && C && Now() - Mark > 0.02f)
+			{
+				Damage(C, Tuning->MaxShield + Tuning->MaxHealth + 20.f, UDamageType_Ballistic::StaticClass());
+				Mark = Now(); Phase = 3;
+			}
+			else if (Phase == 3 && C)
+			{
+				// Lowest the upper body's pelvis gets while it is over the lower one's.
+				const FVector Upper = Pelvis(C);
+				if (FVector::Dist2D(Upper, LastHand) < 45.f)
+				{
+					Value0 = FMath::Min(Value0, static_cast<float>(Upper.Z - LastHand.Z));
+				}
+				if (Now() - Mark > 2.5f)
+				{
+					const UShieldbreakBodyAnimator* Animator = C->FindComponentByClass<UShieldbreakBodyAnimator>();
+					Check(TEXT("A body killed over another dead body lands on it (no sinking through)"),
+						Value0 < 1.0e5f && Value0 > 12.f && Animator && Animator->DoesRagdollPileUp(),
+						Value0 < 1.0e5f ? FString::Printf(TEXT("upper pelvis stayed %s cm above the lower one's while over it"), *Num(Value0))
+							: FString::Printf(TEXT("the upper body never came within 45 cm of the lower one (ended %s cm away)"),
+								*Num(static_cast<float>(FVector::Dist2D(Pelvis(C), LastHand)))));
+					return true;
+				}
+			}
+			return false;
+		}, 8.f });
+
 	// A Battle Rifle burst throws three spent casings out of the right side; they land and are gone in under 2 s.
 	Steps.Add({ TEXT("A rifle burst throws spent casings that land and clear"),
 		[this]() { ClearDummies(); A = PossessLocalDummy(FTransform(RangeA)); },
@@ -6055,5 +6109,277 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 				}
 				return false;
 			}, 10.f });
+	}
+
+	// ---- Physics pass 7 desktop checks (-SBPhys7Watch, with -SBTestFilter=Phys7) ----
+	// Walk: on Keel, up and down two of its ramps; on other maps, up 15 cm stairs, then a 30 cm curb, on the runway. Every
+	// frame's capsule rise and run, floor normal, eye height and step offset go to Saved/Logs/Phys7Walk-<map>.csv, and
+	// each walk logs one summary line. Pile: two soldiers killed one over the other, shot side-on and from above.
+	if (FParse::Param(FCommandLine::Get(), TEXT("SBPhys7Watch")))
+	{
+		struct FWalkSeg { FString Name; FVector Start; float Yaw = 0.f; float Seconds = 2.5f; int32 Kind = 0; /* 0 map as is, 1 stairs, 2 curb */ };
+		struct FWalkWatch
+		{
+			TArray<FWalkSeg> Segs; int32 Seg = 0; int32 Phase = 0; float Mark = 0.f; TArray<FString> Rows;
+			float LastCapsule = 0.f, LastEye = 0.f, StartZ = 0.f, Highest = 0.f; FVector LastLoc = FVector::ZeroVector;
+			float MaxOffset = 0.f, MaxSlopeOffset = 0.f, MaxEyeFrame = 0.f, MaxCapsuleFrame = 0.f, MaxSlopeSpeedGap = 0.f, MinNz = 1.f;
+			int32 Frames = 0, SlopeFrames = 0, SlopeOffsetFrames = 0; float SumDt = 0.f;
+		};
+		TSharedRef<FWalkWatch> W = MakeShared<FWalkWatch>();
+		Steps.Add({ TEXT("Phys7 walk: ramps, stairs and a curb in first person"),
+			[this, W]()
+			{
+				ClearDummies();
+				*W = FWalkWatch();
+				if (AShieldbreakGameMode* GameMode = GetWorld()->GetAuthGameMode<AShieldbreakGameMode>()) { GameMode->SetBotCount(0); }
+				const AShieldbreakArena* Arena = AShieldbreakArena::Find(GetWorld());
+				const FString Map = Arena ? Arena->GetMapId().ToString() : TEXT("map");
+				if (Map.Equals(TEXT("Keel"), ESearchCase::IgnoreCase))
+				{
+					// Keel's ramps (ShieldbreakMapsData.cpp): 800 run x 350 rise (23.6 deg) and 700 x 350 (26.6 deg).
+					W->Segs.Add({ TEXT("ramp A up (23.6 deg)"), FVector(-150.f, 1250.f, 120.f), 180.f, 2.6f, 0 });
+					W->Segs.Add({ TEXT("ramp A down"), FVector(-1550.f, 1250.f, 470.f), 0.f, 2.6f, 0 });
+					W->Segs.Add({ TEXT("ramp B up (26.6 deg)"), FVector(-2900.f, 2500.f, 120.f), 180.f, 2.3f, 0 });
+					W->Segs.Add({ TEXT("ramp B down"), FVector(-4100.f, 2500.f, 470.f), 0.f, 2.3f, 0 });
+				}
+				else
+				{
+					W->Segs.Add({ TEXT("stairs 4 x 15 cm"), RunwayStart, 0.f, 1.8f, 1 });
+					W->Segs.Add({ TEXT("curb 30 cm"), RunwayStart, 0.f, 1.8f, 2 });
+					W->Segs.Add({ TEXT("stairs 4 x 15 cm down"), RunwayStart + FVector(700.f, 0.f, 60.f), 180.f, 1.8f, 1 });
+				}
+				W->Rows.Add(TEXT("seg,t,dt,capsule_z,eye_z,step_offset,rise,across,floor_nz,grounded"));
+				Lines.Add(FString::Printf(TEXT("INFO  phys7 walk on %s, %d walks"), *Map, W->Segs.Num()));
+			},
+			[this, W](float Elapsed)
+			{
+				if (!W->Segs.IsValidIndex(W->Seg))
+				{
+					const AShieldbreakArena* Arena = AShieldbreakArena::Find(GetWorld());
+					const FString Map = Arena ? Arena->GetMapId().ToString() : TEXT("map");
+					FFileHelper::SaveStringToFile(FString::Join(W->Rows, TEXT("\n")) + TEXT("\n"),
+						*(FPaths::ProjectSavedDir() / TEXT("Logs") / FString::Printf(TEXT("Phys7Walk-%s.csv"), *Map)));
+					return true;
+				}
+				const FWalkSeg& S = W->Segs[W->Seg];
+				const float T = Now();
+				if (W->Phase == 0)
+				{
+					ClearDummies();
+					// Stairs: four 15 cm steps, 30 cm deep, onto a 60 cm landing (blocks overlap). Curb: 30 cm, 2 m deep.
+					const float Floor = FloorZ(S.Kind == 0 ? S.Start : RunwayStart);
+					if (S.Kind == 1)
+					{
+						const float X0 = RunwayStart.X + 300.f, XEnd = RunwayStart.X + 650.f;
+						for (int32 Index = 0; Index < 4; ++Index)
+						{
+							const float From = X0 + Index * 30.f;
+							SpawnTestBlock(FVector((From + XEnd) * 0.5f, RunwayStart.Y, Floor), FVector(XEnd - From, 400.f, 15.f * (Index + 1)));
+						}
+						// Down: a mirrored flight off the far end of the landing.
+						for (int32 Index = 0; Index < 4; ++Index)
+						{
+							const float To = XEnd + 120.f - Index * 30.f;
+							SpawnTestBlock(FVector((XEnd + To) * 0.5f, RunwayStart.Y, Floor), FVector(To - XEnd, 400.f, 15.f * (Index + 1)));
+						}
+					}
+					else if (S.Kind == 2)
+					{
+						SpawnTestBlock(FVector(RunwayStart.X + 400.f, RunwayStart.Y, Floor), FVector(200.f, 400.f, 30.f));
+					}
+					FVector Start = S.Start;
+					Start.Z = (S.Kind == 0 ? FloorZ(S.Start) : (S.Kind == 1 && S.Yaw > 90.f ? Floor + 60.f : Floor)) + 100.f;
+					A = PossessLocalDummy(FTransform(FRotator(0.f, S.Yaw, 0.f), Start));
+					W->Phase = 1; W->Mark = T;
+					return false;
+				}
+				if (!A || !A->GetFirstPersonCamera()) { Check(TEXT("Phys7 walk has a local pawn"), false); return true; }
+				const float Capsule = static_cast<float>(A->GetActorLocation().Z);
+				const float Eye = static_cast<float>(A->GetFirstPersonCamera()->GetComponentLocation().Z);
+				const UCharacterMovementComponent* Move = A->GetCharacterMovement();
+				const bool bGrounded = Move && Move->IsMovingOnGround();
+				const float Nz = Move && Move->CurrentFloor.bBlockingHit ? static_cast<float>(Move->CurrentFloor.HitResult.ImpactNormal.Z) : 1.f;
+				if (W->Phase == 1 && T - W->Mark > 0.8f)
+				{
+					W->LastCapsule = W->StartZ = W->Highest = Capsule; W->LastEye = Eye; W->LastLoc = A->GetActorLocation();
+					W->MaxOffset = W->MaxSlopeOffset = W->MaxEyeFrame = W->MaxCapsuleFrame = W->MaxSlopeSpeedGap = 0.f; W->MinNz = 1.f;
+					W->Frames = W->SlopeFrames = W->SlopeOffsetFrames = 0; W->SumDt = 0.f;
+					W->Phase = 2; W->Mark = T;
+					return false;
+				}
+				if (W->Phase == 2)
+				{
+					A->AddMovementInput(FRotator(0.f, S.Yaw, 0.f).Vector(), 1.f);
+					const float Dt = FMath::Max(GetWorld()->GetDeltaSeconds(), 0.0001f);
+					const FVector Loc = A->GetActorLocation();
+					const float Rise = Capsule - W->LastCapsule;
+					const float Across = static_cast<float>(FVector::Dist2D(Loc, W->LastLoc));
+					const float Offset = A->GetStepCameraOffset();
+					W->Rows.Add(FString::Printf(TEXT("%d,%.4f,%.4f,%.2f,%.2f,%.2f,%.2f,%.2f,%.4f,%d"), W->Seg, T - W->Mark, Dt, Capsule, Eye, Offset, Rise, Across, Nz, bGrounded ? 1 : 0));
+					++W->Frames; W->SumDt += Dt;
+					W->MaxOffset = FMath::Max(W->MaxOffset, FMath::Abs(Offset));
+					W->MaxEyeFrame = FMath::Max(W->MaxEyeFrame, FMath::Abs(Eye - W->LastEye));
+					W->MaxCapsuleFrame = FMath::Max(W->MaxCapsuleFrame, FMath::Abs(Rise));
+					W->Highest = FMath::Max(W->Highest, Capsule);
+					if (bGrounded && Nz < 0.995f && Nz > 0.6f)
+					{
+						// On the slope: the eye should ride exactly with the capsule (no offset, same vertical speed).
+						++W->SlopeFrames;
+						W->MinNz = FMath::Min(W->MinNz, Nz);
+						W->MaxSlopeOffset = FMath::Max(W->MaxSlopeOffset, FMath::Abs(Offset));
+						W->SlopeOffsetFrames += FMath::Abs(Offset) > 0.5f ? 1 : 0;
+						W->MaxSlopeSpeedGap = FMath::Max(W->MaxSlopeSpeedGap, FMath::Abs((Eye - W->LastEye) - Rise) / Dt);
+					}
+					W->LastCapsule = Capsule; W->LastEye = Eye; W->LastLoc = Loc;
+					if (T - W->Mark > S.Seconds)
+					{
+						Lines.Add(FString::Printf(TEXT("INFO  phys7 %s: %d frames at %.1f FPS, rose %s cm; on slope %d frames (floor nz min %.3f = %.1f deg), largest step offset there %s cm, frames over 0.5 cm %d, largest eye-capsule speed gap %s cm/s; overall largest offset %s cm, eye frame %s cm, capsule frame %s cm"),
+							*S.Name, W->Frames, W->Frames / FMath::Max(W->SumDt, 0.001f), *Num(W->Highest - W->StartZ), W->SlopeFrames, W->MinNz,
+							FMath::RadiansToDegrees(FMath::Acos(W->MinNz)), *Num(W->MaxSlopeOffset), W->SlopeOffsetFrames, *Num(W->MaxSlopeSpeedGap),
+							*Num(W->MaxOffset), *Num(W->MaxEyeFrame), *Num(W->MaxCapsuleFrame)));
+						if (S.Kind == 0)
+						{
+							Check(FString::Printf(TEXT("Phys7: the eye rides %s with no step offset"), *S.Name), W->SlopeFrames > 10 && W->MaxSlopeOffset < 1.f,
+								FString::Printf(TEXT("%d slope frames, largest offset %s cm"), W->SlopeFrames, *Num(W->MaxSlopeOffset)));
+						}
+						else
+						{
+							Check(FString::Printf(TEXT("Phys7: the eye trails the %s"), *S.Name), W->MaxOffset > 5.f && W->MaxEyeFrame < 12.f,
+								FString::Printf(TEXT("largest trail %s cm, largest eye frame %s cm"), *Num(W->MaxOffset), *Num(W->MaxEyeFrame)));
+						}
+						W->Phase = 3; W->Mark = T;
+					}
+					return false;
+				}
+				if (W->Phase == 3 && T - W->Mark > 0.6f)
+				{
+					Lines.Add(FString::Printf(TEXT("INFO  phys7 %s: offset %s cm 0.6 s after the walk"), *S.Name, *Num(A->GetStepCameraOffset())));
+					++W->Seg; W->Phase = 0;
+				}
+				return false;
+			}, 40.f });
+
+		struct FPileWatch { FVector LowerPelvis = FVector::ZeroVector; float Lowest = 1.0e6f; int32 Shots = 0; FVector UpperAt3 = FVector::ZeroVector; FVector LowerAt3 = FVector::ZeroVector; int32 Samples = 0; int32 MaxStacked = 0; int32 StackedAt15 = 0; float Floor = 0.f; float Delay = 0.3f; FString Trace; FString Tag; };
+		TSharedRef<FPileWatch> P = MakeShared<FPileWatch>();
+		Steps.Add({ TEXT("Phys7 pile-up: one body killed over another, shot"),
+			[this, P]()
+			{
+				ClearDummies(); *P = FPileWatch(); C = nullptr;
+				P->Floor = FloorZ(RangeA);
+				const IConsoleVariable* PileVar = IConsoleManager::Get().FindConsoleVariable(TEXT("sb.RagdollPileUp"));
+				P->Tag = PileVar && PileVar->GetInt() == 0 ? TEXT("_off") : TEXT("_on");
+				Lines.Add(FString::Printf(TEXT("INFO  phys7 pile with sb.RagdollPileUp %d"), PileVar ? PileVar->GetInt() : -1));
+				if (AShieldbreakGameMode* GameMode = GetWorld()->GetAuthGameMode<AShieldbreakGameMode>()) { GameMode->SetBotCount(0); }
+				B = SpawnDummy(RangeA, 0.f, false);
+				if (!ChaseCamera)
+				{
+					FActorSpawnParameters CameraParams;
+					CameraParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+					ChaseCamera = GetWorld()->SpawnActor<ACameraActor>(ACameraActor::StaticClass(), FTransform::Identity, CameraParams);
+				}
+			},
+			[this, P](float Elapsed)
+			{
+				if (!B) { Check(TEXT("Phys7 pile has a soldier"), false); return true; }
+				auto Pelvis = [](const AShieldbreakCharacter* Who) { return Who->GetMesh()->GetBoneLocation(TEXT("pelvis")); };
+				APlayerController* PC = GetWorld()->GetFirstPlayerController();
+				if (PC && ChaseCamera && PC->GetViewTarget() != ChaseCamera) { PC->SetViewTarget(ChaseCamera); }
+				const UShieldTuningData* Tuning = GetDefault<UShieldTuningData>();
+				const FVector Focus = P->LowerPelvis.IsZero() ? RangeA : P->LowerPelvis;
+				auto Aim = [this, Focus](const FVector& Offset)
+				{
+					const FVector CameraLocation = Focus + Offset;
+					ChaseCamera->SetActorLocationAndRotation(CameraLocation, (Focus - CameraLocation).Rotation());
+				};
+				if (Phase == 0 && Elapsed > 0.5f)
+				{
+					Damage(B, Tuning->MaxShield + Tuning->MaxHealth + 20.f, UDamageType_Ballistic::StaticClass());
+					Mark = Now(); Phase = 1;
+				}
+				else if (Phase == 1 && Now() - Mark > 2.f)
+				{
+					P->LowerPelvis = Pelvis(B);
+					float Drop = 200.f, Delay = 0.3f, UpperYaw = 90.f;
+					FParse::Value(FCommandLine::Get(), TEXT("SBPileDrop="), Drop);
+					FParse::Value(FCommandLine::Get(), TEXT("SBPileDelay="), Delay);
+					FParse::Value(FCommandLine::Get(), TEXT("SBPileYaw="), UpperYaw);
+					P->Delay = Delay;
+					Lines.Add(FString::Printf(TEXT("INFO  phys7 pile: upper spawned %.0f cm over the lower pelvis, yaw %.0f, killed after %.2f s"), Drop, UpperYaw, Delay));
+					C = SpawnDummy(P->LowerPelvis + FVector(0.f, 0.f, Drop), UpperYaw, false);
+					Mark = Now(); Phase = 2;
+				}
+				else if (Phase == 2 && C && Now() - Mark > P->Delay)
+				{
+					Damage(C, Tuning->MaxShield + Tuning->MaxHealth + 20.f, UDamageType_Ballistic::StaticClass());
+					const UShieldbreakBodyAnimator* Animator = C->FindComponentByClass<UShieldbreakBodyAnimator>();
+					Lines.Add(FString::Printf(TEXT("INFO  phys7 pile: upper body physics asset %s, piles up %d; lower body %s"),
+						*GetNameSafe(C->GetMesh()->GetPhysicsAsset()), Animator && Animator->DoesRagdollPileUp() ? 1 : 0, *GetNameSafe(B->GetMesh()->GetPhysicsAsset())));
+					Mark = Now(); Phase = 3;
+				}
+				else if (Phase == 3 && C)
+				{
+					// The bodies are removed 6 s after each death (the lower one 2.3 s before the upper), so everything here ends by 3.4 s.
+					const float Since = Now() - Mark;
+					const FVector Upper = Pelvis(C);
+					if (FVector::Dist2D(Upper, P->LowerPelvis) < 45.f) { P->Lowest = FMath::Min(P->Lowest, static_cast<float>(Upper.Z - P->LowerPelvis.Z)); }
+					// Upper body parts resting on lower ones: within 20 cm across and over 8 cm higher than the nearest lower part.
+					auto Stacked = [this]()
+					{
+						int32 Count = 0;
+						for (const FBodyInstance* Up : C->GetMesh()->Bodies)
+						{
+							if (!Up) { continue; }
+							const FVector U = Up->GetUnrealWorldTransform().GetLocation();
+							float Best = 1.0e6f; float Dz = 0.f;
+							for (const FBodyInstance* Low : B->GetMesh()->Bodies)
+							{
+								if (!Low) { continue; }
+								const FVector L = Low->GetUnrealWorldTransform().GetLocation();
+								const float D = static_cast<float>(FVector::Dist2D(U, L));
+								if (D < Best) { Best = D; Dz = static_cast<float>(U.Z - L.Z); }
+							}
+							Count += (Best < 20.f && Dz > 8.f) ? 1 : 0;
+						}
+						return Count;
+					};
+					if (Since >= 0.1f * (P->Samples + 1) && P->Samples < 34)
+					{
+						++P->Samples;
+						const int32 Now3 = Stacked();
+						P->MaxStacked = FMath::Max(P->MaxStacked, Now3);
+						P->Trace += FString::Printf(TEXT(" %.1fs:h%.0f/dz%.0f/d%.0f/s%d"), Since, Upper.Z - P->Floor, Upper.Z - Pelvis(B).Z, FVector::Dist2D(Upper, Pelvis(B)), Now3);
+					}
+					static const float ShotTimes[] = { 0.2f, 0.5f, 1.f, 2.f, 2.2f };
+					static const FVector ShotOffsets[] = { FVector(0.f, -380.f, 90.f), FVector(0.f, -380.f, 90.f), FVector(0.f, -380.f, 90.f), FVector(0.f, -380.f, 90.f), FVector(-260.f, -260.f, 330.f) };
+					if (P->Shots < 5)
+					{
+						Aim(ShotOffsets[P->Shots]);
+						if (Since >= ShotTimes[P->Shots])
+						{
+							TakeShot(FString::Printf(TEXT("pile%s_%d"), *P->Tag, FMath::RoundToInt(ShotTimes[P->Shots] * 100.f)), false);
+							++P->Shots;
+						}
+					}
+					if (Since >= 1.5f && P->UpperAt3.IsZero()) { P->UpperAt3 = Upper; P->LowerAt3 = Pelvis(B); P->StackedAt15 = Stacked(); }
+					if (Since > 3.4f)
+					{
+						const FVector Lower = Pelvis(B);
+						const int32 StackedEnd = Stacked();
+						Lines.Add(FString::Printf(TEXT("INFO  phys7 pile: upper pelvis lowest %s cm above the lower one's while within 45 cm; at 3.4 s upper pelvis %s cm above the floor, %s cm above the lower pelvis, %s cm across; upper parts resting on lower parts: %d at 1.5 s, %d at 3.4 s, peak %d of %d; lower body moved %s cm since the upper's death; from 1.5 s to 3.4 s upper moved %s cm, lower %s cm"),
+							*Num(P->Lowest < 1.0e5f ? P->Lowest : -1.f), *Num(static_cast<float>(Upper.Z - P->Floor)), *Num(static_cast<float>(Upper.Z - Lower.Z)), *Num(static_cast<float>(FVector::Dist2D(Upper, Lower))),
+							P->StackedAt15, StackedEnd, P->MaxStacked, C->GetMesh()->Bodies.Num(),
+							*Num(static_cast<float>(FVector::Dist(Lower, P->LowerPelvis))), *Num(static_cast<float>(FVector::Dist(Upper, P->UpperAt3))),
+							*Num(static_cast<float>(FVector::Dist(Lower, P->LowerAt3)))));
+						Lines.Add(FString::Printf(TEXT("INFO  phys7 pile trace (time: upper pelvis height above floor / above lower pelvis / across / parts stacked):%s"), *P->Trace));
+						Check(TEXT("Phys7: part of the upper body rests on the lower one"), P->StackedAt15 > 0 || StackedEnd > 0,
+							FString::Printf(TEXT("%d parts at 1.5 s, %d at 3.4 s"), P->StackedAt15, StackedEnd));
+						Check(TEXT("Phys7: the pile stays put (neither body moves over 10 cm from 1.5 s to 3.4 s)"),
+							FVector::Dist(Upper, P->UpperAt3) < 10.f && FVector::Dist(Lower, P->LowerAt3) < 10.f,
+							FString::Printf(TEXT("upper %s cm, lower %s cm"), *Num(static_cast<float>(FVector::Dist(Upper, P->UpperAt3))), *Num(static_cast<float>(FVector::Dist(Lower, P->LowerAt3)))));
+						return true;
+					}
+				}
+				return false;
+			}, 14.f });
 	}
 }

@@ -384,6 +384,8 @@ private:
 	float LandDipDepth = 0.f;
 	float MotionFOV = 0.f;
 	bool bWasGroundedForStep = false;
+	/** Rise per cm of run of the floor under the last move (tan of its slope), so a slope's own rise is never taken for a step. */
+	float LastFloorRisePerRun = 0.f;
 	/** A crouch change moved the capsule during this move: not a step. */
 	bool bSkipStepCheck = false;
 	/** World time until which a jump pressed in the air fires on landing (-1 = none). */

@@ -1,0 +1,38 @@
+PASS  Requested test filter matches a step  -- Ragdoll
+Shieldbreak self-test, 2026.12.08-19.23.54
+-- Settle
+-- Ragdoll watch in a bot match
+INFO  ragdoll colliders: CharacterMesh0[SkeletalMeshComponent ECollisionEnabled::QueryAndPhysics type 5 sim 1 attach CollisionCylinder]
+INFO  ragdoll body: PA_Mannequin_Ragdoll_0, 22 of 22 bodies simulating, mesh simulating 1, blend physics 1; DefaultPhysicalMaterial friction 0.70 restitution 0.30, damping 0.00/0.01; floor Piece_000 (DefaultPhysicalMaterial, friction 0.70)
+INFO  screenshot keel_p7keel_tp_ragdoll_1_15
+INFO  screenshot keel_p7keel_tp_ragdoll_1_60
+INFO  screenshot keel_p7keel_tp_ragdoll_1_150
+INFO  screenshot keel_p7keel_tp_ragdoll_1_300
+INFO  ragdoll 1: speed at death 660.00 cm/s; pelvis travel 129.29 cm by 0.6 s, 397.64 cm by 3.2 s (391.50 cm horizontal, 69.61 cm drop); peak pelvis speed 3345.54 cm/s; pelvis-head 66.63 cm alive, peak 66.67 cm
+INFO  ragdoll 1 drift direction (0.10, 1.00); trace (time:pelvis travel/speed cm/s): 0.56s:94cm/528(h528 actor 0 mesh 111) 0.56s:112cm/522(h520 actor 0 mesh 122) 0.75s:157cm/523(h501 actor 0 mesh 139) 1.00s:277cm/298(h298 actor 0 mesh 197) 1.25s:353cm/264(h264 actor 0 mesh 277) 1.50s:395cm/80(h80 actor 0 mesh 319) 1.75s:399cm/5(h5 actor 0 mesh 323) 2.00s:399cm/13(h12 actor 0 mesh 323) 2.26s:398cm/9(h9 actor 0 mesh 323) 2.51s:397cm/2(h2 actor 0 mesh 323) 2.75s:398cm/2(h2 actor 0 mesh 324) 3.01s:398cm/1(h1 actor 0 mesh 325)
+INFO  screenshot keel_p7keel_tp_ragdoll_2_15
+INFO  screenshot keel_p7keel_tp_ragdoll_2_60
+INFO  screenshot keel_p7keel_tp_ragdoll_2_150
+INFO  screenshot keel_p7keel_tp_ragdoll_2_300
+INFO  ragdoll 2: speed at death 609.27 cm/s; pelvis travel 146.56 cm by 0.6 s, 320.48 cm by 3.2 s (247.62 cm horizontal, 203.45 cm drop); peak pelvis speed 2766.14 cm/s; pelvis-head 66.21 cm alive, peak 66.35 cm
+INFO  ragdoll 2 drift direction (0.96, 0.28); trace (time:pelvis travel/speed cm/s): 0.29s:76cm/364(h154 actor 0 mesh 91) 0.50s:135cm/185(h162 actor 0 mesh 146) 0.75s:151cm/186(h176 actor 0 mesh 153) 1.00s:155cm/360(h189 actor 0 mesh 149) 1.26s:189cm/586(h194 actor 0 mesh 181) 1.51s:288cm/178(h112 actor 0 mesh 281) 1.76s:296cm/167(h163 actor 0 mesh 280) 2.00s:320cm/160(h113 actor 0 mesh 323) 2.25s:328cm/63(h63 actor 0 mesh 311) 2.51s:323cm/18(h17 actor 0 mesh 313) 2.75s:321cm/4(h3 actor 0 mesh 312) 3.00s:321cm/2(h2 actor 0 mesh 312)
+INFO  screenshot keel_p7keel_tp_ragdoll_3_15
+INFO  screenshot keel_p7keel_tp_ragdoll_3_60
+INFO  screenshot keel_p7keel_tp_ragdoll_3_150
+INFO  screenshot keel_p7keel_tp_ragdoll_3_300
+INFO  ragdoll 3: speed at death 624.31 cm/s; pelvis travel 302.27 cm by 0.6 s, 323.86 cm by 3.2 s (174.67 cm horizontal, 272.72 cm drop); peak pelvis speed 6545.83 cm/s; pelvis-head 65.10 cm alive, peak 66.92 cm
+INFO  ragdoll 3 drift direction (0.16, 0.99); trace (time:pelvis travel/speed cm/s): 0.29s:100cm/703(h240 actor 0 mesh 112) 0.50s:281cm/804(h355 actor 0 mesh 281) 0.76s:304cm/149(h135 actor 0 mesh 263) 1.00s:320cm/103(h103 actor 0 mesh 214) 1.25s:324cm/4(h4 actor 0 mesh 215) 1.50s:324cm/0(h0 actor 0 mesh 215) 1.76s:324cm/1(h1 actor 0 mesh 214) 2.00s:324cm/1(h0 actor 0 mesh 214) 2.26s:324cm/0(h0 actor 0 mesh 214) 2.50s:324cm/0(h0 actor 0 mesh 214) 2.76s:324cm/0(h0 actor 0 mesh 214) 3.00s:324cm/0(h0 actor 0 mesh 214)
+INFO  screenshot keel_p7keel_tp_ragdoll_4_15
+INFO  screenshot keel_p7keel_tp_ragdoll_4_60
+INFO  screenshot keel_p7keel_tp_ragdoll_4_150
+INFO  screenshot keel_p7keel_tp_ragdoll_4_300
+INFO  ragdoll 4: speed at death 660.00 cm/s; pelvis travel 239.03 cm by 0.6 s, 408.83 cm by 3.2 s (403.00 cm horizontal, 68.79 cm drop); peak pelvis speed 4375.16 cm/s; pelvis-head 66.62 cm alive, peak 66.14 cm
+INFO  ragdoll 4 drift direction (-0.86, 0.50); trace (time:pelvis travel/speed cm/s): 0.30s:87cm/518(h517 actor 0 mesh 58) 0.50s:194cm/522(h463 actor 0 mesh 137) 0.75s:248cm/565(h452 actor 0 mesh 177) 1.00s:349cm/285(h285 actor 0 mesh 267) 1.26s:398cm/113(h113 actor 0 mesh 321) 1.50s:407cm/20(h20 actor 0 mesh 332) 1.75s:408cm/15(h15 actor 0 mesh 333) 2.01s:409cm/2(h2 actor 0 mesh 335) 2.25s:409cm/1(h0 actor 0 mesh 335) 2.51s:409cm/1(h1 actor 0 mesh 335) 2.75s:409cm/1(h0 actor 0 mesh 335) 3.01s:409cm/1(h0 actor 0 mesh 335)
+INFO  screenshot keel_p7keel_tp_ragdoll_5_15
+INFO  screenshot keel_p7keel_tp_ragdoll_5_60
+INFO  screenshot keel_p7keel_tp_ragdoll_5_150
+INFO  screenshot keel_p7keel_tp_ragdoll_5_300
+INFO  ragdoll 5: speed at death 660.00 cm/s; pelvis travel 263.80 cm by 0.6 s, 385.68 cm by 3.2 s (379.01 cm horizontal, 71.42 cm drop); peak pelvis speed 3374.84 cm/s; pelvis-head 66.65 cm alive, peak 67.21 cm
+INFO  ragdoll 5 drift direction (0.02, 1.00); trace (time:pelvis travel/speed cm/s): 0.29s:88cm/537(h532 actor 0 mesh 57) 0.50s:213cm/574(h493 actor 0 mesh 145) 0.76s:270cm/348(h347 actor 0 mesh 174) 1.01s:346cm/233(h233 actor 0 mesh 255) 1.25s:382cm/68(h68 actor 0 mesh 291) 1.50s:386cm/8(h7 actor 0 mesh 295) 1.76s:386cm/3(h3 actor 0 mesh 294) 2.00s:386cm/1(h1 actor 0 mesh 294) 2.25s:386cm/1(h1 actor 0 mesh 293) 2.51s:386cm/0(h0 actor 0 mesh 293) 2.76s:386cm/0(h0 actor 0 mesh 293) 3.01s:386cm/0(h0 actor 0 mesh 293)
+PASS  The camera never sits inside a character or draws the viewer's own body  -- checked every frame
+RESULT 2 passed, 0 failed

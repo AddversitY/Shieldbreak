@@ -56,6 +56,8 @@ public:
 
 	/** True when the body plays through UShieldbreakBodyAnimInstance (cross-fades and aim pitch) and has a pose. */
 	bool IsBlendedAnimation() const;
+	/** This dead body blocks other dead bodies (sb.RagdollPileUp). */
+	bool DoesRagdollPileUp() const { return bRagdollPilesUp; }
 	/** The aim pitch the body last bent to (degrees, up positive). */
 	float GetAimPitch() const;
 
@@ -199,6 +201,8 @@ private:
 	float LastPoseChangeTime = -100.f;
 	bool bHasBodyArt = false;
 	bool bRagdoll = false;
+	/** This dead body blocks other dead bodies (its own parts never touch each other). */
+	bool bRagdollPilesUp = false;
 	/** SkinnedSuit is the full-body soldier and the mannequin (still animating, ragdolling and holding the gun) is hidden. */
 	bool bFullBodySuit = false;
 	/** What the player sees of a third-person mesh: the full-body suit stands in for the hidden mannequin. */
