@@ -1933,7 +1933,7 @@ namespace ShieldbreakBodyAnimatorPrivate
 {
 	TAutoConsoleVariable<int32> CVarFitTriggerHand(TEXT("sb.FitTriggerHand"), 1, TEXT("1: the gun is placed in the right hand by measuring its pistol grip against the palm (socket-based, cached per hand and gun mesh)."));
 	TAutoConsoleVariable<int32> CVarFitTriggerHandRotate(TEXT("sb.FitTriggerHandRotate"), 1, TEXT("1: third-person bodies also turn the gun in the hand so the barrel points the way the hand does (new fits)."));
-	TAutoConsoleVariable<int32> CVarGripFitWide(TEXT("sb.GripFitWide"), 0, TEXT("Prototype (off by default, 2026-11-21): the trigger-hand fit also clears the fingers' middle and tip bones (not the trigger finger) and searches up to 3 cm out and 3 cm along the grip, for the hands-through-guns check."));
+	TAutoConsoleVariable<int32> CVarGripFitWide(TEXT("sb.GripFitWide"), 1, TEXT("On by default since 2026-12-09 (was a 2026-11-21 prototype): the trigger-hand fit also clears the fingers' middle and tip bones (not the trigger finger) and searches up to 3 cm out and 3 cm along the grip, for the hands-through-guns check."));
 	TAutoConsoleVariable<float> CVarPalmGap(TEXT("sb.GripPalmGap"), 1.6f, TEXT("cm from the palm's joints to its skin: the grip surface sits this far along the palm normal."));
 
 	/** The pistol grip in the gun mesh's own space: centre at middle-finger height and half its width across. */
