@@ -1,6 +1,7 @@
 # Shieldbreak development
 
-Read `docs/COORDINATION.md` before changing the project. Preserve other sessions' work and
+**Start with `docs/HANDOFF.md`** (current state, open work, Vincent's standing rules), then read
+`docs/COORDINATION.md` before changing the project. Preserve other sessions' work and
 check Git status and remote changes before starting. `main` is the shared integration branch.
 
 ## User direction (2026-10-26)
@@ -17,8 +18,9 @@ check Git status and remote changes before starting. `main` is the shared integr
 
 ## Development constraints
 
-- Unreal Engine 5.8: `C:\Users\vince\Epic Games\UE_5.8` on the development PC.
-- This PC has 8 GB RAM. Run expensive builds/game tests sequentially.
+- Unreal Engine 5.8.4: `C:\Users\addve\Epic Games\UE_5.8` on the desktop (DESKTOP-888HMR5), checkout
+  `C:\Users\addve\Documents\ChatGPT\Shieldbreak`. Build with `-MaxParallelActions=2`; run expensive builds/game
+  tests sequentially. (The old laptop at `C:\Users\vince\...` is retired.)
 - Binary assets use Git LFS. Never replace downloaded assets with LFS pointers.
 - `Tools/SelfTest.bat` runs gameplay checks; `Tools/TestArenaNetwork.ps1` checks real local
   server/client joins. Keep explicit match URLs working alongside the startup menu.

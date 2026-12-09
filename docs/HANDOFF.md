@@ -1,3 +1,120 @@
+# Shieldbreak handoff: where things stand (2026-12-09)
+
+**Start here.** This page is the current state for any agent (Codex, Claude, Cursor) picking up Shieldbreak.
+Everything below the "History" line is older handoff notes, kept for reference; where they disagree, this
+section wins. Per-run test details live at the top of [COORDINATION.md](COORDINATION.md) (newest first).
+
+## 1. Repo state
+
+- `main` is at `837e0ab` (PR #37 merged 2026-12-09). It holds everything below except the open items in section 3.
+- Last full desktop self-test on main's code: **217/218** (see "Known test failures"). Bot-match FPS ~154 on the
+  desktop (4 bots); Keel 4-bot ~110-115, Keel first-person fixed view ~115-120.
+- The desktop checkout was last released clean on 2026-12-09 morning (COORDINATION.md top entry). Results from
+  every desktop run were pushed and merged.
+
+## 2. Merged recently (newest first)
+
+| PR | What | Doc |
+|---|---|---|
+| #37 | Third-person soldier with jointed mannequin hands (`SK_SB_Soldier2_Body`, `sb.Soldier2Hands`); `sb.GripFitWide` on by default | COORDINATION.md top, `playtests/2026-12-09_gun_grips/` |
+| #36 | Physics pass 7: step smoothing judged on the floor's own slope (frame-rate independent), ragdolls pile up (`sb.RagdollPileUp`) | [GAME_FEEL.md](GAME_FEEL.md) |
+| #35 | Gun look pass: new scope optics (`UI/ShieldbreakHUDScopes.cpp`, `sb.ScopeClassic 1` = old), `M_SB_WeaponPBR` rebuilt, `sb.FPSheen` 0.75 | [GUN_LOOK.md](GUN_LOOK.md) |
+| #34, #33, #32, #29, #26, #24 | Feel passes 1-6: foot IK, flinch, lean, turn in place, landing, speed FOV, slide step-up; melee/blast/shield-break reel; ragdoll momentum (`sb.DeathPush`); spent casings (`sb.Casings`); slide/jump/casing sounds; near-miss cracks (`sb.NearMiss`) | [GAME_FEEL.md](GAME_FEEL.md) |
+| #28, #30, #31 | New soldier model for both teams (Vincent's Tripo model, commercial licence), brighter white team, first-person arms `SK_SB_Soldier2_FPArms` | COORDINATION.md |
+| #27 | HUD overhaul "Shield Crown" (`sb.HUDClassic 1` = old) | [HUD_CROWN.md](HUD_CROWN.md) |
+| #23, #21, #20, #19 | Keel option B, Blender shell kit, visual depth batches 1-4 | [KEEL_SHELL_KIT.md](KEEL_SHELL_KIT.md), [KEEL_MIDSHIP_STUDY.md](KEEL_MIDSHIP_STUDY.md) |
+| #22 | Sprint-to-slide animation fix | |
+
+## 3. Open work, in priority order
+
+1. **PR #25, Keel depth batch 5 + light language + photoreal windows** (branch `claude/project-thread-8ayry5`,
+   draft). Galleries reactor cells and crown, canopy/rib lamps, "lights come from the architecture" pass, clear door
+   exits, wall glyphs off by default (`-SBKeelWallGlyphs` brings them back). Desktop-tested up to `2ed0614`
+   (180/181, CTF 0 stuck, no FPS cost). **Still to do:**
+   - Short desktop re-test of the follow-up `891dc65` (canopy spots from the discs, no floating bridge zone lights,
+     lit rib strips, dimmer screens) and `81f21a2` (screens 0.06), then merge #25.
+   - **Photoreal space windows** (`a296c22` and after): `M_SB_KeelPhotoSpace` from NASA star/Jupiter/Moon maps.
+     The images must be downloaded **on the desktop** (`Tools/DownloadSpacePhotos.ps1`, then
+     `Tools/MakeKeelPhotoSpace.bat`; the cloud proxy blocks nasa.gov/eso.org). Never run. `-SBKeelPaintedSpace`
+     shows the old painted space. Vincent asked for hyper-realistic window views; if photoreal can't be achieved
+     he wants a different approach.
+   - The desktop branch `claude/project-thread-p53z0r` is fully merged into `8ayry5`; nothing else to bring over.
+2. **Tripo Battle Rifle.** Vincent called the current guns "awful" (2026-12-08) and chose Tripo for a pilot BR.
+   **He runs the Tripo generation and picks the model; never spend his Tripo/Higgsfield credits.** Once he drops
+   the GLB in Documents, convert it like `Art/blender/import_tripo_soldier.py` did for the soldier, on a new PR.
+3. **Hidden third-person rifle thumb** (`thumb_01_r`, far side of the grip) is the one remaining hands-check
+   failure from PR #37. Palm gap 2.4 clears it but moves the rifle 6 cm off the palm.
+4. **Reload visuals** (`claude/project-thread-cj978d` history, see below) are technically done but **not
+   approved by Vincent**. Don't build on them without his review.
+5. **Creekbed vertical slice** is paused until Keel is finished: [CREEKBED_SLICE_PLAN.md](CREEKBED_SLICE_PLAN.md).
+   Outpost tooling (`BuildCreekbedOutpost.ps1`, `-SBNoCreekbedOutpost`) is merged.
+6. **Unmerged branch `claude/aim-assist`** (`cf0ff6b`, 2026-11-26, one commit): aim assist for mouse as well as
+   controller, per-input tuning in `UShieldbreakAimAssistSettings`. Never opened as a PR or desktop-tested.
+   Rebase onto main, build, self-test, then open a PR if Vincent wants mouse aim assist.
+7. Stale, superseded branches (leave alone, don't merge): `claude/project-thread-e45jnz` (draft PR #12, old Keel
+   Cradle), `claude/project-thread-sdxhnx` (draft PR #17, soldier v3, replaced by Soldier2),
+   `claude/project-thread-jmd5ge` (Wraith trooper, replaced by Soldier2).
+
+## 4. Known test failures and flakes
+
+- `Hands never pass through guns`: the TP rifle thumb above (always), plus an intermittent sniper `index_03_l`.
+- `A hit jolts the first-person gun`: 0.45 vs 0.5 deg once; frame-rate dependent.
+- `The camera never sits inside a character` (bot match): intermittent.
+- A cold worktree's first self-test can miss reload pose samples; run it again before calling it a regression.
+
+## 5. Standing rules from Vincent (do not break these)
+
+**Gameplay**
+- **No recoil, ever.** Halo-style aim assist, hit markers, shield pop.
+- **Never add grenade cooking**, or any mechanic Halo never had unless Vincent asks. Prefer refining what exists.
+- Rocket jumps are removed (grenade jumps stay). Sprint 1020, slide top 1450 (~1.3 s), grenade throw 2500.
+- 4v4 only. Play menu = Multiplayer, Host Match, Practice, Back (see `AGENTS.md`).
+- First person: LEFT (support) hand visible on the rifle's front, trigger hand mostly off screen, gun level and
+  lower right.
+
+**Art and look**
+- Teams are **white vs black armour** with amber visor/trim. **No red or blue** anywhere on teams or HUD. No emblem.
+- Original designs only. Halo-inspired (Forerunner angled metal, glowing trim, haze) but **never copy or trace Halo
+  assets**, and **no ring/halo in the sky**. Never use the name "Paragon" in game. Never push Epic raw assets.
+- Map lights must come from the architecture (housed fixtures following ceiling lines), never randomly placed.
+  One uniform floor/wall language per map, clear door exits (see PR #25).
+- Quality goal: AAA, Halo Infinite fidelity. Each map looks distinct; Keel and Spire fully enclosed. One map at a
+  time as a vertical slice (Keel now, Creekbed next: green canyon, grass, creek, sandstone, no volumetric clouds).
+- **No paid tools or packs.** Original audio only. Free assets (Epic free packs, Megascans, Fab free, Poly Haven,
+  CC-BY Sketchfab with credits in [ASSET_CREDITS.md](ASSET_CREDITS.md)) are fine.
+
+**Performance**
+- **Performance is hyper important.** Low-poly + LODs + shared materials. Measure FPS before and after every batch
+  (4-bot match and the Keel first-person fixed view) and never let a map regress.
+
+**Workflow**
+- Batch many changes, then test once (build + self-test + FPS + bot match). Bisect only on a regression.
+- Push sparingly, in batches (his GitHub was once suspended for heavy pushing). **Never force-push.**
+- New work branches from `main` with its own PR. Update COORDINATION.md at the end of each change with real
+  results; never claim online/internet/8-human testing that wasn't done.
+- Don't spend Vincent's money or credits without his explicit OK each time.
+
+## 6. Desktop and tools
+
+- Desktop PC **DESKTOP-888HMR5**: checkout `C:\Users\addve\Documents\ChatGPT\Shieldbreak`, UE 5.8.4 at
+  `C:\Users\addve\Epic Games\UE_5.8`. Build with `Tools\BuildEditor.bat` (`-MaxParallelActions=2`).
+- The checkout is shared between sessions. **Claim the desktop in COORDINATION.md and push the claim before
+  starting Unreal**; release with an explicit "done, desktop released" line. Worktrees under `.claude/worktrees/`.
+- Leave the local `Config/DefaultEngine.ini` edit and the untracked `fx1run/` alone. Imports (`ImportSFX`,
+  `ImportArt`) re-save unrelated assets and add an Android block to DefaultEngine.ini: revert that noise, commit
+  only the assets you meant to change. Binary assets are Git LFS.
+- Self-test: `Tools\SelfTest.bat` (`-SBSelfTest`, filter with `-SBTestFilter=<name>`). Shot runs need `-SBSelfTest`
+  or the game just plays a bot match. Pass console settings as `-ExecCmds="a 1,b 2"` with no doubled quotes.
+- Blender 5.3 builds the Keel shell kit (`Art/blender/`, `Tools/BuildKeelShell.ps1`, `Tools/ImportKeelShell.bat`).
+  Gotcha: `kit.box` bakes its centre into the verts, so create at the origin before setting the location.
+- Design docs: [DESIGN.md](DESIGN.md) (pillars, stats, skill-gap mechanics), [ARCHITECTURE.md](ARCHITECTURE.md),
+  [GETTING_STARTED.md](GETTING_STARTED.md), [DESKTOP_SETUP.md](DESKTOP_SETUP.md), [MAPS.md](MAPS.md),
+  [ART_DIRECTION.md](ART_DIRECTION.md).
+
+---
+
+# History (older handoffs, newest first)
+
 # Next map: Creekbed vertical slice (2026-12-05)
 
 Keel option B is merged (PR #19). Creekbed is next: plan in [CREEKBED_SLICE_PLAN.md](CREEKBED_SLICE_PLAN.md) (branch `claude/project-thread-8ayry5`). Step 0 is a desktop baseline on main; steps 1-5 are authored in the cloud.
