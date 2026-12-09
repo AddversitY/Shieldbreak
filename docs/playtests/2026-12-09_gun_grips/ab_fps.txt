@@ -1,0 +1,4 @@
+Bot-match FPS (self-test, 4 bots, 76 s), same build:
+sb.Soldier2Hands 0 (main's gloves): 154.7 FPS, 216/218
+sb.Soldier2Hands 1 (new hands):     153.5 FPS, 217/218
+Full run (new hands, run_tests):    156.4 FPS, 217/218
