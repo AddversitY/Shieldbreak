@@ -780,6 +780,8 @@ namespace ShieldbreakBodyAnimatorPrivate
 	/** Bounce fill from below and in front for the gun's undersides (task 11: the BR read near black under the rail,
 	 *  lit only from the ceiling). Candelas; 0 = off. Lights only the first-person arms and gun (channel 1). */
 	TAutoConsoleVariable<float> CVarFirstPersonBounce(TEXT("sb.FPBounce"), 1.f, TEXT("Candelas of a fill from below for the first-person gun (0 = off, new spawns)."));
+	TAutoConsoleVariable<float> CVarFirstPersonSheen(TEXT("sb.FPSheen"), 0.75f, // 1.5 flattened the Sniper's top face to paper white (desktop run 2026-12-08)
+		TEXT("Candelas of a big soft light ahead of and above the first-person gun, so its top faces and edges catch a sheen (0 = off, new spawns)."));
 	TAutoConsoleVariable<float> CVarFirstPersonLight(TEXT("sb.FPLight"), 0.f, TEXT("Candelas of the fill light that lights only the first-person arms and gun (0 = off)."));
 	TAutoConsoleVariable<int32> CVarFirstPersonArms(TEXT("sb.FPArms"), 1, TEXT("1: the local player sees first-person arms holding the gun; 0: the old floating viewmodel."));
 	// Where the gun hand sits in camera space (cm forward, right, down) and where the barrel points (degrees; yaw
@@ -1178,6 +1180,29 @@ void UShieldbreakBodyAnimator::UpdateFirstPersonArms()
 			Bounce->LightingChannels.bChannel0 = false;
 			Bounce->LightingChannels.bChannel1 = true;
 			Bounce->RegisterComponent();
+		}
+		const float SheenCandelas = CVarFirstPersonSheen.GetValueOnGameThread();
+		if (SheenCandelas > 0.f)
+		{
+			// Ahead of and above the gun, like a skylight the player walks under: the white ceramic's top faces and
+			// bevels reflect it toward the eye, so the gun reads glossy instead of flat grey in dark interiors
+			// (Vincent 2026-12-08: the guns "look extremely dull"). A big source radius keeps the highlights soft.
+			UPointLightComponent* Sheen = NewObject<UPointLightComponent>(OwnerCharacter, TEXT("FirstPersonSheen"));
+			Sheen->SetupAttachment(OwnerCharacter->GetFirstPersonCamera());
+			Sheen->SetRelativeLocation(FVector(130.f, 15.f, 85.f));
+			Sheen->SetMobility(EComponentMobility::Movable);
+			Sheen->SetIntensityUnits(ELightUnits::Candelas);
+			Sheen->SetIntensity(SheenCandelas);
+			Sheen->SetAttenuationRadius(300.f);
+			Sheen->SetSourceRadius(60.f);
+			Sheen->SetSoftSourceRadius(40.f);
+			Sheen->SetLightColor(FLinearColor(1.f, 0.96f, 0.9f));
+			Sheen->SetCastShadows(false);
+			Sheen->SetAffectTranslucentLighting(false);
+			Sheen->SetVolumetricScatteringIntensity(0.f);
+			Sheen->LightingChannels.bChannel0 = false;
+			Sheen->LightingChannels.bChannel1 = true;
+			Sheen->RegisterComponent();
 		}
 		FirstPersonArms->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
 		FirstPersonArms->SetupAttachment(OwnerCharacter->GetFirstPersonCamera());

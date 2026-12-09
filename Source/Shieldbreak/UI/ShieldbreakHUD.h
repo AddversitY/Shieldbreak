@@ -84,6 +84,21 @@ private:
 	/** A soft-edged round lens mask: clear inside, Color outside, with a vignette toward the rim. */
 	void DrawLensMask(float CX, float CY, float R, const FLinearColor& Color);
 	class UTexture2D* GetLensMaskTexture();
+
+	// Scope optics v2 (ShieldbreakHUDScopes.cpp; sb.ScopeClassic 1 = the flat 2026-11 overlays above).
+	static bool UseClassicScopes();
+	/** Updates the optic's drift, boot, lock and iris state for this frame (once per frame, before drawing). */
+	void UpdateScopeState(class AShieldbreakCharacter* Character, bool bOnEnemy, float Blend);
+	void DrawMarksmanOptic(class AShieldbreakCharacter* Character, float CX, float CY, float R, float Alpha, bool bOnEnemy, float RangeMeters);
+	void DrawLongRangeOptic(class AShieldbreakCharacter* Character, float CX, float CY, float R, float Alpha, bool bOnEnemy, float RangeMeters);
+	/** Housing around a lens centred at (LX, LY): solid outside, soft mask inside, the trailing-side eyebox shadow. */
+	void DrawOpticHousing(float LX, float LY, float R, const FLinearColor& Housing, float Alpha);
+	/** Bezel ring, glass fringe, coating and the two sliding glints. */
+	void DrawOpticGlass(float LX, float LY, float R, const FLinearColor& Coat, float Alpha);
+	/** Filled ring between radii R0 and R1 from angle A0 to A1 (degrees, 0 = right, clockwise). */
+	void Annulus(float CX, float CY, float R0, float R1, float A0, float A1, const FLinearColor& Color, int32 Segments = 48);
+	/** Additive soft glow on an arbitrary quad (corners in order). */
+	void GlowQuad(const FVector2D& A, const FVector2D& B, const FVector2D& C, const FVector2D& D, const FLinearColor& Color);
 	void Text(const FString& Str, float X, float Y, const FLinearColor& Color, UFont* Font, float TextScale = 1.f, bool bCenter = false, bool bRight = false);
 	void Box(float X, float Y, float W, float H, const FLinearColor& Color);
 	void Line(float X0, float Y0, float X1, float Y1, const FLinearColor& Color, float Thickness = 1.f);
@@ -116,6 +131,16 @@ private:
 	float CrownGhostHoldUntil = -1.f;
 	float CrownLastFraction = 1.f;
 	float CrownLastTime = 0.f;
+	/** Scope optic state: lens drift in pixels (spring), last view rotation, when the optic came up, the zoom level
+	 *  last frame and when it changed (sniper iris), and how far the enemy lock brackets have closed. */
+	FVector2D ScopeDrift = FVector2D::ZeroVector;
+	FVector2D ScopeDriftVelocity = FVector2D::ZeroVector;
+	FRotator ScopeLastViewRotation = FRotator::ZeroRotator;
+	float ScopeLastTime = -1.f;
+	float ScopeOpenTime = -100.f;
+	int32 ScopeLastZoomLevel = 0;
+	float ScopeZoomChangeTime = -100.f;
+	float ScopeLock = 0.f;
 	/** World time the tips started, or a negative value before the first spawn. */
 	float TipsStartTime = -1.f;
 };

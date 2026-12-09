@@ -445,7 +445,7 @@ void AShieldbreakSelfTest::BuildSteps()
 		return;
 	}
 	if (FParse::Param(FCommandLine::Get(), TEXT("SBShots")) || FParse::Param(FCommandLine::Get(), TEXT("SBFPShots")) || FParse::Param(FCommandLine::Get(), TEXT("SBShieldShots"))
-		|| FParse::Param(FCommandLine::Get(), TEXT("SBSoldierShots")))
+		|| FParse::Param(FCommandLine::Get(), TEXT("SBSoldierShots")) || FParse::Param(FCommandLine::Get(), TEXT("SBGunLookShots")))
 	{
 		BuildShotSteps();
 		return;
@@ -4379,6 +4379,153 @@ void AShieldbreakSelfTest::BuildShotSteps()
 			}
 		},
 		[](float Elapsed) { return Elapsed > 9.f; }, 12.f }); // also waits out the controls overlay
+
+	// ---- Gun look pass desktop shots (-SBGunLookShots, run on Keel) ----
+	// From the first spawn: the Battle Rifle, Sniper and Sidearm held at the hip; then an enemy soldier is placed down
+	// the view and the scopes are shot with it under the reticle (lock brackets), with the new optics and with
+	// sb.ScopeClassic 1, each followed by a 10 s scoped FPS figure. Rounds 3 and 4 repeat the FPS A/B without shots.
+	if (FParse::Param(FCommandLine::Get(), TEXT("SBGunLookShots")))
+	{
+		auto LookPlayer = [this]() -> AShieldbreakCharacter*
+		{
+			const APlayerController* PC = GetWorld()->GetFirstPlayerController();
+			return PC ? Cast<AShieldbreakCharacter>(PC->GetPawn()) : nullptr;
+		};
+		auto LookEquip = [this](AShieldbreakCharacter* P, TSubclassOf<AShieldbreakWeapon> Class)
+		{
+			if (!P || (P->GetCurrentWeapon() && P->GetCurrentWeapon()->IsA(Class))) { return; }
+			P->GiveWeapon(Class);
+			for (TActorIterator<AShieldbreakWeapon> It(GetWorld()); It; ++It)
+			{
+				if (It->GetOwner() == P && It->IsA(Class)) { P->EquipWeapon(*It); break; }
+			}
+		};
+		// Points the local view at the enemy's chest.
+		auto AimAtEnemy = [this, LookPlayer]()
+		{
+			APlayerController* PC = GetWorld()->GetFirstPlayerController();
+			AShieldbreakCharacter* P = LookPlayer();
+			if (!PC || !P || !B) { return; }
+			FVector Eye; FRotator View;
+			PC->GetPlayerViewPoint(Eye, View);
+			PC->SetControlRotation((B->GetActorLocation() + FVector(0.f, 0.f, 35.f) - Eye).Rotation());
+		};
+		auto SetClassic = [](int32 Value)
+		{
+			if (IConsoleVariable* Var = IConsoleManager::Get().FindConsoleVariable(TEXT("sb.ScopeClassic"))) { Var->Set(Value); }
+		};
+		// One step: Begin, then a screenshot at each time in ShotTimes (named <Name>_<index> or <Name> for one).
+		auto LookShot = [this](const FString& Name, TFunction<void()> Begin, TArray<float> ShotTimes, float Length)
+		{
+			Steps.Add({ Name, Begin,
+				[this, Name, ShotTimes, Length](float Elapsed)
+				{
+					const int32 Next = FMath::Max(0, static_cast<int32>(Mark));
+					if (ShotTimes.IsValidIndex(Next) && Elapsed >= ShotTimes[Next])
+					{
+						TakeShot(ShotTimes.Num() == 1 ? Name : FString::Printf(TEXT("%s_%d"), *Name, Next), true);
+						Mark = static_cast<float>(Next + 1);
+					}
+					return Elapsed >= Length;
+				}, Length + 5.f });
+		};
+		auto LookFPS = [this](const FString& What)
+		{
+			Steps.Add({ FString::Printf(TEXT("GunLook FPS %s"), *What),
+				[this]() { Value0 = static_cast<float>(GFrameCounter); Value1 = static_cast<float>(FPlatformTime::Seconds()); },
+				[this, What](float Elapsed)
+				{
+					if (Elapsed < 10.f) { return false; }
+					const double Seconds = FPlatformTime::Seconds() - Value1;
+					Lines.Add(FString::Printf(TEXT("INFO  %s: %.1f FPS over %.1f s"), *What, (GFrameCounter - Value0) / Seconds, Seconds));
+					return true;
+				}, 15.f });
+		};
+		Steps.Add({ TEXT("GunLook: possess a soldier at the first spawn"),
+			[this]()
+			{
+				const AShieldbreakArena* Arena = AShieldbreakArena::Find(GetWorld());
+				const FTransform Where = Arena && Arena->GetSpawnTransforms().Num() > 0 ? Arena->GetSpawnTransforms()[0] : FTransform(FVector(0.f, 0.f, 200.f));
+				A = PossessLocalDummy(Where);
+				if (A) { A->SetCanBeDamaged(false); }
+				if (IConsoleVariable* Sheen = IConsoleManager::Get().FindConsoleVariable(TEXT("sb.FPSheen")))
+				{
+					Lines.Add(FString::Printf(TEXT("INFO  sb.FPSheen %.2f"), Sheen->GetFloat()));
+				}
+			},
+			[](float Elapsed) { return Elapsed > 8.f; }, 10.f });
+		const auto Reset = [this]() { Mark = 0.f; };
+		LookShot(TEXT("gl_idle_br"), [Reset]() { Reset(); }, { 0.5f }, 1.f);
+		LookShot(TEXT("gl_idle_sniper"), [Reset, LookPlayer, LookEquip]() { Reset(); LookEquip(LookPlayer(), AWeapon_SniperRifle::StaticClass()); }, { 1.8f }, 2.f);
+		LookShot(TEXT("gl_idle_sidearm"), [Reset, LookPlayer, LookEquip]() { Reset(); LookEquip(LookPlayer(), AWeapon_Sidearm::StaticClass()); }, { 1.8f }, 2.f);
+		Steps.Add({ TEXT("GunLook: an enemy soldier down the view"),
+			[this, LookPlayer, AimAtEnemy]()
+			{
+				APlayerController* PC = GetWorld()->GetFirstPlayerController();
+				AShieldbreakCharacter* P = LookPlayer();
+				if (!PC || !P) { return; }
+				FVector Eye; FRotator View;
+				PC->GetPlayerViewPoint(Eye, View);
+				const FVector Flat = FRotator(0.f, View.Yaw, 0.f).Vector();
+				FCollisionQueryParams Query(SCENE_QUERY_STAT(ShieldbreakGunLook), false, P);
+				FHitResult Hit;
+				// Stand the enemy 2 m short of whatever the view hits (at most 25 m), on the floor there.
+				float Distance = 2500.f;
+				if (GetWorld()->LineTraceSingleByChannel(Hit, Eye, Eye + Flat * 2700.f, ECC_Visibility, Query))
+				{
+					Distance = FMath::Max(600.f, Hit.Distance - 200.f);
+				}
+				FVector Spot = Eye + Flat * Distance;
+				if (GetWorld()->LineTraceSingleByChannel(Hit, Spot + FVector(0.f, 0.f, 100.f), Spot - FVector(0.f, 0.f, 1500.f), ECC_Visibility, Query))
+				{
+					Spot = Hit.ImpactPoint + FVector(0.f, 0.f, 95.f);
+				}
+				B = SpawnDummy(Spot, View.Yaw + 180.f, false);
+				Lines.Add(FString::Printf(TEXT("INFO  enemy placed %.1f m ahead"), FVector::Dist(Eye, Spot) / 100.f));
+				AimAtEnemy();
+			},
+			[](float Elapsed) { return Elapsed > 1.5f; }, 3.f });
+		for (int32 Round = 0; Round < 4; ++Round)
+		{
+			const int32 Classic = Round % 2;
+			const bool bShots = Round < 2;
+			const FString Tag = Classic ? TEXT("classic") : TEXT("optic");
+			Steps.Add({ FString::Printf(TEXT("GunLook round %d: sb.ScopeClassic %d, Battle Rifle"), Round + 1, Classic),
+				[this, Classic, SetClassic, LookPlayer, LookEquip, AimAtEnemy]()
+				{
+					SetClassic(Classic);
+					LookEquip(LookPlayer(), AWeapon_BattleRifle::StaticClass());
+					AimAtEnemy();
+				},
+				[](float Elapsed) { return Elapsed > 1.5f; }, 3.f });
+			// Mid boot-up (scan line, stems drawing) and settled, with the enemy under the reticle.
+			LookShot(FString::Printf(TEXT("gl_br_scope_%s"), *Tag),
+				[Reset, LookPlayer, AimAtEnemy]() { Reset(); AimAtEnemy(); if (AShieldbreakCharacter* P = LookPlayer()) { P->SetZoomed(true); } },
+				bShots ? TArray<float>{ 0.15f, 1.2f } : TArray<float>{}, 1.5f);
+			LookFPS(FString::Printf(TEXT("round %d, Battle Rifle zoomed, %s"), Round + 1, *Tag));
+			Steps.Add({ FString::Printf(TEXT("GunLook round %d: Sniper"), Round + 1),
+				[LookPlayer, LookEquip, AimAtEnemy]()
+				{
+					if (AShieldbreakCharacter* P = LookPlayer()) { P->SetZoomed(false); }
+					LookEquip(LookPlayer(), AWeapon_SniperRifle::StaticClass());
+					AimAtEnemy();
+				},
+				[](float Elapsed) { return Elapsed > 1.5f; }, 3.f });
+			LookShot(FString::Printf(TEXT("gl_sniper1_%s"), *Tag),
+				[Reset, LookPlayer]() { Reset(); if (AShieldbreakCharacter* P = LookPlayer()) { P->ToggleZoom(); } },
+				bShots ? TArray<float>{ 1.2f } : TArray<float>{}, 1.5f);
+			// The iris shutter mid-snap (0.2 s), then settled at zoom 2.
+			LookShot(FString::Printf(TEXT("gl_sniper2_%s"), *Tag),
+				[Reset, LookPlayer]() { Reset(); if (AShieldbreakCharacter* P = LookPlayer()) { P->ToggleZoom(); } },
+				bShots ? TArray<float>{ 0.08f, 1.2f } : TArray<float>{}, 1.5f);
+			LookFPS(FString::Printf(TEXT("round %d, Sniper zoom 2, %s"), Round + 1, *Tag));
+			Steps.Add({ FString::Printf(TEXT("GunLook round %d: zoom out"), Round + 1),
+				[LookPlayer]() { if (AShieldbreakCharacter* P = LookPlayer()) { P->ToggleZoom(); } },
+				[](float Elapsed) { return Elapsed > 0.8f; }, 2.f });
+		}
+		Steps.Add({ TEXT("GunLook: done"), [SetClassic]() { SetClassic(0); }, [](float Elapsed) { return Elapsed > 0.5f; }, 2.f });
+		return;
+	}
 
 	if (FParse::Param(FCommandLine::Get(), TEXT("SBShots")))
 	{
