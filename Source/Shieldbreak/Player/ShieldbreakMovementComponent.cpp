@@ -11,6 +11,11 @@ namespace ShieldbreakMovementPrivate
 {
 	TAutoConsoleVariable<float> CVarCoyoteTime(TEXT("sb.CoyoteTime"), -1.f,
 		TEXT("Seconds after leaving a ledge that a jump still works (-1 = the movement default, 0 = off)."));
+	TAutoConsoleVariable<int32> CVarSlideStepDown(TEXT("sb.SlideStepDown"), 1,
+		TEXT("1: a slide drops onto a lower floor within its reach at once, like walking off a curb. 0: the old behaviour (it hovered down at the 120 uu/s glue speed)."));
+
+	/** A slide keeps sliding over a drop up to this far below the capsule (the reach of FindSlideSurface's trace). */
+	constexpr float SlideFloorReach = 30.f;
 }
 
 // ---- Network prediction: carry the sprint intent in the saved move ----
@@ -306,7 +311,7 @@ bool UShieldbreakMovementComponent::FindSlideSurface(FHitResult& OutHit) const
 	const UCapsuleComponent* Capsule = CharacterOwner->GetCapsuleComponent();
 	const float HalfHeight = Capsule ? Capsule->GetScaledCapsuleHalfHeight() : 58.f;
 	const FVector Start = UpdatedComponent->GetComponentLocation();
-	const FVector End = Start - FVector(0.f, 0.f, HalfHeight + 30.f);
+	const FVector End = Start - FVector(0.f, 0.f, HalfHeight + ShieldbreakMovementPrivate::SlideFloorReach);
 
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(ShieldbreakSlideSurface), false, CharacterOwner);
 	const bool bHit = GetWorld()->LineTraceSingleByChannel(OutHit, Start, End, ECC_Visibility, Params);
@@ -405,6 +410,22 @@ void UShieldbreakMovementComponent::PhysSlide(float deltaTime, int32 Iterations)
 		// Keep the planar result but never let the glue bias accumulate as vertical speed. A step-up's lift isn't
 		// speed either (it would count against the slide's top speed and brake it).
 		Velocity = FVector(Moved.X, Moved.Y, bSteppedUp ? FMath::Min(0.f, static_cast<float>(Velocity.Z)) : FMath::Max(Moved.Z, Velocity.Z));
+	}
+
+	// Off a curb or a small ledge the slide used to hover: the floor below was in reach, so it kept sliding, but the
+	// only thing pulling it down was the 120 uu/s glue bias (a flat floor's normal cancels gravity), so a 20 cm drop
+	// took ~0.15 s and ~2 m of travel at slide speed. Walking snaps straight down onto the lower floor; the slide now
+	// does the same, after the velocity is taken, so the drop adds no speed. The capsule sweep (not the centre line)
+	// finds the floor, so the snap never pulls the capsule into a ledge it still overhangs. Same code on the server and
+	// the owning client, so prediction is unchanged; the first-person eye eases the drop (step smoothing).
+	if (!bSteppedUp && !bJustTeleported && ShieldbreakMovementPrivate::CVarSlideStepDown.GetValueOnGameThread() != 0)
+	{
+		FindFloor(UpdatedComponent->GetComponentLocation(), CurrentFloor, false);
+		if (CurrentFloor.IsWalkableFloor() && CurrentFloor.FloorDist > MAX_FLOOR_DIST
+			&& CurrentFloor.FloorDist <= ShieldbreakMovementPrivate::SlideFloorReach)
+		{
+			AdjustFloorHeight();
+		}
 	}
 
 	FHitResult NewSurface;

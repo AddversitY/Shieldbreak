@@ -5058,6 +5058,69 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 			return false;
 		}, 6.f });
 
+	// Off a curb a slide used to hover: still "sliding" (the lower floor is in reach) but sinking only at the 120 uu/s
+	// glue speed, about 2 m of floating travel for a 20 cm drop. It now drops onto the lower floor at once, like a walk.
+	// Logs the gap under the feet every frame past the edge (INFO lines) so a desktop run can compare sb.SlideStepDown.
+	Steps.Add({ TEXT("A slide drops off a curb instead of hovering"),
+		[this]()
+		{
+			ClearDummies();
+			const float Floor = FloorZ(RunwayStart);
+			// A 20 cm platform from 3 m to 10 m ahead; the runner steps up onto it, slides along it and off its far edge.
+			SpawnTestBlock(FVector(RunwayStart.X + 650.f, RunwayStart.Y, Floor), FVector(700.f, 400.f, 20.f));
+			A = SpawnDummy(RunwayStart, 0.f, true);
+			Value0 = Value1 = 0.f;
+		},
+		[this](float Elapsed)
+		{
+			UShieldbreakMovementComponent* Move = A ? A->GetShieldbreakMovement() : nullptr;
+			if (!Move || !A->GetCapsuleComponent()) { Check(TEXT("Slide drop test has a moving pawn"), false); return true; }
+			const float Floor = FloorZ(RunwayStart);
+			const float Edge = RunwayStart.X + 1000.f;
+			const float Speed = static_cast<float>(A->GetVelocity().Size2D());
+			const FVector Loc = A->GetActorLocation();
+			const float X = static_cast<float>(Loc.X);
+			const float Radius = A->GetCapsuleComponent()->GetScaledCapsuleRadius();
+			const float Gap = static_cast<float>(Loc.Z) - A->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() - Floor;
+			// Clear: the whole capsule is past the edge, so nothing holds it up but the lower floor.
+			const float Clear = Edge + Radius + 2.f;
+			static float ClearAt = -1.f, LandedX = -1.f, GapAfter = -1.f, MaxGap = 0.f;
+			if (Elapsed > 0.4f) { A->AddMovementInput(FVector::ForwardVector, 1.f); }
+			if (Phase == 0 && Elapsed > 0.4f) { A->SetSprinting(true); ClearAt = LandedX = GapAfter = -1.f; MaxGap = 0.f; Phase = 1; }
+			else if (Phase == 1 && ((Speed >= Move->SprintSpeed - 30.f && X > RunwayStart.X + 360.f) || Elapsed > 4.f))
+			{
+				A->StartCrouchOrSlide(); Mark = Now(); Phase = 2;
+			}
+			else if (Phase == 2)
+			{
+				if (X < Edge - 40.f) { Value0 = Speed; }
+				if (X > Edge - 20.f && X < Clear + 400.f)
+				{
+					Lines.Add(FString::Printf(TEXT("INFO  slide drop: x %s past the edge, gap %s cm, %s uu/s, sliding %d"),
+						*Num(X - Edge), *Num(Gap), *Num(Speed), Move->IsSliding() ? 1 : 0));
+				}
+				if (X >= Clear)
+				{
+					if (ClearAt < 0.f) { ClearAt = Now(); }
+					MaxGap = FMath::Max(MaxGap, Gap);
+					if (LandedX < 0.f && Gap <= 3.f) { LandedX = X - Clear; }
+					if (GapAfter < 0.f && Now() - ClearAt >= 0.1f) { GapAfter = Gap; Value1 = Speed; }
+				}
+				if ((GapAfter >= 0.f && LandedX >= 0.f) || (ClearAt > 0.f && Now() - ClearAt > 0.6f) || Now() - Mark > 2.5f)
+				{
+					Check(TEXT("A slide off a 20 cm curb is on the lower floor within 0.1 s"), ClearAt > 0.f && GapAfter >= 0.f && GapAfter <= 3.f,
+						FString::Printf(TEXT("gap %s cm 0.1 s after clearing the edge; landed %s cm past it (-1 = never)"),
+							*Num(GapAfter), *Num(LandedX)));
+					Check(TEXT("...still sliding, keeping its speed"), Move->IsSliding() && Value1 > Value0 * 0.8f,
+						FString::Printf(TEXT("sliding=%d, %s uu/s after, %s at the edge"), Move->IsSliding() ? 1 : 0, *Num(Value1), *Num(Value0)));
+					A->StopCrouchOrSlide();
+					A->SetSprinting(false);
+					return true;
+				}
+			}
+			return false;
+		}, 7.f });
+
 	Steps.Add({ TEXT("Landing dips the eye a little and it comes back up"),
 		[this]() { ClearDummies(); A = PossessLocalDummy(FTransform(RangeA)); Value0 = 0.f; Value1 = 0.f; },
 		[this](float Elapsed)
