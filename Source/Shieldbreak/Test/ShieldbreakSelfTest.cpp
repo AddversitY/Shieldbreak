@@ -5108,7 +5108,10 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 				}
 				if ((GapAfter >= 0.f && LandedX >= 0.f) || (ClearAt > 0.f && Now() - ClearAt > 0.6f) || Now() - Mark > 2.5f)
 				{
-					Check(TEXT("A slide off a 20 cm curb is on the lower floor within 0.1 s"), ClearAt > 0.f && GapAfter >= 0.f && GapAfter <= 3.f,
+					// Landing point, not just the gap: with sb.SlideStepDown 0 the 120 uu/s glue still closes a 20 cm gap by 0.1 s
+					// (1.84 cm), but only ~89 cm past the edge; the snap lands within ~1 cm. 20 cm separates the two.
+					Check(TEXT("A slide off a 20 cm curb lands within 20 cm of clearing the edge"), ClearAt > 0.f && GapAfter >= 0.f && GapAfter <= 3.f
+						&& LandedX >= 0.f && LandedX <= 20.f,
 						FString::Printf(TEXT("gap %s cm 0.1 s after clearing the edge; landed %s cm past it (-1 = never)"),
 							*Num(GapAfter), *Num(LandedX)));
 					Check(TEXT("...still sliding, keeping its speed"), Move->IsSliding() && Value1 > Value0 * 0.8f,
