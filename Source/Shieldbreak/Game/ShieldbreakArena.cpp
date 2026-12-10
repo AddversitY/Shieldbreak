@@ -2438,12 +2438,12 @@ void AShieldbreakArena::BuildKeelDepth()
 	}
 	const double CeilingZ = Layout.FloorZ + 1500.0;
 	int32 Placed = 0;
-	auto Place = [&](const TCHAR* Piece, TArrayView<const FTransform> Transforms)
+	auto Place = [&](const TCHAR* Piece, TArrayView<const FTransform> Transforms) -> UInstancedStaticMeshComponent*
 	{
 		UStaticMesh* Mesh = ShieldbreakArenaPrivate::LoadKeelShell(Piece);
 		if (!Mesh || Transforms.Num() == 0)
 		{
-			return;
+			return nullptr;
 		}
 		auto* Set = AddDecoration<UInstancedStaticMeshComponent>(TEXT("KeelDepth"), Mesh);
 		Set->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -2457,6 +2457,7 @@ void AShieldbreakArena::BuildKeelDepth()
 		Set->RegisterComponent();
 		AddInstanceComponent(Set);
 		Placed += Transforms.Num();
+		return Set;
 	};
 	// Vault trusses across the middle band (band walls at y = +-20 m), clear of the doors' lintels and the pod:
 	// over the trench mouths (x = +-10 m), over each approach deck (+-18 m) and in front of each bridge window (+-35 m).
@@ -2505,7 +2506,49 @@ void AShieldbreakArena::BuildKeelDepth()
 	// Batch 3. Bridges: a faceted command canopy over each flag (frame 1.2 m and lens 2.6 m under the ceiling, 8.9 m over
 	// the deck; clear of the overwatch edge at 48 m and the ramps at y +-11.5 m). +X faces the window: blue turned round.
 	const double CanopyX = 4300.0;
-	Place(TEXT("CommandCanopy"), TArray<FTransform>{ FTransform(FVector(-CanopyX, 0.0, CeilingZ)), FTransform(FRotator(0.f, 180.f, 0.f), FVector(CanopyX, 0.0, CeilingZ)) });
+	const bool bCanopyDepth = !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelCanopyDepth"));
+	UInstancedStaticMeshComponent* Canopies = Place(TEXT("CommandCanopy"), TArray<FTransform>{ FTransform(FVector(-CanopyX, 0.0, CeilingZ)), FTransform(FRotator(0.f, 180.f, 0.f), FVector(CanopyX, 0.0, CeilingZ)) });
+	// Canopy material depth pass (2026-12-10): replace flat M_SB_Surface hull/steel slots on CommandCanopy with Keel's
+	// world-projected triplanar metallic relief (M_SB_KeelHull), separating the dark satin-etched frame/lens from lighter
+	// burnished ribs and downlight bezels. -SBNoKeelCanopyDepth keeps the flat palette materials and old 2-spot rig.
+	if (bCanopyDepth && Canopies && Canopies->GetStaticMesh())
+	{
+		UMaterialInterface* CanopyHullMat = ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/MI_SB_KeelFrame.MI_SB_KeelFrame"));
+		UMaterialInterface* CanopySteelMat = ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/MI_SB_KeelPlate.MI_SB_KeelPlate"));
+		const TArray<FStaticMaterial>& CanopySlots = Canopies->GetStaticMesh()->GetStaticMaterials();
+		for (int32 SlotIdx = 0; SlotIdx < CanopySlots.Num(); ++SlotIdx)
+		{
+			const FString SlotName = CanopySlots[SlotIdx].MaterialSlotName.ToString();
+			if (CanopyHullMat && SlotName.StartsWith(TEXT("M_ShellHull")))
+			{
+				Canopies->SetMaterial(SlotIdx, CanopyHullMat);
+				if (UMaterialInstanceDynamic* MID = Canopies->CreateDynamicMaterialInstance(SlotIdx))
+				{
+					MID->SetVectorParameterValue(TEXT("BaseColor"), FLinearColor(0.11f, 0.042f, 0.17f));
+					MID->SetScalarParameterValue(TEXT("Metallic"), 0.88f);
+					MID->SetScalarParameterValue(TEXT("RoughnessMin"), 0.24f);
+					MID->SetScalarParameterValue(TEXT("RoughnessMax"), 0.56f);
+					MID->SetScalarParameterValue(TEXT("TileSize"), 180.f);
+					MID->SetScalarParameterValue(TEXT("ReliefDepth"), 0.0020f);
+					MID->SetScalarParameterValue(TEXT("DetailContrast"), 1.25f);
+				}
+			}
+			else if (CanopySteelMat && SlotName.StartsWith(TEXT("M_ShellSteel")))
+			{
+				Canopies->SetMaterial(SlotIdx, CanopySteelMat);
+				if (UMaterialInstanceDynamic* MID = Canopies->CreateDynamicMaterialInstance(SlotIdx))
+				{
+					MID->SetVectorParameterValue(TEXT("BaseColor"), FLinearColor(0.19f, 0.15f, 0.24f));
+					MID->SetScalarParameterValue(TEXT("Metallic"), 0.94f);
+					MID->SetScalarParameterValue(TEXT("RoughnessMin"), 0.20f);
+					MID->SetScalarParameterValue(TEXT("RoughnessMax"), 0.48f);
+					MID->SetScalarParameterValue(TEXT("TileSize"), 150.f);
+					MID->SetScalarParameterValue(TEXT("ReliefDepth"), 0.0018f);
+					MID->SetScalarParameterValue(TEXT("DetailContrast"), 1.15f);
+				}
+			}
+		}
+	}
 	// Breach: broken ribs hanging 3.4-3.9 m from the ceiling over the open floor (y 26 m, between the band wall and the
 	// catwalk; nothing walkable within 5 m below them), turned a little each so the row reads as wreckage.
 	TArray<FTransform> Ribs;
@@ -2596,27 +2639,75 @@ void AShieldbreakArena::BuildKeelDepth()
 				AddLamp(FVector(X, Y, CeilingZ + ArchZ(Y) - 40.0), LampWarm, PodCd, 800.f, 1000.f);
 			}
 		}
-		// Bridges: two warm downlights under each canopy lens, so the flag sits in a pool of light.
+		// Bridges: warm downlights aligned to each canopy's downlight discs plus upward coffer uplights tucked above the
+		// lens rim so the 6 diagonal ribs, chamfered frame and ceiling vault read with metallic depth while the lens
+		// underside stays strictly behind the upward cone (no pink blow-out). -SBNoKeelCanopyDepth keeps the old 2 spots.
+		float CanopyUpCd = PodCd * 1.6f;
+		FParse::Value(FCommandLine::Get(), TEXT("SBKeelCanopyUpCd="), CanopyUpCd);
+		const FLinearColor CanopyCofferCool(0.45f, 0.66f, 1.f);
 		for (const double Side : { -1.0, 1.0 })
 		{
-			for (const double Y : { -160.0, 160.0 })
+			if (bCanopyDepth)
 			{
-				// Spots pointing straight down from the canopy's downlight discs: the light comes from its fixture and never
-				// touches the lens above it (a point light there lit the lens up; so did the bridge zone light, now off).
-				USpotLightComponent* Spot = NewObject<USpotLightComponent>(this);
-				Spot->SetupAttachment(GetRootComponent());
-				Spot->SetMobility(EComponentMobility::Movable);
-				Spot->SetRelativeLocationAndRotation(FVector(Side * CanopyX, Y, CeilingZ - 268.0), FRotator(-90.f, 0.f, 0.f));
-				Spot->SetIntensityUnits(ELightUnits::Candelas);
-				Spot->SetIntensity(PodCd * 4.f);
-				Spot->SetAttenuationRadius(1400.f);
-				Spot->SetInnerConeAngle(25.f);
-				Spot->SetOuterConeAngle(50.f);
-				Spot->SetSourceRadius(10.f);
-				Spot->SetLightColor(LampWarm);
-				Spot->SetCastShadows(false);
-				Spot->RegisterComponent();
-				++Lights;
+				// Match the 4 physical ShellLamp discs authored in build_keel_depth.py (y = -240, -80, 80, 240, z = -263.5).
+				for (const double Y : { -240.0, -80.0, 80.0, 240.0 })
+				{
+					USpotLightComponent* Spot = NewObject<USpotLightComponent>(this);
+					Spot->SetupAttachment(GetRootComponent());
+					Spot->SetMobility(EComponentMobility::Movable);
+					Spot->SetRelativeLocationAndRotation(FVector(Side * CanopyX, Y, CeilingZ - 268.0), FRotator(-90.f, 0.f, 0.f));
+					Spot->SetIntensityUnits(ELightUnits::Candelas);
+					Spot->SetIntensity(PodCd * 2.25f);
+					Spot->SetAttenuationRadius(1400.f);
+					Spot->SetInnerConeAngle(22.f);
+					Spot->SetOuterConeAngle(48.f);
+					Spot->SetSourceRadius(12.f);
+					Spot->SetLightColor(LampWarm);
+					Spot->SetCastShadows(false);
+					Spot->RegisterComponent();
+					++Lights;
+				}
+				// Upward-aimed coffer uplights at z = -196 (4 cm above the lens top rim at -200): rakes the diagonal ribs,
+				// outer chamfered frame underside (-135) and ceiling vault (0) without casting any direct light onto the lens.
+				for (const double Y : { -260.0, 260.0 })
+				{
+					USpotLightComponent* Uplight = NewObject<USpotLightComponent>(this);
+					Uplight->SetupAttachment(GetRootComponent());
+					Uplight->SetMobility(EComponentMobility::Movable);
+					Uplight->SetRelativeLocationAndRotation(FVector(Side * CanopyX, Y, CeilingZ - 196.0), FRotator(90.f, 0.f, 0.f));
+					Uplight->SetIntensityUnits(ELightUnits::Candelas);
+					Uplight->SetIntensity(CanopyUpCd);
+					Uplight->SetAttenuationRadius(1100.f);
+					Uplight->SetInnerConeAngle(50.f);
+					Uplight->SetOuterConeAngle(86.f);
+					Uplight->SetSourceRadius(24.f);
+					Uplight->SetLightColor(CanopyCofferCool);
+					Uplight->SetCastShadows(false);
+					Uplight->RegisterComponent();
+					++Lights;
+				}
+			}
+			else
+			{
+				for (const double Y : { -160.0, 160.0 })
+				{
+					// Spots pointing straight down from the canopy's downlight discs: the light comes from its fixture and never
+					// touches the lens above it (a point light there lit the lens up; so did the bridge zone light, now off).
+					USpotLightComponent* Spot = NewObject<USpotLightComponent>(this);
+					Spot->SetupAttachment(GetRootComponent());
+					Spot->SetMobility(EComponentMobility::Movable);
+					Spot->SetRelativeLocationAndRotation(FVector(Side * CanopyX, Y, CeilingZ - 268.0), FRotator(-90.f, 0.f, 0.f));
+					Spot->SetIntensityUnits(ELightUnits::Candelas);
+					Spot->SetIntensity(PodCd * 4.f);
+					Spot->SetAttenuationRadius(1400.f);
+					Spot->SetInnerConeAngle(25.f);
+					Spot->SetOuterConeAngle(50.f);
+					Spot->SetSourceRadius(10.f);
+					Spot->SetLightColor(LampWarm);
+					Spot->SetCastShadows(false);
+					Spot->RegisterComponent();
+					++Lights;
+				}
 			}
 		}
 		// The torn ribs carry no lamps of their own (their blue edge lines and amber core are their light).
