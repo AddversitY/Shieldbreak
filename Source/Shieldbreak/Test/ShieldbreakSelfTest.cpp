@@ -4591,11 +4591,21 @@ void AShieldbreakSelfTest::BuildShotSteps()
 			// Inside red's bridge (window wall at x -39 m): the -y helm console (x -46..-44, y -9..-6 m), the flag at
 			// (-44, 0) and the canopy overhead.
 			AddView(TEXT("21_hero_canopy"), FVector(-4000.f, -1600.f, 620.f), FVector(-4500.f, 300.f, 820.f));
-			AddView(TEXT("22_hero_ribs"), FVector(-2000.f, 2300.f, 250.f), FVector(0.f, 2700.f, 1250.f));
+			AddView(TEXT("22_hero_ribs"), FVector(-550.f, 2200.f, 170.f), FVector(0.f, 2600.f, 1150.f));   // re-aimed 12-08: the old camera sat in a Breach column
 			// Depth batch 4: up a tall column from the floor, in the Breach (-20..-16 m, 23..26 m) and the Galleries
 			// (-22..-19 m, -26.5..-23.5 m).
 			AddView(TEXT("23_hero_column_breach"), FVector(-1300.f, 2150.f, 160.f), FVector(-1800.f, 2450.f, 1150.f));
 			AddView(TEXT("24_hero_column_galleries"), FVector(-1550.f, -2150.f, 160.f), FVector(-2050.f, -2500.f, 1150.f));
+			// Depth batch 5: inside the ring of six reactor cells (radius 5 m round the Camo at 0, -28 m), up at the crown.
+			AddView(TEXT("25_hero_reactor"), FVector(120.f, -2560.f, 170.f), FVector(-80.f, -2950.f, 1250.f));
+			// Red bridge's +y side door (window wall x -39 m, door y 14..19 m, deck 3.5 m; the overwatch stairs run beside it at
+			// y 11..14 m): from the doorway into the bridge, then from inside the bridge out through the door.
+			AddView(TEXT("26_hero_door_in"), FVector(-3850.f, 1650.f, 520.f), FVector(-4600.f, 1650.f, 480.f));
+			AddView(TEXT("27_hero_door_out"), FVector(-4550.f, 1650.f, 520.f), FVector(-3600.f, 1650.f, 480.f));
+			// Photo windows: parallax pair. Same look direction at the Breach's outer window wall (y 36 m) from the catwalk
+			// (deck 6.5 m), 10 m apart along x, so the close planet and moon visibly shift against the stars.
+			AddView(TEXT("28_hero_parallax_a"), FVector(-500.f, 3150.f, 820.f), FVector(-100.f, 4150.f, 1120.f));
+			AddView(TEXT("29_hero_parallax_b"), FVector(500.f, 3150.f, 820.f), FVector(900.f, 4150.f, 1120.f));
 			TArray<UInstancedStaticMeshComponent*> ShellSets;
 			Arena->GetComponents(ShellSets);
 			for (const UInstancedStaticMeshComponent* Set : ShellSets)

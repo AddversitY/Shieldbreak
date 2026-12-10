@@ -1053,12 +1053,18 @@ void AShieldbreakArena::BuildMapArt()
 			{
 				AddZoneLight(FVector(X, Layout.HalfExtent.Y - 300.0, 1050.0), Starlight, 70.f, 1900.f);
 			}
+			// Keel light language (2026-12-07): with the depth pass on, no fill light floats in mid-air. The reactor's glow
+			// comes from the crown's hub, and the bridges are lit by their canopy spots instead of a zone light.
+			const bool bDepthFixtures = ShieldbreakArenaPrivate::KeelShellOn(MapId) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelDepth"))
+				&& ShieldbreakArenaPrivate::LoadKeelShell(TEXT("CommandCanopy")) != nullptr;
 			// The alien ship's reactor (sculpted obelisks, no light columns): a dimmer violet glow over the ring.
-			AddZoneLight(FVector(0.0, -2800.0, 900.0), bAlienLights ? FLinearColor(0.6f, 0.4f, 1.f) : ReactorGlow, bAlienLights ? 110.f : 170.f, 1700.f);
+			AddZoneLight(FVector(0.0, -2800.0, bDepthFixtures ? 1390.0 : 900.0), bAlienLights ? FLinearColor(0.6f, 0.4f, 1.f) : ReactorGlow, bAlienLights ? 110.f : 170.f, 1700.f);
 			// Spawn rooms: a faint team hint in each bridge (warm on red, cool on blue). The trench: low amber work lamps
 			// on its walls, against the cold under-glow of the pod above.
 
+			if (!bDepthFixtures)
 			AddZoneLight(FVector(-4500.0, 0.0, 1100.0), bAlienLights ? FLinearColor(1.f, 0.6f, 0.8f) : FLinearColor(1.f, 0.72f, 0.55f), bAlienLights ? 35.f : 90.f, 1600.f);
+			if (!bDepthFixtures)
 			AddZoneLight(FVector(4500.0, 0.0, 1100.0), FLinearColor(0.62f, 0.75f, 1.f), 90.f, 1600.f);
 			for (const double X : { -1150.0, 1150.0 })
 			{
@@ -1164,7 +1170,7 @@ void AShieldbreakArena::BuildMapArt()
 				}
 				for (const double X : { -3900.0, 3900.0 })
 				{
-					DoorFrames.Add(FTransform(FRotator(0.f, 90.f, 0.f), FVector(X, Side * 1550.0, 350.0), FrameScale));
+					DoorFrames.Add(FTransform(FRotator(0.f, 90.f, 0.f), FVector(X, Side * 1650.0, 350.0), FrameScale));   // window-wall doors at y +-1400..1900 (2026-12-07)
 				}
 			}
 			// Option B (2026-11-21): the alien ship gets hand-modelled angular portals (Art/blender/build_keel_columns.py)
@@ -1249,8 +1255,13 @@ void AShieldbreakArena::BuildMapArt()
 		// Deep space (2026-11-26, Tools/create_keel_deep_space.py): the panel ray-casts a real 3D scene behind the glass
 		// (lit gas giant with atmosphere, moon, layered nebula and stars, drifting debris and ships), so the view has depth
 		// and parallax, and a glass pane in front reflects the room. -SBKeelFlatSpace keeps the flat panorama.
+		// Photoreal windows (2026-12-07, Vincent: "hyper-realistic, photorealistic"; Tools/create_keel_photo_space.py):
+		// the same ray-cast scene with NASA's real star map, Jupiter map and Moon map in place of the painted ones.
+		// -SBKeelPaintedSpace keeps the painted deep space.
+		UMaterialInterface* PhotoSpace = FParse::Param(FCommandLine::Get(), TEXT("SBKeelFlatSpace")) || FParse::Param(FCommandLine::Get(), TEXT("SBKeelPaintedSpace")) ? nullptr
+			: ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/M_SB_KeelPhotoSpace.M_SB_KeelPhotoSpace"));
 		UMaterialInterface* DeepSpace = FParse::Param(FCommandLine::Get(), TEXT("SBKeelFlatSpace")) ? nullptr
-			: ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/M_SB_KeelDeepSpace.M_SB_KeelDeepSpace"));
+			: PhotoSpace ? PhotoSpace : ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/M_SB_KeelDeepSpace.M_SB_KeelDeepSpace"));
 		UMaterialInterface* WindowGlass = DeepSpace ? ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/MI_SB_KeelWindowGlass.MI_SB_KeelWindowGlass")) : nullptr;
 		UMaterialInterface* Space = DeepSpace ? DeepSpace : ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/M_SB_KeelSpace.M_SB_KeelSpace"));
 		UMaterialInterface* Frame = ShieldbreakArt::Load<UMaterialInterface>(!FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelAlienSlice"))
@@ -1299,6 +1310,23 @@ void AShieldbreakArena::BuildMapArt()
 				Window->SetRelativeLocationAndRotation(Middle, Turn);
 				Window->SetRelativeScale3D(FVector(HalfLength / 50.0, 0.02, (Top - Bottom) / 100.0));
 				Window->SetMaterial(0, Space);
+				// Tuning the photo windows without a re-import: -SBSpaceBrightness= / -SBSpaceStars= / -SBSpacePlanet= /
+				// -SBSpaceMoon= set the material's gains (M_SB_KeelPhotoSpace defaults 1, 1, 1, 0.9).
+				if (Space == PhotoSpace)
+				{
+					static const TCHAR* const Gains[][2] = { { TEXT("SBSpaceBrightness="), TEXT("Brightness") }, { TEXT("SBSpaceStars="), TEXT("StarGain") },
+						{ TEXT("SBSpacePlanet="), TEXT("PlanetGain") }, { TEXT("SBSpaceMoon="), TEXT("MoonGain") } };
+					UMaterialInstanceDynamic* MID = nullptr;
+					for (const auto& Gain : Gains)
+					{
+						float Value = 0.f;
+						if (FParse::Value(FCommandLine::Get(), Gain[0], Value))
+						{
+							MID = MID ? MID : Window->CreateDynamicMaterialInstance(0);
+							MID->SetScalarParameterValue(Gain[1], Value);
+						}
+					}
+				}
 				Window->RegisterComponent();
 				AddInstanceComponent(Window);
 				if (WindowGlass)
@@ -1490,7 +1518,11 @@ bool AShieldbreakArena::BuildKeelPackKit()
 				}
 			}
 		}
-		if (UMaterialInterface* GlyphMaterial = ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/M_SB_KeelGlyph.M_SB_KeelGlyph")))
+		// 2026-12-07, Vincent: "remove these random things on all the walls or make them meaningfully aesthetic". The glyph
+		// plaques and the amber circuit panels were decoration with no purpose, so they're off by default now (the brain
+		// tanks stay). -SBKeelWallGlyphs brings both back.
+		const bool bWallGlyphs = FParse::Param(FCommandLine::Get(), TEXT("SBKeelWallGlyphs"));
+		if (UMaterialInterface* GlyphMaterial = bWallGlyphs ? ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/M_SB_KeelGlyph.M_SB_KeelGlyph")) : nullptr)
 		{
 			Glyphs = MakeSet(CubeMesh);
 			Glyphs->SetMaterial(0, GlyphMaterial);
@@ -1511,10 +1543,14 @@ bool AShieldbreakArena::BuildKeelPackKit()
 		{
 			Circuits = MakeSet(CubeMesh);
 			Circuits->SetMaterial(0, CircuitMaterial);
-			// Every third panel glows amber instead (Midship's glass mixes teal with warm orange traces).
-			CircuitsWarm = MakeSet(CubeMesh);
-			CircuitsWarm->SetMaterial(0, CircuitMaterial);
-			if (UMaterialInstanceDynamic* MID = CircuitsWarm->CreateDynamicMaterialInstance(0))
+			// Every third panel glows amber instead (Midship's glass mixes teal with warm orange traces). Off unless
+			// -SBKeelWallGlyphs (2026-12-07): those cells keep the plain wall panel.
+			CircuitsWarm = bWallGlyphs ? MakeSet(CubeMesh) : nullptr;
+			if (CircuitsWarm)
+			{
+				CircuitsWarm->SetMaterial(0, CircuitMaterial);
+			}
+			if (UMaterialInstanceDynamic* MID = CircuitsWarm ? CircuitsWarm->CreateDynamicMaterialInstance(0) : nullptr)
 			{
 				MID->SetVectorParameterValue(TEXT("GlowColor"), FLinearColor(1.0f, 0.42f, 0.08f));
 			}
@@ -1548,7 +1584,9 @@ bool AShieldbreakArena::BuildKeelPackKit()
 			Underglow->SetMaterial(0, GlowMaterial);
 			if (UMaterialInstanceDynamic* MID = Underglow->CreateDynamicMaterialInstance(0))
 			{
-				const FLinearColor Purple(0.62f, 0.22f, 1.0f);
+				// 2026-12-07 light language: the wall line is the same deep blue as every other edge line (shell kit
+				// ShellGlowBlue), not its own purple. -SBKeelPurpleLines keeps the old colour.
+				const FLinearColor Purple = FParse::Param(FCommandLine::Get(), TEXT("SBKeelPurpleLines")) ? FLinearColor(0.62f, 0.22f, 1.0f) : FLinearColor(0.12f, 0.28f, 1.0f);
 				MID->SetVectorParameterValue(TEXT("BaseColor"), Purple * 0.2f);
 				MID->SetVectorParameterValue(TEXT("EmissiveColor"), Purple);
 				// Hull pass (2026-11-21): 6 lit pink pools on the walls round every strip; 4 keeps the line, not the wash.
@@ -1842,7 +1880,9 @@ bool AShieldbreakArena::BuildKeelPackKit()
 							const bool bGlyphCell = Row == 0 && RowHeight > 250.0 && (Column % 3) == 1;
 							// Light seams: a thin violet slit glowing in the gap between two panels, every fourth column, floor to
 							// ceiling (Midship's vertical light lines). -SBNoKeelLightSeams turns them off.
-							if (Underglow && Column % 4 == 3 && Column + 1 < Columns && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelLightSeams")))
+							// Vertical light seams every fourth cell: off since the 2026-12-07 light-language pass (they read as
+							// random slabs). -SBKeelLightSeams brings them back.
+							if (Underglow && Column % 4 == 3 && Column + 1 < Columns && FParse::Param(FCommandLine::Get(), TEXT("SBKeelLightSeams")))
 							{
 								const FVector AlongDir = Face.bAlongX ? FVector(1.0, 0.0, 0.0) : FVector(0.0, 1.0, 0.0);
 								Underglow->AddInstance(FTransform(Skin, FVector(OnFace.X, OnFace.Y, Z0 + (Row + 0.5) * RowHeight)
@@ -1853,8 +1893,13 @@ bool AShieldbreakArena::BuildKeelPackKit()
 								&& !(FMath::Abs(FMath::Abs(OnFace.X) - 3870.0) < 150.0 && FMath::Abs(OnFace.Y) < 600.0))
 							{
 								const FVector PanelCenter = FVector(OnFace.X, OnFace.Y, Z0 + (Row + 0.5) * RowHeight);
-								const bool bWarm = (Column / 5 + Row + Rows) % 3 == 0 && CircuitsWarm;
-								if (!bWarm && BrainTanks)
+								const bool bWarmCell = (Column / 5 + Row + Rows) % 3 == 0;
+								const bool bWarm = bWarmCell && CircuitsWarm;
+								if (bWarmCell && !bWarm)
+								{
+									// amber panel switched off: plain wall
+								}
+								else if (!bWarm && BrainTanks)
 								{
 									// The tank (270 x 210 cm, its pivot the centre of its back, local +X out of the wall) sits on the
 									// panel's face, scaled uniformly to the teal panel's footprint.
@@ -2472,6 +2517,39 @@ void AShieldbreakArena::BuildKeelDepth()
 		Ribs.Add(FTransform(FRotator(0.f, RibYaw[Index], 0.f), FVector(RibX[Index], 2600.0, CeilingZ), FVector(1.6f)));
 	}
 	Place(TEXT("TornRib"), Ribs);
+	// Batch 5: the Galleries reactor. Six open-cage cells on the pylon blocks round the Camo (ShieldbreakMapArt leaves its
+	// obelisks out when these are imported) and a crown on the ceiling whose conduits land on the cells' emitters.
+	const FVector2D CellAt[] = { FVector2D(500.0, -2800.0), FVector2D(250.0, -2367.0), FVector2D(-250.0, -2367.0),
+		FVector2D(-500.0, -2800.0), FVector2D(-250.0, -3233.0), FVector2D(250.0, -3233.0) };
+	TArray<FTransform> Cells;
+	for (const FVector2D& At : CellAt)
+	{
+		Cells.Add(FTransform(FVector(At.X, At.Y, Layout.FloorZ)));
+	}
+	Place(TEXT("ReactorCell"), Cells);
+	// The cells are open cages, so the solid pylon blocks inside them (gameplay collision) showed through as dark
+	// monoliths (batch 5 shots). Hide them; they keep their collision.
+	if (ShieldbreakArenaPrivate::LoadKeelShell(TEXT("ReactorCell")))
+	{
+		for (int32 Index = 0; Index < Layout.Blocks.Num(); ++Index)
+		{
+			const FShieldbreakMapBlock& Block = Layout.Blocks[Index];
+			const FVector Size = Block.Max - Block.Min;
+			const FVector2D Mid((Block.Min.X + Block.Max.X) * 0.5, (Block.Min.Y + Block.Max.Y) * 0.5);
+			bool bCell = false;
+			for (const FVector2D& At : CellAt)
+			{
+				bCell |= FVector2D::Distance(At, Mid) < 50.0;
+			}
+			bCell = bCell && FMath::IsNearlyEqual(Size.X, 200.0, 5.0) && FMath::IsNearlyEqual(Size.Y, 200.0, 5.0) && FMath::IsNearlyEqual(Size.Z, 600.0, 5.0);
+			if (bCell && Pieces.IsValidIndex(Index) && Pieces[Index])
+			{
+				Pieces[Index]->bAffectIndirectLightingWhileHidden = true;
+				Pieces[Index]->SetVisibility(false);
+			}
+		}
+	}
+	Place(TEXT("ReactorCrown"), TArray<FTransform>{ FTransform(FVector(0.0, -2800.0, CeilingZ)) });
 	// Light the structure (2026-12-05 shots: the trusses read only as glow lines). Small unshadowed lamps at each lamp pod
 	// light the chords, corbels and louvres from below; a cooler one by each corbel grazes the band wall.
 	// -SBNoKeelDepthLights leaves them off (FPS comparisons).
@@ -2480,7 +2558,7 @@ void AShieldbreakArena::BuildKeelDepth()
 	{
 		float PodCd = 30.f;
 		FParse::Value(FCommandLine::Get(), TEXT("SBKeelDepthLightCd="), PodCd);
-		auto AddLamp = [&](const FVector& At, const FLinearColor& Colour, float Candelas, float Radius)
+		auto AddLamp = [&](const FVector& At, const FLinearColor& Colour, float Candelas, float Radius, float StripLength = 0.f)
 		{
 			UPointLightComponent* Lamp = NewObject<UPointLightComponent>(this);
 			Lamp->SetupAttachment(GetRootComponent());
@@ -2489,22 +2567,33 @@ void AShieldbreakArena::BuildKeelDepth()
 			Lamp->SetIntensityUnits(ELightUnits::Candelas);
 			Lamp->SetIntensity(Candelas);
 			Lamp->SetAttenuationRadius(Radius);
-			Lamp->SetSourceRadius(25.f);
+			Lamp->SetSourceRadius(StripLength > 0.f ? 6.f : 25.f);
+			if (StripLength > 0.f)
+			{
+				// A tube along the strip: the point light's source length runs along its local X, turned onto Y.
+				Lamp->SetRelativeRotation(FRotator(0.f, 90.f, 0.f));
+				Lamp->SetSourceLength(StripLength);
+			}
 			Lamp->SetLightColor(Colour);
 			Lamp->SetCastShadows(false);
 			Lamp->RegisterComponent();
 			++Lights;
 		};
+		// Keel light language (2026-12-07, Vincent: "the random lights ... do not flow properly from the ceilings ... make
+		// them look cohesive"): every lamp sits on a visible fixture. Each truss carries a warm lamp strip under its
+		// arched chord, wall to wall, so its light is three tube lights laid along that strip (the source stretched
+		// along the strip, so highlights read as lines, not dots). The hanging pods and the corbel lamps are gone.
+		const FLinearColor LampWarm(1.f, 0.86f, 0.68f);
+		auto ArchZ = [](double Y)
+		{
+			const double U = FMath::Clamp(Y / 1700.0, -1.0, 1.0);
+			return -110.0 + (-270.0 + 110.0) * (1.0 - U * U);
+		};
 		for (const double X : TrussX)
 		{
-			for (const double Y : { -900.0, 0.0, 900.0 })
+			for (const double Y : { -1100.0, 0.0, 1100.0 })
 			{
-				// Just under the pod's lens (pods hang 2.9-3.4 m under the ceiling).
-				AddLamp(FVector(X, Y, CeilingZ - (Y == 0.0 ? 360.0 : 330.0)), FLinearColor(1.f, 0.72f, 0.45f), PodCd, 750.f);
-			}
-			for (const double Y : { -1750.0, 1750.0 })
-			{
-				AddLamp(FVector(X, Y, CeilingZ - 420.0), FLinearColor(0.62f, 0.55f, 1.f), PodCd * 0.15f, 350.f);   // cut twice after the 12-07 shots (hot spots on the band walls)
+				AddLamp(FVector(X, Y, CeilingZ + ArchZ(Y) - 40.0), LampWarm, PodCd, 800.f, 1000.f);
 			}
 		}
 		// Bridges: two warm downlights under each canopy lens, so the flag sits in a pool of light.
@@ -2512,14 +2601,29 @@ void AShieldbreakArena::BuildKeelDepth()
 		{
 			for (const double Y : { -160.0, 160.0 })
 			{
-				// 5 m under the ceiling, not just under the lens: at 2.9 m the lens blew out pink (batch 3 shots).
-				AddLamp(FVector(Side * CanopyX, Y, CeilingZ - 500.0), FLinearColor(1.f, 0.78f, 0.55f), PodCd, 900.f);
+				// Spots pointing straight down from the canopy's downlight discs: the light comes from its fixture and never
+				// touches the lens above it (a point light there lit the lens up; so did the bridge zone light, now off).
+				USpotLightComponent* Spot = NewObject<USpotLightComponent>(this);
+				Spot->SetupAttachment(GetRootComponent());
+				Spot->SetMobility(EComponentMobility::Movable);
+				Spot->SetRelativeLocationAndRotation(FVector(Side * CanopyX, Y, CeilingZ - 268.0), FRotator(-90.f, 0.f, 0.f));
+				Spot->SetIntensityUnits(ELightUnits::Candelas);
+				Spot->SetIntensity(PodCd * 4.f);
+				Spot->SetAttenuationRadius(1400.f);
+				Spot->SetInnerConeAngle(25.f);
+				Spot->SetOuterConeAngle(50.f);
+				Spot->SetSourceRadius(10.f);
+				Spot->SetLightColor(LampWarm);
+				Spot->SetCastShadows(false);
+				Spot->RegisterComponent();
+				++Lights;
 			}
 		}
-		// Breach: a faint amber glow at each torn rib's exposed core.
-		for (const double X : RibX)
+		// The torn ribs carry no lamps of their own (their blue edge lines and amber core are their light).
+		// Galleries: a warm lamp inside each reactor cell, so the room isn't one purple wash.
+		for (const FVector2D& At : CellAt)
 		{
-			AddLamp(FVector(X, 2600.0, CeilingZ - 580.0), FLinearColor(1.f, 0.6f, 0.3f), PodCd * 0.8f, 650.f);
+			AddLamp(FVector(At.X, At.Y, Layout.FloorZ + 320.0), FLinearColor(1.f, 0.7f, 0.4f), PodCd * 0.5f, 550.f);
 		}
 	}
 	UE_LOG(LogShieldbreak, Log, TEXT("Keel depth: %d overhead pieces, %d lamps."), Placed, Lights);
@@ -2956,7 +3060,13 @@ void AShieldbreakArena::BuildInteriorLights()
 				return At.X > Block.Min.X - 50.0 && At.X < Block.Max.X + 50.0 && At.Y > Block.Min.Y - 50.0 && At.Y < Block.Max.Y + 50.0
 					&& At.Z > Block.Min.Z && At.Z < Block.Max.Z;
 			});
-			if (bInside)
+			// Keel depth pass: the command canopies (x +-4300, y 0) hang a glossy lens 2-2.6 m under the ceiling, right under
+			// a lamp; the lamp's source showed in it as a blown-out pink disc (batch 3-5 shots). The canopy's own downlights
+			// light the flag deck instead.
+			const bool bUnderCanopy = MapId == FName(TEXT("Keel")) && FMath::Abs(FMath::Abs(At.X) - 4300.0) < 600.0 && FMath::Abs(At.Y) < 700.0
+				&& ShieldbreakArenaPrivate::KeelShellOn(MapId) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelDepth"))
+				&& ShieldbreakArenaPrivate::LoadKeelShell(TEXT("CommandCanopy")) != nullptr;
+			if (bInside || bUnderCanopy)
 			{
 				continue;
 			}

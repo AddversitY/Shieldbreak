@@ -253,3 +253,45 @@ Not yet run in Unreal: needs the desktop author/import/build, self-test, and fix
   armour plate pairs on every face, a raised dark spine with a blue line down each face, corner ribs, and a capital that
   flares 75 cm into the ceiling on four brackets. Encloses the block 25 cm out at the shaft; no collision change.
   Shell materials as authored. `-SBNoKeelDepth` (or a missing import) falls back to the shroud.
+
+### Depth batch 5 (2026-12-07): the Galleries reactor, canopy and rib light
+
+- **ReactorCell** (14.8k tris, x6): replaces the option B obelisk on the six 200 x 200 x 600 pylon blocks round the Camo
+  (the Galleries' biggest flat purple mass). An open cage: stepped plinth, four armoured corner struts with plates,
+  three hoop bands (blue seam on the middle one), and a dark core you see through the cage with seven amber cell rings,
+  cyan lines and a cyan emitter on top. A warm lamp inside each cell (half the pod strength) breaks the purple wash.
+- **ReactorCrown** (7.4k tris, x1): hangs from the ceiling over the Camo. Hex mount, six hangers, a 4.3 m ring 3 m down
+  with an amber underside line, and six conduits that arc down onto the cells' emitters, so ring and cells read as one
+  machine. Far above any jump.
+- `ShieldbreakMapArt` leaves its obelisks out when the cells are imported and the depth pass is on; `-SBNoKeelDepth`
+  brings them back.
+- **Canopy lens:** its two lamps moved from 5 m to 8 m under the ceiling at half strength (still a hot spot from the
+  overwatch in batch 4).
+- **Torn ribs:** a cool grazing lamp 2 m under each rib (they still read as dark masses from the floor).
+- **After the batch 5 run:** the pylon blocks inside the cells showed through the open cages as dark monoliths, so
+  they're hidden now (collision kept). The canopy's pink disc was the interior lamp right above it showing in the
+  glossy lens: the interior lamps over the canopies are skipped (depth pass on) and the canopy downlights are back to
+  full strength.
+
+## Keel light language (2026-12-07, Vincent: lights must flow from the ceilings, walls and floors; cohesive, uniform)
+
+Rule for all Keel work from now on: **every light sits on a visible fixture that is part of the structure**, in one
+consistent language. Nothing floats.
+- **Lamps:** warm white (`ShellLamp`, 1.0/0.86/0.68), always a linear strip set into a structural member: under each
+  vault truss's arched chord (wall to wall, in a steel channel), under the catwalk girders (continuous from segment to
+  segment), the alcove head lights, the canopy downlight discs. The engine lights sit on those strips (tube lights
+  with the source stretched along the strip) or right at the disc. The hanging lamp pods, corbel lamps and the loose
+  rib lamps are gone; no interior lamp hangs over the canopies.
+- **Lines:** one blue (`ShellGlowBlue`) for edge lines everywhere: wall skirting line (was its own purple;
+  `-SBKeelPurpleLines`), corbel edges, rib flanges, column seams. Cyan stays only on walkable-edge guide lines.
+- **Amber:** only machinery (reactor cells and crown, rib cores, column vents).
+- Removed as decoration with no purpose: amber circuit panels, wall glyph plaques (`-SBKeelWallGlyphs`), console
+  glyphs, vertical wall light seams (`-SBKeelLightSeams`), the torn rib's loose plates and sparks.
+
+## Door exits (2026-12-07, Vincent: "door paths that when you exit are blocked by stairs")
+
+`door_clearance()` in Design/maps/shieldbreak_maps.py (on for Keel via `check_doors`) keeps a 3.5 m apron on both
+sides of every walk-through opening: no ramp unless it starts at the door's floor, runs straight out and takes the
+whole doorway; no block over 40 cm (mouths over 10 m wide may hold cover over 40% of their width). It found the
+bridges' window-wall doors half blocked by the overwatch stairs: the doors moved to y +-1400..1900 and the stairs
+are 3 m wide at y +-1250. The other maps still fail it (14 openings on Bastion, Creekbed, Spire), for their passes.
