@@ -23,11 +23,14 @@
 #include "Game/ShieldbreakGameMode.h"
 #include "GameFramework/HUD.h"
 #include "GameFramework/PlayerController.h"
+#include "HAL/FileManager.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
 #include "Misc/CommandLine.h"
 #include "Misc/DateTime.h"
 #include "Misc/Parse.h"
+#include "Misc/Paths.h"
+#include "Misc/ScopeLock.h"
 #include "Player/ShieldbreakCharacter.h"
 #include "ProfilingDebugging/CsvProfiler.h"
 
@@ -81,6 +84,82 @@ namespace ShieldbreakViewCapturePrivate
 		return FString::Printf(TEXT("%.4f/%.4f/%.4f"), R.Pitch, R.Yaw, R.Roll);
 	}
 
+	/**
+	 * Empty when the profile on disk is the one this capture asked for, else why not. Recorded is the path the profiler
+	 * opened, read while capturing (UE clears GetOutputFilename() once the file is written); Finished is the path its
+	 * OnCSVProfileFinished delegate reported; Size and LastLine are what is on disk now (Size < 0: no file).
+	 */
+	FString WrittenCsvProblem(const FString& Recorded, const FString& Finished, const FString& CsvName, const FString& View,
+		int32 Frames, int64 Size, const FString& LastLine)
+	{
+		if (Recorded.IsEmpty())
+		{
+			return TEXT("profiler named no output file while capturing");
+		}
+		if (Finished.IsEmpty())
+		{
+			return TEXT("profiler never reported the file finished");
+		}
+		if (!Finished.Equals(Recorded, ESearchCase::CaseSensitive))
+		{
+			return FString::Printf(TEXT("profiler finished %s, not the capture's %s"), *Finished, *Recorded);
+		}
+		if (!FPaths::GetCleanFilename(Recorded).Equals(CsvName + TEXT(".csv"), ESearchCase::CaseSensitive))
+		{
+			return FString::Printf(TEXT("%s is not %s.csv (renamed or compressed output)"), *Recorded, *CsvName);
+		}
+		if (Size <= 0)
+		{
+			return FString::Printf(TEXT("%s is %s"), *Recorded, Size < 0 ? TEXT("not on disk") : TEXT("empty"));
+		}
+		if (!LastLine.StartsWith(TEXT("[HasHeaderRowAtEnd],1,"), ESearchCase::CaseSensitive))
+		{
+			return TEXT("final metadata row missing (file not finalized)");
+		}
+		const FString Row = LastLine + TEXT(",");
+		const FString Wanted[] = {
+			FString::Printf(TEXT(",[sbinstrumentation],%s,"), Instrumentation),
+			FString::Printf(TEXT(",[sbview],%s,"), *View),
+			FString::Printf(TEXT(",[sbframes],%d,"), Frames),
+		};
+		for (const FString& Want : Wanted)
+		{
+			if (!Row.Contains(Want, ESearchCase::CaseSensitive))
+			{
+				return FString::Printf(TEXT("metadata row lacks %s"), *Want.LeftChop(1).RightChop(1));
+			}
+		}
+		return FString();
+	}
+
+	/** The file's size (-1 if missing) and its last non-empty line, read from at most the final 256 KB. */
+	FString LastCsvLine(const FString& Path, int64& Size)
+	{
+		Size = IFileManager::Get().FileSize(*Path);
+		TUniquePtr<FArchive> Reader(Size > 0 ? IFileManager::Get().CreateFileReader(*Path) : nullptr);
+		if (!Reader)
+		{
+			return FString();
+		}
+		const int64 Count = FMath::Min<int64>(Size, 256 * 1024);
+		TArray<ANSICHAR> Bytes;
+		Bytes.SetNumUninitialized(static_cast<int32>(Count));
+		Reader->Seek(Size - Count);
+		Reader->Serialize(Bytes.GetData(), Count);
+		if (Reader->IsError())
+		{
+			return FString();
+		}
+		FString Tail = FString::ConstructFromPtrSize(Bytes.GetData(), static_cast<int32>(Count));
+		Tail.TrimEndInline();
+		int32 Break = INDEX_NONE;
+		if (!Tail.FindLastChar(TEXT('\n'), Break))
+		{
+			return Count == Size ? Tail : FString(); // one line longer than the window: no usable row
+		}
+		return Tail.Mid(Break + 1);
+	}
+
 	struct FState
 	{
 		FString View;
@@ -91,6 +170,10 @@ namespace ShieldbreakViewCapturePrivate
 		float Warmup = 30.f;
 		int32 Frames = 9000;
 		FString CsvName;
+		FString CsvFile;          // GetOutputFilename() while capturing; UE resets it after the write
+		FString FinishedFile;     // from OnCSVProfileFinished, under FinishedLock (may fire on the CSV thread)
+		FCriticalSection FinishedLock;
+		FDelegateHandle FinishedHandle;
 		int32 Phase = 0;          // 0 warmup, 1 waiting for capture start, 2 capturing, 3 writing file, 4 done
 		double PhaseStart = 0.0;
 		// Hold bookkeeping, split by warmup and capture.
@@ -331,6 +414,16 @@ void AShieldbreakSelfTest::BuildViewCaptureSteps(const TArray<TPair<FString, FTr
 					FCsvProfiler::SetMetadata(TEXT("SBBots"), *FString::FromInt(S->Bots));
 					FCsvProfiler::SetMetadata(TEXT("SBWarmupSeconds"), *FString::Printf(TEXT("%.1f"), S->Warmup));
 					FCsvProfiler::SetMetadata(TEXT("SBFrames"), *FString::FromInt(S->Frames));
+					// The engine's own word that the file is finished; compared with the path recorded while capturing.
+					const TWeakPtr<FState> WeakState = S;
+					S->FinishedHandle = Csv->OnCSVProfileFinished().AddLambda([WeakState](const FString& Written)
+					{
+						if (const TSharedPtr<FState> Live = WeakState.Pin())
+						{
+							FScopeLock Lock(&Live->FinishedLock);
+							Live->FinishedFile = Written;
+						}
+					});
 					Csv->BeginCapture(S->Frames, FString(), S->CsvName);
 					S->Phase = 1;
 					S->PhaseStart = FPlatformTime::Seconds();
@@ -342,6 +435,7 @@ void AShieldbreakSelfTest::BuildViewCaptureSteps(const TArray<TPair<FString, FTr
 				if (FCsvProfiler::IsCapturing())
 				{
 					S->Phase = 2;
+					S->CsvFile = Csv->GetOutputFilename(); // only valid until the write ends
 					S->StartFrame = GFrameCounter;
 					S->StartSeconds = FPlatformTime::Seconds();
 					CSV_EVENT_GLOBAL(TEXT("SBViewHoldStart %s"), *S->View);
@@ -349,6 +443,7 @@ void AShieldbreakSelfTest::BuildViewCaptureSteps(const TArray<TPair<FString, FTr
 				else if (FPlatformTime::Seconds() - S->PhaseStart > 10.0)
 				{
 					Check(TEXT("View capture: CSV capture started"), false, TEXT("not capturing 10 s after BeginCapture"));
+					Csv->OnCSVProfileFinished().Remove(S->FinishedHandle);
 					S->bAborted = true;
 					return true;
 				}
@@ -365,6 +460,10 @@ void AShieldbreakSelfTest::BuildViewCaptureSteps(const TArray<TPair<FString, FTr
 			{
 				if (FCsvProfiler::IsCapturing())
 				{
+					if (S->CsvFile.IsEmpty())
+					{
+						S->CsvFile = Csv->GetOutputFilename();
+					}
 					++S->CaptureFrames;
 					S->CaptureBad += bHeld ? 0 : 1;
 					S->MinControllers = FMath::Min(S->MinControllers, Controllers);
@@ -392,7 +491,18 @@ void AShieldbreakSelfTest::BuildViewCaptureSteps(const TArray<TPair<FString, FTr
 					return false;
 				}
 				S->Phase = 4;
-				const FString File = Csv->GetOutputFilename();
+				Csv->OnCSVProfileFinished().Remove(S->FinishedHandle);
+				FString Finished;
+				{
+					FScopeLock Lock(&S->FinishedLock);
+					Finished = S->FinishedFile;
+				}
+				// GetOutputFilename() is empty by now (UE resets it once the file is written), so the report names the
+				// path recorded while capturing, and only after checking the finished file on disk is that capture's.
+				int64 CsvBytes = -1;
+				const FString LastLine = S->CsvFile.IsEmpty() ? FString() : LastCsvLine(S->CsvFile, CsvBytes);
+				const FString CsvProblem = WrittenCsvProblem(S->CsvFile, Finished, S->CsvName, S->View, S->Frames, CsvBytes, LastLine);
+				const FString File = S->CsvFile.IsEmpty() ? FString() : FPaths::ConvertRelativePathToFull(S->CsvFile);
 				Lines.Add(FString::Printf(TEXT("INFO  viewcapture csv requested=%d frames=%d startframe=%llu endframe=%llu seconds=%.3f file=%s"),
 					S->Frames, S->CaptureFrames, S->StartFrame, S->EndFrame, S->EndSeconds - S->StartSeconds, *File));
 				Lines.Add(FString::Printf(TEXT("INFO  viewcapture hold frames=%d bad=%d maxlocerrcm=%.4f maxroterrdeg=%.5f first=%s"),
@@ -404,7 +514,9 @@ void AShieldbreakSelfTest::BuildViewCaptureSteps(const TArray<TPair<FString, FTr
 						S->FirstBad.IsEmpty() ? TEXT("") : TEXT("; first: "), *S->FirstBad));
 				Check(TEXT("View capture: bot controllers stayed at the requested count"), S->MinControllers == S->Bots && S->MaxControllers == S->Bots,
 					FString::Printf(TEXT("requested %d, saw %d..%d"), S->Bots, S->MinControllers, S->MaxControllers));
-				Check(TEXT("View capture: CSV file written"), !File.IsEmpty() && File.Contains(S->CsvName), File);
+				Lines.Add(FString::Printf(TEXT("INFO  viewcapture csvfile bytes=%lld finished=%s"), CsvBytes, Finished.IsEmpty() ? TEXT("none") : *Finished));
+				Check(TEXT("View capture: CSV file written"), CsvProblem.IsEmpty() && !File.IsEmpty() && File.Contains(S->CsvName),
+					CsvProblem.IsEmpty() ? File : FString::Printf(TEXT("%s; %s"), *CsvProblem, File.IsEmpty() ? TEXT("no path") : *File));
 				return true;
 			}
 			return S->Phase >= 4;
