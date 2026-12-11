@@ -2488,7 +2488,7 @@ void AShieldbreakArena::BuildKeelDepth()
 	{
 		Catwalk.Add(FTransform(FVector(-3000.0 + 400.0 * Segment, 3350.0, Layout.FloorZ + 610.0)));
 	}
-	Place(TEXT("CatwalkTruss"), Catwalk);
+	UInstancedStaticMeshComponent* CatwalkTrusses = Place(TEXT("CatwalkTruss"), Catwalk);
 	// Second ceiling layer over each approach deck and trench mouth: suspended louvre panels between the trusses, with
 	// gaps, so the ceiling reads as layers instead of one grid.
 	TArray<FTransform> Louvres;
@@ -2549,17 +2549,69 @@ void AShieldbreakArena::BuildKeelDepth()
 			}
 		}
 	}
-	// Breach: broken ribs hanging 3.4-3.9 m from the ceiling over the open floor (y 26 m, between the band wall and the
+	// Breach: broken ribs hanging from the ceiling over the open floor (y 26 m, between the band wall and the
 	// catwalk; nothing walkable within 5 m below them), turned a little each so the row reads as wreckage.
 	TArray<FTransform> Ribs;
 	const double RibX[] = { -2800.0, -1300.0, 0.0, 1300.0, 2800.0 };
 	const float RibYaw[] = { 8.f, -14.f, 4.f, 14.f, -8.f };
 	for (int32 Index = 0; Index < 5; ++Index)
 	{
-		// 1.6x: at authored size they were small and dark from the floor (batch 3 shots). Bottom ~8.8 m over the floor.
+		// 1.6x: at authored size they were small and dark from the floor (batch 3 shots). Bottom ~7.14 m over the floor.
 		Ribs.Add(FTransform(FRotator(0.f, RibYaw[Index], 0.f), FVector(RibX[Index], 2600.0, CeilingZ), FVector(1.6f)));
 	}
-	Place(TEXT("TornRib"), Ribs);
+	UInstancedStaticMeshComponent* TornRibs = Place(TEXT("TornRib"), Ribs);
+	// Breach rib bay material & fixture-aligned lighting pass (2026-12-11, Art/blender/keel_breach_rib_bay.blend):
+	// upgrade flat M_SB_Surface hull/steel slots on TornRib and CatwalkTruss to Keel's world-projected triplanar
+	// brushed metallic relief (M_SB_KeelHull) so beveled flanges, collars, Warren truss girders, and recessed
+	// luminaire housings hold metallic depth in Unreal. -SBNoKeelBreachRibDepth reverts to flat palette + old rig.
+	const bool bBreachRibDepth = !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelBreachRibDepth"));
+	if (bBreachRibDepth)
+	{
+		UMaterialInterface* BreachHullMat = ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/MI_SB_KeelFrame.MI_SB_KeelFrame"));
+		UMaterialInterface* BreachSteelMat = ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/MI_SB_KeelPlate.MI_SB_KeelPlate"));
+		auto ApplyBreachBrushedMetal = [&](UInstancedStaticMeshComponent* Target)
+		{
+			if (!Target || !Target->GetStaticMesh())
+			{
+				return;
+			}
+			const TArray<FStaticMaterial>& Slots = Target->GetStaticMesh()->GetStaticMaterials();
+			for (int32 SlotIdx = 0; SlotIdx < Slots.Num(); ++SlotIdx)
+			{
+				const FString SlotName = Slots[SlotIdx].MaterialSlotName.ToString();
+				if (BreachHullMat && SlotName.StartsWith(TEXT("M_ShellHull")))
+				{
+					Target->SetMaterial(SlotIdx, BreachHullMat);
+					if (UMaterialInstanceDynamic* MID = Target->CreateDynamicMaterialInstance(SlotIdx))
+					{
+						MID->SetVectorParameterValue(TEXT("BaseColor"), FLinearColor(0.105f, 0.042f, 0.165f));
+						MID->SetScalarParameterValue(TEXT("Metallic"), 0.88f);
+						MID->SetScalarParameterValue(TEXT("RoughnessMin"), 0.25f);
+						MID->SetScalarParameterValue(TEXT("RoughnessMax"), 0.50f);
+						MID->SetScalarParameterValue(TEXT("TileSize"), 170.f);
+						MID->SetScalarParameterValue(TEXT("ReliefDepth"), 0.0022f);
+						MID->SetScalarParameterValue(TEXT("DetailContrast"), 1.25f);
+					}
+				}
+				else if (BreachSteelMat && SlotName.StartsWith(TEXT("M_ShellSteel")))
+				{
+					Target->SetMaterial(SlotIdx, BreachSteelMat);
+					if (UMaterialInstanceDynamic* MID = Target->CreateDynamicMaterialInstance(SlotIdx))
+					{
+						MID->SetVectorParameterValue(TEXT("BaseColor"), FLinearColor(0.175f, 0.145f, 0.220f));
+						MID->SetScalarParameterValue(TEXT("Metallic"), 0.94f);
+						MID->SetScalarParameterValue(TEXT("RoughnessMin"), 0.21f);
+						MID->SetScalarParameterValue(TEXT("RoughnessMax"), 0.44f);
+						MID->SetScalarParameterValue(TEXT("TileSize"), 140.f);
+						MID->SetScalarParameterValue(TEXT("ReliefDepth"), 0.0020f);
+						MID->SetScalarParameterValue(TEXT("DetailContrast"), 1.18f);
+					}
+				}
+			}
+		};
+		ApplyBreachBrushedMetal(TornRibs);
+		ApplyBreachBrushedMetal(CatwalkTrusses);
+	}
 	// Batch 5: the Galleries reactor. Six open-cage cells on the pylon blocks round the Camo (ShieldbreakMapArt leaves its
 	// obelisks out when these are imported) and a crown on the ceiling whose conduits land on the cells' emitters.
 	const FVector2D CellAt[] = { FVector2D(500.0, -2800.0), FVector2D(250.0, -2367.0), FVector2D(-250.0, -2367.0),
@@ -2710,7 +2762,58 @@ void AShieldbreakArena::BuildKeelDepth()
 				}
 			}
 		}
-		// The torn ribs carry no lamps of their own (their blue edge lines and amber core are their light).
+		// Breach rib bay practicals (2026-12-11, Art/blender/keel_breach_rib_bay.blend): fixture-aligned unshadowed lights
+		// tucked into the CatwalkTruss south recessed luminaire cove and each TornRib's baffled -Y luminaire trough plus
+		// sheared amber core. -SBNoKeelBreachRibDepth (or -SBNoKeelDepthLights) leaves them off for A/B FPS comparisons.
+		if (bBreachRibDepth)
+		{
+			float BreachRibCd = PodCd;
+			FParse::Value(FCommandLine::Get(), TEXT("SBKeelBreachRibCd="), BreachRibCd);
+			const FLinearColor BreachCoreAmber(1.f, 0.48f, 0.14f);
+			for (const double X : { -2400.0, -1200.0, 0.0, 1200.0, 2400.0 })
+			{
+				// Tube light oriented along X inside the CatwalkTruss recessed south warm-white luminaire cove.
+				UPointLightComponent* CoveLamp = NewObject<UPointLightComponent>(this);
+				CoveLamp->SetupAttachment(GetRootComponent());
+				CoveLamp->SetMobility(EComponentMobility::Movable);
+				CoveLamp->SetRelativeLocationAndRotation(FVector(X, 3162.0, Layout.FloorZ + 520.0), FRotator::ZeroRotator);
+				CoveLamp->SetIntensityUnits(ELightUnits::Candelas);
+				CoveLamp->SetIntensity(BreachRibCd * 0.85f);
+				CoveLamp->SetAttenuationRadius(850.f);
+				CoveLamp->SetSourceRadius(6.f);
+				CoveLamp->SetSourceLength(1000.f);
+				CoveLamp->SetLightColor(LampWarm);
+				CoveLamp->SetCastShadows(false);
+				CoveLamp->RegisterComponent();
+				++Lights;
+			}
+			for (int32 Index = 0; Index < 5; ++Index)
+			{
+				float SinYaw = 0.f;
+				float CosYaw = 1.f;
+				FMath::SinCos(&SinYaw, &CosYaw, FMath::DegreesToRadians(RibYaw[Index]));
+				// Warm-white spot tucked inside each TornRib's recessed baffled -Y luminaire trough (1.6x scale).
+				USpotLightComponent* RibSpot = NewObject<USpotLightComponent>(this);
+				RibSpot->SetupAttachment(GetRootComponent());
+				RibSpot->SetMobility(EComponentMobility::Movable);
+				RibSpot->SetRelativeLocationAndRotation(
+					FVector(RibX[Index] + 10.4 * SinYaw, 2600.0 - 10.4 * CosYaw, CeilingZ - 272.0),
+					FRotator(-55.f, -90.f + RibYaw[Index], 0.f));
+				RibSpot->SetIntensityUnits(ELightUnits::Candelas);
+				RibSpot->SetIntensity(BreachRibCd * 1.4f);
+				RibSpot->SetAttenuationRadius(1150.f);
+				RibSpot->SetInnerConeAngle(28.f);
+				RibSpot->SetOuterConeAngle(62.f);
+				RibSpot->SetSourceRadius(14.f);
+				RibSpot->SetLightColor(LampWarm);
+				RibSpot->SetCastShadows(false);
+				RibSpot->RegisterComponent();
+				++Lights;
+				// Tight warm-amber glow seated on the rib's sheared lower core housing.
+				AddLamp(FVector(RibX[Index] - 93.0 * SinYaw, 2600.0 + 93.0 * CosYaw, CeilingZ - 624.0),
+					BreachCoreAmber, BreachRibCd * 0.55f, 520.f);
+			}
+		}
 		// Galleries: a warm lamp inside each reactor cell, so the room isn't one purple wash.
 		for (const FVector2D& At : CellAt)
 		{
