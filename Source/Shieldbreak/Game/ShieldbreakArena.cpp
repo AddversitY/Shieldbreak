@@ -23,6 +23,7 @@
 #include "Engine/PostProcessVolume.h"
 #include "Engine/SkyLight.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/Texture2D.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Game/ShieldbreakGameMode.h"
@@ -1032,7 +1033,7 @@ void AShieldbreakArena::BuildMapArt()
 		// flanks read differently at a glance (unshadowed points). -SBNoKeelZoneLights for comparisons.
 		if (!FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelZoneLights")))
 		{
-			auto AddZoneLight = [&](const FVector& At, const FLinearColor& Colour, float Candelas, float Radius)
+			auto AddZoneLight = [&](const FVector& At, const FLinearColor& Colour, float Candelas, float Radius, bool bAffectTranslucency = true)
 			{
 				UPointLightComponent* Light = NewObject<UPointLightComponent>(this);
 				Light->SetupAttachment(Root);
@@ -1044,14 +1045,17 @@ void AShieldbreakArena::BuildMapArt()
 				Light->SetSourceRadius(200.f);
 				Light->SetLightColor(Colour);
 				Light->SetCastShadows(false);
+				Light->SetAffectTranslucentLighting(bAffectTranslucency);
 				Light->RegisterComponent();
 			};
 			const FLinearColor Starlight(0.55f, 0.68f, 1.f), ReactorGlow(0.45f, 0.95f, 1.f);
 			// The alien look trades the amber for rose and violet.
 			const bool bAlienLights = !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelAlienSlice"));
+			// Keep the 2 m SourceRadius window-adjacent fill lights off translucent lighting so they cannot stamp large
+			// moving circular specular discs onto MI_SB_KeelWindowGlass (opaque room lighting is unchanged).
 			for (const double X : { -2400.0, 0.0, 2400.0 })
 			{
-				AddZoneLight(FVector(X, Layout.HalfExtent.Y - 300.0, 1050.0), Starlight, 70.f, 1900.f);
+				AddZoneLight(FVector(X, Layout.HalfExtent.Y - 300.0, 1050.0), Starlight, 70.f, 1900.f, false);
 			}
 			// Keel light language (2026-12-07): with the depth pass on, no fill light floats in mid-air. The reactor's glow
 			// comes from the crown's hub, and the bridges are lit by their canopy spots instead of a zone light.
@@ -1063,9 +1067,9 @@ void AShieldbreakArena::BuildMapArt()
 			// on its walls, against the cold under-glow of the pod above.
 
 			if (!bDepthFixtures)
-			AddZoneLight(FVector(-4500.0, 0.0, 1100.0), bAlienLights ? FLinearColor(1.f, 0.6f, 0.8f) : FLinearColor(1.f, 0.72f, 0.55f), bAlienLights ? 35.f : 90.f, 1600.f);
+			AddZoneLight(FVector(-4500.0, 0.0, 1100.0), bAlienLights ? FLinearColor(1.f, 0.6f, 0.8f) : FLinearColor(1.f, 0.72f, 0.55f), bAlienLights ? 35.f : 90.f, 1600.f, false);
 			if (!bDepthFixtures)
-			AddZoneLight(FVector(4500.0, 0.0, 1100.0), FLinearColor(0.62f, 0.75f, 1.f), 90.f, 1600.f);
+			AddZoneLight(FVector(4500.0, 0.0, 1100.0), FLinearColor(0.62f, 0.75f, 1.f), 90.f, 1600.f, false);
 			for (const double X : { -1150.0, 1150.0 })
 			{
 				for (const double Y : { -700.0, 700.0 })
@@ -1252,22 +1256,43 @@ void AShieldbreakArena::BuildMapArt()
 		// Views out (Tools/create_keel_space.py: the space panorama, unlit, parallax), 30 cm proud of the hull in front
 		// of its cladding and split by heavy frame mullions; visual only. The Breach's long window over its catwalk (north
 		// hull, x +-3200, z 760..1380) and one over each bridge's overwatch (end walls, y +-1600, z 760..1340).
-		// Deep space (2026-11-26, Tools/create_keel_deep_space.py): the panel ray-casts a real 3D scene behind the glass
-		// (lit gas giant with atmosphere, moon, layered nebula and stars, drifting debris and ships), so the view has depth
-		// and parallax, and a glass pane in front reflects the room. -SBKeelFlatSpace keeps the flat panorama.
-		// Photoreal windows (2026-12-07, Vincent: "hyper-realistic, photorealistic"; Tools/create_keel_photo_space.py):
-		// the same ray-cast scene with NASA's real star map, Jupiter map and Moon map in place of the painted ones.
-		// -SBKeelPaintedSpace keeps the painted deep space.
-		UMaterialInterface* PhotoSpace = FParse::Param(FCommandLine::Get(), TEXT("SBKeelFlatSpace")) || FParse::Param(FCommandLine::Get(), TEXT("SBKeelPaintedSpace")) ? nullptr
-			: ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/M_SB_KeelPhotoSpace.M_SB_KeelPhotoSpace"));
-		UMaterialInterface* DeepSpace = FParse::Param(FCommandLine::Get(), TEXT("SBKeelFlatSpace")) ? nullptr
-			: PhotoSpace ? PhotoSpace : ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/M_SB_KeelDeepSpace.M_SB_KeelDeepSpace"));
-		UMaterialInterface* WindowGlass = DeepSpace ? ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/MI_SB_KeelWindowGlass.MI_SB_KeelWindowGlass")) : nullptr;
-		UMaterialInterface* Space = DeepSpace ? DeepSpace : ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/M_SB_KeelSpace.M_SB_KeelSpace"));
+		// Photoreal windows (2026-12-07, Tools/create_keel_photo_space.py): only activate M_SB_KeelPhotoSpace when the
+		// material AND all three NASA photo textures (T_SB_SpaceStars/Planet/Moon) exist in Content. When any required
+		// photo asset is absent, or when -SBKeelPaintedSpace / -SBKeelFlatSpace is set, fall back cleanly to the painted
+		// panorama (M_SB_KeelSpace, no MI_SB_KeelWindowGlass pane) instead of M_SB_KeelDeepSpace's T_SB_KeelDebris
+		// near-field silhouettes (cream crescents / blocky wedge) and glass-glare discs. -SBKeelLegacyDeepSpace stays
+		// opt-in for A/B diagnostics only.
+		const bool bFlatSpace = FParse::Param(FCommandLine::Get(), TEXT("SBKeelFlatSpace"));
+		const bool bPaintedSpace = FParse::Param(FCommandLine::Get(), TEXT("SBKeelPaintedSpace"));
+		const bool bLegacyDeepSpace = FParse::Param(FCommandLine::Get(), TEXT("SBKeelLegacyDeepSpace"));
+		UMaterialInterface* PhotoSpace = nullptr;
+		if (!bFlatSpace && !bPaintedSpace && !bLegacyDeepSpace)
+		{
+			UMaterialInterface* PhotoMat = ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/M_SB_KeelPhotoSpace.M_SB_KeelPhotoSpace"));
+			const bool bHasAllPhotoTextures = PhotoMat
+				&& ShieldbreakArt::Load<UTexture2D>(TEXT("/Game/Shieldbreak/Art/Keel/T_SB_SpaceStars.T_SB_SpaceStars")) != nullptr
+				&& ShieldbreakArt::Load<UTexture2D>(TEXT("/Game/Shieldbreak/Art/Keel/T_SB_SpacePlanet.T_SB_SpacePlanet")) != nullptr
+				&& ShieldbreakArt::Load<UTexture2D>(TEXT("/Game/Shieldbreak/Art/Keel/T_SB_SpaceMoon.T_SB_SpaceMoon")) != nullptr;
+			if (bHasAllPhotoTextures)
+			{
+				PhotoSpace = PhotoMat;
+			}
+		}
+		UMaterialInterface* LegacyDeepSpace = (!PhotoSpace && !bFlatSpace && !bPaintedSpace && bLegacyDeepSpace)
+			? ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/M_SB_KeelDeepSpace.M_SB_KeelDeepSpace")) : nullptr;
+		UMaterialInterface* PaintedSpace = ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/M_SB_KeelSpace.M_SB_KeelSpace"));
+		UMaterialInterface* Space = PhotoSpace ? PhotoSpace : (LegacyDeepSpace ? LegacyDeepSpace : PaintedSpace);
+		UMaterialInterface* WindowGlass = (PhotoSpace || LegacyDeepSpace)
+			? ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/MI_SB_KeelWindowGlass.MI_SB_KeelWindowGlass")) : nullptr;
 		UMaterialInterface* Frame = ShieldbreakArt::Load<UMaterialInterface>(!FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelAlienSlice"))
 			? TEXT("/Game/Shieldbreak/Art/Keel/MI_SB_KeelMauveDark.MI_SB_KeelMauveDark") : TEXT("/Game/Shieldbreak/Art/Keel/MI_SB_KeelFrame.MI_SB_KeelFrame"));
 		if (Space && CubeMesh && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelWindow")))
 		{
+			UE_LOG(LogShieldbreak, Log, TEXT("Keel windows: %s (glass=%s)."),
+				Space == PhotoSpace ? TEXT("photo (M_SB_KeelPhotoSpace)")
+				: Space == LegacyDeepSpace ? TEXT("legacy-deep-space (M_SB_KeelDeepSpace)")
+				: TEXT("painted-fallback (M_SB_KeelSpace)"),
+				WindowGlass ? TEXT("on") : TEXT("off"));
 			auto* Mullions = AddDecoration<UInstancedStaticMeshComponent>(TEXT("KeelWindowFrame"), CubeMesh);
 			Mullions->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 			if (Frame)
