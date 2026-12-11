@@ -1,0 +1,34 @@
+cut lines 40, 87-162
+-- ViewCapture_keel_v11-b0-p1_11_hero_breach_20261211_042452
+ok    real CSV, recorded == finished                             -> PASS (no problem)
+ok    old code: path read after the write (empty)                -> profiler named no output file while capturing
+ok    finished delegate never fired                              -> profiler never reported the file finished
+ok    finished a different file                                  -> profiler finished /mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-v11-base/Saved/Profiling/CSV/ViewCapture_keel_v11-b0-p1_11_hero_breach_20261211_042452.csv.other, not the capture's /mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-v11-base/Saved/Profiling/CSV/ViewCapture_keel_v11-b0-p1_11_hero_breach_20261211_042452.csv
+ok    CsvName from another capture                               -> /mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-v11-base/Saved/Profiling/CSV/ViewCapture_keel_v11-b0-p1_11_hero_breach_20261211_042452.csv is not ViewCapture_keel_v11-b0-p1_11_hero_breach_20261211_042452x.csv (renamed or compressed output)
+ok    CsvName case differs                                       -> /mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-v11-base/Saved/Profiling/CSV/ViewCapture_keel_v11-b0-p1_11_hero_breach_20261211_042452.csv is not viewcapture_keel_v11-b0-p1_11_hero_breach_20261211_042452.csv (renamed or compressed output)
+ok    wrong view requested                                       -> metadata row lacks [sbview],10_hero_spine
+ok    frame count is a prefix (900 vs 9000)                      -> metadata row lacks [sbframes],900
+ok    file not on disk                                           -> /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t_f943/build/scratch/ViewCapture_keel_v11-b0-p1_11_hero_breach_20261211_042452.csv is not on disk
+ok    empty file                                                 -> /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t_f943/build/scratch/ViewCapture_keel_v11-b0-p1_11_hero_breach_20261211_042452.csv is empty
+ok    metadata row cut off (not finalized)                       -> final metadata row missing (file not finalized)
+ok    other instrumentation in metadata                          -> metadata row lacks [sbinstrumentation],sb-viewcapture-1
+ok    metadata view has a suffix                                 -> metadata row lacks [sbview],11_hero_breach
+ok    trailing CRLF after the metadata row                       -> PASS (no problem)
+ok    compressed output (.csv.gz)                                -> /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t_f943/build/scratch/ViewCapture_keel_v11-b0-p1_11_hero_breach_20261211_042452.csv.gz is not ViewCapture_keel_v11-b0-p1_11_hero_breach_20261211_042452.csv (renamed or compressed output)
+-- ViewCapture_keel_v11-c0-p1_11_hero_breach_20261211_043137
+ok    real CSV, recorded == finished                             -> PASS (no problem)
+ok    old code: path read after the write (empty)                -> profiler named no output file while capturing
+ok    finished delegate never fired                              -> profiler never reported the file finished
+ok    finished a different file                                  -> profiler finished /mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-v11-ad69/Saved/Profiling/CSV/ViewCapture_keel_v11-c0-p1_11_hero_breach_20261211_043137.csv.other, not the capture's /mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-v11-ad69/Saved/Profiling/CSV/ViewCapture_keel_v11-c0-p1_11_hero_breach_20261211_043137.csv
+ok    CsvName from another capture                               -> /mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-v11-ad69/Saved/Profiling/CSV/ViewCapture_keel_v11-c0-p1_11_hero_breach_20261211_043137.csv is not ViewCapture_keel_v11-c0-p1_11_hero_breach_20261211_043137x.csv (renamed or compressed output)
+ok    CsvName case differs                                       -> /mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-v11-ad69/Saved/Profiling/CSV/ViewCapture_keel_v11-c0-p1_11_hero_breach_20261211_043137.csv is not viewcapture_keel_v11-c0-p1_11_hero_breach_20261211_043137.csv (renamed or compressed output)
+ok    wrong view requested                                       -> metadata row lacks [sbview],10_hero_spine
+ok    frame count is a prefix (900 vs 9000)                      -> metadata row lacks [sbframes],900
+ok    file not on disk                                           -> /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t_f943/build/scratch/ViewCapture_keel_v11-c0-p1_11_hero_breach_20261211_043137.csv is not on disk
+ok    empty file                                                 -> /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t_f943/build/scratch/ViewCapture_keel_v11-c0-p1_11_hero_breach_20261211_043137.csv is empty
+ok    metadata row cut off (not finalized)                       -> final metadata row missing (file not finalized)
+ok    other instrumentation in metadata                          -> metadata row lacks [sbinstrumentation],sb-viewcapture-1
+ok    metadata view has a suffix                                 -> metadata row lacks [sbview],11_hero_breach
+ok    trailing CRLF after the metadata row                       -> PASS (no problem)
+ok    compressed output (.csv.gz)                                -> /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t_f943/build/scratch/ViewCapture_keel_v11-c0-p1_11_hero_breach_20261211_043137.csv.gz is not ViewCapture_keel_v11-c0-p1_11_hero_breach_20261211_043137.csv (renamed or compressed output)
+RESULT 30 cases, 0 wrong

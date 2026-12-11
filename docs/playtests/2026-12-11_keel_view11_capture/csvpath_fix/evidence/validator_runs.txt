@@ -1,0 +1,31 @@
+== b0-original (expect exit 1)
+ERROR report FAIL: View capture: CSV file written -- 
+frames 9000  median 6.3685 ms (157.02 FPS)  p99 8.0318 ms  max 27.4176 ms  csv 57.868 s
+VIEW CAPTURE FAILED
+exit=1
+emulated /mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-v11-base/Saved/Logs/ViewCapture-v11-b0-p1.txt -> /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t_f943/vrun/b0-emulated.txt
+== b0-emulated-fix (expect exit 0)
+frames 9000  median 6.3685 ms (157.02 FPS)  p99 8.0318 ms  max 27.4176 ms  csv 57.868 s
+VIEW CAPTURE OK
+exit=0
+== b0-emulated-wrong-file (expect exit 1)
+ERROR report names CSV C:/elsewhere/ViewCapture_other.csv, given /mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-v11-base/Saved/Profiling/CSV/ViewCapture_keel_v11-b0-p1_11_hero_breach_20261211_042452.csv
+frames 9000  median 6.3685 ms (157.02 FPS)  p99 8.0318 ms  max 27.4176 ms  csv 57.868 s
+VIEW CAPTURE FAILED
+exit=1
+== c0-original (expect exit 1)
+ERROR report FAIL: View capture: CSV file written -- 
+frames 9000  median 6.3469 ms (157.56 FPS)  p99 8.0247 ms  max 34.8060 ms  csv 57.787 s
+VIEW CAPTURE FAILED
+exit=1
+emulated /mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-v11-ad69/Saved/Logs/ViewCapture-v11-c0-p1.txt -> /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t_f943/vrun/c0-emulated.txt
+== c0-emulated-fix (expect exit 0)
+frames 9000  median 6.3469 ms (157.56 FPS)  p99 8.0247 ms  max 34.8060 ms  csv 57.787 s
+VIEW CAPTURE OK
+exit=0
+== c0-emulated-wrong-file (expect exit 1)
+ERROR report names CSV C:/elsewhere/ViewCapture_other.csv, given /mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-v11-ad69/Saved/Profiling/CSV/ViewCapture_keel_v11-c0-p1_11_hero_breach_20261211_043137.csv
+frames 9000  median 6.3469 ms (157.56 FPS)  p99 8.0247 ms  max 34.8060 ms  csv 57.787 s
+VIEW CAPTURE FAILED
+exit=1
+VALIDATOR RUNS AS EXPECTED

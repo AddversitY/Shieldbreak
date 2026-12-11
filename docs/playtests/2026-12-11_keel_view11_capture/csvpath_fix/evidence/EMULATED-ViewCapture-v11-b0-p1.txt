@@ -1,0 +1,37 @@
+Shieldbreak self-test, 2026.12.11-04.24.25
+-- Settle
+-- Front end and match capacity
+PASS  Session capacity is eight players
+PASS  Every combat sound bank is imported  -- 173 variations loaded
+PASS  Runtime session enforces eight players
+PASS  Configured game instance preserves connection recovery across travel
+PASS  Direct join accepts IPv4 and hostnames
+PASS  Direct join rejects invalid ports and travel options
+-- Arena movement-base network references
+PASS  Arena has a stable network path
+PASS  All arena collision pieces have stable network paths  -- 178 pieces
+-- No bots
+-- View capture 11_hero_breach
+INFO  viewcapture instrumentation=sb-viewcapture-1
+INFO  viewcapture tag=v11-b0-p1 map=keel view=11_hero_breach
+PASS  View capture: named view exists (no fallback)  -- 11_hero_breach
+PASS  View capture: pin given (-SBViewFrom/-SBViewAt)  -- from -700.000/2500.000/820.000 at 1200.000/3600.000/1050.000
+INFO  viewcapture pin from=-700.000/2500.000/820.000 at=1200.000/3600.000/1050.000 loc=-700.000/2500.000/820.000 rot=5.9806/30.0686/-0.0000
+PASS  View capture: view table transform equals the pin  -- table loc=-700.000/2500.000/820.000 rot=5.9806/30.0686/-0.0000
+PASS  View capture: CSV profiler is compiled in
+INFO  viewcapture transform loc=-700.000/2500.000/820.000 rot=5.9806/30.0686/0.0000 fov=90.00
+INFO  viewcapture settings maxfps=0 vsync=0 screenpercentage=100 cleanshots=1
+INFO  viewcapture plan bots=0 warmup=30.0 frames=9000
+INFO  screenshot keel_v11-b0-p1_capture_11_hero_breach
+PASS  View capture: warmup held the pinned view  -- 4619 frames over 30.0 s
+INFO  viewcapture warmup seconds=30.00 frames=4619 bad=0
+INFO  viewcapture bots at capture start requested=0 gamemode=0 controllers=0 alive=0
+INFO  viewcapture csv requested=9000 frames=9001 startframe=6316 endframe=15317 seconds=57.928 file=C:/Users/addve/Documents/ChatGPT/Shieldbreak-qa-v11-base/Saved/Profiling/CSV/ViewCapture_keel_v11-b0-p1_11_hero_breach_20261211_042452.csv
+INFO  viewcapture hold frames=9001 bad=0 maxlocerrcm=0.0000 maxroterrdeg=0.00000 first=none
+INFO  viewcapture bots during capture controllers=0..0 alive=0..0
+PASS  View capture: every captured frame held the pinned view  -- 0 of 9001 frames off the pin
+PASS  View capture: bot controllers stayed at the requested count  -- requested 0, saw 0..0
+INFO  viewcapture csvfile bytes=15097139 finished=../../../../../Documents/ChatGPT/Shieldbreak-qa-v11-base/Saved/Profiling/CSV/ViewCapture_keel_v11-b0-p1_11_hero_breach_20261211_042452.csv
+PASS  View capture: CSV file written  -- C:/Users/addve/Documents/ChatGPT/Shieldbreak-qa-v11-base/Saved/Profiling/CSV/ViewCapture_keel_v11-b0-p1_11_hero_breach_20261211_042452.csv
+PASS  The camera never sits inside a character or draws the viewer's own body  -- checked every frame
+RESULT 17 passed, 0 failed
