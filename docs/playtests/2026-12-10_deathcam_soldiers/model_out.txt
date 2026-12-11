@@ -1,0 +1,27 @@
+frames with the eye inside a living soldier (capsule + 10 cm) over 2 s
+scenario                                      fps         order  old fixed
+(old 'stands over it' counts are not capped here; the self-test stops recording at 20 reports)
+walk across the camera spot (660)              30 soldier first    4     0   fixed cam ends   297 cm from pivot,  100 up
+walk across the camera spot (660)              30  camera first    4     0   fixed cam ends   297 cm from pivot,  100 up
+walk across the camera spot (660)              60 soldier first    7     0   fixed cam ends   297 cm from pivot,  100 up
+walk across the camera spot (660)              60  camera first    7     0   fixed cam ends   297 cm from pivot,  100 up
+walk across the camera spot (660)             130 soldier first   15     0   fixed cam ends   297 cm from pivot,  100 up
+walk across the camera spot (660)             130  camera first   15     0   fixed cam ends   297 cm from pivot,  100 up
+run at the body through the camera (1020)      30 soldier first    2     0   fixed cam ends   297 cm from pivot,  100 up
+run at the body through the camera (1020)      30  camera first    3     0   fixed cam ends   297 cm from pivot,  100 up
+run at the body through the camera (1020)      60 soldier first    4     0   fixed cam ends   297 cm from pivot,  100 up
+run at the body through the camera (1020)      60  camera first    5     0   fixed cam ends   297 cm from pivot,  100 up
+run at the body through the camera (1020)     130 soldier first   10     0   fixed cam ends   297 cm from pivot,  100 up
+run at the body through the camera (1020)     130  camera first   10     0   fixed cam ends   297 cm from pivot,  100 up
+sprint across diagonally (1020)                30 soldier first    4     0   fixed cam ends   297 cm from pivot,  100 up
+sprint across diagonally (1020)                30  camera first    4     0   fixed cam ends   297 cm from pivot,  100 up
+sprint across diagonally (1020)                60 soldier first    9     0   fixed cam ends   297 cm from pivot,  100 up
+sprint across diagonally (1020)                60  camera first    9     0   fixed cam ends   297 cm from pivot,  100 up
+sprint across diagonally (1020)               130 soldier first   19     0   fixed cam ends   297 cm from pivot,  100 up
+sprint across diagonally (1020)               130  camera first   20     0   fixed cam ends   297 cm from pivot,  100 up
+walks onto the body and stands over it (660)   30 soldier first   38     0   fixed cam ends   297 cm from pivot,  100 up
+walks onto the body and stands over it (660)   30  camera first   39     0   fixed cam ends   297 cm from pivot,  100 up
+walks onto the body and stands over it (660)   60 soldier first   78     0   fixed cam ends   297 cm from pivot,  100 up
+walks onto the body and stands over it (660)   60  camera first   79     0   fixed cam ends   297 cm from pivot,  100 up
+walks onto the body and stands over it (660)  130 soldier first  171     0   fixed cam ends   297 cm from pivot,  100 up
+walks onto the body and stands over it (660)  130  camera first  171     0   fixed cam ends   297 cm from pivot,  100 up

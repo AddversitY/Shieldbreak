@@ -57,6 +57,11 @@ namespace ShieldbreakCharacterPrivate
 	/** Death camera: pulled back behind the body and raised, looking down at it. */
 	constexpr float DeathCameraBack = 280.f;
 	constexpr float DeathCameraUp = 140.f;
+	TAutoConsoleVariable<int32> CVarDeathCamClearSoldiers(TEXT("sb.DeathCamClearSoldiers"), 1,
+		TEXT("1: the death camera never sits inside a living soldier (one who walks up to the body pushes it to a clear side, or over them). 0: old easing, which a passing soldier walks straight through."));
+	/** How far outside a living soldier's capsule the death camera stays, and how far ahead of their move it looks. */
+	constexpr float DeathCameraSoldierMargin = 25.f;
+	constexpr float DeathCameraSoldierLookahead = 0.06f;
 
 	// Aim assist, Halo-style: friction slows the aim near an enemy, the stick view eases along with them, and the
 	// weapons bend near misses onto the body (bullet magnetism, AShieldbreakWeapon::ApplyMagnetism).
@@ -1631,6 +1636,63 @@ void AShieldbreakCharacter::UpdateDeathCamera(float DeltaSeconds)
 	constexpr int32 NumSides = UE_ARRAY_COUNT(SideYaws);
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(ShieldbreakDeathCamera), false, this);
 	const FCollisionShape Sphere = FCollisionShape::MakeSphere(20.f);
+	// Bot matches showed 6-20 frames with the camera inside a living soldier who walked up to or past the body (the
+	// sweep below stops in front of them, but the camera eased there over ~0.2 s while they walked through it). A spot
+	// counts as inside a soldier within DeathCameraSoldierMargin of their upright capsule, now or where their velocity
+	// takes them over the next few frames, since they may move after this tick. OutTop: just above that soldier.
+	const bool bClearSoldiers = CVarDeathCamClearSoldiers.GetValueOnGameThread() != 0;
+	// Point within Margin of an upright capsule centred at Centre.
+	auto InCapsule = [](const FVector& Point, const FVector& Centre, const UCapsuleComponent* Capsule, float Margin)
+	{
+		const float Radius = Capsule->GetScaledCapsuleRadius() + Margin;
+		const float HalfHeight = Capsule->GetScaledCapsuleHalfHeight() + Margin;
+		const FVector Offset = Point - Centre;
+		const float Z = FMath::Max(0.f, FMath::Abs(static_cast<float>(Offset.Z)) - (HalfHeight - Radius));
+		return FVector2D(Offset.X, Offset.Y).SizeSquared() + Z * Z < Radius * Radius;
+	};
+	auto LiveSoldierCapsule = [this](const AShieldbreakCharacter* Other) -> const UCapsuleComponent*
+	{
+		return Other != this && Other->IsAlive() && !Other->IsActorBeingDestroyed() ? Other->GetCapsuleComponent() : nullptr;
+	};
+	auto InsideSoldier = [&](const FVector& Point, float& OutTop)
+	{
+		if (!bClearSoldiers)
+		{
+			return false;
+		}
+		for (TActorIterator<AShieldbreakCharacter> It(GetWorld()); It; ++It)
+		{
+			const UCapsuleComponent* Capsule = LiveSoldierCapsule(*It);
+			if (!Capsule)
+			{
+				continue;
+			}
+			const FVector Lead = It->GetVelocity() * DeathCameraSoldierLookahead;
+			for (const float Ahead : { 0.f, 0.5f, 1.f })
+			{
+				const FVector Centre = Capsule->GetComponentLocation() + Lead * Ahead;
+				if (InCapsule(Point, Centre, Capsule, DeathCameraSoldierMargin))
+				{
+					OutTop = static_cast<float>(Centre.Z) + Capsule->GetScaledCapsuleHalfHeight() + DeathCameraSoldierMargin + 1.f;
+					return true;
+				}
+			}
+		}
+		return false;
+	};
+	if (bClearSoldiers)
+	{
+		// Someone standing over the body: every sweep started inside them and stopped at the pivot, so the camera sat
+		// inside them for as long as they stood there. Sweep past them instead; InsideSoldier still keeps the spot clear.
+		for (TActorIterator<AShieldbreakCharacter> It(GetWorld()); It; ++It)
+		{
+			const UCapsuleComponent* Capsule = LiveSoldierCapsule(*It);
+			if (Capsule && InCapsule(Pivot, Capsule->GetComponentLocation(), Capsule, Sphere.GetSphereRadius()))
+			{
+				Params.AddIgnoredActor(*It);
+			}
+		}
+	}
 	auto Candidate = [&](int32 Side)
 	{
 		if (Side >= NumSides)
@@ -1646,10 +1708,14 @@ void AShieldbreakCharacter::UpdateDeathCamera(float DeltaSeconds)
 		if (GetWorld()->SweepSingleByChannel(Hit, Pivot, Wanted, FQuat::Identity, ECC_Camera, Sphere, Params))
 		{
 			OutLocation = Hit.Location;
-			return static_cast<float>(FVector::Dist(Pivot, Hit.Location));
 		}
-		OutLocation = Wanted;
-		return static_cast<float>(FVector::Dist(Pivot, Wanted));
+		else
+		{
+			OutLocation = Wanted;
+		}
+		// A side whose spot is inside a living soldier is no use, however far it reaches.
+		float Top = 0.f;
+		return InsideSoldier(OutLocation, Top) ? 0.f : static_cast<float>(FVector::Dist(Pivot, OutLocation));
 	};
 
 	// Falls back to the first side if every side is blocked (Clearance only fills it in for a clearer side).
@@ -1680,7 +1746,18 @@ void AShieldbreakCharacter::UpdateDeathCamera(float DeltaSeconds)
 	const FVector Current = DeathCamera->GetActorLocation();
 	// Snap on the first frame (and if the camera ended up within arm's reach of the body); ease after that.
 	const bool bSnap = DeltaSeconds <= 0.f || FVector::DistSquared(Current, Pivot) < FMath::Square(90.f);
-	const FVector Location = bSnap ? Desired : FMath::VInterpTo(Current, Desired, DeltaSeconds, 5.f);
+	FVector Location = bSnap ? Desired : FMath::VInterpTo(Current, Desired, DeltaSeconds, 5.f);
+	float SoldierTop = 0.f;
+	if (InsideSoldier(Location, SoldierTop))
+	{
+		// Easing would hold the eye inside them for several frames: cut to the clear spot instead.
+		Location = Desired;
+		if (InsideSoldier(Location, SoldierTop))
+		{
+			// Nowhere round the body is clear (someone standing over it): look down from just above their head.
+			Location.Z = SoldierTop;
+		}
+	}
 	DeathCamera->SetActorLocationAndRotation(Location, (Pivot - Location).Rotation());
 }
 

@@ -1151,6 +1151,144 @@ void AShieldbreakSelfTest::BuildSteps()
 			return false;
 		}, 8.f });
 
+	// ---- Death camera vs a living soldier: bot matches kept failing "The camera never sits inside a character" for
+	// 6-20 frames (a soldier walking past the body walked through the camera while it eased away). Here a soldier
+	// walks straight through the settled camera spot; sb.DeathCamClearSoldiers 0 is the control and must fail. ----
+	{
+		TSharedRef<TWeakObjectPtr<AShieldbreakCharacter>> Walker = MakeShared<TWeakObjectPtr<AShieldbreakCharacter>>();
+		TSharedRef<FVector> Spot = MakeShared<FVector>(FVector::ZeroVector);
+		TSharedRef<int32> InsideFrames = MakeShared<int32>(0);
+		Steps.Add({ TEXT("The death camera stays out of a soldier who walks into it"),
+			[this, Walker, InsideFrames]()
+			{
+				ClearDummies();
+				Walker->Reset();
+				*InsideFrames = 0;
+				A = PossessLocalDummy(FTransform(ShieldbreakSelfTestPrivate::RangeA));
+				B = SpawnDummy(ShieldbreakSelfTestPrivate::RangeA + FVector(300.f, 0.f, 0.f), 180.f, false);
+			},
+			[this, Walker, Spot, InsideFrames](float Elapsed)
+			{
+				using namespace ShieldbreakSelfTestPrivate;
+				const APlayerController* PC = GetWorld()->GetFirstPlayerController();
+				if (Phase == 0 && Elapsed > 1.f)
+				{
+					const UShieldTuningData* Tuning = GetDefault<UShieldTuningData>();
+					Damage(A, Tuning->MaxShield + Tuning->MaxHealth + 20.f, UDamageType_Ballistic::StaticClass(), B);
+					Mark = Now();
+					Phase = 1;
+				}
+				else if (Phase == 1 && Now() - Mark > 1.2f)
+				{
+					// The camera has settled behind the body: send a soldier across that spot at a walk.
+					if (!PC || !PC->PlayerCameraManager || !A || A->IsAlive() || !B)
+					{
+						Check(TEXT("The death camera stays out of a soldier who walks into it"), false, TEXT("no death view to test"));
+						ClearDummies();
+						return true;
+					}
+					*Spot = PC->PlayerCameraManager->GetCameraLocation();
+					const FVector Start(Spot->X, Spot->Y - 260.f, B->GetActorLocation().Z);
+					*Walker = SpawnDummy(Start, 90.f, true);
+					Value0 = 1.e6f; // closest the walker's axis came to the settled camera spot (2D)
+					Phase = 2;
+				}
+				else if (Phase == 2)
+				{
+					AShieldbreakCharacter* W = Walker->Get();
+					if (W)
+					{
+						W->AddMovementInput(FVector(0.f, 1.f, 0.f), 1.f);
+						Value0 = FMath::Min(Value0, static_cast<float>(FVector2D(W->GetActorLocation() - *Spot).Size()));
+						// The same test as the every-frame view check: the eye inside the capsule plus a hand's width.
+						const FVector Eye = PC && PC->PlayerCameraManager ? PC->PlayerCameraManager->GetCameraLocation() : FVector::ZeroVector;
+						const UCapsuleComponent* Capsule = W->GetCapsuleComponent();
+						const FVector Local = Capsule->GetComponentTransform().InverseTransformPosition(Eye);
+						const float Radius = Capsule->GetUnscaledCapsuleRadius() + 10.f;
+						const float Z = FMath::Max(0.f, FMath::Abs(static_cast<float>(Local.Z)) - (Capsule->GetUnscaledCapsuleHalfHeight() + 10.f - Radius));
+						if (FVector2D(Local.X, Local.Y).SizeSquared() + Z * Z < Radius * Radius)
+						{
+							++*InsideFrames;
+						}
+					}
+					// Respawn is 3 s after the kill; stop just before it.
+					if (Now() - Mark > 2.7f)
+					{
+						const bool bWalkedThrough = Value0 < 30.f;
+						Check(TEXT("The death camera stays out of a soldier who walks into it"), W && bWalkedThrough && *InsideFrames == 0 && A && !A->IsAlive(),
+							FString::Printf(TEXT("%d frames inside, walker passed %s cm from the settled camera spot (needs < 30), sb.DeathCamClearSoldiers %d"),
+								*InsideFrames, *Num(Value0), IConsoleManager::Get().FindConsoleVariable(TEXT("sb.DeathCamClearSoldiers"))
+									? IConsoleManager::Get().FindConsoleVariable(TEXT("sb.DeathCamClearSoldiers"))->GetInt() : -1));
+						ClearDummies();
+						return true;
+					}
+				}
+				return false;
+			}, 8.f });
+
+		// Someone standing over the body (the killer walking onto it): every sweep used to start inside them and stop
+		// at the pivot, so the camera sat inside them for as long as they stood there.
+		Steps.Add({ TEXT("The death camera stays out of a soldier standing over the body"),
+			[this, InsideFrames]()
+			{
+				ClearDummies();
+				*InsideFrames = 0;
+				A = PossessLocalDummy(FTransform(ShieldbreakSelfTestPrivate::RangeA));
+				B = SpawnDummy(ShieldbreakSelfTestPrivate::RangeA + FVector(300.f, 0.f, 0.f), 180.f, false);
+			},
+			[this, InsideFrames](float Elapsed)
+			{
+				using namespace ShieldbreakSelfTestPrivate;
+				const APlayerController* PC = GetWorld()->GetFirstPlayerController();
+				const USkeletalMeshComponent* Body = A ? A->GetMesh() : nullptr;
+				const FVector Pelvis = Body && Body->GetBoneIndex(TEXT("pelvis")) != INDEX_NONE ? Body->GetBoneLocation(TEXT("pelvis")) : (A ? A->GetActorLocation() : FVector::ZeroVector);
+				const FVector Eye = PC && PC->PlayerCameraManager ? PC->PlayerCameraManager->GetCameraLocation() : FVector::ZeroVector;
+				if (Phase == 0 && Elapsed > 1.f)
+				{
+					const UShieldTuningData* Tuning = GetDefault<UShieldTuningData>();
+					Damage(A, Tuning->MaxShield + Tuning->MaxHealth + 20.f, UDamageType_Ballistic::StaticClass(), B);
+					Mark = Now();
+					Phase = 1;
+				}
+				else if (Phase >= 1 && Now() - Mark > 1.2f)
+				{
+					// B walks onto the body and stays over it: keep B straight over the pelvis (ragdolls ignore pawns),
+					// following it if the body is still settling.
+					if (B)
+					{
+						B->SetActorLocation(FVector(Pelvis.X, Pelvis.Y, B->GetActorLocation().Z), false, nullptr, ETeleportType::TeleportPhysics);
+					}
+					Phase = 2;
+				}
+				if (Phase == 2)
+				{
+					const UCapsuleComponent* Capsule = B ? B->GetCapsuleComponent() : nullptr;
+					if (Capsule)
+					{
+						const FVector Local = Capsule->GetComponentTransform().InverseTransformPosition(Eye);
+						const float Radius = Capsule->GetUnscaledCapsuleRadius() + 10.f;
+						const float Z = FMath::Max(0.f, FMath::Abs(static_cast<float>(Local.Z)) - (Capsule->GetUnscaledCapsuleHalfHeight() + 10.f - Radius));
+						if (FVector2D(Local.X, Local.Y).SizeSquared() + Z * Z < Radius * Radius)
+						{
+							++*InsideFrames;
+						}
+					}
+					if (Now() - Mark > 2.7f)
+					{
+						const float Distance = static_cast<float>(FVector::Dist(Eye, Pelvis));
+						const float StanderGap = B ? static_cast<float>(FVector2D(B->GetActorLocation() - Pelvis).Size()) : -1.f;
+						Check(TEXT("The death camera stays out of a soldier standing over the body"),
+							B && StanderGap >= 0.f && StanderGap < 30.f && *InsideFrames == 0 && Distance > 150.f && A && !A->IsAlive(),
+							FString::Printf(TEXT("%d frames inside, camera %s cm from the pelvis (needs > 150), soldier %s cm from the pelvis"),
+								*InsideFrames, *Num(Distance), *Num(StanderGap)));
+						ClearDummies();
+						return true;
+					}
+				}
+				return false;
+			}, 8.f });
+	}
+
 	// ---- Controller aim assist: with the stick in use, the view eases onto an enemy just off the crosshair. ----
 	{
 		TSharedRef<float> StartError = MakeShared<float>(0.f);
