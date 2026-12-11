@@ -1,0 +1,19 @@
+bone length 4.38; baseline hits [(0.31, (-0.3, -4.06, -7.64)), (0.95, (1.7, -2.4, -6.58))]
+curl axis, N tilt y-20 z-20            clear at -90..-70, 18..90
+curl axis, N tilt y-20 z+0             clear at -90..-68, 18..90
+curl axis, N tilt y-20 z+20            clear at -90..-64, 20..90
+curl axis, N tilt y-10 z-20            clear at -90..-66, 20..90
+curl axis, N tilt y-10 z+0             clear at -90..-64, 20..90
+curl axis, N tilt y-10 z+20            clear at -90..-60, 26..90
+curl axis, N tilt y+0 z-20             clear at -90..-64, 20..90
+curl axis, N tilt y+0 z+0              clear at -90..-60, 24..90
+curl axis, N tilt y+0 z+20             clear at -90..-58, 36..90
+curl axis, N tilt y+10 z-20            clear at -90..-60, 22..90
+curl axis, N tilt y+10 z+0             clear at -90..-58, 28..90
+curl axis, N tilt y+10 z+20            clear at -90..-58, 48..90
+curl axis, N tilt y+20 z-20            clear at -90..-60, 26..90
+curl axis, N tilt y+20 z+0             clear at -90..-58, 34..90
+curl axis, N tilt y+20 z+20            clear at -90..-60, 64..90
+about palm normal +X (abduction)       clear at 32..90
+about gun Z (grip axis)                clear at -90..-20, 68..90
+about gun Y (barrel)                   clear at -90..-74

@@ -873,7 +873,9 @@ namespace ShieldbreakBodyAnimatorPrivate
 	void GripParts(const AShieldbreakWeapon* Weapon, TArray<UPrimitiveComponent*, TInlineAllocator<2>>& Out);
 	bool SegmentHits(const TArray<UPrimitiveComponent*, TInlineAllocator<2>>& Parts, const FVector& A, const FVector& B, float Radius);
 	int32 SolveGripContact(const USkeletalMeshComponent* Mesh, const TArray<UPrimitiveComponent*, TInlineAllocator<2>>& Parts, bool bLeft,
-		float* Curls, float MinCurl, const float* MaxCurls, float DeltaSeconds);
+		float* Curls, float MinCurl, const float* MaxCurls, float DeltaSeconds, float ThumbBaseEscapeMax = 0.f);
+	TAutoConsoleVariable<float> CVarGripThumbBaseEscape(TEXT("sb.GripThumbBaseEscape"), 65.f,
+		TEXT("Third-person right thumb only: when its base bone (thumb_01_r to thumb_02_r) crosses the gun, the escape may curl that joint up to this many degrees and ranks a bend by that bone first, then the rest of the thumb (whose own joints escape next). 0: the old escape (40 degrees, all thumb bones counted together)."));
 	const float* LeftMaxCurls();
 	const float* RightMaxCurls();
 	TAutoConsoleVariable<int32> CVarSupportHand(TEXT("sb.FPSupportHand"), 1, TEXT("1: on rifles the first-person left hand holds the gun's SupportHand socket."));
@@ -1782,9 +1784,12 @@ namespace ShieldbreakBodyAnimatorPrivate
 	}
 
 	/** One servo step of every grip joint of one hand (see CVarGripContact). Curls are degrees toward the palm,
-	 *  kept within [MinCurl, MaxCurls[i]]. Returns how many fingers were crossing the gun this frame. */
+	 *  kept within [MinCurl, MaxCurls[i]]. Returns how many fingers were crossing the gun this frame.
+	 *  ThumbBaseEscapeMax > 0 (right hand only, see sb.GripThumbBaseEscape): a crossing thumb base escapes up to that
+	 *  curl, ranking bends by its own bone first. Counting the whole thumb let a bend that cleared the base but moved
+	 *  the tip onto the receiver tie with no bend, so the base never moved. */
 	int32 SolveGripContact(const USkeletalMeshComponent* Mesh, const TArray<UPrimitiveComponent*, TInlineAllocator<2>>& Parts, bool bLeft,
-		float* Curls, float MinCurl, const float* MaxCurls, float DeltaSeconds)
+		float* Curls, float MinCurl, const float* MaxCurls, float DeltaSeconds, float ThumbBaseEscapeMax)
 	{
 		const FVector Normal = PalmNormal(Mesh, bLeft);
 		if (Normal.IsNearlyZero() || Parts.Num() == 0)
@@ -1827,12 +1832,20 @@ namespace ShieldbreakBodyAnimatorPrivate
 					// for a less obstructed bend, then approach it at the servo speed.
 					const FVector Along = J == 2 ? P[2] - P[1] : P[J + 1] - P[J];
 					const FVector Axis = FVector::CrossProduct(Along.GetSafeNormal(), Normal).GetSafeNormal();
-					int32 BestScore = 0;
+					// The right thumb's base (see ThumbBaseEscapeMax): its own bone outranks the rest (score 4 per
+					// crossing beats the at most 3 the whole thumb can add).
+					const bool bThumbBase = !bLeft && Finger == 4 && J == 0 && ThumbBaseEscapeMax > 0.f;
+					auto Score = [&](const FVector (&Q)[4])
+					{
+						int32 Crossings = 0;
+						for (int32 K = J; K < 3; ++K) { Crossings += SegmentHits(Parts, Q[K], Q[K + 1], 0.f) ? ((bThumbBase && K == J) ? 4 : 1) : 0; }
+						return Crossings;
+					};
 					// Escape centre-line crossings with cheap triangle rays. The normal
 					// closing prediction still uses skin-radius sweeps for resting contact.
-					for (int32 K = J; K < 3; ++K) { BestScore += SegmentHits(Parts, P[K], P[K + 1], 0.f) ? 1 : 0; }
+					int32 BestScore = Score(P);
 					float BestCurl = Curl;
-					const float MaxCurl = MaxCurls[Finger * 3 + J];
+					const float MaxCurl = bThumbBase ? FMath::Max(MaxCurls[Finger * 3 + J], ThumbBaseEscapeMax) : MaxCurls[Finger * 3 + J];
 					const int32 Samples = FMath::CeilToInt(FMath::Max(Curl - MinCurl, MaxCurl - Curl) / 8.f);
 					for (int32 Sample = 1; Sample <= Samples && BestScore > 0 && !Axis.IsNearlyZero(); ++Sample)
 					{
@@ -1842,9 +1855,8 @@ namespace ShieldbreakBodyAnimatorPrivate
 							const FQuat Turn(Axis, FMath::DegreesToRadians(Candidate - Curl));
 							FVector Q[4] = { P[0], P[1], P[2], P[3] };
 							for (int32 K = J + 1; K < 4; ++K) { Q[K] = P[J] + Turn.RotateVector(P[K] - P[J]); }
-							int32 Score = 0;
-							for (int32 K = J; K < 3; ++K) { Score += SegmentHits(Parts, Q[K], Q[K + 1], 0.f) ? 1 : 0; }
-							if (Score < BestScore) { BestScore = Score; BestCurl = Candidate; }
+							const int32 CandidateScore = Score(Q);
+							if (CandidateScore < BestScore) { BestScore = CandidateScore; BestCurl = Candidate; }
 							if (BestScore == 0) { break; }
 						}
 					}
@@ -2276,6 +2288,12 @@ int32 UShieldbreakBodyAnimator::MeasureHandClipping(bool bFirstPerson, FString* 
 			}
 		}
 	}
+	if (!bFirstPerson && FParse::Param(FCommandLine::Get(), TEXT("SBGripDebug")))
+	{
+		UE_LOG(LogShieldbreak, Log, TEXT("GripDebug %s TP right thumb curls %.1f %.1f %.1f (weight %.2f, sb.GripThumbBaseEscape %.0f)"),
+			*GetNameSafe(Weapon->GetClass()), TPRightGrip[12], TPRightGrip[13], TPRightGrip[14], TPRightGripWeight,
+			CVarGripThumbBaseEscape.GetValueOnGameThread());
+	}
 	if (OutDetail) { *OutDetail = Detail.IsEmpty() ? TEXT("none") : Detail.TrimStart(); }
 	return Count;
 }
@@ -2384,7 +2402,8 @@ void UShieldbreakBodyAnimator::UpdateThirdPersonGrip(UShieldbreakBodyAnimInstanc
 
 	if (bActive && Parts.Num() > 0)
 	{
-		SolveGripContact(Body, Parts, false, TPRightGrip, -50.f, RightMaxCurls(), SolveDelta);
+		SolveGripContact(Body, Parts, false, TPRightGrip, -50.f, RightMaxCurls(), SolveDelta,
+			FMath::Max(0.f, CVarGripThumbBaseEscape.GetValueOnGameThread()));
 	}
 	TPRightGripWeight = FMath::FInterpConstantTo(TPRightGripWeight, bActive ? 1.f : 0.f, DeltaSeconds, 1.f / 0.2f);
 	if (TPRightGripWeight <= 0.f)
