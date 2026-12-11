@@ -4179,6 +4179,13 @@ void AShieldbreakSelfTest::BuildShotSteps()
 			const FVector Eye = Spawn.GetLocation() + FVector(0.f, 0.f, 90.f);
 			Views.Add({ TEXT("3_spawn"), FTransform(FRotator(-5.f, Spawn.Rotator().Yaw, 0.f), Eye) });
 		}
+		// Benchmark instrumentation: hold one of these views for a warmup and a CSV instead of the shot tour.
+		FString CaptureView;
+		if (FParse::Value(FCommandLine::Get(), TEXT("SBViewCapture="), CaptureView) && !CaptureView.IsEmpty())
+		{
+			BuildViewCaptureSteps(Views, CaptureView);
+			return;
+		}
 		for (const TPair<FString, FTransform>& View : Views)
 		{
 			Steps.Add({ FString::Printf(TEXT("View %s"), *View.Key),
