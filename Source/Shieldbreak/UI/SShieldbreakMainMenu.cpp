@@ -2,8 +2,10 @@
 
 #include "Player/ShieldbreakPlayerController.h"
 #include "Game/ShieldbreakGameInstance.h"
+#include "Game/ShieldbreakShaderPrep.h"
 #include "UI/SShieldbreakMenus.h"
 #include "Brushes/SlateDynamicImageBrush.h"
+#include "Misc/ConfigCacheIni.h"
 #include "Misc/Paths.h"
 #include "Widgets/Images/SImage.h"
 #include "InputCoreTypes.h"
@@ -27,6 +29,20 @@ namespace ShieldbreakMenuPrivate
 	const TCHAR* Modes[] = { TEXT("Slayer"), TEXT("CTF"), TEXT("KOTH"), TEXT("Oddball") };
 	const TCHAR* ModeNames[] = { TEXT("Slayer"), TEXT("Capture the Flag"), TEXT("King of the Hill"), TEXT("Oddball") };
 	FText Label(const FString& Value) { return FText::FromString(Value); }
+
+	/** Footer credits. The Unreal Engine EULA asks for the engine notice in a game's credits, and the Lyra content
+	 *  (Fab Standard License, UE-only) is Epic's. Keep in step with docs/ASSET_CREDITS.md: no "all original" claims. */
+	FText Credits()
+	{
+		FString Version;
+		GConfig->GetString(TEXT("/Script/EngineSettings.GeneralProjectSettings"), TEXT("ProjectVersion"), Version, GGameIni);
+		Version.RemoveFromEnd(TEXT(".0"));
+		const FString Shown = Version.IsEmpty() ? FString(TEXT("dev")) : TEXT("v") + Version;
+		return FText::FromString(FString::Printf(TEXT(
+			"Shieldbreak %s  /  Mannequin, animations, effects and sounds from Lyra Starter Game by Epic Games\n"
+			"Environment art includes Quaternius Modular Sci-Fi MegaKit (CC0), Poly Haven textures (CC0) and Epic Games / Quixel content from Fab\n"
+			"Unreal Engine, Copyright 1998-2026, Epic Games, Inc. All rights reserved."), *Shown));
+	}
 
 	/** Cracked-shield emblem staged as Content/Splash/Emblem.png. Null when the file is absent. */
 	const FSlateBrush* EmblemBrush()
@@ -90,9 +106,17 @@ void SShieldbreakMainMenu::Construct(const FArguments& InArgs)
 					+ SVerticalBox::Slot().FillHeight(1).Padding(96, 0, 0, 0)
 					.HAlign(HAlign_Left)
 					[SAssignNew(ContentWidth, SBox).WidthOverride(440)[SAssignNew(Actions, SVerticalBox)]]
-					+ SVerticalBox::Slot().AutoHeight().Padding(96, 12, 96, 44)
+					// First launch: PSO precaching still compiling (Game/ShieldbreakShaderPrep.h). Hidden once idle.
+					+ SVerticalBox::Slot().AutoHeight().Padding(96, 12, 96, 0)
+					[SNew(STextBlock)
+						.Text_Lambda([]() { return Label(FString::Printf(TEXT("PREPARING SHADERS  /  %d"), ShieldbreakShaderPrep::PendingWork())); })
+						.Visibility_Lambda([]() { return ShieldbreakShaderPrep::PendingWork() > 0 ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+						.ColorAndOpacity(Accent).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 10))]
+					+ SVerticalBox::Slot().AutoHeight().Padding(96, 6, 96, 0)
 					[SNew(STextBlock).Text(Label(TEXT("PRE-ALPHA                                     ESC  /  BACK")))
 						.ColorAndOpacity(Muted).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 10))]
+					+ SVerticalBox::Slot().AutoHeight().Padding(96, 8, 96, 28)
+					[SNew(STextBlock).Text(Credits()).ColorAndOpacity(Muted).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), 9))]
 				]
 			]
 		]

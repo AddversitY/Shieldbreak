@@ -48,5 +48,7 @@ Arena Shooter, FPS, Sci-fi, Multiplayer, Competitive, Shooter, PvP, Bots, LAN, F
 - A 30 to 60 second trailer: gameplay only, no Halo comparisons in the captions.
 
 ## Credits line for the page
+Draft, matching `docs/ASSET_CREDITS.md`; Vincent edits and approves the final wording (including any AI-content note).
 Made with Unreal Engine. Character mannequin, animations, effects and sound effects from Epic Games' Lyra Starter
-Game. Maps, weapons, armor, music and logo are original.
+Game. Environment pieces and textures from Quaternius (CC0), Poly Haven (CC0) and Epic Games / Quixel via Fab.
+Soldier model generated with Tripo3D. Weapon models, menu music and logo are original.

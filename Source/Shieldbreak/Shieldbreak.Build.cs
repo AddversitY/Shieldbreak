@@ -25,11 +25,14 @@ public class Shieldbreak : ModuleRules
 		});
 
 		// Canvas text/font helpers and AI headers reach into these; listing them keeps links explicit.
+		// RHI and RenderCore: PSO precache progress for the first-launch shader line (Game/ShieldbreakShaderPrep).
 		PrivateDependencyModuleNames.AddRange(new string[]
 		{
 			"Slate",
 			"SlateCore",
-			"NavigationSystem"
+			"NavigationSystem",
+			"RHI",
+			"RenderCore"
 		});
 	}
 }
