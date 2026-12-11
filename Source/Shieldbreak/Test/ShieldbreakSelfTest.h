@@ -97,6 +97,8 @@ private:
 	void BuildShotSteps();
 	/** -SBImpactShots: bullet hits, shield flares and muzzle flashes captured mid-effect, then 20 s of firing FPS (ShieldbreakImpactFXShots.cpp). */
 	void BuildImpactShotSteps();
+	/** -SBViewCapture=<view>: hold one -SBShots view (pinned by -SBViewFrom/-SBViewAt) for a warmup and a CSV profile (ShieldbreakViewCapture.cpp). */
+	void BuildViewCaptureSteps(const TArray<TPair<FString, FTransform>>& Views, const FString& Wanted);
 	void TakeShot(const FString& Name, bool bShowUI);
 	/** Spawns a soldier and gives it to the local player controller (the human has no pawn during a self-test). */
 	AShieldbreakCharacter* PossessLocalDummy(const FTransform& Where);
