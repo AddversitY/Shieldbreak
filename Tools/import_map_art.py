@@ -44,16 +44,20 @@ def instanced_usage():
             eal.save_loaded_asset(material)
 
 
+_REFRESHED_PALETTE = set()
+
+
 def palette_instance(slot, palette, master):
     key = next((k for k in palette if slot == "M_" + k or slot.startswith("M_" + k + "_")), None)
     if not key:
         return None
     path = "%s/MI_SB_%s" % (MATERIALS, key)
-    # Own kit colours (Keel Hull*, Spire machinery) follow palette.json; shared colours are retained.
-    if eal.does_asset_exist(path) and not key.startswith(("Hull", "Spire")):
+    existed = eal.does_asset_exist(path)
+    # Own kit colours (Keel Hull*, Keel Shell*, Spire machinery) follow palette.json; shared colours are retained.
+    if existed and (not key.startswith(("Hull", "Spire", "Shell")) or key in _REFRESHED_PALETTE):
         return unreal.load_asset(path)
     rgb, metallic, roughness, emissive = palette[key]
-    if eal.does_asset_exist(path):
+    if existed:
         mi = unreal.load_asset(path)
     else:
         mi = tools.create_asset("MI_SB_" + key, MATERIALS, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
@@ -64,7 +68,8 @@ def palette_instance(slot, palette, master):
     mel.set_material_instance_vector_parameter_value(mi, "EmissiveColor", unreal.LinearColor(rgb[0], rgb[1], rgb[2], 1))
     mel.set_material_instance_scalar_parameter_value(mi, "EmissiveStrength", emissive)
     eal.save_asset(path)
-    log("created " + path)
+    _REFRESHED_PALETTE.add(key)
+    log(("updated " if existed else "created ") + path)
     return mi
 
 
