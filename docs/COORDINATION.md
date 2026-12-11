@@ -1,3 +1,32 @@
+**Death camera inside a living soldier: fix authored offline, needs a desktop run (Shieldbreak Engine, 2026-12-10, branch `engine/deathcam-clear-soldiers` = main `73a39b0` + `f5d6506` (code, steps, evidence) + this note; not pushed, no worktree checked out, desktop not used).**
+- **Why:** `The camera never sits inside a character` is the most frequent unresolved self-test failure (at least 6 distinct bot-match runs, 6-20+ frames; the check caps at 20). It is the dead player's **death camera** (the chase camera is excluded). Old `UpdateDeathCamera` eased (VInterpTo 5, about 0.2 s) to its sweep spot while a passing soldier walked through it. A soldier standing over the body made every sweep start inside them, so the camera snapped to the pivot inside them for as long as they stood there.
+- **Change** (`Player/ShieldbreakCharacter.cpp`, `UpdateDeathCamera` only):
+  - `sb.DeathCamClearSoldiers` 1 (0 = old path exactly).
+  - Spots within 25 cm of a living soldier's capsule (now and 0.06 s ahead) are rejected.
+  - An eased position inside a soldier cuts to the clear spot, or to just above their head.
+  - Sweeps ignore a soldier the pivot is inside.
+  - Framing with nobody near is unchanged.
+- **Offline evidence:** a Python model plus a g++ harness compiling `UpdateDeathCamera` verbatim (0 warnings, `-Wall -Wextra -Wshadow`).
+  - Inside frames old/new: walk-through 4/0, 7/0, 15/0 at 30/60/130 fps.
+  - Standing over the body: 38-171/0. The new camera holds its normal 297 cm view.
+  - The self-test C++ is not compiled. Models, not the engine.
+- **New steps** (after `Death camera`): `The death camera stays out of a soldier who walks into it`, `...standing over the body`.
+- **QA steps** (QA only; original checkout and editor untouched):
+  1. `git worktree add C:\Users\addve\Documents\ChatGPT\Shieldbreak-deathcam engine/deathcam-clear-soldiers` (Windows Git, for LFS).
+  2. `Tools\BuildEditor.bat`.
+  3. `-SBSelfTest -SBTestFilter="death camera"`: expect the 2 new steps, `Death camera` and the camera-inside check to PASS.
+  4. The same with `-ExecCmds="sb.DeathCamClearSoldiers 0"`: the 2 new steps and the camera-inside check must FAIL. If they pass, the steps don't reproduce the bug; report that.
+  5. Full self-test: expect 219/220 (known hands check).
+  6. `-SBTestFilter="Bot match"` x3 with defaults; note the camera-inside line each time.
+  7. FPS: 4-bot Keel and Keel FP fixed view, branch vs main. The code only runs while the local player is dead.
+  - Details: `docs/playtests/2026-12-10_deathcam_soldiers/README.md`.
+- **Other candidates as of this note (Engine left all untouched):**
+  - RC `rc/packaging-compliance` `ef01505`: QA `t_0285e303` package run pending.
+  - TP thumb `engine/t_bee6f1bb-tp-thumb` `fed2dad`: QA `t_7c22b59a` A/B pending.
+  - `engine/slide-step-down` `58f93eb`: not built.
+  - Keel canopy `art/keel-hero-sightline` `c6e0009`: QA run paused for maintenance. Its evidence is uncommitted in `Shieldbreak-keel-hero`; it showed the canopy depth pass does not fix rib readability.
+- **Noted, not changed:** `A hit jolts the first-person gun` (0.45 deg once, usually 0.74-0.81). The jolt is a velocity kick into a 9 Hz spring that peaks about 19 ms after the hit, so the check samples a 1-2 frame transient. That makes it frame-rate dependent in what is seen, not in the integration (240 Hz substeps). Low priority. If Vincent finds hits hard to feel, a longer, softer jolt is the fix, not a looser check.
+
 **2026-12-09: Codex handoff overview written in `docs/HANDOFF.md` (start there). Desktop is free; no runs in progress.**
 
 **Soldier shots and gun grips done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-09 morning, branch `claude/project-thread-g0vit4`, worktree `.claude/worktrees/quirky-hypatia-cfaeeb`).** Third-person soldier now uses `SK_SB_Soldier2_Body` (the Tripo soldier with the mannequin's jointed hands spliced in, built by `Tools/MakeSoldier2Body.bat`; `sb.Soldier2Hands 0` restores the scanned gloves), so the grip solver curls real fingers round the gun instead of fused glove fingers sticking through it. `sb.GripFitWide` is now on by default: the sidearm's palm, ring and pinky no longer cross the gun. Full self-test 217/218 (main 216/218); the one failure is the hidden third-person rifle thumb base (`thumb_01_r`, far side of the grip; palm gap 2.4 cleared it but put the rifle 6 cm off the palm, a barrel-axis slide and fit weighting did not help), plus the known intermittent sniper `index_03_l`. Bot-match FPS on the same build: old gloves 154.7, new hands 153.5 / 156.4 (noise). Shots and results in `docs/playtests/2026-12-09_gun_grips/` and `docs/playtests/2026-12-09_soldier_now/`. Note: hands-only check runs with `-SBTestFilter=Hands`; pass console settings as `-ExecCmds="..."` with no doubled quotes or they silently don't apply.
