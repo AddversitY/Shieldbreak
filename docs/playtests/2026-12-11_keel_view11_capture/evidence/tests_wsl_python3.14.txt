@@ -1,0 +1,39 @@
+test_failed_run_cannot_compare (__main__.Compare.test_failed_run_cannot_compare) ... ok
+test_method_differs (__main__.Compare.test_method_differs) ... ok
+test_same_method (__main__.Compare.test_same_method) ... ok
+test_same_product_sha (__main__.Compare.test_same_product_sha) ... ok
+test_command_line_mismatch (__main__.CountsAndInterval.test_command_line_mismatch) ... ok
+test_frame_counter_mismatch (__main__.CountsAndInterval.test_frame_counter_mismatch) ... ok
+test_instrumentation_version (__main__.CountsAndInterval.test_instrumentation_version) ... ok
+test_interval_mismatch (__main__.CountsAndInterval.test_interval_mismatch) ... ok
+test_short_csv (__main__.CountsAndInterval.test_short_csv) ... ok
+test_wrong_bot_count (__main__.CountsAndInterval.test_wrong_bot_count) ... ok
+test_wrong_bot_plan (__main__.CountsAndInterval.test_wrong_bot_plan) ... ok
+test_edge_row_gap_allowed (__main__.Good.test_edge_row_gap_allowed) ... ok
+test_good_run (__main__.Good.test_good_run) ... ok
+test_gt_frame_slack_of_one (__main__.Good.test_gt_frame_slack_of_one) ... ok
+test_unrelated_selftest_fail_is_a_note (__main__.Good.test_unrelated_selftest_fail_is_a_note) ... ok
+test_view11_rotation_matches_ue_math (__main__.Good.test_view11_rotation_matches_ue_math) ... ok
+test_csv_without_camera_metadata (__main__.MissingMetadata.test_csv_without_camera_metadata) ... ok
+test_csv_without_hold_column (__main__.MissingMetadata.test_csv_without_hold_column) ... ok
+test_inner_hold_gap (__main__.MissingMetadata.test_inner_hold_gap) ... ok
+test_missing_files (__main__.MissingMetadata.test_missing_files) ... ok
+test_missing_hold_start_event (__main__.MissingMetadata.test_missing_hold_start_event) ... ok
+test_report_without_interval (__main__.MissingMetadata.test_report_without_interval) ... ok
+test_report_without_transform_line (__main__.MissingMetadata.test_report_without_transform_line) ... ok
+test_unknown_view_needs_pin (__main__.MissingMetadata.test_unknown_view_needs_pin) ... ok
+test_fallback_mid_capture (__main__.WrongCamera.test_fallback_mid_capture) ... ok
+test_fallback_reported_by_game (__main__.WrongCamera.test_fallback_reported_by_game) ... ok
+test_fallback_view_name (__main__.WrongCamera.test_fallback_view_name) ... ok
+test_report_fail_line (__main__.WrongCamera.test_report_fail_line) ... ok
+test_warmup_break (__main__.WrongCamera.test_warmup_break) ... ok
+test_wrong_csv_rotation_metadata (__main__.WrongCamera.test_wrong_csv_rotation_metadata) ... ok
+test_wrong_csv_view_metadata (__main__.WrongCamera.test_wrong_csv_view_metadata) ... ok
+test_wrong_pin_from_command_line (__main__.WrongCamera.test_wrong_pin_from_command_line) ... ok
+test_wrong_rotation_in_report (__main__.WrongCamera.test_wrong_rotation_in_report) ... ok
+test_wrong_transform_in_report (__main__.WrongCamera.test_wrong_transform_in_report) ... ok
+
+----------------------------------------------------------------------
+Ran 34 tests in 0.096s
+
+OK

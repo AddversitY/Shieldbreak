@@ -1,3 +1,8 @@
+**Keel view-11 frame-time capture method ready, not run (Hermes shieldbreak-engine, t_c9a775ba, 2026-12-11; local branches only, nothing pushed or merged).**
+- **Tooling only.** `-SBViewCapture=<view>` holds one `-SBShots` view, pinned by `-SBViewFrom`/`-SBViewAt`, for a warmup and then a CSV. It checks the camera every frame, and a wrong or fallback camera FAILs. The CSV carries `SBViewHold` and bot columns plus view, transform and bots metadata. The driver is `Tools/CaptureViewFrameTime.ps1`; the stdlib validator `Tools/validate_view_capture.py` has 34 offline tests.
+- **Identical on both SHAs:** base+instr `0a1d3f7` (from c6e0009, `wt/t_c9a775ba~1`), candidate+instr `407bbd5` (from c19d182, `wt/t_c9a775ba-c19d182`). Both have instrumentation patch-id `2db05c1b`, and the product delta between them equals c6e0009..c19d182.
+- **Not compiled, no Unreal launched, driver not executed** (headless PowerShell was blocked). The QA build is the first compile; run `-DryRun` first. Details: `docs/playtests/2026-12-11_keel_view11_capture/`.
+
 **Keel canopy/ribs/parallax run done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-08 ~05:20-06:10 UTC, branch `claude/project-thread-p53z0r` at `f1f7da8`: main `a82b871` and 8ayry5 `f2d057c` merged).**
 - **Build and import:** shell kit 0 errors, build passed with no fixes. **Self-test:** 208/209 (known hands check). **FPS:** default 88.2, `-SBNoKeelDepth` 83.1.
 - **Look:** the canopy is fixed (dark recess, blue edge, small downlights; no blow-out). The console screens are dimmer but still the brightest thing at eye level. View 22 (ribs) is still a black mass, probably aimed into the catwalk underside; it needs re-aiming.

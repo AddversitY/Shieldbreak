@@ -1,0 +1,40 @@
+ERROR report missing: /nonexistent/SelfTest-ViewCapture.txt
+ERROR report instrumentation None, expected 'sb-viewcapture-1'
+ERROR report view None, expected '11_hero_breach' (wrong camera)
+ERROR report map None, expected 'keel'
+ERROR report has no camera pin line (missing camera metadata)
+ERROR report has no camera transform line (missing camera metadata)
+ERROR report has no settings line
+ERROR planned bots None, expected 0
+ERROR planned frames None, expected 9000
+ERROR report has no warmup plan
+ERROR warmup frames off the pin: None
+ERROR bot controllers at capture start None, expected 0
+ERROR bot controllers during capture None, expected 0..0
+ERROR report CSV frames None of requested None, expected 9000
+ERROR hold: None of None captured frames off the pin; first None (wrong/fallback camera)
+ERROR report has no sampled interval (startframe/endframe/seconds)
+ERROR report lacks check: View capture: named view exists (no fallback)
+ERROR report lacks check: View capture: pin given (-SBViewFrom/-SBViewAt)
+ERROR report lacks check: View capture: view table transform equals the pin
+ERROR report lacks check: View capture: CSV profiler is compiled in
+ERROR report lacks check: View capture: warmup held the pinned view
+ERROR report lacks check: View capture: every captured frame held the pinned view
+ERROR report lacks check: View capture: bot controllers stayed at the requested count
+ERROR report lacks check: View capture: CSV file written
+ERROR report lacks check: The camera never sits inside a character or draws the viewer's own body
+ERROR CSV metadata lacks [sbinstrumentation] (missing camera metadata)
+ERROR CSV metadata lacks [sbview] (missing camera metadata)
+ERROR CSV metadata lacks [sbviewloc] (missing camera metadata)
+ERROR CSV metadata lacks [sbviewrot] (missing camera metadata)
+ERROR CSV metadata lacks [sbbots] (missing camera metadata)
+ERROR CSV metadata lacks [sbframes] (missing camera metadata)
+ERROR CSV metadata lacks [sbwarmupseconds] (missing camera metadata)
+ERROR CSV command line lacks -SBViewCapture=11_hero_breach
+ERROR CSV command line lacks -SBCaptureBots=0
+ERROR CSV command line lacks -SBCaptureFrames=9000
+ERROR CSV has no SBViewHold column (camera hold not proven)
+ERROR CSV has no SBBotControllers column (bot count not proven)
+ERROR CSV lacks the SBViewHoldStart event
+frames 9000  median 6.7442 ms (148.28 FPS)  p99 9.0505 ms  max 1504.6801 ms  csv 63.876 s
+VIEW CAPTURE FAILED

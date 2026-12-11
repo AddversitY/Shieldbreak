@@ -1,0 +1,15 @@
+c6e00098aa9190eed810af370fd578d02e652736 -> 0a1d3f787620fbbb87a150a78a8de89e9a3b8570
+  parent is the product SHA
+  changed files (outside docs/) = the six instrumentation files
+  instrumentation patch-id 2db05c1bc4f2d395680e814735cc3f51e0d2a41a
+0a1d3f787620fbbb87a150a78a8de89e9a3b8570:Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp:4130:			AddView(TEXT("11_hero_breach"), FVector(-700.f, 2500.f, 820.f), FVector(1200.f, 3600.f, 1050.f));
+c19d1828ad935da34aa15394631809b7a7b493a0 -> 407bbd5bc2a4763772fb143bf0c508361e1e1646
+  parent is the product SHA
+  changed files (outside docs/) = the six instrumentation files
+  instrumentation patch-id 2db05c1bc4f2d395680e814735cc3f51e0d2a41a
+407bbd5bc2a4763772fb143bf0c508361e1e1646:Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp:4130:			AddView(TEXT("11_hero_breach"), FVector(-700.f, 2500.f, 820.f), FVector(1200.f, 3600.f, 1050.f));
+product delta 0a1d3f787620fbbb87a150a78a8de89e9a3b8570..407bbd5bc2a4763772fb143bf0c508361e1e1646 == c6e00098aa9190eed810af370fd578d02e652736..c19d1828ad935da34aa15394631809b7a7b493a0 (index lines aside)
+same blob: Source/Shieldbreak/Test/ShieldbreakViewCapture.cpp
+same blob: Tools/CaptureViewFrameTime.ps1
+same blob: Tools/validate_view_capture.py
+same blob: Tools/tests/test_validate_view_capture.py
