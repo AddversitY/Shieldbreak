@@ -16,6 +16,7 @@
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/World.h"
+#include "Engine/OverlapResult.h"
 #include "EngineUtils.h"
 #include "Game/ShieldbreakArena.h"
 #include "Game/ShieldbreakGameInstance.h"
@@ -5123,6 +5124,126 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 			}
 			return false;
 		}, 7.f });
+
+	// A 40 cm curb is a step down for the walk (MaxStepHeight 45) but was past the slide's old 30 cm reach: the slide fell,
+	// landed and, with crouch still held, started a second slide (a second boost and scrape), or braked below the entry
+	// speed on landing and became a crouch-walk. One crouch press must be one slide over it: started within a frame of
+	// the press, never airborne, one start, one scrape, no capsule in the block, down within a frame of clearing the edge.
+	// INFO lines carry the frame rate and every frame past the edge, so t.MaxFPS 30/60/120 and sb.SlideKeepsStepDown 0
+	// runs can be compared.
+	{
+		struct FCurbSlide
+		{
+			int32 Phase = 0; float Mark = 0.f; uint64 PressFrame = 0; uint64 ClearFrame = 0;
+			int32 EntryFrames = -1, ScrapeFrames = -1, LandFrames = -1, Entries0 = 0, Scrapes0 = 0;
+			int32 FallFrames = 0, PenFrames = 0, Frames = 0; float SumDt = 0.f; FString PenWith;
+			float ClearAt = -1.f, LandedX = -1.f, SpeedEdge = 0.f, SpeedAfter = -1.f, MaxSpeedAfter = 0.f;
+		};
+		TSharedRef<FCurbSlide> S = MakeShared<FCurbSlide>();
+		Steps.Add({ TEXT("One crouch is one slide over a 40 cm curb"),
+			[this, S]()
+			{
+				ClearDummies();
+				*S = FCurbSlide();
+				const float Floor = FloorZ(RunwayStart);
+				// A 40 cm platform from 3 m to 10 m ahead; the runner walks up onto it (the walk climbs 45 cm), slides along it
+				// and off its far edge.
+				SpawnTestBlock(FVector(RunwayStart.X + 650.f, RunwayStart.Y, Floor), FVector(700.f, 400.f, 40.f));
+				A = SpawnDummy(RunwayStart, 0.f, true);
+			},
+			[this, S](float Elapsed)
+			{
+				UShieldbreakMovementComponent* Move = A ? A->GetShieldbreakMovement() : nullptr;
+				const UShieldbreakCharacterAudio* Audio = A ? A->FindComponentByClass<UShieldbreakCharacterAudio>() : nullptr;
+				const UCapsuleComponent* Capsule = A ? A->GetCapsuleComponent() : nullptr;
+				if (!Move || !Audio || !Capsule) { Check(TEXT("Curb slide test has a moving pawn with audio"), false); return true; }
+				const float Floor = FloorZ(RunwayStart);
+				const float Edge = RunwayStart.X + 1000.f;
+				const float Speed = static_cast<float>(A->GetVelocity().Size2D());
+				const FVector Loc = A->GetActorLocation();
+				const float X = static_cast<float>(Loc.X);
+				const float Radius = Capsule->GetScaledCapsuleRadius();
+				const float HalfHeight = Capsule->GetScaledCapsuleHalfHeight();
+				const float Gap = static_cast<float>(Loc.Z) - HalfHeight - Floor;
+				const float Clear = Edge + Radius + 2.f;
+				if (Elapsed > 0.4f) { A->AddMovementInput(FVector::ForwardVector, 1.f); }
+				if (S->Phase == 0 && Elapsed > 0.4f) { A->SetSprinting(true); S->Phase = 1; return false; }
+				if (S->Phase == 1)
+				{
+					if ((Speed >= Move->SprintSpeed - 30.f && X > RunwayStart.X + 360.f) || Elapsed > 4.f)
+					{
+						// The press: everything below is counted from this frame.
+						S->Entries0 = Move->SlideEntryCount;
+						S->Scrapes0 = Audio->GetSlideSoundCount();
+						S->PressFrame = GFrameCounter;
+						A->StartCrouchOrSlide();
+						S->Mark = Now();
+						S->Phase = 2;
+					}
+					return false;
+				}
+				if (S->Phase != 2) { return true; }
+
+				const int32 SincePress = static_cast<int32>(GFrameCounter - S->PressFrame);
+				++S->Frames;
+				S->SumDt += GetWorld()->GetDeltaSeconds();
+				if (S->EntryFrames < 0 && Move->IsSliding()) { S->EntryFrames = SincePress; }
+				if (S->ScrapeFrames < 0 && Audio->GetSlideSoundCount() > S->Scrapes0) { S->ScrapeFrames = SincePress; }
+				if (Move->IsFalling()) { ++S->FallFrames; }
+				// Penetration: a capsule 1 cm smaller all round touches nothing unless the real one is over 1 cm into something.
+				{
+					TArray<FOverlapResult> Overlaps;
+					FCollisionQueryParams Query(SCENE_QUERY_STAT(ShieldbreakCurbSlidePen), false, A);
+					if (GetWorld()->OverlapMultiByChannel(Overlaps, Loc, Capsule->GetComponentQuat(), ECC_Pawn,
+						FCollisionShape::MakeCapsule(Radius - 1.f, HalfHeight - 1.f), Query))
+					{
+						++S->PenFrames;
+						if (S->PenWith.IsEmpty() && Overlaps.Num() > 0 && Overlaps[0].GetActor()) { S->PenWith = Overlaps[0].GetActor()->GetName(); }
+					}
+				}
+				if (X < Edge - 40.f) { S->SpeedEdge = Speed; }
+				if (X > Edge - 20.f && X < Clear + 400.f)
+				{
+					Lines.Add(FString::Printf(TEXT("INFO  curb slide: frame %d, dt %s ms, x %s past the edge, gap %s cm, %s uu/s, sliding %d, falling %d"),
+						SincePress, *Num(GetWorld()->GetDeltaSeconds() * 1000.f), *Num(X - Edge), *Num(Gap), *Num(Speed),
+						Move->IsSliding() ? 1 : 0, Move->IsFalling() ? 1 : 0));
+				}
+				if (X >= Clear)
+				{
+					if (S->ClearAt < 0.f) { S->ClearAt = Now(); S->ClearFrame = GFrameCounter; }
+					S->MaxSpeedAfter = FMath::Max(S->MaxSpeedAfter, Speed);
+					if (S->LandFrames < 0 && Gap <= 3.f) { S->LandFrames = static_cast<int32>(GFrameCounter - S->ClearFrame); S->LandedX = X - Clear; }
+					if (S->SpeedAfter < 0.f && Now() - S->ClearAt >= 0.1f) { S->SpeedAfter = Speed; }
+				}
+				if ((S->SpeedAfter >= 0.f && S->LandFrames >= 0) || (S->ClearAt > 0.f && Now() - S->ClearAt > 0.6f) || Now() - S->Mark > 2.5f)
+				{
+					const int32 Entries = Move->SlideEntryCount - S->Entries0;
+					const int32 Scrapes = Audio->GetSlideSoundCount() - S->Scrapes0;
+					const float Fps = S->SumDt > 0.f ? S->Frames / S->SumDt : 0.f;
+					Lines.Add(FString::Printf(TEXT("INFO  curb slide summary: %.1f FPS over %d frames, reach %s cm, entry after %d frames, scrape after %d, ")
+						TEXT("%d starts, %d scrapes, %d falling frames, %d penetrating frames%s, landed %d frames / %s cm past clearing, top speed after %s"),
+						Fps, S->Frames, *Num(Move->GetSlideFloorReach()), S->EntryFrames, S->ScrapeFrames, Entries, Scrapes, S->FallFrames,
+						S->PenFrames, S->PenWith.IsEmpty() ? TEXT("") : *FString::Printf(TEXT(" (%s)"), *S->PenWith), S->LandFrames, *Num(S->LandedX), *Num(S->MaxSpeedAfter)));
+					Check(TEXT("A crouch at sprint speed starts the slide within one frame"), S->EntryFrames >= 0 && S->EntryFrames <= 1,
+						FString::Printf(TEXT("slide after %d frames, scrape after %d (-1 = never)"), S->EntryFrames, S->ScrapeFrames));
+					Check(TEXT("One crouch over a 40 cm curb is one slide: one start, one scrape, never airborne"),
+						Entries == 1 && Scrapes == 1 && S->FallFrames == 0,
+						FString::Printf(TEXT("%d starts, %d scrapes, %d falling frames, top speed after the edge %s (at the edge %s)"),
+							Entries, Scrapes, S->FallFrames, *Num(S->MaxSpeedAfter), *Num(S->SpeedEdge)));
+					Check(TEXT("...down on the lower floor within a frame of clearing the edge, still sliding, keeping its speed"),
+						S->LandFrames >= 0 && S->LandFrames <= 1 && Move->IsSliding() && S->SpeedAfter > S->SpeedEdge * 0.8f,
+						FString::Printf(TEXT("landed %d frames / %s cm after clearing (-1 = never); sliding=%d, %s uu/s 0.1 s after, %s at the edge"),
+							S->LandFrames, *Num(S->LandedX), Move->IsSliding() ? 1 : 0, *Num(S->SpeedAfter), *Num(S->SpeedEdge)));
+					Check(TEXT("...and the capsule never sinks into the curb or floor"), S->PenFrames == 0,
+						FString::Printf(TEXT("%d of %d frames overlapped by more than 1 cm%s"), S->PenFrames, S->Frames,
+							S->PenWith.IsEmpty() ? TEXT("") : *FString::Printf(TEXT(" (%s)"), *S->PenWith)));
+					A->StopCrouchOrSlide();
+					A->SetSprinting(false);
+					return true;
+				}
+				return false;
+			}, 8.f });
+	}
 
 	Steps.Add({ TEXT("Landing dips the eye a little and it comes back up"),
 		[this]() { ClearDummies(); A = PossessLocalDummy(FTransform(RangeA)); Value0 = 0.f; Value1 = 0.f; },

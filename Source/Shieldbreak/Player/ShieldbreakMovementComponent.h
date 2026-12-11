@@ -107,6 +107,12 @@ public:
 	/** Seconds of coyote time left in this fall (saved per move like JumpCharge). */
 	float CoyoteTimeLeft = 0.f;
 
+	/** Self-test instrumentation: slides started on this component so far (one per EnterSlide; a predicting client replays count too). */
+	int32 SlideEntryCount = 0;
+
+	/** How far below the capsule a slide still has a floor: the walk's step-down reach (sb.SlideKeepsStepDown 1) or 30 cm. */
+	float GetSlideFloorReach() const;
+
 protected:
 	virtual void UpdateCharacterStateBeforeMovement(float DeltaSeconds) override;
 	virtual void PhysCustom(float deltaTime, int32 Iterations) override;

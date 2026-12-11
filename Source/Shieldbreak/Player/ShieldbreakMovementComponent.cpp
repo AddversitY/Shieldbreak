@@ -14,7 +14,11 @@ namespace ShieldbreakMovementPrivate
 	TAutoConsoleVariable<int32> CVarSlideStepDown(TEXT("sb.SlideStepDown"), 1,
 		TEXT("1: a slide drops onto a lower floor within its reach at once, like walking off a curb. 0: the old behaviour (it hovered down at the 120 uu/s glue speed)."));
 
-	/** A slide keeps sliding over a drop up to this far below the capsule (the reach of FindSlideSurface's trace). */
+	TAutoConsoleVariable<int32> CVarSlideKeepsStepDown(TEXT("sb.SlideKeepsStepDown"), 1,
+		TEXT("1: a slide keeps any floor the walk would step down to (MaxStepHeight), so one crouch is one slide over a curb. ")
+		TEXT("0: the old 30 cm reach (a 30-45 cm curb dropped the slide into a fall; the landing started a second slide with a second boost and scrape, or, braked below the entry speed, none)."));
+
+	/** The old reach of FindSlideSurface's trace below the capsule (sb.SlideKeepsStepDown 0). */
 	constexpr float SlideFloorReach = 30.f;
 }
 
@@ -283,6 +287,7 @@ void UShieldbreakMovementComponent::EnterSlide()
 		NewVelocity.Z = Z;
 	}
 	Velocity = NewVelocity;
+	++SlideEntryCount;
 	SetMovementMode(MOVE_Custom, CMOVE_Slide);
 }
 
@@ -301,6 +306,16 @@ void UShieldbreakMovementComponent::PhysCustom(float deltaTime, int32 Iterations
 	}
 }
 
+float UShieldbreakMovementComponent::GetSlideFloorReach() const
+{
+	// A walk steps down anything within MaxStepHeight (FindFloor sweeps MaxStepHeight + MAX_FLOOR_DIST). With only 30 cm a
+	// slide off a 30-45 cm curb lost its floor while the walk would have kept it: it fell, landed, and the held crouch
+	// started a second slide. Server and owning client read the same value, so prediction is unchanged.
+	return ShieldbreakMovementPrivate::CVarSlideKeepsStepDown.GetValueOnGameThread() != 0
+		? FMath::Max(ShieldbreakMovementPrivate::SlideFloorReach, MaxStepHeight + MAX_FLOOR_DIST)
+		: ShieldbreakMovementPrivate::SlideFloorReach;
+}
+
 bool UShieldbreakMovementComponent::FindSlideSurface(FHitResult& OutHit) const
 {
 	if (!CharacterOwner || !UpdatedComponent)
@@ -311,7 +326,7 @@ bool UShieldbreakMovementComponent::FindSlideSurface(FHitResult& OutHit) const
 	const UCapsuleComponent* Capsule = CharacterOwner->GetCapsuleComponent();
 	const float HalfHeight = Capsule ? Capsule->GetScaledCapsuleHalfHeight() : 58.f;
 	const FVector Start = UpdatedComponent->GetComponentLocation();
-	const FVector End = Start - FVector(0.f, 0.f, HalfHeight + ShieldbreakMovementPrivate::SlideFloorReach);
+	const FVector End = Start - FVector(0.f, 0.f, HalfHeight + GetSlideFloorReach());
 
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(ShieldbreakSlideSurface), false, CharacterOwner);
 	const bool bHit = GetWorld()->LineTraceSingleByChannel(OutHit, Start, End, ECC_Visibility, Params);
@@ -422,7 +437,7 @@ void UShieldbreakMovementComponent::PhysSlide(float deltaTime, int32 Iterations)
 	{
 		FindFloor(UpdatedComponent->GetComponentLocation(), CurrentFloor, false);
 		if (CurrentFloor.IsWalkableFloor() && CurrentFloor.FloorDist > MAX_FLOOR_DIST
-			&& CurrentFloor.FloorDist <= ShieldbreakMovementPrivate::SlideFloorReach)
+			&& CurrentFloor.FloorDist <= GetSlideFloorReach())
 		{
 			AdjustFloorHeight();
 		}
