@@ -35,6 +35,8 @@ private:
 		/** Called every tick with seconds since Begin; return true when the step is finished. */
 		TFunction<bool(float)> Update;
 		float Timeout = 10.f;
+		/** Checks the step must record before it ends; fewer (an early return, a timeout) adds a FAIL. 0 = no minimum. */
+		int32 MinChecks = 0;
 	};
 
 	void BuildSteps();
@@ -62,6 +64,8 @@ private:
 	TArray<FStep> Steps;
 	int32 StepIndex = -1;
 	float StepStartTime = 0.f;
+	/** Passed + Failed when the current step began (FStep::MinChecks). */
+	int32 StepChecksAtStart = 0;
 	bool bFinished = false;
 
 	TArray<FString> Lines;

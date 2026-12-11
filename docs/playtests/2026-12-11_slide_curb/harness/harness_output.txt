@@ -1,0 +1,51 @@
+first Elapsed after the clamped hitch: > 0.4 at 1276 start times, <= 0.4 at 2204 (e.g. T0 1.0333 -> 0.400000095, T0 1.0000 -> 0.399999976)
+ok    both roundings occur, so the old gate's outcome is a coin toss of the world clock
+-- f48c304 runner + f48c304 gate, Elapsed <= 0.4: 0 passed, 0 failed, presses 0
+   -- One crouch is one slide over a 40 cm curb
+ok    reproduces QA: step ends, no press, no checks, nothing failed (false green)
+-- f48c304 runner + f48c304 gate, Elapsed > 0.4: 4 passed, 0 failed, presses 1
+   -- One crouch is one slide over a 40 cm curb
+   PASS  curb check 1
+   PASS  curb check 2
+   PASS  curb check 3
+   PASS  curb check 4
+ok    other rounding: press and four checks run (the QA cvar-0 runs)
+-- patched runner + f48c304 gate, Elapsed <= 0.4: 0 passed, 1 failed, presses 0
+   -- One crouch is one slide over a 40 cm curb
+   FAIL  One crouch is one slide over a 40 cm curb ran all its checks  -- 0 of 4 checks ran before the step ended after 0.40 s
+ok    runner alone fails the early exit closed
+-- patched runner + patched gate, Elapsed <= 0.4: 4 passed, 0 failed, presses 1
+   -- One crouch is one slide over a 40 cm curb
+   PASS  curb check 1
+   PASS  curb check 2
+   PASS  curb check 3
+   PASS  curb check 4
+ok    patched step presses once and runs all four checks, either rounding
+-- patched runner + patched gate, Elapsed > 0.4: 4 passed, 0 failed, presses 1
+   -- One crouch is one slide over a 40 cm curb
+   PASS  curb check 1
+   PASS  curb check 2
+   PASS  curb check 3
+   PASS  curb check 4
+ok    patched step presses once and runs all four checks, either rounding
+-- patched, step never finishes (timeout): 0 passed, 2 failed, presses 1
+   -- One crouch is one slide over a 40 cm curb
+   FAIL  One crouch is one slide over a 40 cm curb finished in time  -- timed out after 8.0 s (phase 0)
+   FAIL  One crouch is one slide over a 40 cm curb ran all its checks  -- 0 of 4 checks ran before the step ended after 8.01 s
+ok    timeout is a failure, and so is the missing checks
+-- patched, unexpected phase: 0 passed, 2 failed, presses 0
+   -- One crouch is one slide over a 40 cm curb
+   FAIL  Curb slide test reaches the crouch press  -- unexpected phase 3
+   FAIL  One crouch is one slide over a 40 cm curb ran all its checks  -- 1 of 4 checks ran before the step ended after 0.40 s
+ok    an unexpected phase fails instead of returning green
+-- patched, step records 3 of 4: 3 passed, 1 failed, presses 0
+   -- three of four
+   PASS  a
+   PASS  b
+   PASS  c
+   FAIL  three of four ran all its checks  -- 3 of 4 checks ran before the step ended after 0.40 s
+ok    a step that skips one check fails
+-- patched, MinChecks 0 step: 0 passed, 0 failed, presses 0
+   -- no minimum
+ok    steps without MinChecks are unchanged
+HARNESS OK (0 bad)

@@ -76,6 +76,43 @@ Expected: all four checks pass at 30/60/120. The control fails "one start, one s
 **~30 cm at 30 Hz**, because a slide covers about 33 cm per frame. That check may fail at `t.MaxFPS 30` from fixture
 granularity, with no defect behind it. QA only ran it uncapped (~130 FPS). The new step judges this in frames for that reason.
 
+## Fixture repair: the 40 cm step could end before its checks (t_43e0283f)
+
+QA built `f48c304` and ran the step. With `sb.SlideKeepsStepDown 1` (default, and explicit 1) at 30/60/120, the step
+ended on the next frame. Result: `RESULT 2 passed, 0 failed`, with no press, no summary and none of the four checks.
+That was a false green, not a pass. The `0` control did run, and it failed checks 2 and 3 (1 start, not 2).
+
+Cause: Begin loads assets (SKM_Manny, FootstepEffectTagModifier), a 1.6-2.8 s hitch in QA's logs. The world clamps
+that frame to `MaxUndilatedFrameTime` 0.4 (Engine `BaseGame.ini`), so the first update sees `Elapsed` of about 0.4.
+`Elapsed > 0.4f` then depends on float rounding of the world clock, which varies with when the step starts. On the
+false side, the gate fell through to `if (S->Phase != 2) return true;`. The cvar only changes movement, so it cannot
+change Phase 0. Its match with the outcome in QA's six runs is, as far as this shows, a coincidence of start times;
+the harness shows that both roundings happen.
+
+Fix (test code only, no gameplay change):
+- Phase 0 now always returns false while waiting. An unexpected phase records a FAIL instead of ending green.
+- The runner fails closed. `FStep::MinChecks` (4 for this step) adds `FAIL <step> ran all its checks -- N of 4`
+  when a step ends having recorded fewer checks, including after a timeout. That is in addition to the existing
+  `finished in time` FAIL. Steps without MinChecks are unchanged.
+- The four checks and their thresholds are unchanged. So the `sb.SlideKeepsStepDown 0` control still fails
+  "one start, one scrape, never airborne" and "down within a frame".
+
+Portable regression: `harness/`. `gen_harness.py` cuts the runner block and this step's phase gate verbatim from
+`f48c304` and from the patch. They are compiled against stubs; the part after the gate (measuring and the four
+checks) is a stub, i.e. a model. Build:
+`python3 -I harness/gen_harness.py <f48c304 ShieldbreakSelfTest.cpp> Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp h.cpp && g++ -std=c++17 -Wall -Wextra -Wshadow h.cpp -o h && ./h`
+(get the old file with `git show f48c304:Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp`). Output: `harness/harness_output.txt`, `HARNESS OK (0 bad)`:
+- The f48c304 runner and gate with Elapsed <= 0.4 reproduce QA: 0 passed, 0 failed, 0 presses.
+- The patched runner on the old gate gives FAIL "0 of 4".
+- The patched gate on either rounding gives 1 press and 4 checks.
+- A timeout gives FAIL "finished in time" plus FAIL "0 of 4".
+- An unexpected phase gives FAIL.
+- A 3-of-4 step gives FAIL.
+- A MinChecks-0 step is unchanged.
+
+Not built, not run in Unreal. QA must rerun the six commands. Each `-SBTestFilter="over a 40 cm curb"` report must
+contain the curb-slide summary line and all four named checks, and no `ran all its checks` or `finished in time` line.
+
 ## Model files
 
 - `model/slide_curb_model.cpp`: build with `g++ -O2 -std=c++17 -Wall -Wextra -Wshadow slide_curb_model.cpp -o m`, then `./m` (add `-v` for per-tick traces).

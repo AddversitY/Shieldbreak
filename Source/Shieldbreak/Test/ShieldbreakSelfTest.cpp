@@ -344,14 +344,24 @@ void AShieldbreakSelfTest::Tick(float DeltaSeconds)
 		{
 			bDone = true;
 		}
+		bool bTimedOut = false;
 		if (!bDone && Elapsed > Step.Timeout)
 		{
 			Check(Step.Name + TEXT(" finished in time"), false, FString::Printf(TEXT("timed out after %.1f s (phase %d)"), Step.Timeout, Phase));
 			bDone = true;
+			bTimedOut = true;
 		}
 		if (!bDone)
 		{
 			return;
+		}
+		// Fail closed: a step that ends before its checks ran (an early return true, a timeout) must not read as green.
+		// The timeout FAIL above is not one of the step's checks, so a timed-out step fails this too.
+		const int32 ChecksRun = Passed + Failed - StepChecksAtStart - (bTimedOut ? 1 : 0);
+		if (Step.MinChecks > 0 && ChecksRun < Step.MinChecks)
+		{
+			Check(Step.Name + TEXT(" ran all its checks"), false,
+				FString::Printf(TEXT("%d of %d checks ran before the step ended after %.2f s"), ChecksRun, Step.MinChecks, Elapsed));
 		}
 	}
 
@@ -365,6 +375,7 @@ void AShieldbreakSelfTest::Tick(float DeltaSeconds)
 	Lines.Add(FString::Printf(TEXT("-- %s"), *Steps[StepIndex].Name));
 	UE_LOG(LogShieldbreak, Log, TEXT("SelfTest: step %s"), *Steps[StepIndex].Name);
 	StepStartTime = Now();
+	StepChecksAtStart = Passed + Failed;
 	if (Steps[StepIndex].Begin)
 	{
 		Steps[StepIndex].Begin();
@@ -5167,7 +5178,14 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 				const float Gap = static_cast<float>(Loc.Z) - HalfHeight - Floor;
 				const float Clear = Edge + Radius + 2.f;
 				if (Elapsed > 0.4f) { A->AddMovementInput(FVector::ForwardVector, 1.f); }
-				if (S->Phase == 0 && Elapsed > 0.4f) { A->SetSprinting(true); S->Phase = 1; return false; }
+				// Phase 0 waits; it never ends the step. Begin's asset loads hitch 1.6-2.8 s, which the world clamps to
+				// MaxUndilatedFrameTime 0.4 s, so the first update sees Elapsed ~0.4 and "> 0.4" is a rounding coin toss.
+				// f48c304 returned true here (no press, no checks: a false green); now the step goes on to the next frame.
+				if (S->Phase == 0)
+				{
+					if (Elapsed > 0.4f) { A->SetSprinting(true); S->Phase = 1; }
+					return false;
+				}
 				if (S->Phase == 1)
 				{
 					if ((Speed >= Move->SprintSpeed - 30.f && X > RunwayStart.X + 360.f) || Elapsed > 4.f)
@@ -5182,7 +5200,11 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 					}
 					return false;
 				}
-				if (S->Phase != 2) { return true; }
+				if (S->Phase != 2)
+				{
+					Check(TEXT("Curb slide test reaches the crouch press"), false, FString::Printf(TEXT("unexpected phase %d"), S->Phase));
+					return true;
+				}
 
 				const int32 SincePress = static_cast<int32>(GFrameCounter - S->PressFrame);
 				++S->Frames;
@@ -5242,7 +5264,7 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 					return true;
 				}
 				return false;
-			}, 8.f });
+			}, 8.f, 4 });
 	}
 
 	Steps.Add({ TEXT("Landing dips the eye a little and it comes back up"),
