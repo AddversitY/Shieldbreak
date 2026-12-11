@@ -226,23 +226,23 @@ def catwalk_truss():
     # Dark slatted sub-deck soffit baffle tucked right beneath the catwalk deck (gives deep dark contrast behind pipes/yokes).
     parts.append(kit.box("soffit_deck", (0.0, 0.0, -7.0), (400.0, 360.0, 10.0), "ShellGrate", bevel=0.0))
     for y_slat in (-130.0, -85.0, -40.0, 40.0, 85.0, 130.0):
-        parts.append(bevel_hard(kit.box("soffit_rib", (0.0, y_slat, -15.0), (400.0, 10.0, 9.0), "ShellHull", bevel=0.0), width=1.4, segments=2))
+        parts.append(kit.box("soffit_rib", (0.0, y_slat, -15.0), (400.0, 10.0, 9.0), "ShellHull", bevel=0.0))
 
     # Twin longitudinal service conduits + steel clamp brackets inside the sub-deck cavity.
     for sy in (-1, 1):
         for dy, rad, zc in ((58.0, 7.0, -34.0), (84.0, 5.2, -30.0)):
             p0 = Vector((-200.0, sy * dy, zc))
             p1 = Vector((200.0, sy * dy, zc))
-            parts.append(tube_sweep("conduit", [p0, p1], rad, rad, "ShellGrate", verts=10))
-            for xc in (-140.0, -60.0, 60.0, 140.0):
-                parts.append(bevel_hard(kit.box("pipe_clamp", (xc, sy * dy, zc + 4.0), (10.0, rad * 2.5, rad * 2.6), "ShellSteel", bevel=0.0), width=1.2, segments=2))
+            parts.append(tube_sweep("conduit", [p0, p1], rad, rad, "ShellGrate", verts=6))
+            for xc in (-130.0, 130.0):
+                parts.append(kit.box("pipe_clamp", (xc, sy * dy, zc + 4.0), (10.0, rad * 2.5, rad * 2.6), "ShellSteel", bevel=0.0))
 
     # Longitudinal box-girder fascia rails on both sides (Y = +-196), recessed Warren pockets, armor shrouds & baffled luminaire coves.
     for sy in (-1, 1):
         gy = sy * 196.0
         # Top & bottom steel chords (seamless X -200..200).
-        parts.append(bevel_hard(kit.box("chord_top", (0.0, gy, -14.0), (400.0, 42.0, 26.0), "ShellSteel", bevel=0.0), width=2.4, segments=3))
-        parts.append(bevel_hard(kit.box("chord_bot", (0.0, gy, -66.0), (400.0, 38.0, 20.0), "ShellSteel", bevel=0.0), width=2.2, segments=3))
+        parts.append(bevel_hard(kit.box("chord_top", (0.0, gy, -14.0), (400.0, 42.0, 26.0), "ShellSteel", bevel=0.0), width=2.4, segments=1))
+        parts.append(bevel_hard(kit.box("chord_bot", (0.0, gy, -66.0), (400.0, 38.0, 20.0), "ShellSteel", bevel=0.0), width=2.2, segments=1))
         # Dark recessed web backing behind the truss diagonals.
         parts.append(kit.box("web_back", (0.0, gy - sy * 4.0, -40.0), (400.0, 18.0, 36.0), "ShellGrate", bevel=0.0))
 
@@ -253,17 +253,17 @@ def catwalk_truss():
             (16.0, 104.0, -60.0, -22.0),
             (104.0, 192.0, -22.0, -60.0),
         ):
-            parts.append(bevel_hard(strut("warren", (x0, gy + sy * 8.0, z0), (x1, gy + sy * 8.0, z1), 13.0, 11.0, "ShellHull"), width=1.4, segments=2))
+            parts.append(bevel_hard(strut("warren", (x0, gy + sy * 8.0, z0), (x1, gy + sy * 8.0, z1), 13.0, 11.0, "ShellHull"), width=1.4, segments=1))
         for xv in (-104.0, 104.0):
-            parts.append(bevel_hard(kit.box("web_post", (xv, gy + sy * 10.0, -40.0), (14.0, 18.0, 38.0), "ShellSteel", bevel=0.0), width=1.5, segments=2))
+            parts.append(kit.box("web_post", (xv, gy + sy * 10.0, -40.0), (14.0, 18.0, 38.0), "ShellSteel", bevel=1.4))
 
         # Two stepped beveled armor shroud plates on the outer fascia (catches grazing highlights from Breach lights).
         for xs in (-102.0, 102.0):
-            parts.append(kit.soft(kit.box("fascia_plate", (xs, gy + sy * 22.0, -26.0), (164.0, 10.0, 24.0), "ShellPlate", bevel=2.4), levels=1, segments=2))
-            parts.append(bevel_hard(kit.box("fascia_trim", (xs, gy + sy * 20.0, -58.0), (150.0, 8.0, 10.0), "ShellHull", bevel=0.0), width=1.4, segments=2))
+            parts.append(kit.box("fascia_plate", (xs, gy + sy * 22.0, -26.0), (164.0, 10.0, 24.0), "ShellPlate", bevel=2.0))
+            parts.append(kit.box("fascia_trim", (xs, gy + sy * 20.0, -58.0), (150.0, 8.0, 10.0), "ShellHull", bevel=1.2))
 
         # Thin recessed structural blue edge vein seated inside an upper steel channel (Keel light language: edge vein only).
-        parts.append(bevel_hard(kit.box("vein_lip_top", (0.0, gy + sy * 22.5, -5.0), (400.0, 6.0, 4.0), "ShellSteel", bevel=0.0), width=0.8, segments=2))
+        parts.append(kit.box("vein_lip_top", (0.0, gy + sy * 22.5, -5.0), (400.0, 6.0, 4.0), "ShellSteel", bevel=0.0))
         parts.append(kit.box("vein_blue", (0.0, gy + sy * 22.0, -9.5), (396.0, 2.5, 3.0), "ShellGlowBlue", bevel=0.0))
 
         # Recessed baffled warm-white luminaire cove under the girder (Z = -75..-87): steel glare lips + dark backing + louvers + ShellLamp.
@@ -271,10 +271,10 @@ def catwalk_truss():
         parts.append(kit.box("cove_back", (0.0, ly, -75.0), (400.0, 22.0, 3.0), "ShellGrate", bevel=0.0))
         parts.append(kit.box("cove_lamp", (0.0, ly, -78.0), (400.0, 12.0, 2.5), "ShellLamp", bevel=0.0))
         for lip_s in (-1, 1):
-            parts.append(bevel_hard(kit.box("cove_lip", (0.0, ly + lip_s * 10.5, -81.0), (400.0, 6.0, 12.0), "ShellSteel", bevel=0.0), width=1.2, segments=2))
+            parts.append(kit.box("cove_lip", (0.0, ly + lip_s * 10.5, -81.0), (400.0, 6.0, 12.0), "ShellSteel", bevel=1.0))
         # Transverse anti-glare louver baffles every 50 cm across the luminaire cove.
         for k in range(-3, 4):
-            parts.append(bevel_hard(kit.box("cove_baffle", (k * 50.0, ly, -82.0), (4.5, 17.0, 9.0), "ShellSteel", bevel=0.0), width=0.8, segments=2))
+            parts.append(kit.box("cove_baffle", (k * 50.0, ly, -82.0), (4.5, 17.0, 9.0), "ShellSteel", bevel=0.0))
 
     # Sculpted transverse yoke ribs at X = -194 (seam half-yoke), X = 0 (hero center yoke), X = +194 (seam half-yoke).
     yoke_profile = [
@@ -282,16 +282,16 @@ def catwalk_truss():
         (100.0, -58.0), (170.0, -76.0), (218.0, -56.0), (218.0, -4.0),
     ]
     # Center full yoke (X -24..+24) with beveled lower keel spine and armor plate collar.
-    parts.append(bevel_hard(plate_yz("yoke_center", yoke_profile, -24.0, 24.0, "ShellHull"), width=3.2, segments=3))
-    parts.append(kit.soft(kit.box("yoke_cap", (0.0, 0.0, -63.0), (34.0, 210.0, 10.0), "ShellPlate", bevel=2.2), levels=1, segments=2))
+    parts.append(bevel_hard(plate_yz("yoke_center", yoke_profile, -24.0, 24.0, "ShellHull"), width=3.0, segments=1))
+    parts.append(kit.box("yoke_cap", (0.0, 0.0, -63.0), (34.0, 210.0, 10.0), "ShellPlate", bevel=2.0))
     for sy in (-1, 1):
-        parts.append(bevel_hard(kit.box("yoke_knee", (0.0, sy * 160.0, -68.0), (36.0, 44.0, 18.0), "ShellSteel", bevel=0.0), width=2.0, segments=2))
-        parts.append(bevel_hard(kit.box("yoke_clamp", (0.0, sy * 218.0, -34.0), (42.0, 18.0, 56.0), "ShellSteel", bevel=0.0), width=2.4, segments=3))
+        parts.append(kit.box("yoke_knee", (0.0, sy * 160.0, -68.0), (36.0, 44.0, 18.0), "ShellSteel", bevel=1.8))
+        parts.append(kit.box("yoke_clamp", (0.0, sy * 218.0, -34.0), (42.0, 18.0, 56.0), "ShellSteel", bevel=2.0))
 
     # End seam half-yokes at X = -200..-186 and +186..+200 (tile cleanly into adjacent segments).
     for x0, x1, xc in ((-200.0, -186.0, -193.0), (186.0, 200.0, 193.0)):
-        parts.append(bevel_hard(plate_yz("yoke_end", yoke_profile, x0, x1, "ShellHull"), width=1.8, segments=2))
-        parts.append(bevel_hard(kit.box("yoke_end_cap", (xc, 0.0, -61.0), (12.0, 200.0, 7.0), "ShellSteel", bevel=0.0), width=1.2, segments=2))
+        parts.append(bevel_hard(plate_yz("yoke_end", yoke_profile, x0, x1, "ShellHull"), width=1.6, segments=1))
+        parts.append(kit.box("yoke_end_cap", (xc, 0.0, -61.0), (12.0, 200.0, 7.0), "ShellSteel", bevel=0.0))
 
     return parts
 
@@ -502,7 +502,7 @@ def torn_rib():
     parts = []
 
     # Rib spine centerline in YZ: graceful forward curve toward the Breach panoramic window (+Y), hanging down (-Z).
-    n_seg = 12
+    n_seg = 10
     ts = [k / float(n_seg) for k in range(n_seg + 1)]
 
     def spine_pt(t):
@@ -527,18 +527,18 @@ def torn_rib():
         _ring(70.0, 90.0, 22.0, -14.0),
         _ring(56.0, 74.0, 18.0, -28.0),
         _ring(46.0, 58.0, 14.0, -44.0),
-    ], "ShellSteel"), width=2.2, segments=3))
+    ], "ShellSteel"), width=2.2, segments=1))
     parts.append(kit.loft("anchor_recess", [_ring(50.0, 64.0, 16.0, -13.0), _ring(50.0, 64.0, 16.0, -24.0)], "ShellGrate"))
     # Four diagonal tension gusset knees bracing root into ceiling (+-X and +-Y).
     for sx in (-1, 1):
         gus = [Vector((sx * 64.0, 0.0, -8.0)), Vector((sx * 48.0, 14.0, -48.0)), Vector((sx * 32.0, 20.0, -84.0))]
-        parts.append(bevel_hard(sweep("gusset_x", gus, 14.0, 22.0, "ShellSteel", side=Vector((0, 1, 0))), width=1.8, segments=2))
-        parts.append(kit.soft(kit.box("gusset_fin_x", (sx * 52.0, 8.0, -34.0), (14.0, 34.0, 24.0), "ShellPlate", bevel=2.0), levels=1, segments=2))
+        parts.append(bevel_hard(sweep("gusset_x", gus, 14.0, 22.0, "ShellSteel", side=Vector((0, 1, 0))), width=1.6, segments=1))
+        parts.append(kit.box("gusset_fin_x", (sx * 52.0, 8.0, -34.0), (14.0, 34.0, 24.0), "ShellPlate", bevel=1.8))
     for sy in (-1, 1):
         gy_root = Vector((0.0, sy * 82.0, -10.0))
         gy_mid = Vector((0.0, sy * 54.0 + (10.0 if sy > 0 else 4.0), -46.0))
         gy_low = Vector((0.0, sy * 28.0 + 18.0, -82.0))
-        parts.append(bevel_hard(sweep("gusset_y", [gy_root, gy_mid, gy_low], 28.0, 14.0, "ShellSteel", side=Vector((1, 0, 0))), width=1.8, segments=2))
+        parts.append(bevel_hard(sweep("gusset_y", [gy_root, gy_mid, gy_low], 28.0, 14.0, "ShellSteel", side=Vector((1, 0, 0))), width=1.6, segments=1))
 
     # 2. Main swept chamfered-octagonal hull spine with asymmetric diagonal shear at fracture tip.
     spine_sections = []
@@ -553,7 +553,7 @@ def torn_rib():
             shear_z = (-24.0, -10.0, 6.0, 14.0, 8.0, -16.0, -28.0, -20.0)
             ring_pts = [pt + tang * dz for pt, dz in zip(ring_pts, shear_z)]
         spine_sections.append(ring_pts)
-    parts.append(kit.soft(kit.loft("rib_spine", spine_sections, "ShellHull"), levels=1, bevel=2.4, segments=2))
+    parts.append(bevel_hard(kit.loft("rib_spine", spine_sections, "ShellHull"), width=2.0, segments=1))
 
     # 3. Twin deep-profile side steel flange rails (+-X) with recessed ShellGlowBlue edge veins inside protective lips.
     for sx in (-1, 1):
@@ -567,9 +567,9 @@ def torn_rib():
             fl_upper.append(p + side * (xc + sx * 2.0) + fwd * (h * 0.24))
             fl_lower.append(p + side * (xc + sx * 2.0) - fwd * (h * 0.24))
             vein_path.append(p + side * (xc + sx * 3.0))
-        parts.append(bevel_hard(sweep("flange_back", fl_back, 10.0, 40.0, "ShellSteel", side=Vector((1, 0, 0))), width=1.6, segments=2))
-        parts.append(bevel_hard(sweep("flange_lip_hi", fl_upper, 9.0, 10.0, "ShellSteel", side=Vector((1, 0, 0))), width=1.4, segments=2))
-        parts.append(bevel_hard(sweep("flange_lip_lo", fl_lower, 9.0, 10.0, "ShellSteel", side=Vector((1, 0, 0))), width=1.4, segments=2))
+        parts.append(bevel_hard(sweep("flange_back", fl_back, 10.0, 40.0, "ShellSteel", side=Vector((1, 0, 0))), width=1.4, segments=1))
+        parts.append(bevel_hard(sweep("flange_lip_hi", fl_upper, 9.0, 10.0, "ShellSteel", side=Vector((1, 0, 0))), width=1.2, segments=1))
+        parts.append(bevel_hard(sweep("flange_lip_lo", fl_lower, 9.0, 10.0, "ShellSteel", side=Vector((1, 0, 0))), width=1.2, segments=1))
         parts.append(sweep("flange_vein", vein_path[1:], 2.6, 5.5, "ShellGlowBlue", side=Vector((1, 0, 0))))
 
     # 4. Five transverse structural stiffening yoke collars along the rib curve (strong grazing silhouette rhythm).
@@ -584,16 +584,16 @@ def torn_rib():
             chamfer_box_section(p + tang * 5.5, side, fwd, w, h, ch),
             chamfer_box_section(p + tang * 9.5, side, fwd, w - 4.0, h - 4.0, ch),
         ]
-        parts.append(bevel_hard(kit.loft("stiffener_collar", c_sections, "ShellSteel"), width=1.8, segments=2))
+        parts.append(bevel_hard(kit.loft("stiffener_collar", c_sections, "ShellSteel"), width=1.6, segments=1))
         # Side bolt clamp bosses on each collar.
         for sx in (-1, 1):
             b0 = p + side * (sx * (w * 0.5 + 3.0)) - tang * 4.0
             b1 = p + side * (sx * (w * 0.5 + 3.0)) + tang * 4.0
-            parts.append(bevel_hard(sweep("collar_boss", [b0, b1], 6.0, 14.0, "ShellPlate", side=Vector((1, 0, 0))), width=1.0, segments=2))
+            parts.append(sweep("collar_boss", [b0, b1], 6.0, 14.0, "ShellPlate", side=Vector((1, 0, 0))))
 
     # 5. Layered stepped beveled armor cheek plates (ShellPlate) on dorsal (+Y) ridge and -Y shoulder panels.
     for t0, t1 in ((0.18, 0.32), (0.36, 0.50), (0.54, 0.68), (0.72, 0.84)):
-        sub_ts = [t0 + (t1 - t0) * i / 3.0 for i in range(4)]
+        sub_ts = [t0, (t0 + t1) * 0.5, t1]
         dorsal_secs = []
         for t in sub_ts:
             p, tang, side, fwd = spine_frame(t)
@@ -601,7 +601,7 @@ def torn_rib():
             h = 52.0 - 16.0 * t
             c = p + fwd * (h * 0.5 + 4.5)
             dorsal_secs.append(chamfer_box_section(c, side, fwd, w, 7.5, 2.5))
-        parts.append(kit.soft(kit.loft("dorsal_plate", dorsal_secs, "ShellPlate"), levels=1, bevel=1.6, segments=2))
+        parts.append(bevel_hard(kit.loft("dorsal_plate", dorsal_secs, "ShellPlate"), width=1.4, segments=1))
         # Twin beveled shoulder cheek plates flanking the recessed -Y luminaire trough.
         for sx in (-1, 1):
             cheek_secs = []
@@ -611,10 +611,10 @@ def torn_rib():
                 h = 52.0 - 16.0 * t
                 c = p + side * (sx * (w * 0.34)) - fwd * (h * 0.5 + 3.5)
                 cheek_secs.append(chamfer_box_section(c, side, fwd, w * 0.24, 6.5, 1.8))
-            parts.append(kit.soft(kit.loft("belly_cheek", cheek_secs, "ShellPlate"), levels=1, bevel=1.4, segments=2))
+            parts.append(bevel_hard(kit.loft("belly_cheek", cheek_secs, "ShellPlate"), width=1.2, segments=1))
 
     # 6. Recessed floor-facing (-Y) baffled warm-white luminaire trough (ShellLamp seated behind steel lips + 7 louvers).
-    lum_ts = [0.14 + (0.80 - 0.14) * i / 10.0 for i in range(11)]
+    lum_ts = [0.14 + (0.80 - 0.14) * i / 7.0 for i in range(8)]
     lum_back, lum_lamp, lum_lip_l, lum_lip_r = [], [], [], []
     for t in lum_ts:
         p, tang, side, fwd = spine_frame(t)
@@ -626,8 +626,8 @@ def torn_rib():
         lum_lip_r.append(base + side * 10.5 - fwd * 6.5)
     parts.append(sweep("lum_reflector", lum_back, 19.0, 3.0, "ShellGrate", side=Vector((1, 0, 0))))
     parts.append(sweep("lum_strip", lum_lamp, 13.0, 2.6, "ShellLamp", side=Vector((1, 0, 0))))
-    parts.append(bevel_hard(sweep("lum_lip_l", lum_lip_l, 4.8, 10.5, "ShellSteel", side=Vector((1, 0, 0))), width=1.0, segments=2))
-    parts.append(bevel_hard(sweep("lum_lip_r", lum_lip_r, 4.8, 10.5, "ShellSteel", side=Vector((1, 0, 0))), width=1.0, segments=2))
+    parts.append(bevel_hard(sweep("lum_lip_l", lum_lip_l, 4.8, 10.5, "ShellSteel", side=Vector((1, 0, 0))), width=1.0, segments=1))
+    parts.append(bevel_hard(sweep("lum_lip_r", lum_lip_r, 4.8, 10.5, "ShellSteel", side=Vector((1, 0, 0))), width=1.0, segments=1))
     # Seven transverse anti-glare louver baffles inside the luminaire housing.
     for k in range(7):
         t_b = 0.19 + k * 0.095
@@ -638,7 +638,7 @@ def torn_rib():
             chamfer_box_section(bc - tang * 2.2, side, fwd, 17.0, 8.5, 1.0),
             chamfer_box_section(bc + tang * 2.2, side, fwd, 17.0, 8.5, 1.0),
         ]
-        parts.append(bevel_hard(kit.loft("lum_baffle", b_secs, "ShellSteel"), width=0.6, segments=2))
+        parts.append(kit.loft("lum_baffle", b_secs, "ShellSteel"))
 
     # 7. Asymmetric sheared fracture shards, internal dark bulkhead, containment collars, and multi-tube amber core.
     p_end, t_end, s_end, f_end = spine_frame(0.96)
@@ -647,33 +647,33 @@ def torn_rib():
         sh0 = p_end + s_end * (sx * 18.0) + f_end * sy_off - t_end * 20.0
         sh1 = p_end + s_end * (sx * 24.0) + f_end * (sy_off * 1.25) + t_end * (drop * 0.55)
         sh2 = p_end + s_end * (sx * (27.0 + abs(twist) * 0.4)) + f_end * (sy_off * 1.45) + t_end * drop
-        parts.append(bevel_hard(sweep("tear_shard", [sh0, sh1, sh2], 14.0, 5.0, "ShellHull", side=Vector((1, 0, 0))), width=1.0, segments=2))
+        parts.append(bevel_hard(sweep("tear_shard", [sh0, sh1, sh2], 14.0, 5.0, "ShellHull", side=Vector((1, 0, 0))), width=1.0, segments=1))
 
     # Internal dark cylindrical bulkhead core emerging from fracture mouth.
     core_p0 = spine_pt(0.68)
     core_p1 = spine_pt(0.86)
     core_p2 = spine_pt(1.0) + Vector((0.0, 2.0, -26.0))
     core_p3 = spine_pt(1.0) + Vector((0.0, 4.0, -68.0))
-    parts.append(tube_sweep("core_bulkhead", [core_p0, core_p1, core_p2], 14.5, 13.0, "ShellGrate", verts=12))
+    parts.append(tube_sweep("core_bulkhead", [core_p0, core_p1, core_p2], 14.5, 13.0, "ShellGrate", verts=8))
     # Bundled multi-tube glowing amber core (central main conduit + 2 offset plasma tubes).
-    parts.append(tube_sweep("core_amber_main", [core_p1, core_p2, core_p3], 9.2, 7.8, "ShellGlowAmber", verts=12))
+    parts.append(tube_sweep("core_amber_main", [core_p1, core_p2, core_p3], 9.2, 7.8, "ShellGlowAmber", verts=8))
     for ox, oy, ext in ((-9.5, -5.0, -52.0), (9.5, 4.5, -44.0)):
         c_sub = [
             core_p1 + Vector((ox * 0.7, oy * 0.7, 0.0)),
             core_p2 + Vector((ox, oy, 6.0)),
             spine_pt(1.0) + Vector((ox * 1.05, oy * 1.05 + 3.0, ext)),
         ]
-        parts.append(tube_sweep("core_amber_sub", c_sub, 4.4, 3.8, "ShellGlowAmber", verts=10))
+        parts.append(tube_sweep("core_amber_sub", c_sub, 4.4, 3.8, "ShellGlowAmber", verts=6))
 
     # Three machined containment collars around the exposed amber core + end cap ring.
     for z_frac, rad_c in ((0.88, 17.5), (0.98, 16.5)):
         pc, tc, sc, fc = spine_frame(z_frac)
         ring_lo = chamfer_box_section(pc - tc * 4.5, sc, fc, rad_c * 2.0, rad_c * 1.8, 5.0)
         ring_hi = chamfer_box_section(pc + tc * 4.5, sc, fc, rad_c * 2.0, rad_c * 1.8, 5.0)
-        parts.append(bevel_hard(kit.loft("core_collar", [ring_lo, ring_hi], "ShellSteel"), width=1.4, segments=2))
+        parts.append(bevel_hard(kit.loft("core_collar", [ring_lo, ring_hi], "ShellSteel"), width=1.4, segments=1))
     end_ring_c = spine_pt(1.0) + Vector((0.0, 3.0, -34.0))
-    parts.append(bevel_hard(sb_kit.cyl("core_ring_low", end_ring_c, 15.5, 11.0, "ShellSteel", axis="Z", verts=12, bevel=0.0), width=1.4, segments=2))
-    parts.append(bevel_hard(sb_kit.cyl("core_cap_tip", core_p3 + Vector((0.0, 0.0, 2.0)), 9.5, 6.0, "ShellSteel", axis="Z", verts=12, bevel=0.0), width=1.0, segments=2))
+    parts.append(bevel_hard(sb_kit.cyl("core_ring_low", end_ring_c, 15.5, 11.0, "ShellSteel", axis="Z", verts=10, bevel=0.0), width=1.2, segments=1))
+    parts.append(sb_kit.cyl("core_cap_tip", core_p3 + Vector((0.0, 0.0, 2.0)), 9.5, 6.0, "ShellSteel", axis="Z", verts=10, bevel=0.0))
 
     # 8. Four organically curved sagging conduit cables with steel crimp ferrules.
     cable_specs = (
@@ -688,14 +688,14 @@ def torn_rib():
         pm = anchor_cable + Vector((xm, ym, -drop * 0.52))
         p1 = anchor_cable + Vector((x1, y1, -drop))
         cpath = []
-        for i in range(9):
-            u = i / 8.0
+        for i in range(7):
+            u = i / 6.0
             pt = (1 - u) ** 2 * p0 + 2 * (1 - u) * u * pm + u ** 2 * p1
             cpath.append(pt)
-        parts.append(tube_sweep("cable", cpath, rad, rad * 0.88, "ShellGrate", verts=8))
+        parts.append(tube_sweep("cable", cpath, rad, rad * 0.88, "ShellGrate", verts=6))
         # Steel crimp ferrules at root and severed tip.
-        parts.append(sb_kit.cyl("cable_ferrule_top", p0 + Vector((0.0, 0.0, -3.0)), rad * 1.45, 7.0, "ShellSteel", axis="Z", verts=8, bevel=0.0))
-        parts.append(sb_kit.cyl("cable_ferrule_tip", p1 + Vector((0.0, 0.0, 3.0)), rad * 1.30, 5.5, "ShellSteel", axis="Z", verts=8, bevel=0.0))
+        parts.append(sb_kit.cyl("cable_ferrule_top", p0 + Vector((0.0, 0.0, -3.0)), rad * 1.45, 7.0, "ShellSteel", axis="Z", verts=6, bevel=0.0))
+        parts.append(sb_kit.cyl("cable_ferrule_tip", p1 + Vector((0.0, 0.0, 3.0)), rad * 1.30, 5.5, "ShellSteel", axis="Z", verts=6, bevel=0.0))
 
     return parts
 

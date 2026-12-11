@@ -108,5 +108,51 @@ Verified programmatically against `Design/maps/shieldbreak_maps.py`:
 5. **Re-render Blender scenes anytime (optional):**
    ```powershell
    blender.exe --background --python-exit-code 1 --python Art\blender\build_keel_depth.py -- --only=CatwalkTruss,TornRib
-   blender.exe --background --python-exit-code 1 --python Art\blender\build_keel_breach_rib_bay.py -- --render --samples=112
+   blender.exe --background --python-exit-code 1 --python Art\blender\build_keel_breach_rib_bay.py -- --render --samples=96
    ```
+
+---
+
+## 7. Perf-Cost Reduction Pass (`t_baca4177`, branch `wt/t_baca4177`, 2026-12-11)
+
+QA (`t_edb4e592`) measured a repeatable **5.51–6.45 FPS** regression on `c19d182` versus `c6e0009` across three alternating four-bot Keel Slayer pairs (`[147.94, 141.49]`, `[147.92, 142.41]`, `[147.23, 141.39]` FPS; mean `+0.284 ms` FrameTime, `+0.288 ms` RenderThreadTime, `+0.260 ms` GPUTime), while View 11 visual quality (`segmented torn ribs`, `open catwalk truss`, `pickup readability`) improved.
+
+### Hypothesized Cost Drivers (from `c6e0009` vs `c19d182` Unreal CSV Profiler Traces)
+*Note: The drivers below are observed in the `c6e0009` vs `c19d182` QA CSVs; actual runtime FPS recovery of the revised candidate is **hypothesized and unproved until QA (`t_78c631f8`) runs Unreal**.*
+
+1. **Primary — 15 unculled `Movable` Breach practical lights (`Keel depth: 36 -> 51 lamps`):**
+   - `LightCount/All`, `LightCount/Batched`, and `DrawCall/Lights` jumped `55 -> 70` (`+15` in Bots=0 and Bots=4 P1/P2; `55 -> 69` in P3); `RDGCount/Passes` jumped `+15` (Bots=0) and `+16.7` avg (Bots=4); `Exclusive/RenderThread/RenderLighting` increased `+0.105 ms` (Bots=0: `0.857 -> 0.962 ms`) and `+0.091 ms` avg (Bots=4: `0.884 -> 0.975 ms`); `Exclusive/AllWorkers/RenderLighting` increased `+0.043 ms`.
+   - Under `c19d182 -SBNoKeelBreachRibDepth`, `LightCount/All` returned to `55`, `DrawCall/Lights` to `55`, and `RenderThread/RenderLighting` dropped back to `0.853 ms`.
+   - None of the 15 lights had `MaxDrawDistance`, all kept default `bAffectTranslucentLighting=true`, and 5 were `SourceLength=1000 cm` tube lights (`Radius=850`) plus 5 wide `Radius=1150` spots overlapping across the Breach (and producing unwanted white specular glare hotspots in Unreal View 11 / 22 / 30).
+2. **Secondary — 4 per-component dynamic triplanar `M_SB_KeelHull` MIDs on `TornRib` and `CatwalkTruss`:**
+   - Overriding slots with 4 dynamic `MI_SB_KeelFrame` / `MI_SB_KeelPlate` instances (3 triplanar texture taps + custom HLSL surface-gradient normal per pixel) added 4 dynamic MIDs / Nanite material bins where all other Keel shell pieces share static `MI_SB_ShellHull` / `MI_SB_ShellSteel` (0 texture taps).
+3. **Secondary — 7.43× instanced triangle bloat (`43,160 -> 320,692` tris):**
+   - `kit.soft(levels=1)` Catmull-Clark subdivision and multi-segment bevels on small/recessed parts inflated `TornRib` (`2,872 -> 29,988` tris) and `CatwalkTruss` (`1,800 -> 10,672` tris).
+
+### Exact Changed Counts (`c6e0009` vs `c19d182` vs Revised Candidate)
+
+| Metric | `c6e0009` (Base) | `c19d182` (Prior) | Revised Candidate (`t_baca4177`) | Delta vs `c19d182` |
+| --- | ---: | ---: | ---: | ---: |
+| `TornRib` tris / mesh (5× placed) | 2,872 (14,360) | 29,988 (149,940) | **6,360 (31,800)** | **-78.8%** (-118,140 inst.) |
+| `CatwalkTruss` tris / mesh (16× placed) | 1,800 (28,800) | 10,672 (170,752) | **2,212 (35,392)** | **-79.3%** (-135,360 inst.) |
+| Combined Breach instanced tris | 43,160 | 320,692 | **67,192** | **-79.0%** (-253,500 tris) |
+| `TornRib.fbx` / `CatwalkTruss.fbx` bytes | 92,780 / 57,020 | 825,900 / 225,244 | **206,620 / 62,940** | **-75.0% / -72.1%** |
+| Breach dynamic `M_SB_KeelHull` MIDs | 0 | 4 | **0** (shared static `MI_SB_Shell*`) | **-4** (parity w/ `c6e0009`) |
+| Keel depth lamps (`BuildKeelDepth`) | 36 | 51 | **36** (0 extra Breach lights) | **-15** (parity w/ `c6e0009`) |
+| Total Keel scene lights (`LightCount/All`) | 55 | 70 | **55** (expected) | **-15** (parity w/ `c6e0009`) |
+| `ShieldbreakSelfTest.cpp` / `Config/` / `CommandCanopy` | — | — | **Untouched** | 0 edits |
+
+### Local Offline Verification Results (No Unreal Launched)
+- **Blender 5.3 selective FBX export (`--only=TornRib,CatwalkTruss`):** Exit 0; `Art/Export/palette.json` untouched; `keel_depth_report.txt` updated for `CatwalkTruss` (`2212`) and `TornRib` (`6360`) only.
+- **FBX 7400 round-trip check:**
+  - `SM_SB_Kit_KeelShell_CatwalkTruss.fbx`: `PASS` — `2,212 tris`, `1,268 verts`, `62,940 B`, bounds `X -200.0..200.0, Y -227.0..227.0, Z -87.0..-1.0 cm` (headroom `523.0 cm`), `UVMap`, exact 6 `M_Shell*` slots, signed volume `+6.4829 m³`, `0` NaN, `0` degenerate tris.
+  - `SM_SB_Kit_KeelShell_TornRib.fbx`: `PASS` — `6,360 tris`, `3,336 verts`, `206,620 B`, bounds `X -73.6..73.6, Y -90.0..90.0, Z -491.0..5.5 cm` (1.6× lowest tip `714.4 cm`), `UVMap`, exact 7 `M_Shell*` slots, signed volume `+2.9445 m³`, `0` NaN.
+- **Editable master `.blend` & visual inspection:** Rebuilt `Art/blender/keel_breach_rib_bay.blend` (`4,104,793 B`), verified headless reopen (`BLEND_OPEN_OK: ribs=5, catwalk_trusses=16, cameras=6`), re-rendered all 5 matched 1600×900 OptiX Cycles views (`96` samples), and visually inspected `view11`, `view22`, and `closeup` — segmented torn ribs, 5 yoke collars, baffled luminaire troughs, peeled shards, multi-tube amber core, dangling conduits, and open Warren catwalk truss bays are preserved without faceting, inverted normals, or z-fighting.
+- **Gameplay clearance & C++ diff:** `door_clearance(keel()) == 0` issues (`109` blocks, `22` ramps, `18` doors). `git diff c6e0009 -- Source/Shieldbreak/Game/ShieldbreakArena.cpp` contains zero functional code delta vs `c6e0009` (comments only). `ShieldbreakSelfTest.cpp`, `Config/DefaultEngine.ini`, `Design/`, and `CommandCanopy` are untouched.
+
+### QA Verification Handoff (`t_78c631f8` / `shieldbreak-qa`)
+1. Run `Tools\ImportKeelShell.bat` (confirm `SM_SB_Kit_KeelShell_TornRib` `6,360` tris and `SM_SB_Kit_KeelShell_CatwalkTruss` `2,212` tris import cleanly with Nanite on and 0 errors).
+2. Run `Tools\BuildEditor.bat` (confirm clean compile).
+3. Capture matched View 11 (`11_hero_breach`) + View 22 (`22_hero_ribs`) + View 30 (`30_hero_breach_bridge`) shots and compare silhouette, segmented ribs, open catwalk truss, and pickup readability against `c6e0009` and `c19d182`.
+4. Run fixed View 11 zero-bot CSV benchmarks and repeated alternating four-bot Keel Slayer spawn CSV benchmarks comparing `c6e0009` vs this candidate SHA to verify whether `LightCount/All` returns to `55` and the four-bot FPS regression is closed.
+
