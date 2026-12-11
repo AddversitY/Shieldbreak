@@ -2506,11 +2506,15 @@ void AShieldbreakArena::BuildKeelDepth()
 	// Batch 3. Bridges: a faceted command canopy over each flag (frame 1.2 m and lens 2.6 m under the ceiling, 8.9 m over
 	// the deck; clear of the overwatch edge at 48 m and the ramps at y +-11.5 m). +X faces the window: blue turned round.
 	const double CanopyX = 4300.0;
-	const bool bCanopyDepth = !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelCanopyDepth"));
+	// Flat canopy (c6e0009 -SBNoKeelCanopyDepth) is the normal look: static MI_SB_ShellHull / MI_SB_ShellSteel dark
+	// recess, all four authored ShellLamp discs visible, and the original two downward spots per bridge (no dynamic
+	// canopy MIDs and no upward coffer uplights). -SBKeelCanopyDepth opts back into the rejected canopy depth pass;
+	// -SBNoKeelCanopyDepth remains preserved as an explicit flat override.
+	const bool bCanopyDepth = FParse::Param(FCommandLine::Get(), TEXT("SBKeelCanopyDepth"))
+		&& !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelCanopyDepth"));
 	UInstancedStaticMeshComponent* Canopies = Place(TEXT("CommandCanopy"), TArray<FTransform>{ FTransform(FVector(-CanopyX, 0.0, CeilingZ)), FTransform(FRotator(0.f, 180.f, 0.f), FVector(CanopyX, 0.0, CeilingZ)) });
-	// Canopy material depth pass (2026-12-10): replace flat M_SB_Surface hull/steel slots on CommandCanopy with Keel's
-	// world-projected triplanar metallic relief (M_SB_KeelHull), separating the dark satin-etched frame/lens from lighter
-	// burnished ribs and downlight bezels. -SBNoKeelCanopyDepth keeps the flat palette materials and old 2-spot rig.
+	// Opt-in canopy material depth pass (-SBKeelCanopyDepth): replaces flat M_SB_Surface hull/steel slots on CommandCanopy
+	// with Keel's world-projected triplanar metallic relief (M_SB_KeelHull).
 	if (bCanopyDepth && Canopies && Canopies->GetStaticMesh())
 	{
 		UMaterialInterface* CanopyHullMat = ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/MI_SB_KeelFrame.MI_SB_KeelFrame"));
@@ -2642,9 +2646,9 @@ void AShieldbreakArena::BuildKeelDepth()
 				AddLamp(FVector(X, Y, CeilingZ + ArchZ(Y) - 40.0), LampWarm, PodCd, 800.f, 1000.f);
 			}
 		}
-		// Bridges: warm downlights aligned to each canopy's downlight discs plus upward coffer uplights tucked above the
-		// lens rim so the 6 diagonal ribs, chamfered frame and ceiling vault read with metallic depth while the lens
-		// underside stays strictly behind the upward cone (no pink blow-out). -SBNoKeelCanopyDepth keeps the old 2 spots.
+		// Bridges: default flat rig keeps the original two downward spots per bridge (under the four authored ShellLamp
+		// discs, dark recess, no ceiling vault hotspot). Opt-in -SBKeelCanopyDepth switches to 4 spots + 2 coffer uplights
+		// per bridge; -SBNoKeelCanopyDepth explicitly forces the flat 2-spot rig.
 		float CanopyUpCd = PodCd * 1.6f;
 		FParse::Value(FCommandLine::Get(), TEXT("SBKeelCanopyUpCd="), CanopyUpCd);
 		const FLinearColor CanopyCofferCool(0.45f, 0.66f, 1.f);
@@ -2714,9 +2718,9 @@ void AShieldbreakArena::BuildKeelDepth()
 			}
 		}
 		// Breach rib bay cost pass (2026-12-11, t_baca4177): removed the 15 unculled movable Breach practical lights
-		// added in c19d182 (5 catwalk cove tube lights + 5 rib spots + 5 amber core lights), returning Keel depth to
-		// c6e0009's 36 lamps (55 total scene lights). TornRib and CatwalkTruss carry their own emissive M_ShellLamp,
-		// M_ShellGlowBlue, and M_ShellGlowAmber fixtures without adding +15 deferred light draw calls / RDG passes.
+		// added in c19d182 (5 catwalk cove tube lights + 5 rib spots + 5 amber core lights). Combined with restoring the
+		// flat 2-spot canopy default (28 depth lamps, -8 spotlights vs c6e0009 default), TornRib and CatwalkTruss carry
+		// their own emissive M_ShellLamp, M_ShellGlowBlue, and M_ShellGlowAmber fixtures without extra deferred lights.
 		// Galleries: a warm lamp inside each reactor cell, so the room isn't one purple wash.
 		for (const FVector2D& At : CellAt)
 		{
