@@ -5149,7 +5149,7 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 			int32 EntryFrames = -1, ScrapeFrames = -1, LandFrames = -1, Entries0 = 0, Scrapes0 = 0;
 			int32 FallFrames = 0, PenFrames = 0, Frames = 0; float SumDt = 0.f; FString PenWith;
 			float ClearAt = -1.f, LandedX = -1.f, SpeedEdge = 0.f, SpeedAfter = -1.f, MaxSpeedAfter = 0.f;
-			bool bCurb = false; int32 TopFrames = 0;
+			bool bCurb = false; int32 TopFrames = 0; TWeakObjectPtr<AActor> Curb;
 		};
 		TSharedRef<FCurbSlide> S = MakeShared<FCurbSlide>();
 		Steps.Add({ TEXT("One crouch is one slide over a 40 cm curb"),
@@ -5160,7 +5160,8 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 				const float Floor = FloorZ(RunwayStart);
 				// A 40 cm platform from 3 m to 10 m ahead; the runner walks up onto it (the walk climbs 45 cm), slides along it
 				// and off its far edge.
-				S->bCurb = SpawnTestBlock(FVector(RunwayStart.X + 650.f, RunwayStart.Y, Floor), FVector(700.f, 400.f, 40.f)) != nullptr;
+				S->Curb = SpawnTestBlock(FVector(RunwayStart.X + 650.f, RunwayStart.Y, Floor), FVector(700.f, 400.f, 40.f));
+				S->bCurb = S->Curb.IsValid();
 				A = SpawnDummy(RunwayStart, 0.f, true);
 			},
 			[this, S](float Elapsed)
@@ -5228,9 +5229,19 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 				// Traversal witness: a supported frame on the 40 cm top (whole capsule past the curb's front, centre short of
 				// its edge), after the press and before clearing. Any one frame on the 7 m top will do, so a low frame rate
 				// needs no sample in the few cm by the edge. A null, missing, flat or wrong-height curb never counts.
+				// The support must be the spawned curb itself: a fresh floor query this frame (not the cached CurrentFloor)
+				// must find a walkable blocking hit on that actor's 40 cm top. Another 40 cm surface, beside the curb or in
+				// its place in the same lane, at the same height and X, never counts.
 				if (S->ClearAt < 0.f && X > RunwayStart.X + 300.f + Radius && X < Edge && FMath::Abs(Gap - 40.f) <= 3.f && !Move->IsFalling())
 				{
-					++S->TopFrames;
+					const AActor* CurbActor = S->Curb.Get();
+					FFindFloorResult Support;
+					Move->FindFloor(Loc, Support, false);
+					if (CurbActor && Support.IsWalkableFloor() && Support.HitResult.GetActor() == CurbActor
+						&& FMath::Abs(static_cast<float>(Support.HitResult.ImpactPoint.Z) - Floor - 40.f) <= 3.f)
+					{
+						++S->TopFrames;
+					}
 				}
 				if (X < Edge - 40.f) { S->SpeedEdge = Speed; }
 				if (X > Edge - 20.f && X < Clear + 400.f)
@@ -5259,7 +5270,7 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 					if (S->TopFrames <= 0)
 					{
 						Check(TEXT("Curb slide test crossed the 40 cm curb top before clearing its edge"), false,
-							TEXT("no supported frame after the press stood 37-43 cm up between the curb's front and edge"));
+							TEXT("no frame after the press stood 37-43 cm up between the curb's front and edge on a fresh walkable floor hit on the spawned curb's top"));
 					}
 					Check(TEXT("A crouch at sprint speed starts the slide within one frame"), S->EntryFrames >= 0 && S->EntryFrames <= 1,
 						FString::Printf(TEXT("slide after %d frames, scrape after %d (-1 = never)"), S->EntryFrames, S->ScrapeFrames));

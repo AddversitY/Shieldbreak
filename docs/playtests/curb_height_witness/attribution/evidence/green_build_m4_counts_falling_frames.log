@@ -1,0 +1,2 @@
+nice -n 19 timeout 180 g++ -std=c++17 -O0 -Wall -Wextra -o /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t_f7e010f9/green_v3/m4_counts_falling_frames.bin /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t_f7e010f9/green_v3/m4_counts_falling_frames.cpp
+exit 0

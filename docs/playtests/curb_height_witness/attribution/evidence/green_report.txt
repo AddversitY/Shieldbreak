@@ -1,0 +1,269 @@
+MODEL post-press pre-clear frames on a 40 cm top (fresh oracle: spawned curb / other), origin t0, from b744d60:
+    replay_fps120_off                        curb  63  other   0
+    replay_fps120_on                         curb  64  other   0
+    replay_fps30_off                         curb  16  other   0
+    replay_fps30_on                          curb  16  other   0
+    replay_fps60_off                         curb  32  other   0
+    replay_fps60_on                          curb  32  other   0
+    support_destroyed_fps120                 curb   0  other  64
+    support_destroyed_fps30                  curb   0  other  16
+    support_destroyed_fps60                  curb   0  other  32
+    support_destroyed_null_fps120            curb   0  other  64
+    support_destroyed_null_fps30             curb   0  other  16
+    support_destroyed_null_fps60             curb   0  other  32
+    support_hover_fps120                     curb   0  other   0
+    support_hover_fps30                      curb   0  other   0
+    support_hover_fps60                      curb   0  other   0
+    support_invalid_fps120                   curb   0  other  64
+    support_invalid_fps30                    curb   0  other  16
+    support_invalid_fps60                    curb   0  other  32
+    support_lowcurb_fps120                   curb   0  other  64
+    support_lowcurb_fps30                    curb   0  other  16
+    support_lowcurb_fps60                    curb   0  other  32
+    support_nocollide_fps120                 curb   0  other  64
+    support_nocollide_fps30                  curb   0  other  16
+    support_nocollide_fps60                  curb   0  other  32
+    support_nullactor_fps120                 curb   0  other  64
+    support_nullactor_fps30                  curb   0  other  16
+    support_nullactor_fps60                  curb   0  other  32
+    support_preonly_fps120                   curb   0  other  64
+    support_preonly_fps30                    curb   0  other  16
+    support_preonly_fps60                    curb   0  other  32
+    support_shelf_fps120                     curb   0  other  64
+    support_shelf_fps30                      curb   0  other  16
+    support_shelf_fps60                      curb   0  other  32
+    support_stale_fps120                     curb   0  other  64
+    support_stale_fps30                      curb   0  other  16
+    support_stale_fps60                      curb   0  other  32
+    support_swap_fps120                      curb   0  other  64
+    support_swap_fps30                       curb   0  other  16
+    support_swap_fps60                       curb   0  other  32
+    support_unwalkable_fps120                curb   0  other  64
+    support_unwalkable_fps30                 curb   0  other  16
+    support_unwalkable_fps60                 curb   0  other  32
+    valid_no_edge_window_sample_fps120       curb  61  other   0
+    valid_no_edge_window_sample_fps30        curb  15  other   0
+    valid_no_edge_window_sample_fps60        curb  31  other   0
+b744d60                     99 scenarios,  33 not as a correct fixture should: RED
+    support_destroyed_fps120                     PASSED although it must fail
+    support_destroyed_fps30                      PASSED although it must fail
+    support_destroyed_fps60                      PASSED although it must fail
+    support_destroyed_null_fps120                PASSED although it must fail
+    support_destroyed_null_fps30                 PASSED although it must fail
+    support_destroyed_null_fps60                 PASSED although it must fail
+    support_invalid_fps120                       PASSED although it must fail
+    support_invalid_fps30                        PASSED although it must fail
+    support_invalid_fps60                        PASSED although it must fail
+    support_lowcurb_fps120                       PASSED although it must fail
+    support_lowcurb_fps30                        PASSED although it must fail
+    support_lowcurb_fps60                        PASSED although it must fail
+    support_nocollide_fps120                     PASSED although it must fail
+    support_nocollide_fps30                      PASSED although it must fail
+    support_nocollide_fps60                      PASSED although it must fail
+    support_nullactor_fps120                     PASSED although it must fail
+    support_nullactor_fps30                      PASSED although it must fail
+    support_nullactor_fps60                      PASSED although it must fail
+    support_preonly_fps120                       PASSED although it must fail
+    support_preonly_fps30                        PASSED although it must fail
+    support_preonly_fps60                        PASSED although it must fail
+    support_shelf_fps120                         PASSED although it must fail
+    support_shelf_fps30                          PASSED although it must fail
+    support_shelf_fps60                          PASSED although it must fail
+    support_stale_fps120                         PASSED although it must fail
+    support_stale_fps30                          PASSED although it must fail
+    support_stale_fps60                          PASSED although it must fail
+    support_swap_fps120                          PASSED although it must fail
+    support_swap_fps30                           PASSED although it must fail
+    support_swap_fps60                           PASSED although it must fail
+    support_unwalkable_fps120                    PASSED although it must fail
+    support_unwalkable_fps30                     PASSED although it must fail
+    support_unwalkable_fps60                     PASSED although it must fail
+b951fbe                     99 scenarios,  66 not as a correct fixture should: RED
+    elevated_only_after_clearing_fps120          PASSED although it must fail
+    elevated_only_after_clearing_fps30           PASSED although it must fail
+    elevated_only_after_clearing_fps60           PASSED although it must fail
+    flat_no_top_contact_fps120                   PASSED although it must fail
+    flat_no_top_contact_fps30                    PASSED although it must fail
+    flat_no_top_contact_fps60                    PASSED although it must fail
+    invalid_nan_top_samples_fps120               PASSED although it must fail
+    invalid_nan_top_samples_fps30                PASSED although it must fail
+    invalid_nan_top_samples_fps60                PASSED although it must fail
+    null_spawn_flat_fps120                       PASSED although it must fail
+    null_spawn_flat_fps30                        PASSED although it must fail
+    null_spawn_flat_fps60                        PASSED although it must fail
+    null_spawn_recorded_path_fps120              PASSED although it must fail
+    null_spawn_recorded_path_fps30               PASSED although it must fail
+    null_spawn_recorded_path_fps60               PASSED although it must fail
+    support_destroyed_fps120                     PASSED although it must fail
+    support_destroyed_fps30                      PASSED although it must fail
+    support_destroyed_fps60                      PASSED although it must fail
+    support_destroyed_null_fps120                PASSED although it must fail
+    support_destroyed_null_fps30                 PASSED although it must fail
+    support_destroyed_null_fps60                 PASSED although it must fail
+    support_hover_fps120                         PASSED although it must fail
+    support_hover_fps30                          PASSED although it must fail
+    support_hover_fps60                          PASSED although it must fail
+    support_invalid_fps120                       PASSED although it must fail
+    support_invalid_fps30                        PASSED although it must fail
+    support_invalid_fps60                        PASSED although it must fail
+    support_lowcurb_fps120                       PASSED although it must fail
+    support_lowcurb_fps30                        PASSED although it must fail
+    support_lowcurb_fps60                        PASSED although it must fail
+    support_nocollide_fps120                     PASSED although it must fail
+    support_nocollide_fps30                      PASSED although it must fail
+    support_nocollide_fps60                      PASSED although it must fail
+    support_nullactor_fps120                     PASSED although it must fail
+    support_nullactor_fps30                      PASSED although it must fail
+    support_nullactor_fps60                      PASSED although it must fail
+    support_preonly_fps120                       PASSED although it must fail
+    support_preonly_fps30                        PASSED although it must fail
+    support_preonly_fps60                        PASSED although it must fail
+    support_shelf_fps120                         PASSED although it must fail
+    support_shelf_fps30                          PASSED although it must fail
+    support_shelf_fps60                          PASSED although it must fail
+    support_stale_fps120                         PASSED although it must fail
+    support_stale_fps30                          PASSED although it must fail
+    support_stale_fps60                          PASSED although it must fail
+    support_swap_fps120                          PASSED although it must fail
+    support_swap_fps30                           PASSED although it must fail
+    support_swap_fps60                           PASSED although it must fail
+    support_unwalkable_fps120                    PASSED although it must fail
+    support_unwalkable_fps30                     PASSED although it must fail
+    support_unwalkable_fps60                     PASSED although it must fail
+    wrong_height_20.09cm_fps120                  PASSED although it must fail
+    wrong_height_20.09cm_fps30                   PASSED although it must fail
+    wrong_height_20.09cm_fps60                   PASSED although it must fail
+    wrong_height_30.09cm_fps120                  PASSED although it must fail
+    wrong_height_30.09cm_fps30                   PASSED although it must fail
+    wrong_height_30.09cm_fps60                   PASSED although it must fail
+    wrong_height_36.5cm_fps120                   PASSED although it must fail
+    wrong_height_36.5cm_fps30                    PASSED although it must fail
+    wrong_height_36.5cm_fps60                    PASSED although it must fail
+    wrong_height_43.6cm_fps120                   PASSED although it must fail
+    wrong_height_43.6cm_fps30                    PASSED although it must fail
+    wrong_height_43.6cm_fps60                    PASSED although it must fail
+    wrong_height_60.09cm_fps120                  PASSED although it must fail
+    wrong_height_60.09cm_fps30                   PASSED although it must fail
+    wrong_height_60.09cm_fps60                   PASSED although it must fail
+cand                        99 scenarios,   0 not as a correct fixture should: GREEN
+a1_no_actor_attribution     99 scenarios,  15 not as a correct fixture should: RED
+    support_nullactor_fps120                     PASSED although it must fail
+    support_nullactor_fps30                      PASSED although it must fail
+    support_nullactor_fps60                      PASSED although it must fail
+    support_preonly_fps120                       PASSED although it must fail
+    support_preonly_fps30                        PASSED although it must fail
+    support_preonly_fps60                        PASSED although it must fail
+    support_shelf_fps120                         PASSED although it must fail
+    support_shelf_fps30                          PASSED although it must fail
+    support_shelf_fps60                          PASSED although it must fail
+    support_stale_fps120                         PASSED although it must fail
+    support_stale_fps30                          PASSED although it must fail
+    support_stale_fps60                          PASSED although it must fail
+    support_swap_fps120                          PASSED although it must fail
+    support_swap_fps30                           PASSED although it must fail
+    support_swap_fps60                           PASSED although it must fail
+a2_cached_current_floor     99 scenarios,   3 not as a correct fixture should: RED
+    support_stale_fps120                         PASSED although it must fail
+    support_stale_fps30                          PASSED although it must fail
+    support_stale_fps60                          PASSED although it must fail
+a3_no_walkable_blocking     99 scenarios,   6 not as a correct fixture should: RED
+    support_invalid_fps120                       PASSED although it must fail
+    support_invalid_fps30                        PASSED although it must fail
+    support_invalid_fps60                        PASSED although it must fail
+    support_unwalkable_fps120                    PASSED although it must fail
+    support_unwalkable_fps30                     PASSED although it must fail
+    support_unwalkable_fps60                     PASSED although it must fail
+a4_no_top_hit_height        99 scenarios,   3 not as a correct fixture should: RED
+    support_lowcurb_fps120                       PASSED although it must fail
+    support_lowcurb_fps30                        PASSED although it must fail
+    support_lowcurb_fps60                        PASSED although it must fail
+a5_no_null_curb_check       99 scenarios,   3 not as a correct fixture should: RED
+    support_destroyed_null_fps120                PASSED although it must fail
+    support_destroyed_null_fps30                 PASSED although it must fail
+    support_destroyed_null_fps60                 PASSED although it must fail
+m1_no_witness_check         99 scenarios,  60 not as a correct fixture should: RED
+    elevated_only_after_clearing_fps120          PASSED although it must fail
+    elevated_only_after_clearing_fps30           PASSED although it must fail
+    elevated_only_after_clearing_fps60           PASSED although it must fail
+    flat_no_top_contact_fps120                   PASSED although it must fail
+    flat_no_top_contact_fps30                    PASSED although it must fail
+    flat_no_top_contact_fps60                    PASSED although it must fail
+    invalid_nan_top_samples_fps120               PASSED although it must fail
+    invalid_nan_top_samples_fps30                PASSED although it must fail
+    invalid_nan_top_samples_fps60                PASSED although it must fail
+    support_destroyed_fps120                     PASSED although it must fail
+    support_destroyed_fps30                      PASSED although it must fail
+    support_destroyed_fps60                      PASSED although it must fail
+    support_destroyed_null_fps120                PASSED although it must fail
+    support_destroyed_null_fps30                 PASSED although it must fail
+    support_destroyed_null_fps60                 PASSED although it must fail
+    support_hover_fps120                         PASSED although it must fail
+    support_hover_fps30                          PASSED although it must fail
+    support_hover_fps60                          PASSED although it must fail
+    support_invalid_fps120                       PASSED although it must fail
+    support_invalid_fps30                        PASSED although it must fail
+    support_invalid_fps60                        PASSED although it must fail
+    support_lowcurb_fps120                       PASSED although it must fail
+    support_lowcurb_fps30                        PASSED although it must fail
+    support_lowcurb_fps60                        PASSED although it must fail
+    support_nocollide_fps120                     PASSED although it must fail
+    support_nocollide_fps30                      PASSED although it must fail
+    support_nocollide_fps60                      PASSED although it must fail
+    support_nullactor_fps120                     PASSED although it must fail
+    support_nullactor_fps30                      PASSED although it must fail
+    support_nullactor_fps60                      PASSED although it must fail
+    support_preonly_fps120                       PASSED although it must fail
+    support_preonly_fps30                        PASSED although it must fail
+    support_preonly_fps60                        PASSED although it must fail
+    support_shelf_fps120                         PASSED although it must fail
+    support_shelf_fps30                          PASSED although it must fail
+    support_shelf_fps60                          PASSED although it must fail
+    support_stale_fps120                         PASSED although it must fail
+    support_stale_fps30                          PASSED although it must fail
+    support_stale_fps60                          PASSED although it must fail
+    support_swap_fps120                          PASSED although it must fail
+    support_swap_fps30                           PASSED although it must fail
+    support_swap_fps60                           PASSED although it must fail
+    support_unwalkable_fps120                    PASSED although it must fail
+    support_unwalkable_fps30                     PASSED although it must fail
+    support_unwalkable_fps60                     PASSED although it must fail
+    wrong_height_20.09cm_fps120                  PASSED although it must fail
+    wrong_height_20.09cm_fps30                   PASSED although it must fail
+    wrong_height_20.09cm_fps60                   PASSED although it must fail
+    wrong_height_30.09cm_fps120                  PASSED although it must fail
+    wrong_height_30.09cm_fps30                   PASSED although it must fail
+    wrong_height_30.09cm_fps60                   PASSED although it must fail
+    wrong_height_36.5cm_fps120                   PASSED although it must fail
+    wrong_height_36.5cm_fps30                    PASSED although it must fail
+    wrong_height_36.5cm_fps60                    PASSED although it must fail
+    wrong_height_43.6cm_fps120                   PASSED although it must fail
+    wrong_height_43.6cm_fps30                    PASSED although it must fail
+    wrong_height_43.6cm_fps60                    PASSED although it must fail
+    wrong_height_60.09cm_fps120                  PASSED although it must fail
+    wrong_height_60.09cm_fps30                   PASSED although it must fail
+    wrong_height_60.09cm_fps60                   PASSED although it must fail
+m2_no_null_guard            99 scenarios,   0 not as a correct fixture should: GREEN
+m3_no_height_band           99 scenarios,   3 not as a correct fixture should: RED
+    support_hover_fps120                         PASSED although it must fail
+    support_hover_fps30                          PASSED although it must fail
+    support_hover_fps60                          PASSED although it must fail
+m4_counts_falling_frames    99 scenarios,   0 not as a correct fixture should: GREEN
+m5_counts_after_clearing    99 scenarios,   4 not as a correct fixture should: RED
+    invalid_nan_top_samples_fps120               PASSED although it must fail
+    invalid_nan_top_samples_fps60                PASSED although it must fail
+    support_hover_fps120                         PASSED although it must fail
+    support_hover_fps60                          PASSED although it must fail
+candidate cand GREEN: True
+mutant a1_no_actor_attribution    CAUGHT support_nullactor_fps120 support_nullactor_fps30 support_nullactor_fps60 support_preonly_fps120 support_preonly_fps30 support_preonly_fps60 support_shelf_fps120 support_shelf_fps30 support_shelf_fps60 support_stale_fps120 support_stale_fps30 support_stale_fps60 support_swap_fps120 support_swap_fps30 support_swap_fps60
+mutant a2_cached_current_floor    CAUGHT support_stale_fps120 support_stale_fps30 support_stale_fps60
+mutant a3_no_walkable_blocking    CAUGHT support_invalid_fps120 support_invalid_fps30 support_invalid_fps60 support_unwalkable_fps120 support_unwalkable_fps30 support_unwalkable_fps60
+mutant a4_no_top_hit_height       CAUGHT support_lowcurb_fps120 support_lowcurb_fps30 support_lowcurb_fps60
+mutant a5_no_null_curb_check      CAUGHT support_destroyed_null_fps120 support_destroyed_null_fps30 support_destroyed_null_fps60
+mutant m1_no_witness_check        CAUGHT elevated_only_after_clearing_fps120 elevated_only_after_clearing_fps30 elevated_only_after_clearing_fps60 flat_no_top_contact_fps120 flat_no_top_contact_fps30 flat_no_top_contact_fps60 invalid_nan_top_samples_fps120 invalid_nan_top_samples_fps30 invalid_nan_top_samples_fps60 support_destroyed_fps120 support_destroyed_fps30 support_destroyed_fps60 support_destroyed_null_fps120 support_destroyed_null_fps30 support_destroyed_null_fps60 support_hover_fps120 support_hover_fps30 support_hover_fps60 support_invalid_fps120 support_invalid_fps30 support_invalid_fps60 support_lowcurb_fps120 support_lowcurb_fps30 support_lowcurb_fps60 support_nocollide_fps120 support_nocollide_fps30 support_nocollide_fps60 support_nullactor_fps120 support_nullactor_fps30 support_nullactor_fps60 support_preonly_fps120 support_preonly_fps30 support_preonly_fps60 support_shelf_fps120 support_shelf_fps30 support_shelf_fps60 support_stale_fps120 support_stale_fps30 support_stale_fps60 support_swap_fps120 support_swap_fps30 support_swap_fps60 support_unwalkable_fps120 support_unwalkable_fps30 support_unwalkable_fps60 wrong_height_20.09cm_fps120 wrong_height_20.09cm_fps30 wrong_height_20.09cm_fps60 wrong_height_30.09cm_fps120 wrong_height_30.09cm_fps30 wrong_height_30.09cm_fps60 wrong_height_36.5cm_fps120 wrong_height_36.5cm_fps30 wrong_height_36.5cm_fps60 wrong_height_43.6cm_fps120 wrong_height_43.6cm_fps30 wrong_height_43.6cm_fps60 wrong_height_60.09cm_fps120 wrong_height_60.09cm_fps30 wrong_height_60.09cm_fps60
+mutant m2_no_null_guard           EQUIVALENT (null spawns still FAIL the curb-top witness in 36 runs)
+mutant m3_no_height_band          CAUGHT support_hover_fps120 support_hover_fps30 support_hover_fps60
+mutant m4_counts_falling_frames   EQUIVALENT (falling samples still FAIL never-airborne in 18 runs)
+mutant m5_counts_after_clearing   CAUGHT invalid_nan_top_samples_fps120 invalid_nan_top_samples_fps60 support_hover_fps120 support_hover_fps60
+a1 turns shelf and same-lane swap 4/0 at 30/60/120, all origins (36 runs): True
+b744d60: attribution worlds passed although they must fail: 33 of 36
+b951fbe: attribution worlds passed although they must fail: 36 of 36

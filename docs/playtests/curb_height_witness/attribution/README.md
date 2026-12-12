@@ -80,4 +80,27 @@ RED, b744d60 exact:
 * QA qa_independent.py: exit 1. The candidate is 30 as expected / 3 unexpected (the Y=300 shelf at 30/60/120: 4/0,
   curb 0, other 12/24/49), which matches the archive.
 
-GREEN, fix: see `evidence/green_*` (exit 0).
+GREEN, fix (Source blob f5ce7a5, sha256 9c753acc...31ac7e; +15/-4, curb step only): attribution.py exit 0, 0m10.0s,
+13 variant builds exit 0 with 0 warnings. Scenarios are byte-identical to the RED run (`cmp` exit 0).
+* cand: 99/99 scenarios as a correct fixture should (GREEN).
+  * The six replays reproduce the recorded reports exactly: on 4/0, off 2/2 failing only "never airborne" and
+    "landing/speed".
+  * `valid_no_edge_window_sample` passes 4/0 at 30/60/120 without a last-20 cm sample, as do the 37.5 and 42.5 cm tops.
+  * Flat, null spawn, wrong height (20/30/36.5/43.6/60 cm), NaN, falling, elevated only after clearing, early end,
+    no slide, null pawn and the hitch timeout all still FAIL.
+  * The true zero-press timeout gives presses 0 and passed 0 ("timed out after 8.0 s (phase 0)", "0 of 4 checks ran")
+    at every rate and origin.
+  * All 36 support worlds FAIL only the curb-top witness while the other four checks PASS. MODEL counts: shelf and swap
+    curb 0, other 16/32/64; the real curb in the 'on' replays 16/32/64.
+* a1 no actor attribution: CAUGHT. Shelf, swap, stale, preonly and nullactor go green. Shelf and same-lane swap give
+  4/0 with no FAIL at 30/60/120 at all 6 origins (36 runs).
+* a2 reads cached CurrentFloor: CAUGHT (stale). a3 no walkable/blocking: CAUGHT (unwalkable, invalid). a4 no hit
+  height: CAUGHT (lowcurb). a5 no null-curb check: CAUGHT (destroyed_null).
+* m1 CAUGHT (60). m3 no gap band: CAUGHT (hover). m5 counts after clearing: CAUGHT (NaN at 60/120, hover at 60/120).
+* m2 no null guard: EQUIVALENT. Null spawns still FAIL, now on the witness, in all 36 runs: a null curb is never
+  attributed. m4 counts falling frames: EQUIVALENT, as before (falling samples FAIL "never airborne" in 18 runs).
+* b744d60 and b951fbe stay RED in the same run (33 and 66 wrong).
+
+Lead's lead_support.py and QA's qa_independent.py cannot build the fix unchanged: their stub world has no
+`FindFloor`/`FFindFloorResult`. attribution.py covers both of their cases (shelf, swap) with the same recorded frames.
+The independent QA (t_69133c34) should extend its own stub world.
