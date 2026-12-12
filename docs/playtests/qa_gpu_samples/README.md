@@ -138,8 +138,8 @@ Run these from this folder with `python3 -I -B`.
 | `controls/run_controls.py --impl adapter --module <0f19d68 copy>/gpu_samples.py --out <new-dir>` | exit 1 (red: before the lead #80 fixes) |
 | `controls/run_controls.py --impl adapter --module <faede4a copy>/gpu_samples.py --out <new-dir>` | exit 1 (red: before #84; 73/80) |
 | `controls/run_controls.py --impl adapter --out <new-dir>` | exit 0 (green; 7 expectations superseded by #84, printed with old values) |
-| `controls/window_controls.py --out <new-dir>` | exit 0 (green, 95/95) |
-| `controls/window_controls.py --module <faede4a copy>/gpu_samples.py --out <new-dir>` | exit 1 (red, 4/95) |
+| `controls/window_controls.py --out <new-dir>` | exit 0 (green, 97/97) |
+| `controls/window_controls.py --module <faede4a copy>/gpu_samples.py --out <new-dir>` | exit 1 (red, 4/97) |
 | `controls/replay_run80.py <run80 archive dir>` | exit 0 (real rows; read-only) |
 | `gpu_samples.py replay examples/watch-ok.jsonl` | exit 2 since #84 (was 0): sb/1 points, scoring refused, `passive` QUIET |
 | `gpu_samples.py replay examples/watch-busy.jsonl` | exit 2 since #84 (was 3): refused, busy evidence kept, `passive` BUSY |
@@ -150,6 +150,9 @@ adapter (exit 1). All seven #84 reds now match. The one remaining mismatch is a 
 `valid owner-engine and external-PID churn` expects QUIET from three sb/1 points with a caller-asserted
 owner (`Monitor.add`). In that data PID 421 vanishes with no exit proof, and the points prove no interval.
 Under #84 all three facts must refuse scoring. The covered, proven equivalents are in `window_controls.py`.
+`live child + external PID exit proven by live_pids` is one bracketed sb/2 window with a live `OwnedChild` sampled
+through `Monitor.sample` and a proven external exit: QUIET, with `proven_exits` 3 (PID 10000's three engines).
+Its negative twin, where the PID stays in `live_pids`, is INVALID with `unknown_churn` 3.
 
 The #84 runs of every command above are in `evidence/w84_*.log`, with scratch paths replaced by `<scratch>`.
 `w84_indep_faede4a.log` is the same `independent.py` against `faede4a` (26/33, exit 1).

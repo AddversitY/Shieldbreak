@@ -327,9 +327,16 @@ def live_child_cases():
     child = subprocess.Popen([sys.executable, "-I", "-c", "import time; time.sleep(60)"])
     try:
         owned = G.OwnedChild(child)
-        for label, kill_after, expect in (("live child excluded across a covered chain (positive)", None, "QUIET"),
-                                          ("live child exits mid-window: its 95% counts", 3, "INVALID")):
-            os.environ.update(FAKE_PS_MODE="chainown", FAKE_PS_OWN=str(child.pid),
+        for label, mode, kill_after, expect in (
+                ("live child excluded across a covered chain (positive)", "chainown", None, "QUIET"),
+                # Added after e77af24 at the lead's request: live owner AND churn in one bracketed window.
+                # Coverage counts instances: PID 10000 has 3 engine instances.
+                ("live child + external PID exit proven by live_pids (positive)", "chainownexit", None,
+                 "QUIET/exits=3/churn=0"),
+                ("live child + external PID drops but stays in live_pids", "chainowndrop", None,
+                 "INVALID/exits=0/churn=3"),
+                ("live child exits mid-window: its 95% counts", "chainown", 3, "INVALID")):
+            os.environ.update(FAKE_PS_MODE=mode, FAKE_PS_OWN=str(child.pid),
                               FAKE_PS_STATE=os.path.join(OUT, f"chain-state-{len(ROWS):03d}.json"))
             mon = G.Monitor(gate="keel", require_owner=True)
             res = []
@@ -344,8 +351,12 @@ def live_child_cases():
                 continue
             r = mon.finish(ts[0], ts[-1])
             why = "; ".join(r["reasons"]) or json.dumps(dict(cov=r.get("coverage")))
+            got = r["verdict"]
+            if "/" in expect:
+                cov = r.get("coverage") or {}
+                got += f"/exits={cov.get('proven_exits')}/churn={cov.get('unknown_churn')}"
             record(label + f" [{'own excluded' if res[1].get('own_present') else 'own not excluded'}]",
-                   expect, r["verdict"], why)
+                   expect, got, why)
     except Exception as e:
         record("live child cases", "QUIET", f"ERROR:{type(e).__name__}", str(e))
     finally:

@@ -81,6 +81,8 @@ FAIL  caller-asserted own PID via add(), full sb/2 coverage, owner required  exp
 FAIL  caller-asserted own PID via add(), ownerless window                    expect=INVALID   got=INVALID/no-reason:asserted sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
 FAIL  no exclusion: owner PID counted as external, ownerless (positive)      expect=QUIET     got=INVALID   sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
 FAIL  live child excluded across a covered chain (positive)                  expect=QUIET     got=NO-TIMESTAMPS schema is not sb-gpu-sample/1; wrong or truncated collector output
+FAIL  live child + external PID exit proven by live_pids (positive)          expect=QUIET/exits=3/churn=0 got=NO-TIMESTAMPS schema is not sb-gpu-sample/1; wrong or truncated collector output
+FAIL  live child + external PID drops but stays in live_pids                 expect=INVALID/exits=0/churn=3 got=NO-TIMESTAMPS schema is not sb-gpu-sample/1; wrong or truncated collector output
 FAIL  live child exits mid-window: its 95% counts                            expect=INVALID   got=NO-TIMESTAMPS owner required but no verified running owned child for this sample; load not attributable; schema is not sb-gpu-sample/1; wrong or truncated collector output
 FAIL  #84 red: CLI ownerless sb/1 journal claims own_pid=420 alive           expect=INVALID   got=QUIET/no-reason:ownership {
  "verdict": "QUIET",
@@ -95,15 +97,15 @@ FAIL  #84 red: non-object record null                                        exp
     if len(recs) < 2 or recs[0].get("kind") != "start" or recs[-1].get("kind") != "end":
                         ^^^^^^^^^^^
 AttributeError: 'NoneType'
-FAIL  non-object record list mid-journal                                     expect=INVALID   got=exit1:non-JSON stdout (Expecting value: line 1 column 1 (char 0)):traceback/no-reason:journal rmes/profiles/shieldbreak-engine/cache/scratch/acc84/o1/faede4a/gpu_samples.py", line 355, in replay
+FAIL  non-object record list mid-journal                                     expect=INVALID   got=exit1:non-JSON stdout (Expecting value: line 1 column 1 (char 0)):traceback/no-reason:journal rmes/profiles/shieldbreak-engine/cache/scratch/acc84/o3/faede4a/gpu_samples.py", line 355, in replay
     if r.get("kind") != "sample":
        ^^^^^
 AttributeError: 'list'
-FAIL  non-object record number mid-journal                                   expect=INVALID   got=exit1:non-JSON stdout (Expecting value: line 1 column 1 (char 0)):traceback/no-reason:journal ermes/profiles/shieldbreak-engine/cache/scratch/acc84/o1/faede4a/gpu_samples.py", line 355, in replay
+FAIL  non-object record number mid-journal                                   expect=INVALID   got=exit1:non-JSON stdout (Expecting value: line 1 column 1 (char 0)):traceback/no-reason:journal ermes/profiles/shieldbreak-engine/cache/scratch/acc84/o3/faede4a/gpu_samples.py", line 355, in replay
     if r.get("kind") != "sample":
        ^^^^^
 AttributeError: 'int'
-FAIL  non-object record string mid-journal                                   expect=INVALID   got=exit1:non-JSON stdout (Expecting value: line 1 column 1 (char 0)):traceback/no-reason:journal ermes/profiles/shieldbreak-engine/cache/scratch/acc84/o1/faede4a/gpu_samples.py", line 355, in replay
+FAIL  non-object record string mid-journal                                   expect=INVALID   got=exit1:non-JSON stdout (Expecting value: line 1 column 1 (char 0)):traceback/no-reason:journal ermes/profiles/shieldbreak-engine/cache/scratch/acc84/o3/faede4a/gpu_samples.py", line 355, in replay
     if r.get("kind") != "sample":
        ^^^^^
 AttributeError: 'str'
@@ -130,4 +132,4 @@ FAIL  CLI replay: ownerless sb/2 chain with busy external                    exp
 FAIL  sb/1 quiet stream: scoring refused, passive QUIET                      expect=INVALID/refused/passive=QUIET/busy=0 got=QUIET/None/passive=None/busy=0 {"busy": [], "cov": {"samples": 21, "in_window": 21, "outside_window": 0, "valid_in_window": 21, "owner_attributed": null, "window_s": 20.0, "in_window_span_s": 20.0, "me
 FAIL  sb/1 stream with a busy sample: refused, busy kept                     expect=INVALID/refused/passive=BUSY/busy=1 got=BUSY/None/passive=None/busy=1 {"busy": [{"pid": 20740, "engtype": "3d", "value": 57.25, "timestamp_utc": "2026-12-12T12:30:05+00:00"}], "cov": {"samples": 21, "in_window": 21, "outside_window": 0, "va
 FAIL  sb/2 full coverage: scoring eligible, passive QUIET                    expect=QUIET/eligible/passive=QUIET/busy=0 got=INVALID/None/passive=None/busy=0 sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
-RESULT window_controls 4/95 passed, 91 failed
+RESULT window_controls 4/97 passed, 93 failed
