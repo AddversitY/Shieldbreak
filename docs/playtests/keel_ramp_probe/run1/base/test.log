@@ -1,0 +1,2 @@
+cases=38912 required=128 required_with_exactly_one_call=128 unused_cases_with_calls=2240 unused_calls=2240 bad_path=0 spot_fail=0
+RESULT RED

@@ -1,0 +1,5 @@
+origin: tree /home/addversity/projects/Shieldbreak-fps-precision/ramp-probe
+path: Source/Shieldbreak/Game/ShieldbreakArena.cpp
+mutation: none
+applysurface.inc: lines 300-384 sha256 2d696b0fafc15f06aac8d6b6d5dc84d7df84ccbae2e7259ae612f0675cc62f91
+surfacekind.inc: lines 54-76 sha256 b56b4f96f42b4eda910f4e3d7636ed160332b734ccf375c0fef41217424a25f8

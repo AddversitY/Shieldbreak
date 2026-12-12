@@ -1,0 +1,3 @@
+# Large generated dumps (14 MB per run) and harness binaries; sha256 and line counts are in hashes.txt.
+run*/*/dumps/
+run*/*/test

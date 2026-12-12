@@ -1,0 +1,18 @@
+build exit 0 (warnings: 0)
+test exit 1
+cases=38912 required=128 required_with_exactly_one_call=128 unused_cases_with_calls=2240 unused_calls=2240 bad_path=0 spot_fail=0
+RESULT RED
+base exit 1 (want 1)
+build exit 0 (warnings: 0)
+test exit 0
+cases=38912 required=128 required_with_exactly_one_call=128 unused_cases_with_calls=0 unused_calls=0 bad_path=0 spot_fail=0
+RESULT GREEN
+candidate exit 0 (want 0)
+behavior identical: 38912 scenarios
+mutation eager: exit 1 behavior identical -> CAUGHT (cases=38912 required=128 required_with_exactly_one_call=0 unused_cases_with_calls=2240 unused_calls=2240 bad_path=0 spot_fail=0)
+mutation double: exit 1 behavior identical -> CAUGHT (cases=38912 required=128 required_with_exactly_one_call=64 unused_cases_with_calls=0 unused_calls=0 bad_path=0 spot_fail=0)
+mutation drop_probe: exit 1 behavior differs -> CAUGHT (cases=38912 required=128 required_with_exactly_one_call=0 unused_cases_with_calls=0 unused_calls=0 bad_path=0 spot_fail=32)
+mutation ignore_packkit: exit 1 behavior differs -> CAUGHT (cases=38912 required=128 required_with_exactly_one_call=128 unused_cases_with_calls=128 unused_calls=128 bad_path=0 spot_fail=32)
+mutation swap_frame_hazard: exit 1 behavior differs -> CAUGHT (cases=38912 required=128 required_with_exactly_one_call=128 unused_cases_with_calls=0 unused_calls=0 bad_path=0 spot_fail=256)
+mutation no_mauvedark_ramp: exit 1 behavior differs -> CAUGHT (cases=38912 required=128 required_with_exactly_one_call=128 unused_cases_with_calls=0 unused_calls=0 bad_path=0 spot_fail=256)
+verify_all PASS

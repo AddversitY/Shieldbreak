@@ -1,0 +1,4 @@
+*.log -whitespace
+run*/*/*.log -whitespace
+run*/*/cut/* -whitespace
+hashes.txt -whitespace
