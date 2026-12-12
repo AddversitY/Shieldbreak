@@ -1,0 +1,3 @@
+candidate/dumps/S1_flag_missing_packs.dump:component KeelFallbackDeck mesh=/Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_FloorPlate.SM_SB_Kit_KeelShell_FloorPlate shadow=0 df=0 collision=0 registered=1 materialwrites=0 surfaces=0 n=140
+candidate/dumps/S1_flag_missing_packs.dump:log Keel cladding: 13 kit pieces, 5546 instances (visual only).
+baseline/dumps/S0_unflagged_missing_packs.dump:log Keel cladding: 13 kit pieces, 5686 instances (visual only).
