@@ -1,3 +1,18 @@
+**Keel `-SBKeelFallbackDeck` respects `-SBKeelAlienBridgesOnly`, offline only, local commit (shieldbreak-engine, 2026-12-12, branch `engine/keel-deck-guard` on `3c51b02`, task `t_d1502112`, code commit `aa7f837`).**
+- **Defect (Lead `t_efe580e2` #85 RETURN):** Keel without a usable Fab grid. `-SBKeelAlienBridgesOnly` alone lays 5686 hull instances. Adding `-SBKeelFallbackDeck` replaced all 140 approach-slab tops, but none of their centres pass the bridges-only `InSlice` (max |X| 3714.285714, which is not > 3860).
+- **Fix:** a fallback-local veto in `BuildCladding`'s deck eligibility chain, with the off reason `off: -SBKeelAlienBridgesOnly keeps the shell deck to the bridges`. No component is created. Pack, shell, `InSlice`, unflagged and other control behaviour is unchanged.
+- **Tests:** Lead probe exit 1 on `3c51b02`, exit 0 on `aa7f837`.
+  - Harness 44 → 54 checks; the original 44 are kept. New: bridges-only → both → bridges-only and the reversed order, each byte-identical, with 0 deck, no component and the off reason; an independent `InSlice` oracle; 70 per approach on the ordinary opt-in.
+  - `verify_all.sh` result:
+    - c91559e RED.
+    - `aa7f837` GREEN.
+    - 33/33 dumps identical.
+    - 9/9 mutations RED, including the new `ignore_bridges_only`.
+  - Unfixed `3c51b02` is RED in exactly the 6 new checks.
+  - The 4600100 fit oracle passes, with only provenance drift.
+  - Details are in `docs/playtests/keel_fallback_deck/README.md`.
+- **Not done:** QA's `independent.py:211` expectation (`t_a5ce746b`, private copy). No Unreal compile, run, render or FPS. No push or merge. c91559e, Grip, movement and Creekbed are untouched.
+
 **Keel opt-in `-SBKeelFallbackDeck`, offline only, local commit (shieldbreak-engine, 2026-12-12, branch `engine/keel-fallback-deck` on `c91559e`, task `t_e11f2551`, code commit `6bdde40`).**
 - **What:** Without the local Fab packs, `BuildKeelPackKit()` returns before the shell FloorPlate path and the hull fallback's `CladTop` lays 140 `SM_H_FloorMetal` plates on Keel's two mirrored metal approach slabs (view 6 "plain panels"). Opt-in `-SBKeelFallbackDeck` replaces exactly those 140 (never overlays them) with the project KeelShell `FloorPlate`: same centre and footprint, top 1.4 cm, own glossy slots, no shadows, DF or collision. Unflagged behaviour is unchanged. It is off with the explicit pack or shell opt-outs, the full pack grid, a missing FloorPlate, shell kit or hull tile, `-SBQuaterniusClad`, `-SBNoCladding`, a dedicated server, other maps, or any slab layout other than that mirrored pair. Log: `Keel fallback deck: 140 approach-slab top plates replaced by shell FloorPlate on 2 slabs (visual only).` The hull log reads `5546` instead of `5686` instances.
 - **Evidence (`docs/playtests/keel_fallback_deck/`):** A g++ harness compiles the verbatim `BuildCladding`, `Cladding`, `CladTop`, `GetLook` and KeelShell helpers and reproduces the QA repro's `13 kit pieces, 5686 instances`. c91559e is RED (12 of 44 checks fail) and `6bdde40` is GREEN (44 of 44). 29 of 29 unflagged and negative-control dumps are byte-identical to c91559e, 8 of 8 mutations are RED, and `git diff --check` is clean.
