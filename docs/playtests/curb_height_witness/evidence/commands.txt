@@ -1,0 +1,41 @@
+t_3f5978c8 curb-height witness: exact commands (WSL, offline, private sparse worktree curb-witness, branch
+engine/curb-height-witness, base b951fbe32615f186dabb29a1b6701e8e0a8d2c37). No Windows, Unreal, GPU, network.
+
+Gate before running (10:52-10:53 EST): no g++/cc1plus/UBT in WSL ps. Grip QA t_812d5d25 scheduled 11:00 EST,
+Keel QA t_97bce31f scheduled 11:15 EST, Lead t_e926892c done 10:39, QA t_303d2fcc done (compiler released 10:24:55).
+Compiles finished 10:55:53 EST, before the 11:00 Grip slot.
+
+Toolchain: g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0; python3 3.14.9. 16 logical CPUs, one serial compiler, nice 19.
+
+1. Lead report-level model at the BASE (see lead_report_model_base.cmd.txt): exit 1 (expected 1).
+
+2. Inputs
+   O=$TMPDIR/t3f59_h.mDuY  (fresh mktemp dir)
+   git show b951fbe:Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp > $O/base.cpp
+     blob 45e1c30929b469ec12e189876de179a356f92512, file sha256 870f68c3c04d447771f8afcb22f422af0a0f088a15252c353d86529a9d153faa
+   cp Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp $O/cand.cpp
+     sha256 8ac635f821af00840bfe73b43ab9bc12df708c6d744cac5eb5039b1bb698d594
+   L = the six b951fbe reports from attachment t_28c78605 #31 (copied to ../inputs/, byte-identical)
+   verify.py sha256 a202dc335bd59c8e7bdcf317a5ba44a366908fddffb7ec24e4dd366539f7172d
+   harness_main.inc sha256 3bf66106331f099589588eba000755604115eccb4dcf6262c89164ff4d183f4c
+
+3. RED, base only (real fixture code cut from b951fbe)
+   timeout 120 nice -n 19 python3 -I -B docs/playtests/curb_height_witness/harness/verify.py $O/base.cpp - $L $O/red4
+   exit 1 (= RED reproduced). report sha256 05e6c134801263f24f008d8fe27bcc2aaa3f8438847591906e38152375ccd561
+   base.out.txt sha256 9bef7ed02755321b1962915aafe7aa5344366c1892f7689e693cd9f29c07593f
+
+4. Full: base + candidate + 5 guard mutants
+   timeout 300 nice -n 19 python3 -I -B docs/playtests/curb_height_witness/harness/verify.py $O/base.cpp $O/cand.cpp $L $O/full4
+   exit 0. report sha256 54a0a5f97c7463884f08465b799aad28594990a6d9219e37d2fa2bfa403cc189
+   inner limits: each g++ `nice -n 19 timeout 180 g++ -std=c++17 -O0 -Wall -Wextra` (all 7 exit 0, no warnings);
+   each harness run `nice -n 19 timeout 60`. Wall time for the whole run ~6 s.
+   scenarios.txt sha256 5ad3a1abbdca9c23f22baf93f951de1721259d1294aa7de325d77330b8a47296 (360 runs = 60 x 6 origins)
+   out sha256: base 9bef7ed0... (same as step 3), cand 9715702678d21312950487e17f8f6288230ebbe26b7a8b0734b471029705e6f4,
+   m1 f7afef95e90451ba0db16bb3ccf475bcedb7354a8b79fab3d3e66151b0e1590a, m2 9337041aa8634566759ebaf5144b073fc42741ad03bf2961a63bbdedb5727aad,
+   m3 3b2b725eee07f305fb710d587e8887ca718e94b47b192c6df40f99bd05c279b5, m4 388edae1530e30748735d6ab80cad6a14c59a35acd7d7f1d2aba4c1cd42103ca,
+   m5 6f25ad3afaf6b8f8e960ddb543fe9d17a064980bada6d6e9d6e08cea0b3e66f7
+   harness_base/cand.checks.txt = those .out.txt files with the per-frame INFO rows removed.
+
+Harness-development runs (superseded, kept out of the repo): red/ (judge compared the echoed header and INFO rows,
+so replays falsely "differed"), red2/full/full3 (one world-clock origin; 30/120 on-arm replays saw one extra frame
+from float rounding of `Now() - ClearAt >= 0.1f`). Fixture source was the same in every run.

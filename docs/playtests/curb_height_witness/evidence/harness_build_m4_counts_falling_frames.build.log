@@ -1,0 +1,2 @@
+nice -n 19 timeout 180 g++ -std=c++17 -O0 -Wall -Wextra -o $O/full4/m4_counts_falling_frames.bin $O/full4/m4_counts_falling_frames.cpp
+exit 0
