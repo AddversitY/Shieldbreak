@@ -18,7 +18,8 @@ if mode == "exit1":
 if mode == "garbage":
     print("Exiting, please wait...")
     sys.exit(0)
-ts = now - dt.timedelta(seconds=40 if mode == "stale" else 0.3)
+ts = now - dt.timedelta(seconds=40 if mode == "stale" else 0)  # Get-Counter stamps the interval end
+now += dt.timedelta(milliseconds=1)
 read = []
 for pid in (4, 20740, 33556, 10000):
     for eng, typ in enumerate(("3D", "Copy", "VideoDecode")):
