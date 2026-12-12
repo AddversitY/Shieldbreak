@@ -28,14 +28,15 @@ for F in "$OUTROOT/baseline/dumps/"*.dump; do
 	if cmp -s "$F" "$OUTROOT/candidate/dumps/$N"; then SAME=$((SAME+1)); else DIFF=$((DIFF+1)); echo "DIFF $N"; fi
 done
 echo "identical $SAME, different $DIFF"
-[ $DIFF -eq 0 ] && [ $SAME -ge 29 ] || FAIL=1
+# 29 original dumps plus the four B16 bridges-only dumps (t_d1502112).
+[ $DIFF -eq 0 ] && [ $SAME -ge 33 ] || FAIL=1
 if cmp -s "$OUTROOT/baseline/dumps/S1_flag_missing_packs.dump" "$OUTROOT/candidate/dumps/S1_flag_missing_packs.dump"; then
 	echo "BAD  flagged dump unchanged by candidate"; FAIL=1
 else
 	echo "OK   flagged dump differs (expected: the replacement)"
 fi
 echo "== mutations of the candidate (each must be RED)"
-for M in overlay default_on ignore_pack_optout all_tops high_deck shadow no_pair ignore_shell_off; do
+for M in overlay default_on ignore_pack_optout all_tops high_deck shadow no_pair ignore_shell_off ignore_bridges_only; do
 	if [ "$KIND" = rev ]; then bash "$HERE/run.sh" "mut_$M" rev "$CAND" "$REPO" "$M" > /dev/null; else bash "$HERE/run.sh" "mut_$M" tree "$CAND" "$M" > /dev/null; fi
 	RC=$?
 	expect "mutation $M -> $(tail -n 1 "$OUTROOT/mut_$M/test.log")" 1 $RC

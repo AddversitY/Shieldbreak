@@ -43,6 +43,9 @@ MUTATIONS = {
     # Keep the FloorPlate even when the shell kit is off (-SBNoKeelShell, missing WallBay).
     "ignore_shell_off": ("ShieldbreakArenaPrivate::KeelShellOn(MapId) ? ShieldbreakArenaPrivate::LoadKeelShell(TEXT(\"FloorPlate\"))",
                          "true ? ShieldbreakArenaPrivate::LoadKeelShell(TEXT(\"FloorPlate\"))"),
+    # Remove the -SBKeelAlienBridgesOnly veto (t_d1502112): the deck would cover the approach slabs outside the bridges.
+    "ignore_bridges_only": ("\t\telse if (FParse::Param(FCommandLine::Get(), TEXT(\"SBKeelAlienBridgesOnly\")))\n",
+                            "\t\telse if (false)\n"),
 }
 
 

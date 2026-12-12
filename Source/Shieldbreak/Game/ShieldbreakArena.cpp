@@ -2893,7 +2893,8 @@ void AShieldbreakArena::BuildCladding()
 	// -SBKeelFallbackDeck (opt-in, 2026-12-12): when the local Fab packs are missing, the hull kit's top plates on Keel's
 	// two mirrored approach slabs are replaced (never overlaid) by the shell kit's FloorPlate, as on the pack grid: its
 	// own glossy slots, top 1.4 cm over the collision, no shadows or distance field, visual only. Off with the explicit
-	// pack or shell opt-outs, the Quaternius panels, a missing FloorPlate or hull tile, or any other slab layout.
+	// pack or shell opt-outs, -SBKeelAlienBridgesOnly, the Quaternius panels, a missing FloorPlate or hull tile, or any other
+	// slab layout.
 	const bool bDeckRequested = FParse::Param(FCommandLine::Get(), TEXT("SBKeelFallbackDeck"));
 	const TCHAR* DeckOff = nullptr;
 	UStaticMesh* DeckPlate = nullptr;
@@ -2907,6 +2908,11 @@ void AShieldbreakArena::BuildCladding()
 		else if (Look.CladKit != FName(TEXT("H")) || FParse::Param(FCommandLine::Get(), TEXT("SBQuaterniusClad")))
 		{
 			DeckOff = TEXT("off: not the hull kit");
+		}
+		else if (FParse::Param(FCommandLine::Get(), TEXT("SBKeelAlienBridgesOnly")))
+		{
+			// The shell look stays inside the two bridges (InSlice); the approach slabs lie outside them.
+			DeckOff = TEXT("off: -SBKeelAlienBridgesOnly keeps the shell deck to the bridges");
 		}
 		else
 		{

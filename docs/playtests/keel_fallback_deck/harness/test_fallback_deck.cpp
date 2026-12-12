@@ -298,6 +298,10 @@ int main(int Argc, char** Argv)
 		Check(bInside && std::fabs(Area[0] - 2600.0 * 4000.0) < 1.0 && std::fabs(Area[1] - 2600.0 * 4000.0) < 1.0, Green.Name,
 			"plates tile each slab top exactly (inside, no overlap, area 2600 x 4000)");
 		Check(DeckPrints == HullPrints, Green.Name, "one deck plate per replaced hull plate, same centre and footprint");
+		int32 PerSide[2] = { 0, 0 };
+		for (int32 I = 0; bHave && I < Deck->Instances.Num(); ++I) ++PerSide[Deck->Instances[I].Loc.X < 0.0 ? 0 : 1];
+		Check(PerSide[0] == 70 && PerSide[1] == 70, Green.Name, "70 deck plates on each approach (-X " + std::to_string(PerSide[0]) + ", +X "
+			+ std::to_string(PerSide[1]) + ")");
 	}
 
 	// ---- negative controls: must be byte-identical to the unflagged run of the same situation, with no deck.
@@ -354,6 +358,64 @@ int main(int Argc, char** Argv)
 	{
 		const FRun R = Run(FScenario{ "P15_pack_walls_with_flag", "Keel", { "SBKeelPackWalls", Flag } });
 		Check(Count(R).Deck == 140, "P15_pack_walls_with_flag", "-SBKeelPackWalls (no pack meshes) still decks 140 (walls untouched)");
+	}
+	// ---- B16 (t_d1502112): -SBKeelAlienBridgesOnly keeps the shell look inside the two bridges. The existing FloorPlate
+	// path only decks tiles where InSlice holds (|X| > 3860 and |Y| < 2000); no approach-slab top centre does, so adding the
+	// opt-in must change nothing: bridges-only -> both -> bridges-only, flags in either order, no deck component at all.
+	// Fails on 6bdde40/3c51b02 (140 deck plates) and on the cut.py mutation that removes the veto (ignore_bridges_only).
+	{
+		const std::string Bridges = "SBKeelAlienBridgesOnly";
+		const FScenario SA{ "B16_bridges_only", "Keel", { Bridges } };
+		const FScenario SB{ "B16_bridges_only_then_flag", "Keel", { Bridges, Flag } };
+		const FScenario SC{ "B16_bridges_only_again", "Keel", { Bridges } };
+		const FScenario SD{ "B16_flag_then_bridges_only", "Keel", { Flag, Bridges } };
+		const FRun RA = Run(SA);
+		Dump(SA.Name, RA);
+		const FRun RB = Run(SB);
+		Dump(SB.Name, RB);
+		const FRun RC = Run(SC);
+		Dump(SC.Name, RC);
+		const FRun RD = Run(SD);
+		Dump(SD.Name, RD);
+		const FCounts NA = Count(RA), NB = Count(RB), ND = Count(RD);
+		std::printf("%s\n  hull cladding instances %d, slab-top hull plates %d, deck plates %d\n", SA.Name.c_str(), NA.HullTotal,
+			NA.HullSlabTop, NA.Deck);
+		Check(NA.HullTotal == 5686 && NA.HullSlabTop == 140 && NA.Deck == 0 && NA.DeckComponents == 0, SA.Name,
+			"control premise: 5686 hull instances, 140 on the slab tops, no deck");
+		// Independent restatement of the bridges-only InSlice predicate (ShieldbreakArena.cpp BuildKeelPackKit), applied to
+		// the slab-top hull centres of the unflagged run.
+		int32 InBridges = 0;
+		double MaxAbsX = 0.0;
+		for (const UInstancedStaticMeshComponent* C : RA.Arena->Components)
+		{
+			if (!IsHullTopPiece(C)) continue;
+			for (const FTransform& T : C->Instances)
+			{
+				if (!OverSlabTop(T.Loc, 1.0)) continue;
+				MaxAbsX = std::max(MaxAbsX, std::fabs(T.Loc.X));
+				InBridges += (std::fabs(T.Loc.X) > 3860.0 && std::fabs(T.Loc.Y) < 2000.0) ? 1 : 0;
+			}
+		}
+		char Oracle[160];
+		std::snprintf(Oracle, sizeof(Oracle), "oracle: %d of 140 slab-top centres inside the bridges slice (max |X| %.6f, needs > 3860)",
+			InBridges, MaxAbsX);
+		std::printf("  %s\n", Oracle);
+		Check(InBridges == 0, SA.Name, Oracle);
+		Check(NB.Deck == 0 && NB.DeckComponents == 0, SB.Name, "no deck plates and no (empty) deck component");
+		Check(ND.Deck == 0 && ND.DeckComponents == 0, SD.Name, "no deck plates and no (empty) deck component");
+		Check(RB.Dump == RA.Dump, SB.Name, "placement byte-identical to bridges-only (0 replacements)");
+		Check(RC.Dump == RA.Dump, SC.Name, "dropping the opt-in again restores the identical placement");
+		Check(RD.Dump == RA.Dump, SD.Name, "flag order reversed: placement byte-identical to bridges-only");
+		const std::string Want = "Keel fallback deck: 0 approach-slab top plates replaced by shell FloorPlate on 0 slabs "
+			"(off: -SBKeelAlienBridgesOnly keeps the shell deck to the bridges).";
+		for (const FRun* R : { &RB, &RD })
+		{
+			std::string Line;
+			std::istringstream L(R->Log);
+			for (std::string Each; std::getline(L, Each);) { if (Each.find("Keel fallback deck:") != std::string::npos) Line = Each; }
+			std::printf("  log: %s\n", Line.c_str());
+			Check(Line == Want, R == &RB ? SB.Name : SD.Name, "diagnostic gives the explicit bridges-only off reason");
+		}
 	}
 
 	std::printf("\nRESULT: %d checks, %d failed -> %s\n", Checks, Failures, Failures ? "RED" : "GREEN");
