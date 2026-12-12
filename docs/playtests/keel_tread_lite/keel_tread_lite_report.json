@@ -1,0 +1,854 @@
+{
+  "schema_version": "1.0.0",
+  "prototype_id": "SM_SB_Kit_KeelShell_FloorPlate_Lite",
+  "scope": {
+    "mode": "offline_geometry_prototype_only",
+    "live_product_assets_modified": false,
+    "default_changed": false,
+    "fps_claim": false,
+    "output_dir": "docs/playtests/keel_tread_lite"
+  },
+  "provenance": {
+    "base_commit_expected": "460010034bbdc48e8674a901eb8844e14804bcb0",
+    "fit_oracle_base_commit": "c91559ef1c7d29367ad0064d3cd1bf9396abd9c8",
+    "input_files": {
+      "Art/blender/build_keel_shell_kit.py": {
+        "sha256": "348586f2b068d96c6713ef2b97da517e3a3b97024093c8e64e98e17cf1ad8673",
+        "bytes": 36061
+      },
+      "Art/Export/palette.json": {
+        "sha256": "2f9092dd9eaacee362b076e39d7e24b0e1a410e35f7acb363b4c11e6c55110f6",
+        "bytes": 3831
+      },
+      "Art/Export/MapKit/SM_H_FloorMetal.fbx": {
+        "sha256": "1451c388e4f5f8f30b7ae6fd4422a159571a19272ae0f6eb86f39a49b3523683",
+        "bytes": 17916
+      },
+      "Art/Export/MapKit/SM_SB_Kit_KeelShell_FloorPlate.fbx": {
+        "sha256": "7deb7ebaceeb4b34e0371af0a69eab0a54a93f8abbc917f7d71f39a728e03e97",
+        "bytes": 103068
+      },
+      "docs/playtests/keel_deck_fit/keel_deck_fit_manifest.json": {
+        "sha256": "644a867ceb7c6b0e34089492eed9e3ca57665368143befc688886c65375555e1",
+        "bytes": 295831
+      }
+    }
+  },
+  "source_fbx_comparison": {
+    "SM_H_FloorMetal": {
+      "fbx_version": 7400,
+      "vertex_count": 104,
+      "polygon_count": 110,
+      "triangle_count": 188,
+      "component_count": 5,
+      "materials": [
+        "M_HullFrame",
+        "M_HullDeck"
+      ],
+      "tris_by_material": {
+        "M_HullFrame": 12,
+        "M_HullDeck": 176
+      },
+      "bounds": {
+        "x": [
+          -200.0,
+          200.0
+        ],
+        "y": [
+          -200.0,
+          200.0
+        ],
+        "z": [
+          -6.0,
+          0.0
+        ]
+      },
+      "source_tris_140_tiles": 26320
+    },
+    "SM_SB_Kit_KeelShell_FloorPlate": {
+      "fbx_version": 7400,
+      "vertex_count": 2128,
+      "polygon_count": 2150,
+      "triangle_count": 4172,
+      "component_count": 21,
+      "materials": [
+        "M_ShellGrate",
+        "M_ShellHull",
+        "M_ShellSteel"
+      ],
+      "tris_by_material": {
+        "M_ShellGrate": 12,
+        "M_ShellHull": 3456,
+        "M_ShellSteel": 704
+      },
+      "bounds": {
+        "x": [
+          -200.0,
+          200.0
+        ],
+        "y": [
+          -200.0,
+          200.0
+        ],
+        "z": [
+          -16.0,
+          0.8
+        ]
+      },
+      "source_tris_140_tiles": 584080,
+      "delta_vs_fallback_140_tiles": 557760
+    }
+  },
+  "prototype": {
+    "obj_file": "SM_SB_Kit_KeelShell_FloorPlate_Lite.obj",
+    "mtl_file": "SM_SB_Kit_KeelShell_FloorPlate_Lite.mtl",
+    "obj_sha256": "12ca11d1d74fb36d7e17cedf7179f0aa6f36c9cb952dd70ecdfabc30fc59126f",
+    "mtl_sha256": "f7f5dd7c4c4099714984804436981c2a93dcaa49cb24421ad7a9fbb84cdbd0e8",
+    "vertex_count": 296,
+    "welded_vertex_count": 296,
+    "uv_count": 276,
+    "normal_count": 22,
+    "triangle_count": 508,
+    "budget_limit": 800,
+    "budget_headroom_tris": 292,
+    "component_count": 21,
+    "tris_by_material": {
+      "M_ShellGrate": 12,
+      "M_ShellHull": 176,
+      "M_ShellSteel": 320
+    },
+    "bounds": {
+      "x": [
+        -200.0,
+        200.0
+      ],
+      "y": [
+        -200.0,
+        200.0
+      ],
+      "z": [
+        -16.0,
+        0.8
+      ]
+    },
+    "min_triangle_area_cm2": 0.79196,
+    "min_uv_triangle_area": 3.5e-06,
+    "min_normal_alignment_dot": 1.0,
+    "watertight_all_pieces": true,
+    "outward_winding_all_pieces": true,
+    "d2_symmetry_verified": true,
+    "total_volume_cm3": 2537902.234512,
+    "fit_7x10": {
+      "grid_per_slab": [
+        7,
+        10
+      ],
+      "total_tiles": 140,
+      "scaled_tile_xy_cm": [
+        371.4284,
+        400.0
+      ],
+      "scaled_slab_xy_cm": [
+        2599.9988,
+        4000.0
+      ],
+      "world_base_top_z_cm": 348.6,
+      "world_plate_top_z_cm": 350.6,
+      "world_tread_top_z_cm": 351.4,
+      "height_above_collision_cm": 1.4,
+      "portal_sill_clearance_cm": 1.6,
+      "portal_sillglow_clearance_cm": 2.1
+    },
+    "components": [
+      {
+        "groups": [
+          "SM_SB_Kit_KeelShell_FloorPlate_Lite_base"
+        ],
+        "material": "M_ShellGrate",
+        "tris": 12,
+        "verts": 8,
+        "bounds_x": [
+          -200.0,
+          200.0
+        ],
+        "bounds_y": [
+          -200.0,
+          200.0
+        ],
+        "bounds_z": [
+          -16.0,
+          -2.0
+        ],
+        "signed_volume_cm3": 2240000.0,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "orientation_mismatches": 0
+      },
+      {
+        "groups": [
+          "SM_SB_Kit_KeelShell_FloorPlate_Lite_p0"
+        ],
+        "material": "M_ShellHull",
+        "tris": 44,
+        "verts": 24,
+        "bounds_x": [
+          -196.0,
+          -4.0
+        ],
+        "bounds_y": [
+          -196.0,
+          -4.0
+        ],
+        "bounds_z": [
+          -2.0,
+          0.0
+        ],
+        "signed_volume_cm3": 71620.47596,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "orientation_mismatches": 0
+      },
+      {
+        "groups": [
+          "SM_SB_Kit_KeelShell_FloorPlate_Lite_p3"
+        ],
+        "material": "M_ShellHull",
+        "tris": 44,
+        "verts": 24,
+        "bounds_x": [
+          -196.0,
+          -4.0
+        ],
+        "bounds_y": [
+          4.0,
+          196.0
+        ],
+        "bounds_z": [
+          -2.0,
+          0.0
+        ],
+        "signed_volume_cm3": 71620.47596,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "orientation_mismatches": 0
+      },
+      {
+        "groups": [
+          "SM_SB_Kit_KeelShell_FloorPlate_Lite_p1"
+        ],
+        "material": "M_ShellHull",
+        "tris": 44,
+        "verts": 24,
+        "bounds_x": [
+          4.0,
+          196.0
+        ],
+        "bounds_y": [
+          -196.0,
+          -4.0
+        ],
+        "bounds_z": [
+          -2.0,
+          0.0
+        ],
+        "signed_volume_cm3": 71620.47596,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "orientation_mismatches": 0
+      },
+      {
+        "groups": [
+          "SM_SB_Kit_KeelShell_FloorPlate_Lite_p2"
+        ],
+        "material": "M_ShellHull",
+        "tris": 44,
+        "verts": 24,
+        "bounds_x": [
+          4.0,
+          196.0
+        ],
+        "bounds_y": [
+          4.0,
+          196.0
+        ],
+        "bounds_z": [
+          -2.0,
+          0.0
+        ],
+        "signed_volume_cm3": 71620.47596,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "orientation_mismatches": 0
+      },
+      {
+        "groups": [
+          "SM_SB_Kit_KeelShell_FloorPlate_Lite_tread0_3"
+        ],
+        "material": "M_ShellSteel",
+        "tris": 20,
+        "verts": 12,
+        "bounds_x": [
+          -175.0,
+          -25.0
+        ],
+        "bounds_y": [
+          -159.0,
+          -153.0
+        ],
+        "bounds_z": [
+          0.0,
+          0.8
+        ],
+        "signed_volume_cm3": 713.770667,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "orientation_mismatches": 0
+      },
+      {
+        "groups": [
+          "SM_SB_Kit_KeelShell_FloorPlate_Lite_tread0_2"
+        ],
+        "material": "M_ShellSteel",
+        "tris": 20,
+        "verts": 12,
+        "bounds_x": [
+          -175.0,
+          -25.0
+        ],
+        "bounds_y": [
+          -119.0,
+          -113.0
+        ],
+        "bounds_z": [
+          0.0,
+          0.8
+        ],
+        "signed_volume_cm3": 713.770667,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "orientation_mismatches": 0
+      },
+      {
+        "groups": [
+          "SM_SB_Kit_KeelShell_FloorPlate_Lite_tread0_1"
+        ],
+        "material": "M_ShellSteel",
+        "tris": 20,
+        "verts": 12,
+        "bounds_x": [
+          -175.0,
+          -25.0
+        ],
+        "bounds_y": [
+          -79.0,
+          -73.0
+        ],
+        "bounds_z": [
+          0.0,
+          0.8
+        ],
+        "signed_volume_cm3": 713.770667,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "orientation_mismatches": 0
+      },
+      {
+        "groups": [
+          "SM_SB_Kit_KeelShell_FloorPlate_Lite_tread0_0"
+        ],
+        "material": "M_ShellSteel",
+        "tris": 20,
+        "verts": 12,
+        "bounds_x": [
+          -175.0,
+          -25.0
+        ],
+        "bounds_y": [
+          -39.0,
+          -33.0
+        ],
+        "bounds_z": [
+          0.0,
+          0.8
+        ],
+        "signed_volume_cm3": 713.770667,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "orientation_mismatches": 0
+      },
+      {
+        "groups": [
+          "SM_SB_Kit_KeelShell_FloorPlate_Lite_tread3_0"
+        ],
+        "material": "M_ShellSteel",
+        "tris": 20,
+        "verts": 12,
+        "bounds_x": [
+          -175.0,
+          -25.0
+        ],
+        "bounds_y": [
+          33.0,
+          39.0
+        ],
+        "bounds_z": [
+          0.0,
+          0.8
+        ],
+        "signed_volume_cm3": 713.770667,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "orientation_mismatches": 0
+      },
+      {
+        "groups": [
+          "SM_SB_Kit_KeelShell_FloorPlate_Lite_tread3_1"
+        ],
+        "material": "M_ShellSteel",
+        "tris": 20,
+        "verts": 12,
+        "bounds_x": [
+          -175.0,
+          -25.0
+        ],
+        "bounds_y": [
+          73.0,
+          79.0
+        ],
+        "bounds_z": [
+          0.0,
+          0.8
+        ],
+        "signed_volume_cm3": 713.770667,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "orientation_mismatches": 0
+      },
+      {
+        "groups": [
+          "SM_SB_Kit_KeelShell_FloorPlate_Lite_tread3_2"
+        ],
+        "material": "M_ShellSteel",
+        "tris": 20,
+        "verts": 12,
+        "bounds_x": [
+          -175.0,
+          -25.0
+        ],
+        "bounds_y": [
+          113.0,
+          119.0
+        ],
+        "bounds_z": [
+          0.0,
+          0.8
+        ],
+        "signed_volume_cm3": 713.770667,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "orientation_mismatches": 0
+      },
+      {
+        "groups": [
+          "SM_SB_Kit_KeelShell_FloorPlate_Lite_tread3_3"
+        ],
+        "material": "M_ShellSteel",
+        "tris": 20,
+        "verts": 12,
+        "bounds_x": [
+          -175.0,
+          -25.0
+        ],
+        "bounds_y": [
+          153.0,
+          159.0
+        ],
+        "bounds_z": [
+          0.0,
+          0.8
+        ],
+        "signed_volume_cm3": 713.770667,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "orientation_mismatches": 0
+      },
+      {
+        "groups": [
+          "SM_SB_Kit_KeelShell_FloorPlate_Lite_tread1_3"
+        ],
+        "material": "M_ShellSteel",
+        "tris": 20,
+        "verts": 12,
+        "bounds_x": [
+          25.0,
+          175.0
+        ],
+        "bounds_y": [
+          -159.0,
+          -153.0
+        ],
+        "bounds_z": [
+          0.0,
+          0.8
+        ],
+        "signed_volume_cm3": 713.770667,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "orientation_mismatches": 0
+      },
+      {
+        "groups": [
+          "SM_SB_Kit_KeelShell_FloorPlate_Lite_tread1_2"
+        ],
+        "material": "M_ShellSteel",
+        "tris": 20,
+        "verts": 12,
+        "bounds_x": [
+          25.0,
+          175.0
+        ],
+        "bounds_y": [
+          -119.0,
+          -113.0
+        ],
+        "bounds_z": [
+          0.0,
+          0.8
+        ],
+        "signed_volume_cm3": 713.770667,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "orientation_mismatches": 0
+      },
+      {
+        "groups": [
+          "SM_SB_Kit_KeelShell_FloorPlate_Lite_tread1_1"
+        ],
+        "material": "M_ShellSteel",
+        "tris": 20,
+        "verts": 12,
+        "bounds_x": [
+          25.0,
+          175.0
+        ],
+        "bounds_y": [
+          -79.0,
+          -73.0
+        ],
+        "bounds_z": [
+          0.0,
+          0.8
+        ],
+        "signed_volume_cm3": 713.770667,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "orientation_mismatches": 0
+      },
+      {
+        "groups": [
+          "SM_SB_Kit_KeelShell_FloorPlate_Lite_tread1_0"
+        ],
+        "material": "M_ShellSteel",
+        "tris": 20,
+        "verts": 12,
+        "bounds_x": [
+          25.0,
+          175.0
+        ],
+        "bounds_y": [
+          -39.0,
+          -33.0
+        ],
+        "bounds_z": [
+          0.0,
+          0.8
+        ],
+        "signed_volume_cm3": 713.770667,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "orientation_mismatches": 0
+      },
+      {
+        "groups": [
+          "SM_SB_Kit_KeelShell_FloorPlate_Lite_tread2_0"
+        ],
+        "material": "M_ShellSteel",
+        "tris": 20,
+        "verts": 12,
+        "bounds_x": [
+          25.0,
+          175.0
+        ],
+        "bounds_y": [
+          33.0,
+          39.0
+        ],
+        "bounds_z": [
+          0.0,
+          0.8
+        ],
+        "signed_volume_cm3": 713.770667,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "orientation_mismatches": 0
+      },
+      {
+        "groups": [
+          "SM_SB_Kit_KeelShell_FloorPlate_Lite_tread2_1"
+        ],
+        "material": "M_ShellSteel",
+        "tris": 20,
+        "verts": 12,
+        "bounds_x": [
+          25.0,
+          175.0
+        ],
+        "bounds_y": [
+          73.0,
+          79.0
+        ],
+        "bounds_z": [
+          0.0,
+          0.8
+        ],
+        "signed_volume_cm3": 713.770667,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "orientation_mismatches": 0
+      },
+      {
+        "groups": [
+          "SM_SB_Kit_KeelShell_FloorPlate_Lite_tread2_2"
+        ],
+        "material": "M_ShellSteel",
+        "tris": 20,
+        "verts": 12,
+        "bounds_x": [
+          25.0,
+          175.0
+        ],
+        "bounds_y": [
+          113.0,
+          119.0
+        ],
+        "bounds_z": [
+          0.0,
+          0.8
+        ],
+        "signed_volume_cm3": 713.770667,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "orientation_mismatches": 0
+      },
+      {
+        "groups": [
+          "SM_SB_Kit_KeelShell_FloorPlate_Lite_tread2_3"
+        ],
+        "material": "M_ShellSteel",
+        "tris": 20,
+        "verts": 12,
+        "bounds_x": [
+          25.0,
+          175.0
+        ],
+        "bounds_y": [
+          153.0,
+          159.0
+        ],
+        "bounds_z": [
+          0.0,
+          0.8
+        ],
+        "signed_volume_cm3": 713.770667,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "orientation_mismatches": 0
+      }
+    ],
+    "source_tris_140_tiles": 71120,
+    "delta_vs_fallback_140_tiles": 44800,
+    "saved_vs_original_per_tile": 3664,
+    "saved_vs_original_pct": 87.823586,
+    "saved_vs_original_140_tiles": 512960,
+    "reduction_of_experiment_3c51b02_delta_pct": 91.967871,
+    "reduction_factor_vs_original": 8.212598
+  },
+  "profiles": {
+    "original_fbx": {
+      "plate_rim_xz": [
+        [
+          29.3926,
+          -1.9521
+        ],
+        [
+          7.595,
+          -1.8641
+        ],
+        [
+          4.2899,
+          -1.7059
+        ],
+        [
+          4.1328,
+          -1.4771
+        ],
+        [
+          4.045,
+          -1.2269
+        ],
+        [
+          4.0164,
+          -1.0
+        ],
+        [
+          4.045,
+          -0.7731
+        ],
+        [
+          4.1328,
+          -0.5229
+        ],
+        [
+          4.2899,
+          -0.2941
+        ],
+        [
+          7.595,
+          -0.1359
+        ],
+        [
+          29.3926,
+          -0.0479
+        ]
+      ],
+      "plate_max_z_cm": -0.013361,
+      "plate_min_x_cm": 4.016431,
+      "tread_yz": [
+        [
+          33.0,
+          0.2
+        ],
+        [
+          33.2,
+          0.0
+        ],
+        [
+          38.8,
+          0.0
+        ],
+        [
+          39.0,
+          0.2
+        ],
+        [
+          39.0,
+          0.6
+        ],
+        [
+          38.8,
+          0.8
+        ],
+        [
+          33.2,
+          0.8
+        ],
+        [
+          33.0,
+          0.6
+        ]
+      ]
+    },
+    "prototype_lite": {
+      "plate_rim_xz": [
+        [
+          35.0,
+          -2.0
+        ],
+        [
+          4.0,
+          -2.0
+        ],
+        [
+          4.0,
+          -0.6
+        ],
+        [
+          4.8,
+          0.0
+        ],
+        [
+          35.0,
+          0.0
+        ]
+      ],
+      "tread_yz": [
+        [
+          33.0,
+          0.0
+        ],
+        [
+          39.0,
+          0.0
+        ],
+        [
+          39.0,
+          0.6
+        ],
+        [
+          38.8,
+          0.8
+        ],
+        [
+          33.2,
+          0.8
+        ],
+        [
+          33.0,
+          0.6
+        ]
+      ]
+    }
+  },
+  "silhouette_and_bevel_tradeoff": {
+    "preserved": [
+      "Exact 400 x 400 cm square footprint (X/Y in [-200, +200] cm) and Z envelope [-16.0, +0.8] cm.",
+      "Exact 4 chamfered subplates (192 x 192 cm, 22 cm 45-deg corner chamfers, 8 cm nominal seam troughs).",
+      "Exact 16 raised tread strips (150 x 6 x 0.8 cm) at build_keel_shell_kit.py:457-470 coordinates.",
+      "Exact 3-slot material separation (M_ShellGrate, M_ShellHull, M_ShellSteel) with palette.json PBR values.",
+      "Exact world-scale box projection UV0 (1 UV = 400 cm, [-0.5, +0.5]).",
+      "Exact D2 mirror symmetry and 7x10 mirrored approach-deck fit (<= 1.4 cm above collision after +0.6 cm lift).",
+      "Visible 0.8 x 0.6 cm planar top rim bevel on all 8 edges of each subplate and 45-deg 0.2 x 0.2 cm top bevel on all 16 tread strips."
+    ],
+    "traded_off": [
+      "Subplates replace 2-segment bevel + Catmull-Clark level-1 subdivision (864 tris/plate) with a 1-segment planar top bevel (44 tris/plate, -94.9%).",
+      "Close-up silhouette of subplate edges shifts from softly rounded pillowed armour (slightly domed top Z=-0.013..-0.136 cm) to crisp faceted 36.9-deg planar chamfers with a flat Z=0.0 top cap.",
+      "Subplate lower vertical skirt (Z=-2.0..-0.6 cm) omits bottom beveling because it sits buried beneath the Z=350.0 cm collision slab under +0.6 cm lift.",
+      "Tread strips omit the 0.0..0.2 cm bottom-edge bevel and 8 tiny corner miter triangles (44 -> 20 tris/strip, -54.5%), preserving the full 45-deg top highlight bevel (Z=0.6..0.8 cm).",
+      "Under glossy ShellHull (Roughness=0.22), flat-faceted planar chamfers will produce a sharper, narrower specular highlight band along seams than Catmull-Clark curved bevels; actual visual readability and Lumen reflection cost remain unmeasured until an authorized UE run."
+    ]
+  },
+  "limitations": [
+    "Offline WSL geometry prototype only: no Unreal Engine import, Nanite cluster count, Lumen reflection cost, or FPS measurement.",
+    "Source triangle reduction (4,172 -> 508 tris/tile; -512,960 source tris across 140 tiles) is NOT proof of runtime GPU or FPS improvement.",
+    "OBJ+MTL is an inspectable offline exchange artifact; production FBX authoring would require a future authorized Blender/UE pass and QA gate.",
+    "Original SM_H_FloorMetal.fbx, SM_SB_Kit_KeelShell_FloorPlate.fbx, and all live product files remain completely untouched."
+  ],
+  "artifacts": {
+    "SM_SB_Kit_KeelShell_FloorPlate_Lite.obj": {
+      "sha256": "12ca11d1d74fb36d7e17cedf7179f0aa6f36c9cb952dd70ecdfabc30fc59126f",
+      "bytes": 33948
+    },
+    "SM_SB_Kit_KeelShell_FloorPlate_Lite.mtl": {
+      "sha256": "f7f5dd7c4c4099714984804436981c2a93dcaa49cb24421ad7a9fbb84cdbd0e8",
+      "bytes": 1142
+    },
+    "keel_tread_lite_comparison.svg": {
+      "sha256": "df600388f8362415363bb8a27c0e43918f4f4be60bdfa9b4eacda7b27762dbd7",
+      "bytes": 261777
+    },
+    "keel_tread_lite_comparison.png": {
+      "sha256": "11f72c7c82ba4513544894f7cc74af2b0cfcf25336173a6ddd8b97f962b62142",
+      "bytes": 81965
+    }
+  }
+}
