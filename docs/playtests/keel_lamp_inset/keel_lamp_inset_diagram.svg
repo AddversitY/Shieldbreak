@@ -1,0 +1,217 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1180" viewBox="0 0 1800 1180">
+<style>
+  text { font-family: 'DejaVu Sans', Arial, sans-serif; fill: #e6e9f2; }
+  .mono { font-family: 'DejaVu Sans Mono', monospace; }
+  .title { font-size: 22px; font-weight: bold; fill: #f5f7fc; }
+  .sub { font-size: 13px; fill: #aab4cc; }
+  .hdr { font-size: 15px; font-weight: bold; fill: #cfe2ff; }
+  .dim { font-size: 12px; fill: #9ad8ff; }
+  .warn { font-size: 12px; fill: #ff9c9c; font-weight: bold; }
+  .ok { font-size: 12px; fill: #8ef2b2; font-weight: bold; }
+  .small { font-size: 11px; fill: #c6cfe0; }
+</style>
+<rect width="1800" height="1180" fill="#0f121a"/>
+<rect x="30" y="18" width="1740" height="62" rx="8" fill="#171c29" stroke="#313d59" stroke-width="1.5"/>
+<text x="50" y="45" class="title">Keel No-Pack Ceiling Light Inset Rim — Dimensioned CPU Engineering Diagram (Offline Prototype)</text>
+<text x="50" y="67" class="sub mono">Mesh: SM_SB_Kit_KeelShell_LampRim | 80 tris/rim (&lt;=96) | 10 interior spots = 800 tris total | Finish: M_ShellSteel (nonemissive) | Base: c91559ef1c7d | Active Keel UNCHANGED</text>
+<rect x="30" y="95" width="1050" height="500" rx="8" fill="#141925" stroke="#2a344c" stroke-width="1.5"/>
+<rect x="1110" y="95" width="660" height="500" rx="8" fill="#141925" stroke="#2a344c" stroke-width="1.5"/>
+<rect x="30" y="620" width="1050" height="535" rx="8" fill="#141925" stroke="#2a344c" stroke-width="1.5"/>
+<rect x="1110" y="620" width="660" height="535" rx="8" fill="#141925" stroke="#2a344c" stroke-width="1.5"/>
+<text x="48" y="122" class="hdr">A. Plan Views (XY, cm) — Opening Clears 160x50 cm Glow Slab in Both Source Rotations</text>
+<text x="48" y="142" class="small">Pivot (0,0,0) = ceiling underside (At.X, At.Y, CeilingZ=1500 cm). Units: 1 unit = 1 cm. +X length, +Y width, +Z up.</text>
+<text x="275" y="175" class="hdr">Yaw = 0 deg (5 spots)</text>
+<polygon points="590.00,270.00 572.50,252.50 147.50,252.50 130.00,270.00 130.00,420.00 147.50,437.50 572.50,437.50 590.00,420.00" fill="#352a45" stroke="#b99ae8" stroke-width="2"/>
+<polygon points="580.00,275.00 567.50,262.50 152.50,262.50 140.00,275.00 140.00,415.00 152.50,427.50 567.50,427.50 580.00,415.00" fill="none" stroke="#856ea8" stroke-width="1.2" stroke-dasharray="5,4"/>
+<polygon points="567.50,280.00 562.50,275.00 157.50,275.00 152.50,280.00 152.50,410.00 157.50,415.00 562.50,415.00 567.50,410.00" fill="#101521" stroke="#66e0a3" stroke-width="2"/>
+<polygon points="560.00,407.50 560.00,282.50 160.00,282.50 160.00,407.50" fill="#ffe299" fill-opacity="0.32" stroke="#ffd166" stroke-width="2"/>
+<line x1="348" y1="345" x2="372" y2="345" stroke="#ff6b6b" stroke-width="1.5"/>
+<line x1="360" y1="333" x2="360" y2="357" stroke="#ff6b6b" stroke-width="1.5"/>
+<text x="368" y="339" class="small" fill="#ff9e9e">(0,0)</text>
+<line x1="70" y1="540" x2="132" y2="540" stroke="#ff6b6b" stroke-width="2"/>
+<text x="137" y="544" class="small" fill="#ff9e9e">+X</text>
+<line x1="70" y1="540" x2="70" y2="485" stroke="#66e0a3" stroke-width="2"/>
+<text x="62" y="477" class="small" fill="#8ef2b2">+Y</text>
+<line x1="130" y1="210" x2="590" y2="210" stroke="#9ad8ff" stroke-width="1.2"/>
+<line x1="130" y1="204" x2="130" y2="252" stroke="#9ad8ff" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="590" y1="204" x2="590" y2="252" stroke="#9ad8ff" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="292" y="203" class="dim mono">Outer X = 184.0 cm</text>
+<line x1="152.5" y1="476" x2="567.5" y2="476" stroke="#66e0a3" stroke-width="1.2"/>
+<line x1="152.5" y1="415" x2="152.5" y2="482" stroke="#66e0a3" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="567.5" y1="415" x2="567.5" y2="482" stroke="#66e0a3" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="220" y="495" class="ok mono">Inner Opening X = 166.0 cm (Slab 160.0)</text>
+<line x1="618" y1="252.5" x2="618" y2="437.5" stroke="#9ad8ff" stroke-width="1.2"/>
+<line x1="590" y1="252.5" x2="624" y2="252.5" stroke="#9ad8ff" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="590" y1="437.5" x2="624" y2="437.5" stroke="#9ad8ff" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="626" y="340" class="dim mono">74.0</text>
+<text x="626" y="356" class="dim mono">cm Y</text>
+<text x="168" y="526" class="ok mono">Clearance: +3.0 cm X, +3.0 cm Y, +2.83 cm 45-deg corner | Wall = 9.0 cm | Bevel = 4.0 cm</text>
+<text x="168" y="546" class="small mono">Existing Glow Slab (yellow): 160.0 x 50.0 x 6.0 cm ([-80,+80] x [-25,+25] x [-9,-3])</text>
+<text x="168" y="566" class="small mono">Rim Outer: 184x74 cm (chamfer 7 cm) | Inner Hole: 166x56 cm (chamfer 2 cm) | SAT hits: 0/80</text>
+<text x="765" y="175" class="hdr">Yaw = 90 deg (5 spots)</text>
+<polygon points="801.50,206.60 791.35,216.75 791.35,463.25 801.50,473.40 888.50,473.40 898.65,463.25 898.65,216.75 888.50,206.60" fill="#352a45" stroke="#b99ae8" stroke-width="2"/>
+<polygon points="804.40,212.40 797.15,219.65 797.15,460.35 804.40,467.60 885.60,467.60 892.85,460.35 892.85,219.65 885.60,212.40" fill="none" stroke="#856ea8" stroke-width="1.2" stroke-dasharray="5,4"/>
+<polygon points="807.30,219.65 804.40,222.55 804.40,457.45 807.30,460.35 882.70,460.35 885.60,457.45 885.60,222.55 882.70,219.65" fill="#101521" stroke="#66e0a3" stroke-width="2"/>
+<polygon points="881.25,224.00 808.75,224.00 808.75,456.00 881.25,456.00" fill="#ffe299" fill-opacity="0.32" stroke="#ffd166" stroke-width="2"/>
+<line x1="835" y1="340" x2="855" y2="340" stroke="#ff6b6b" stroke-width="1.5"/>
+<line x1="845" y1="330" x2="845" y2="350" stroke="#ff6b6b" stroke-width="1.5"/>
+<text x="845" y="324" text-anchor="middle" class="small" fill="#ff9e9e">(0,0)</text>
+<line x1="774" y1="206.6" x2="774" y2="473.4" stroke="#9ad8ff" stroke-width="1.2"/>
+<line x1="768" y1="206.6" x2="796" y2="206.6" stroke="#9ad8ff" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="768" y1="473.4" x2="796" y2="473.4" stroke="#9ad8ff" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="724" y="336" class="dim mono">184.0</text>
+<text x="724" y="352" class="dim mono">cm Y</text>
+<text x="920" y="255" class="dim mono">Outer Y = 184 cm</text>
+<text x="920" y="275" class="ok mono">Inner Y = 166 cm</text>
+<text x="920" y="295" class="small mono">Slab Y  = 160 cm</text>
+<text x="920" y="335" class="dim mono">Outer X = 74 cm</text>
+<text x="920" y="355" class="ok mono">Inner X = 56 cm</text>
+<text x="920" y="375" class="small mono">Slab X  = 50 cm</text>
+<text x="920" y="415" class="ok mono">SAT hits: 0/80</text>
+<text x="920" y="435" class="ok mono">Min XY: 2.83 cm</text>
+<text x="1128" y="122" class="hdr">B. Cross-Section Elevation (YZ at X=0, cm) — Ceiling &amp; Spot Clearance</text>
+<text x="1128" y="142" class="small">1:1 scale (5.4 px/cm). Ceiling Z=0 (1500 world), 0.5 cm gap, slab [-9,-3], rim [-11,-0.5], spot Z=-40.</text>
+<rect x="1150" y="155" width="580" height="30" fill="#232b3e" stroke="#6d7c9e" stroke-width="1.5"/>
+<text x="1295" y="175" class="small mono">CEILING BLOCK (Z = 1500..1600 cm world)</text>
+<line x1="1145" y1="185" x2="1735" y2="185" stroke="#9ad8ff" stroke-width="1.4" stroke-dasharray="6,4"/>
+<text x="1116" y="182" class="dim mono">Z=0</text>
+<polygon points="1288.80,187.70 1240.20,187.70 1240.20,222.80 1261.80,244.40 1288.80,244.40" fill="#3e3152" stroke="#c8abff" stroke-width="2"/>
+<polygon points="1591.20,187.70 1639.80,187.70 1639.80,222.80 1618.20,244.40 1591.20,244.40" fill="#3e3152" stroke="#c8abff" stroke-width="2"/>
+<rect x="1305.00" y="201.20" width="270.00" height="32.40" fill="#ffd166" fill-opacity="0.45" stroke="#ffd166" stroke-width="2"/>
+<text x="1372" y="222" class="small mono" fill="#fff2cc">GLOW SLAB 50x6 cm</text>
+<line x1="1615" y1="198" x2="1615" y2="188" stroke="#66e0a3" stroke-width="1.8"/>
+<line x1="1640" y1="205" x2="1660" y2="205" stroke="#66e0a3" stroke-width="1.8"/>
+<line x1="1630" y1="234" x2="1644" y2="248" stroke="#66e0a3" stroke-width="1.8"/>
+<line x1="1605" y1="245" x2="1605" y2="264" stroke="#66e0a3" stroke-width="1.8"/>
+<line x1="1591" y1="215" x2="1578" y2="215" stroke="#66e0a3" stroke-width="1.8"/>
+<circle cx="1440" cy="401" r="8" fill="#ffd166" stroke="#ffffff" stroke-width="1.5"/>
+<line x1="1440" y1="409" x2="1280" y2="545" stroke="#ffd166" stroke-width="1.2" stroke-dasharray="5,4"/>
+<line x1="1440" y1="409" x2="1600" y2="545" stroke="#ffd166" stroke-width="1.2" stroke-dasharray="5,4"/>
+<line x1="1440" y1="409" x2="1365" y2="545" stroke="#ff9f43" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="1440" y1="409" x2="1515" y2="545" stroke="#ff9f43" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="1456" y="405" class="dim mono">SpotLight (0, 0, -40 cm = 1460 world)</text>
+<text x="1456" y="423" class="small mono">250 cd | 28/58 deg | R=1800 | NoShadow</text>
+<text x="1128" y="275" class="ok mono">Ceiling gap: +0.5 cm (Z_max = -0.5)</text>
+<text x="1128" y="295" class="ok mono">Rim Z: [-11.0, -0.5] cm (H = 10.5)</text>
+<text x="1128" y="315" class="dim mono">Slab Z: [-9.0, -3.0] cm (H = 6.0)</text>
+<text x="1128" y="335" class="ok mono">Side gap: +3.0 cm | Lip below: 2.0 cm</text>
+<text x="1128" y="355" class="ok mono">Spot clearance below rim: +29.0 cm</text>
+<text x="1128" y="375" class="small mono">Green ticks: 80/80 outward normals</text>
+<text x="1128" y="568" class="small mono">Lowest rim Z = 1489.0 cm (14.89 m above floor, 7.89 m above highest deck; NoCollision)</text>
+<text x="48" y="647" class="hdr">C. Keel Interior Light Grid (104 m x 72 m) — Observed 10 Interior Spots vs 2 Excluded Canopy/Wall Cells</text>
+<text x="48" y="667" class="small">4x3 grid (2600x2400 cm pitch). 10 placed spots (5 Yaw=0, 5 Yaw=90) != separate 28 BuildKeelDepth lamps.</text>
+<rect x="128.6" y="693.4" width="852.8" height="403.2" fill="#101521" stroke="#5c6c91" stroke-width="1.8"/>
+<rect x="232.7" y="1001.4" width="4.9" height="5.6" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="872.3" y="1001.4" width="4.9" height="5.6" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="232.7" y="973.4" width="4.9" height="28.0" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="872.3" y="973.4" width="4.9" height="28.0" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="232.7" y="945.4" width="4.9" height="28.0" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="872.3" y="945.4" width="4.9" height="28.0" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="232.7" y="844.6" width="4.9" height="100.8" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="872.3" y="844.6" width="4.9" height="100.8" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="232.7" y="816.6" width="4.9" height="28.0" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="872.3" y="816.6" width="4.9" height="28.0" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="232.7" y="788.6" width="4.9" height="28.0" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="872.3" y="788.6" width="4.9" height="28.0" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="232.7" y="783.0" width="4.9" height="5.6" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="872.3" y="783.0" width="4.9" height="5.6" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="128.6" y="781.3" width="41.0" height="3.4" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="940.4" y="781.3" width="41.0" height="3.4" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="169.6" y="781.3" width="41.0" height="3.4" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="899.4" y="781.3" width="41.0" height="3.4" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="210.6" y="781.3" width="114.8" height="3.4" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="784.6" y="781.3" width="114.8" height="3.4" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="325.4" y="781.3" width="41.0" height="3.4" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="743.6" y="781.3" width="41.0" height="3.4" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="366.4" y="781.3" width="106.6" height="3.4" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="637.0" y="781.3" width="106.6" height="3.4" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="473.0" y="781.3" width="82.0" height="3.4" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="555.0" y="781.3" width="82.0" height="3.4" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="128.6" y="1005.3" width="41.0" height="3.4" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="940.4" y="1005.3" width="41.0" height="3.4" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="169.6" y="1005.3" width="41.0" height="3.4" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="899.4" y="1005.3" width="41.0" height="3.4" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="210.6" y="1005.3" width="114.8" height="3.4" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="784.6" y="1005.3" width="114.8" height="3.4" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="325.4" y="1005.3" width="41.0" height="3.4" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="743.6" y="1005.3" width="41.0" height="3.4" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="366.4" y="1005.3" width="106.6" height="3.4" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="637.0" y="1005.3" width="106.6" height="3.4" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="473.0" y="1005.3" width="82.0" height="3.4" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="555.0" y="1005.3" width="82.0" height="3.4" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="366.4" y="841.8" width="32.8" height="28.0" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="710.8" y="841.8" width="32.8" height="28.0" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="366.4" y="920.2" width="32.8" height="28.0" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="710.8" y="920.2" width="32.8" height="28.0" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="391.0" y="749.4" width="32.8" height="16.8" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="686.2" y="749.4" width="32.8" height="16.8" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="473.0" y="732.6" width="32.8" height="11.2" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="604.2" y="732.6" width="32.8" height="11.2" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="374.6" y="1026.6" width="24.6" height="16.8" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="710.8" y="1026.6" width="24.6" height="16.8" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="601.7" y="1085.4" width="4.9" height="11.2" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="503.3" y="1085.4" width="4.9" height="11.2" fill="#2a354d" stroke="#47597d" stroke-width="0.8"/>
+<rect x="153.2" y="855.8" width="98.4" height="78.4" fill="#ff6b6b" fill-opacity="0.14" stroke="#ff6b6b" stroke-width="1.3" stroke-dasharray="4,3"/>
+<rect x="134.4" y="937.2" width="88" height="17" rx="3" fill="#101521" fill-opacity="0.95"/>
+<text x="178.4" y="949.2" text-anchor="middle" class="warn">Canopy Excl.</text>
+<rect x="858.4" y="855.8" width="98.4" height="78.4" fill="#ff6b6b" fill-opacity="0.14" stroke="#ff6b6b" stroke-width="1.3" stroke-dasharray="4,3"/>
+<rect x="887.6" y="937.2" width="88" height="17" rx="3" fill="#101521" fill-opacity="0.95"/>
+<text x="931.6" y="949.2" text-anchor="middle" class="warn">Canopy Excl.</text>
+<rect x="224.2" y="1024.4" width="22.0" height="10.0" rx="2" fill="#4da6ff" fill-opacity="0.88" stroke="#bfe0ff" stroke-width="1.5"/>
+<rect x="175.8" y="1042.4" width="118.8" height="16" rx="3" fill="#101521" fill-opacity="0.92"/>
+<text x="235.2" y="1054.4" text-anchor="middle" class="small mono">(-3900,-2400) 0d</text>
+<rect x="224.2" y="755.6" width="22.0" height="10.0" rx="2" fill="#4da6ff" fill-opacity="0.88" stroke="#bfe0ff" stroke-width="1.5"/>
+<rect x="179.2" y="704.0" width="112.0" height="16" rx="3" fill="#101521" fill-opacity="0.92"/>
+<text x="235.2" y="716.0" text-anchor="middle" class="small mono">(-3900,2400) 0d</text>
+<rect x="443.4" y="1018.4" width="10.0" height="22.0" rx="2" fill="#f5a623" fill-opacity="0.88" stroke="#ffe0a3" stroke-width="1.5"/>
+<rect x="385.6" y="1042.4" width="125.6" height="16" rx="3" fill="#101521" fill-opacity="0.92"/>
+<text x="448.4" y="1054.4" text-anchor="middle" class="small mono">(-1300,-2400) 90d</text>
+<rect x="437.4" y="890.0" width="22.0" height="10.0" rx="2" fill="#4da6ff" fill-opacity="0.88" stroke="#bfe0ff" stroke-width="1.5"/>
+<rect x="392.4" y="908.0" width="112.0" height="16" rx="3" fill="#101521" fill-opacity="0.92"/>
+<text x="448.4" y="920.0" text-anchor="middle" class="small mono">(-1300,0) 0d</text>
+<rect x="443.4" y="749.6" width="10.0" height="22.0" rx="2" fill="#f5a623" fill-opacity="0.88" stroke="#ffe0a3" stroke-width="1.5"/>
+<rect x="389.0" y="704.0" width="118.8" height="16" rx="3" fill="#101521" fill-opacity="0.92"/>
+<text x="448.4" y="716.0" text-anchor="middle" class="small mono">(-1300,2400) 90d</text>
+<rect x="650.6" y="1024.4" width="22.0" height="10.0" rx="2" fill="#4da6ff" fill-opacity="0.88" stroke="#bfe0ff" stroke-width="1.5"/>
+<rect x="605.6" y="1042.4" width="112.0" height="16" rx="3" fill="#101521" fill-opacity="0.92"/>
+<text x="661.6" y="1054.4" text-anchor="middle" class="small mono">(1300,-2400) 0d</text>
+<rect x="656.6" y="884.0" width="10.0" height="22.0" rx="2" fill="#f5a623" fill-opacity="0.88" stroke="#ffe0a3" stroke-width="1.5"/>
+<rect x="605.6" y="908.0" width="112.0" height="16" rx="3" fill="#101521" fill-opacity="0.92"/>
+<text x="661.6" y="920.0" text-anchor="middle" class="small mono">(1300,0) 90d</text>
+<rect x="650.6" y="755.6" width="22.0" height="10.0" rx="2" fill="#4da6ff" fill-opacity="0.88" stroke="#bfe0ff" stroke-width="1.5"/>
+<rect x="605.6" y="704.0" width="112.0" height="16" rx="3" fill="#101521" fill-opacity="0.92"/>
+<text x="661.6" y="716.0" text-anchor="middle" class="small mono">(1300,2400) 0d</text>
+<rect x="869.8" y="1018.4" width="10.0" height="22.0" rx="2" fill="#f5a623" fill-opacity="0.88" stroke="#ffe0a3" stroke-width="1.5"/>
+<rect x="815.4" y="1042.4" width="118.8" height="16" rx="3" fill="#101521" fill-opacity="0.92"/>
+<text x="874.8" y="1054.4" text-anchor="middle" class="small mono">(3900,-2400) 90d</text>
+<rect x="869.8" y="749.6" width="10.0" height="22.0" rx="2" fill="#f5a623" fill-opacity="0.88" stroke="#ffe0a3" stroke-width="1.5"/>
+<rect x="818.8" y="704.0" width="112.0" height="16" rx="3" fill="#101521" fill-opacity="0.92"/>
+<text x="874.8" y="716.0" text-anchor="middle" class="small mono">(3900,2400) 90d</text>
+<line x1="227.2" y1="887.0" x2="243.2" y2="903.0" stroke="#ff5c5c" stroke-width="2.5"/>
+<line x1="243.2" y1="887.0" x2="227.2" y2="903.0" stroke="#ff5c5c" stroke-width="2.5"/>
+<rect x="132.4" y="835.8" width="92" height="17" rx="3" fill="#101521" fill-opacity="0.95"/>
+<text x="178.4" y="848.8" text-anchor="middle" class="warn mono">EXCL -3900,0</text>
+<line x1="866.8" y1="887.0" x2="882.8" y2="903.0" stroke="#ff5c5c" stroke-width="2.5"/>
+<line x1="882.8" y1="887.0" x2="866.8" y2="903.0" stroke="#ff5c5c" stroke-width="2.5"/>
+<rect x="885.6" y="835.8" width="92" height="17" rx="3" fill="#101521" fill-opacity="0.95"/>
+<text x="931.6" y="848.8" text-anchor="middle" class="warn mono">EXCL 3900,0</text>
+<text x="52" y="1135" class="small mono">Blue=Yaw0(5) | Amber=Yaw90(5) | Red X=Excl(2) | Gray=Ceiling walls/cols | Icons enlarged | Min clear: 208 cm</text>
+<text x="1128" y="647" class="hdr">D. Deliberately Intersecting Negative Control &amp; Verification Summary</text>
+<text x="1128" y="667" class="small">neg_ctrl_intersecting_rim.obj: 152x44 cm hole clips slab (-4 cm X, -3 cm Y).</text>
+<polygon points="1642.40,719.00 1627.00,703.60 1253.00,703.60 1237.60,719.00 1237.60,851.00 1253.00,866.40 1627.00,866.40 1642.40,851.00" fill="#45242a" stroke="#ff7a7a" stroke-width="1.8"/>
+<polygon points="1607.20,741.00 1602.80,736.60 1277.20,736.60 1272.80,741.00 1272.80,829.00 1277.20,833.40 1602.80,833.40 1607.20,829.00" fill="#101521" stroke="#ff5252" stroke-width="2"/>
+<polygon points="1616.00,840.00 1616.00,730.00 1264.00,730.00 1264.00,840.00" fill="#ffd166" fill-opacity="0.28" stroke="#ffd166" stroke-width="2" stroke-dasharray="5,3"/>
+<text x="1295" y="790" class="warn mono">SLAB CLIPPED BY RIM (-4 cm X, -3 cm Y)</text>
+<text x="1128" y="895" class="warn mono">NEG_CTRL_INTERSECTING: REJECT (SAT hits: Yaw0=16/80, Yaw90=16/80)</text>
+<text x="1128" y="917" class="warn mono">NEG_CTRL_DEGENERATE: REJECT (deg=1, dup=1, bad_edges=6)</text>
+<rect x="1128" y="936" width="624" height="202" rx="6" fill="#101521" stroke="#2d3b58" stroke-width="1.2"/>
+<text x="1144" y="960" class="ok mono">CANDIDATE VERDICT: PASS (all 16/16 offline assertions passed)</text>
+<text x="1144" y="982" class="small mono">Tris/rim: 80 (&lt;= 96) | Total @ 10 spots: 800 (&lt;= 960) | Verts: 40</text>
+<text x="1144" y="1002" class="small mono">Topology: Euler V-E+F=0 (closed genus-1) | 0 deg | 0 dup | 0 open edges</text>
+<text x="1144" y="1022" class="small mono">Volume: +40473.67 cm3 (analytic err 0.00e+00) | Outward: 80/80</text>
+<text x="1144" y="1042" class="small mono">Finish: 1 slot (M_ShellSteel -> MI_SB_ShellSteel), Ke=0 (nonemissive), 0 MIDs</text>
+<text x="1144" y="1062" class="small mono">Unchanged: 10 spots, 160x50x6 slabs, 28 depth lamps, SM_LAMP_01 path, canopies</text>
+<text x="1144" y="1082" class="small mono">Non-cloning: original Keel chamfered collar (no Fab pack or Spire mesh cloned)</text>
+<text x="1144" y="1102" class="small mono">Rollback: 0 active Keel edits today; future hook gated behind -SBNoKeelLampRim</text>
+<text x="1144" y="1122" class="small mono">Limit: offline geometry/math only; no aesthetic claim until in-engine QA captures</text>
+</svg>

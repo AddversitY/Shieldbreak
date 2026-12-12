@@ -1,0 +1,1303 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "t_7599bd1c",
+  "branch": "visuals/keel-lamp-inset",
+  "scope": {
+    "status": "offline_prototype_only",
+    "opportunity_not_proven_visibility_bug": true,
+    "active_keel_changed": false,
+    "runtime_acceptance_claimed": false,
+    "aesthetic_improvement_claimed": false,
+    "non_cloning_statement": "Original Keel chamfered-octagonal open inset collar authored from scratch in pure Python; does not clone Fab pack SM_LAMP_01 or Spire SM_SB_Spire_LampHousing."
+  },
+  "grounding": {
+    "base_commit_sha": "c91559ef1c7d29367ad0064d3cd1bf9396abd9c8",
+    "qa_smoke_log": {
+      "task": "t_97bce31f #63",
+      "path": "Saved/QA/c91559ef1c7d29367ad0064d3cd1bf9396abd9c8/20261212-054414-500827/KeelSmoke.engine.log",
+      "sha256": "2d084acfcdc5f6385eca95f783c641659adedb52950b6f8647b05c8504b5802e",
+      "lines": "1406,1442-44",
+      "observed_missing_optional_pack_mesh": "SM_LAMP_01",
+      "observed_interior_spot_count": 10,
+      "separate_keel_depth_lamp_count": 28
+    },
+    "arena_source": {
+      "file": "Source/Shieldbreak/Game/ShieldbreakArena.cpp",
+      "blob_sha1": "b21d999b667a0766ef0f40d6034f7d174055382d",
+      "lines": "3134-3220",
+      "verified_tokens": {
+        "spacing_2400": true,
+        "candelas_250": true,
+        "reach_1800": true,
+        "lamp_z_offset_40": true,
+        "pack_lamp_path": true,
+        "canopy_exclusion": true,
+        "slab_transform": true,
+        "quarter_turn": true,
+        "spot_angles": true
+      }
+    },
+    "maps_data_source": {
+      "file": "Source/Shieldbreak/Game/ShieldbreakMapsData.cpp",
+      "blob_sha1": "99cb43958be36d9d6f56d9a3c844c4fb61b3548d",
+      "keel_half_extent_cm": [
+        5200.0,
+        3600.0
+      ],
+      "keel_ceiling_z_cm": 1500.0,
+      "keel_floor_z_cm": 0.0
+    }
+  },
+  "coordinate_system": {
+    "units": "cm",
+    "unit_scale_to_unreal": 1.0,
+    "axes": {
+      "+X": "fixture length axis (world +X at Yaw=0 deg, world +Y at Yaw=90 deg)",
+      "+Y": "fixture width axis (world +Y at Yaw=0 deg, world -X at Yaw=90 deg)",
+      "+Z": "upward toward ceiling underside"
+    },
+    "pivot": {
+      "local_origin_cm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "world_mount_formula": "FVector(At.X, At.Y, CeilingZ)",
+      "rotation_formula": "FRotator(0.f, (IX + IY) % 2 ? 90.f : 0.f, 0.f)",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "rationale": "Matches BuildKeelDepth ceiling-mounted meshes (VaultTruss, LouvrePanel, CommandCanopy) at Z=CeilingZ with mesh hanging downward (Z <= -0.5 cm)."
+    }
+  },
+  "unchanged_fallback_fixture": {
+    "glow_slab": {
+      "mesh": "/Engine/BasicShapes/Cube.Cube",
+      "instance_scale": [
+        1.6,
+        0.5,
+        0.06
+      ],
+      "dimensions_cm": [
+        160.0,
+        50.0,
+        6.0
+      ],
+      "local_center_cm": [
+        0.0,
+        0.0,
+        -6.0
+      ],
+      "local_aabb_yaw_0_cm": {
+        "min": [
+          -80.0,
+          -25.0,
+          -9.0
+        ],
+        "max": [
+          80.0,
+          25.0,
+          -3.0
+        ]
+      },
+      "local_aabb_yaw_90_cm": {
+        "min": [
+          -25.0,
+          -80.0,
+          -9.0
+        ],
+        "max": [
+          25.0,
+          80.0,
+          -3.0
+        ]
+      },
+      "world_z_span_cm": [
+        1491.0,
+        1497.0
+      ],
+      "cast_shadow": false,
+      "emissive_strength": 9.0
+    },
+    "spot_light": {
+      "local_origin_cm": [
+        0.0,
+        0.0,
+        -40.0
+      ],
+      "world_z_cm": 1460.0,
+      "rotation_deg": {
+        "pitch": -90.0,
+        "yaw": 0.0,
+        "roll": 0.0
+      },
+      "inner_cone_angle_deg": 28.0,
+      "outer_cone_angle_deg": 58.0,
+      "source_radius_cm": 60.0,
+      "intensity_candelas": 250.0,
+      "attenuation_radius_cm": 1800.0,
+      "cast_shadows": false
+    },
+    "preserved_invariants": [
+      "SpotLight count (10), position (CeilingZ - 40 cm), cone angles (28/58 deg), intensity (250 cd), radius (1800 cm), and volumetric scattering (1.5) unchanged",
+      "Existing 160x50x6 cm glowing panel (Fixtures ISM at CeilingZ - 6 cm, EmissiveStrength 9.0) unchanged",
+      "Optional Fab pack SM_LAMP_01 path and -SBNoKeelPacks behavior unchanged (rim would only mount when !bPackLampFixtures)",
+      "CommandCanopy exclusion (| |At.X| - 4300 | < 600 && |At.Y| < 700) and block exclusion (bInside) unchanged",
+      "Separate 28 BuildKeelDepth lamps unchanged",
+      "Gameplay collision, sightlines, and movement unchanged (rim uses NoCollision, CastShadow=false, bAffectDistanceFieldLighting=false)"
+    ]
+  },
+  "prototype_rim": {
+    "mesh_name": "SM_SB_Kit_KeelShell_LampRim",
+    "design_summary": "Single closed watertight chamfered-octagonal open bezel collar (5 concentric 8-gon profile rings, 80 triangles, 40 vertices) that surrounds the 160x50x6 cm fallback glow slab with +3.0 cm side clearance, +2.828 cm 45-deg inner corner clearance, +0.5 cm non-coplanar ceiling gap, a 6.5 cm vertical armour skirt, and a 4.0 cm 45-deg lower outer bevel lip terminating 2.0 cm below the slab bottom (29.0 cm above SpotLight).",
+    "dimensions_cm": {
+      "z_top": -0.5,
+      "z_shoulder": -7.0,
+      "z_bottom": -11.0,
+      "in_hx": 83.0,
+      "in_hy": 28.0,
+      "in_d": 109.0,
+      "out_hx": 92.0,
+      "out_hy": 37.0,
+      "out_d": 122.0,
+      "lip_hx": 88.0,
+      "lip_hy": 33.0,
+      "lip_d": 116.0,
+      "uv_scale_cm": 400.0
+    },
+    "single_shared_finish": {
+      "palette_file": "Art/Export/palette.json",
+      "blob_sha1": "a4e965c2cf974708904fb2119a88300a2b930fc5",
+      "palette_key": "ShellSteel",
+      "material_slot": "M_ShellSteel",
+      "ue_material_asset": "/Game/Shieldbreak/Art/Materials/MI_SB_ShellSteel.MI_SB_ShellSteel",
+      "base_color_linear": [
+        0.1,
+        0.07,
+        0.125
+      ],
+      "metallic": 1.0,
+      "roughness": 0.34,
+      "emissive_strength": 0.0,
+      "is_nonemissive": true
+    },
+    "unreal_component_intent": {
+      "component_type": "UInstancedStaticMeshComponent",
+      "instance_count_on_keel": 10,
+      "material_slots": 1,
+      "dynamic_mids": 0,
+      "added_lights": 0,
+      "cast_shadow": false,
+      "affect_distance_field_lighting": false,
+      "collision": "ECollisionEnabled::NoCollision"
+    },
+    "budget": {
+      "triangles_per_rim": 80,
+      "max_triangles_per_rim": 96,
+      "triangle_headroom_per_rim": 16,
+      "observed_instance_count": 10,
+      "total_triangles_at_observed_count": 800,
+      "max_total_triangles_at_observed_count": 960,
+      "vertices_per_rim": 40,
+      "instanced_draw_calls": 1,
+      "material_slots": 1,
+      "added_scene_lights": 0
+    },
+    "verification": {
+      "obj_file": "SM_SB_Kit_KeelShell_LampRim.obj",
+      "verdict": "PASS",
+      "failed_assertions": [],
+      "assertions": {
+        "finite_vertices": true,
+        "within_tri_budget_le_96": true,
+        "no_degenerate_faces": true,
+        "no_duplicate_faces": true,
+        "no_degenerate_uv_faces": true,
+        "watertight_closed_manifold": true,
+        "positive_signed_volume_outward": true,
+        "stored_normals_match_geometry": true,
+        "analytic_outward_normals_all_faces": true,
+        "single_shared_finish": true,
+        "nonemissive_finish": true,
+        "opening_clears_slab_yaw_0": true,
+        "opening_clears_slab_yaw_90": true,
+        "ceiling_clearance_yaw_0": true,
+        "ceiling_clearance_yaw_90": true,
+        "spotlight_clearance_both_rotations": true
+      },
+      "metrics": {
+        "vertex_count": 40,
+        "triangle_count": 80,
+        "total_triangles_at_10_spots": 800,
+        "undirected_edge_count": 120,
+        "euler_characteristic": 0,
+        "duplicate_directed_edges": 0,
+        "unmatched_boundary_edges": 0,
+        "degenerate_faces": 0,
+        "duplicate_faces": 0,
+        "zero_uv_faces": 0,
+        "vn_mismatch_faces": 0,
+        "outward_sample_ok": 80,
+        "outward_sample_fail": 0,
+        "min_triangle_area_cm2": 7.0,
+        "max_triangle_area_cm2": 850.5,
+        "min_edge_length_cm": 2.828427,
+        "signed_volume_cm3": 40473.666667,
+        "local_aabb_min_cm": [
+          -92.0,
+          -37.0,
+          -11.0
+        ],
+        "local_aabb_max_cm": [
+          92.0,
+          37.0,
+          -0.5
+        ],
+        "local_extents_cm": [
+          184.0,
+          74.0,
+          10.5
+        ],
+        "used_materials": [
+          "M_ShellSteel"
+        ],
+        "mtl_ke": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "analytical_volume_cm3": 40473.666667,
+        "volume_error_cm3": 0.0
+      },
+      "rotations": {
+        "yaw_0": {
+          "yaw_deg": 0.0,
+          "slab_local_aabb_cm": {
+            "min": [
+              -80.0,
+              -25.0,
+              -9.0
+            ],
+            "max": [
+              80.0,
+              25.0,
+              -3.0
+            ]
+          },
+          "rim_local_aabb_cm": {
+            "min": [
+              -92.0,
+              -37.0,
+              -11.0
+            ],
+            "max": [
+              92.0,
+              37.0,
+              -0.5
+            ]
+          },
+          "sat_intersecting_triangles": 0,
+          "min_xy_clearance_to_slab_cm": 2.828427,
+          "max_xy_penetration_into_slab_cm": [
+            0.0,
+            0.0
+          ],
+          "clears_slab": true,
+          "clears_ceiling": true,
+          "ceiling_clearance_cm": 0.5,
+          "clears_spotlight_origin": true,
+          "spotlight_vertical_clearance_cm": 29.0
+        },
+        "yaw_90": {
+          "yaw_deg": 90.0,
+          "slab_local_aabb_cm": {
+            "min": [
+              -25.0,
+              -80.0,
+              -9.0
+            ],
+            "max": [
+              25.0,
+              80.0,
+              -3.0
+            ]
+          },
+          "rim_local_aabb_cm": {
+            "min": [
+              -37.0,
+              -92.0,
+              -11.0
+            ],
+            "max": [
+              37.0,
+              92.0,
+              -0.5
+            ]
+          },
+          "sat_intersecting_triangles": 0,
+          "min_xy_clearance_to_slab_cm": 2.828427,
+          "max_xy_penetration_into_slab_cm": [
+            0.0,
+            0.0
+          ],
+          "clears_slab": true,
+          "clears_ceiling": true,
+          "ceiling_clearance_cm": 0.5,
+          "clears_spotlight_origin": true,
+          "spotlight_vertical_clearance_cm": 29.0
+        }
+      }
+    }
+  },
+  "keel_grid_evaluation": {
+    "count_x": 4,
+    "count_y": 3,
+    "total_grid_candidates": 12,
+    "pitch_cm": [
+      2600.0,
+      2400.0
+    ],
+    "placed_count": 10,
+    "excluded_count": 2,
+    "yaw_0_count": 5,
+    "yaw_90_count": 5,
+    "min_horizontal_wall_column_clearance_cm": 208.0,
+    "placed_spots": [
+      {
+        "ix": 0,
+        "iy": 0,
+        "spot_location_cm": [
+          -3900.0,
+          -2400.0,
+          1460.0
+        ],
+        "ceiling_mount_cm": [
+          -3900.0,
+          -2400.0,
+          1500.0
+        ],
+        "slab_center_cm": [
+          -3900.0,
+          -2400.0,
+          1494.0
+        ],
+        "yaw_deg": 0.0,
+        "b_inside_block": false,
+        "b_under_canopy": false,
+        "rim_world_aabb_cm": {
+          "min": [
+            -3992.0,
+            -2437.0,
+            1489.0
+          ],
+          "max": [
+            -3808.0,
+            -2363.0,
+            1499.5
+          ]
+        },
+        "slab_world_aabb_cm": {
+          "min": [
+            -3980.0,
+            -2425.0,
+            1491.0
+          ],
+          "max": [
+            -3820.0,
+            -2375.0,
+            1497.0
+          ]
+        },
+        "min_horizontal_wall_column_clearance_cm": 333.0,
+        "nearest_high_block": {
+          "block_index": 51,
+          "style": "wall",
+          "dist_cm": 333.0
+        }
+      },
+      {
+        "ix": 0,
+        "iy": 2,
+        "spot_location_cm": [
+          -3900.0,
+          2400.0,
+          1460.0
+        ],
+        "ceiling_mount_cm": [
+          -3900.0,
+          2400.0,
+          1500.0
+        ],
+        "slab_center_cm": [
+          -3900.0,
+          2400.0,
+          1494.0
+        ],
+        "yaw_deg": 0.0,
+        "b_inside_block": false,
+        "b_under_canopy": false,
+        "rim_world_aabb_cm": {
+          "min": [
+            -3992.0,
+            2363.0,
+            1489.0
+          ],
+          "max": [
+            -3808.0,
+            2437.0,
+            1499.5
+          ]
+        },
+        "slab_world_aabb_cm": {
+          "min": [
+            -3980.0,
+            2375.0,
+            1491.0
+          ],
+          "max": [
+            -3820.0,
+            2425.0,
+            1497.0
+          ]
+        },
+        "min_horizontal_wall_column_clearance_cm": 333.0,
+        "nearest_high_block": {
+          "block_index": 35,
+          "style": "wall",
+          "dist_cm": 333.0
+        }
+      },
+      {
+        "ix": 1,
+        "iy": 0,
+        "spot_location_cm": [
+          -1300.0,
+          -2400.0,
+          1460.0
+        ],
+        "ceiling_mount_cm": [
+          -1300.0,
+          -2400.0,
+          1500.0
+        ],
+        "slab_center_cm": [
+          -1300.0,
+          -2400.0,
+          1494.0
+        ],
+        "yaw_deg": 90.0,
+        "b_inside_block": false,
+        "b_under_canopy": false,
+        "rim_world_aabb_cm": {
+          "min": [
+            -1337.0,
+            -2492.0,
+            1489.0
+          ],
+          "max": [
+            -1263.0,
+            -2308.0,
+            1499.5
+          ]
+        },
+        "slab_world_aabb_cm": {
+          "min": [
+            -1325.0,
+            -2480.0,
+            1491.0
+          ],
+          "max": [
+            -1275.0,
+            -2320.0,
+            1497.0
+          ]
+        },
+        "min_horizontal_wall_column_clearance_cm": 278.0,
+        "nearest_high_block": {
+          "block_index": 57,
+          "style": "wall",
+          "dist_cm": 278.0
+        }
+      },
+      {
+        "ix": 1,
+        "iy": 1,
+        "spot_location_cm": [
+          -1300.0,
+          0.0,
+          1460.0
+        ],
+        "ceiling_mount_cm": [
+          -1300.0,
+          0.0,
+          1500.0
+        ],
+        "slab_center_cm": [
+          -1300.0,
+          0.0,
+          1494.0
+        ],
+        "yaw_deg": 0.0,
+        "b_inside_block": false,
+        "b_under_canopy": false,
+        "rim_world_aabb_cm": {
+          "min": [
+            -1392.0,
+            -37.0,
+            1489.0
+          ],
+          "max": [
+            -1208.0,
+            37.0,
+            1499.5
+          ]
+        },
+        "slab_world_aabb_cm": {
+          "min": [
+            -1380.0,
+            -25.0,
+            1491.0
+          ],
+          "max": [
+            -1220.0,
+            25.0,
+            1497.0
+          ]
+        },
+        "min_horizontal_wall_column_clearance_cm": 654.701,
+        "nearest_high_block": {
+          "block_index": 68,
+          "style": "metal",
+          "dist_cm": 654.701
+        }
+      },
+      {
+        "ix": 1,
+        "iy": 2,
+        "spot_location_cm": [
+          -1300.0,
+          2400.0,
+          1460.0
+        ],
+        "ceiling_mount_cm": [
+          -1300.0,
+          2400.0,
+          1500.0
+        ],
+        "slab_center_cm": [
+          -1300.0,
+          2400.0,
+          1494.0
+        ],
+        "yaw_deg": 90.0,
+        "b_inside_block": false,
+        "b_under_canopy": false,
+        "rim_world_aabb_cm": {
+          "min": [
+            -1337.0,
+            2308.0,
+            1489.0
+          ],
+          "max": [
+            -1263.0,
+            2492.0,
+            1499.5
+          ]
+        },
+        "slab_world_aabb_cm": {
+          "min": [
+            -1325.0,
+            2320.0,
+            1491.0
+          ],
+          "max": [
+            -1275.0,
+            2480.0,
+            1497.0
+          ]
+        },
+        "min_horizontal_wall_column_clearance_cm": 263.0,
+        "nearest_high_block": {
+          "block_index": 86,
+          "style": "metal",
+          "dist_cm": 263.0
+        }
+      },
+      {
+        "ix": 2,
+        "iy": 0,
+        "spot_location_cm": [
+          1300.0,
+          -2400.0,
+          1460.0
+        ],
+        "ceiling_mount_cm": [
+          1300.0,
+          -2400.0,
+          1500.0
+        ],
+        "slab_center_cm": [
+          1300.0,
+          -2400.0,
+          1494.0
+        ],
+        "yaw_deg": 0.0,
+        "b_inside_block": false,
+        "b_under_canopy": false,
+        "rim_world_aabb_cm": {
+          "min": [
+            1208.0,
+            -2437.0,
+            1489.0
+          ],
+          "max": [
+            1392.0,
+            -2363.0,
+            1499.5
+          ]
+        },
+        "slab_world_aabb_cm": {
+          "min": [
+            1220.0,
+            -2425.0,
+            1491.0
+          ],
+          "max": [
+            1380.0,
+            -2375.0,
+            1497.0
+          ]
+        },
+        "min_horizontal_wall_column_clearance_cm": 333.0,
+        "nearest_high_block": {
+          "block_index": 58,
+          "style": "wall",
+          "dist_cm": 333.0
+        }
+      },
+      {
+        "ix": 2,
+        "iy": 1,
+        "spot_location_cm": [
+          1300.0,
+          0.0,
+          1460.0
+        ],
+        "ceiling_mount_cm": [
+          1300.0,
+          0.0,
+          1500.0
+        ],
+        "slab_center_cm": [
+          1300.0,
+          0.0,
+          1494.0
+        ],
+        "yaw_deg": 90.0,
+        "b_inside_block": false,
+        "b_under_canopy": false,
+        "rim_world_aabb_cm": {
+          "min": [
+            1263.0,
+            -92.0,
+            1489.0
+          ],
+          "max": [
+            1337.0,
+            92.0,
+            1499.5
+          ]
+        },
+        "slab_world_aabb_cm": {
+          "min": [
+            1275.0,
+            -80.0,
+            1491.0
+          ],
+          "max": [
+            1325.0,
+            80.0,
+            1497.0
+          ]
+        },
+        "min_horizontal_wall_column_clearance_cm": 667.183,
+        "nearest_high_block": {
+          "block_index": 69,
+          "style": "metal",
+          "dist_cm": 667.183
+        }
+      },
+      {
+        "ix": 2,
+        "iy": 2,
+        "spot_location_cm": [
+          1300.0,
+          2400.0,
+          1460.0
+        ],
+        "ceiling_mount_cm": [
+          1300.0,
+          2400.0,
+          1500.0
+        ],
+        "slab_center_cm": [
+          1300.0,
+          2400.0,
+          1494.0
+        ],
+        "yaw_deg": 0.0,
+        "b_inside_block": false,
+        "b_under_canopy": false,
+        "rim_world_aabb_cm": {
+          "min": [
+            1208.0,
+            2363.0,
+            1489.0
+          ],
+          "max": [
+            1392.0,
+            2437.0,
+            1499.5
+          ]
+        },
+        "slab_world_aabb_cm": {
+          "min": [
+            1220.0,
+            2375.0,
+            1491.0
+          ],
+          "max": [
+            1380.0,
+            2425.0,
+            1497.0
+          ]
+        },
+        "min_horizontal_wall_column_clearance_cm": 208.0,
+        "nearest_high_block": {
+          "block_index": 87,
+          "style": "metal",
+          "dist_cm": 208.0
+        }
+      },
+      {
+        "ix": 3,
+        "iy": 0,
+        "spot_location_cm": [
+          3900.0,
+          -2400.0,
+          1460.0
+        ],
+        "ceiling_mount_cm": [
+          3900.0,
+          -2400.0,
+          1500.0
+        ],
+        "slab_center_cm": [
+          3900.0,
+          -2400.0,
+          1494.0
+        ],
+        "yaw_deg": 90.0,
+        "b_inside_block": false,
+        "b_under_canopy": false,
+        "rim_world_aabb_cm": {
+          "min": [
+            3863.0,
+            -2492.0,
+            1489.0
+          ],
+          "max": [
+            3937.0,
+            -2308.0,
+            1499.5
+          ]
+        },
+        "slab_world_aabb_cm": {
+          "min": [
+            3875.0,
+            -2480.0,
+            1491.0
+          ],
+          "max": [
+            3925.0,
+            -2320.0,
+            1497.0
+          ]
+        },
+        "min_horizontal_wall_column_clearance_cm": 278.0,
+        "nearest_high_block": {
+          "block_index": 52,
+          "style": "wall",
+          "dist_cm": 278.0
+        }
+      },
+      {
+        "ix": 3,
+        "iy": 2,
+        "spot_location_cm": [
+          3900.0,
+          2400.0,
+          1460.0
+        ],
+        "ceiling_mount_cm": [
+          3900.0,
+          2400.0,
+          1500.0
+        ],
+        "slab_center_cm": [
+          3900.0,
+          2400.0,
+          1494.0
+        ],
+        "yaw_deg": 90.0,
+        "b_inside_block": false,
+        "b_under_canopy": false,
+        "rim_world_aabb_cm": {
+          "min": [
+            3863.0,
+            2308.0,
+            1489.0
+          ],
+          "max": [
+            3937.0,
+            2492.0,
+            1499.5
+          ]
+        },
+        "slab_world_aabb_cm": {
+          "min": [
+            3875.0,
+            2320.0,
+            1491.0
+          ],
+          "max": [
+            3925.0,
+            2480.0,
+            1497.0
+          ]
+        },
+        "min_horizontal_wall_column_clearance_cm": 278.0,
+        "nearest_high_block": {
+          "block_index": 36,
+          "style": "wall",
+          "dist_cm": 278.0
+        }
+      }
+    ],
+    "excluded_spots": [
+      {
+        "ix": 0,
+        "iy": 1,
+        "spot_location_cm": [
+          -3900.0,
+          0.0,
+          1460.0
+        ],
+        "ceiling_mount_cm": [
+          -3900.0,
+          0.0,
+          1500.0
+        ],
+        "slab_center_cm": [
+          -3900.0,
+          0.0,
+          1494.0
+        ],
+        "yaw_deg": 90.0,
+        "b_inside_block": true,
+        "b_under_canopy": true,
+        "blocking_blocks": [
+          {
+            "block_index": 18,
+            "min": [
+              -3930.0,
+              -900.0,
+              820.0
+            ],
+            "max": [
+              -3870.0,
+              900.0,
+              1500.0
+            ],
+            "style": "red"
+          }
+        ]
+      },
+      {
+        "ix": 3,
+        "iy": 1,
+        "spot_location_cm": [
+          3900.0,
+          0.0,
+          1460.0
+        ],
+        "ceiling_mount_cm": [
+          3900.0,
+          0.0,
+          1500.0
+        ],
+        "slab_center_cm": [
+          3900.0,
+          0.0,
+          1494.0
+        ],
+        "yaw_deg": 0.0,
+        "b_inside_block": true,
+        "b_under_canopy": true,
+        "blocking_blocks": [
+          {
+            "block_index": 19,
+            "min": [
+              3870.0,
+              -900.0,
+              820.0
+            ],
+            "max": [
+              3930.0,
+              900.0,
+              1500.0
+            ],
+            "style": "red"
+          }
+        ]
+      }
+    ]
+  },
+  "negative_controls": {
+    "intersecting_rim": {
+      "path": "negative_controls/neg_ctrl_intersecting_rim.obj",
+      "expected_verdict": "REJECT",
+      "intended_defect": "Inner aperture shrunk to 152x44 cm (penetrates 4.0 cm X and 3.0 cm Y into the 160x50x6 cm glow slab in both Yaw=0 and Yaw=90)",
+      "verification": {
+        "obj_file": "neg_ctrl_intersecting_rim.obj",
+        "verdict": "REJECT",
+        "failed_assertions": [
+          "opening_clears_slab_yaw_0",
+          "opening_clears_slab_yaw_90"
+        ],
+        "assertions": {
+          "finite_vertices": true,
+          "within_tri_budget_le_96": true,
+          "no_degenerate_faces": true,
+          "no_duplicate_faces": true,
+          "no_degenerate_uv_faces": true,
+          "watertight_closed_manifold": true,
+          "positive_signed_volume_outward": true,
+          "stored_normals_match_geometry": true,
+          "analytic_outward_normals_all_faces": true,
+          "single_shared_finish": true,
+          "nonemissive_finish": true,
+          "opening_clears_slab_yaw_0": false,
+          "opening_clears_slab_yaw_90": false,
+          "ceiling_clearance_yaw_0": true,
+          "ceiling_clearance_yaw_90": true,
+          "spotlight_clearance_both_rotations": true
+        },
+        "metrics": {
+          "vertex_count": 40,
+          "triangle_count": 80,
+          "total_triangles_at_10_spots": 800,
+          "undirected_edge_count": 120,
+          "euler_characteristic": 0,
+          "duplicate_directed_edges": 0,
+          "unmatched_boundary_edges": 0,
+          "degenerate_faces": 0,
+          "duplicate_faces": 0,
+          "zero_uv_faces": 0,
+          "vn_mismatch_faces": 0,
+          "outward_sample_ok": 80,
+          "outward_sample_fail": 0,
+          "min_triangle_area_cm2": 14.849242,
+          "max_triangle_area_cm2": 1275.0,
+          "min_edge_length_cm": 2.828427,
+          "signed_volume_cm3": 67857.666667,
+          "local_aabb_min_cm": [
+            -92.0,
+            -37.0,
+            -11.0
+          ],
+          "local_aabb_max_cm": [
+            92.0,
+            37.0,
+            -0.5
+          ],
+          "local_extents_cm": [
+            184.0,
+            74.0,
+            10.5
+          ],
+          "used_materials": [
+            "M_ShellSteel"
+          ],
+          "mtl_ke": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "analytical_volume_cm3": 67857.666667,
+          "volume_error_cm3": 0.0
+        },
+        "rotations": {
+          "yaw_0": {
+            "yaw_deg": 0.0,
+            "slab_local_aabb_cm": {
+              "min": [
+                -80.0,
+                -25.0,
+                -9.0
+              ],
+              "max": [
+                80.0,
+                25.0,
+                -3.0
+              ]
+            },
+            "rim_local_aabb_cm": {
+              "min": [
+                -92.0,
+                -37.0,
+                -11.0
+              ],
+              "max": [
+                92.0,
+                37.0,
+                -0.5
+              ]
+            },
+            "sat_intersecting_triangles": 16,
+            "min_xy_clearance_to_slab_cm": 0.0,
+            "max_xy_penetration_into_slab_cm": [
+              6.0,
+              5.0
+            ],
+            "clears_slab": false,
+            "clears_ceiling": true,
+            "ceiling_clearance_cm": 0.5,
+            "clears_spotlight_origin": true,
+            "spotlight_vertical_clearance_cm": 29.0
+          },
+          "yaw_90": {
+            "yaw_deg": 90.0,
+            "slab_local_aabb_cm": {
+              "min": [
+                -25.0,
+                -80.0,
+                -9.0
+              ],
+              "max": [
+                25.0,
+                80.0,
+                -3.0
+              ]
+            },
+            "rim_local_aabb_cm": {
+              "min": [
+                -37.0,
+                -92.0,
+                -11.0
+              ],
+              "max": [
+                37.0,
+                92.0,
+                -0.5
+              ]
+            },
+            "sat_intersecting_triangles": 16,
+            "min_xy_clearance_to_slab_cm": 0.0,
+            "max_xy_penetration_into_slab_cm": [
+              5.0,
+              6.0
+            ],
+            "clears_slab": false,
+            "clears_ceiling": true,
+            "ceiling_clearance_cm": 0.5,
+            "clears_spotlight_origin": true,
+            "spotlight_vertical_clearance_cm": 29.0
+          }
+        }
+      }
+    },
+    "degenerate_rim": {
+      "path": "negative_controls/neg_ctrl_degenerate_rim.obj",
+      "expected_verdict": "REJECT",
+      "intended_defect": "Contains an inverted-winding face, a duplicate face, and a zero-area collinear triangle",
+      "verification": {
+        "obj_file": "neg_ctrl_degenerate_rim.obj",
+        "verdict": "REJECT",
+        "failed_assertions": [
+          "no_degenerate_faces",
+          "no_duplicate_faces",
+          "no_degenerate_uv_faces",
+          "watertight_closed_manifold"
+        ],
+        "assertions": {
+          "finite_vertices": true,
+          "within_tri_budget_le_96": true,
+          "no_degenerate_faces": false,
+          "no_duplicate_faces": false,
+          "no_degenerate_uv_faces": false,
+          "watertight_closed_manifold": false,
+          "positive_signed_volume_outward": true,
+          "stored_normals_match_geometry": true,
+          "analytic_outward_normals_all_faces": true,
+          "single_shared_finish": true,
+          "nonemissive_finish": true,
+          "opening_clears_slab_yaw_0": true,
+          "opening_clears_slab_yaw_90": true,
+          "ceiling_clearance_yaw_0": true,
+          "ceiling_clearance_yaw_90": true,
+          "spotlight_clearance_both_rotations": true
+        },
+        "metrics": {
+          "vertex_count": 41,
+          "triangle_count": 82,
+          "total_triangles_at_10_spots": 820,
+          "undirected_edge_count": 122,
+          "euler_characteristic": 1,
+          "duplicate_directed_edges": 6,
+          "unmatched_boundary_edges": 5,
+          "degenerate_faces": 1,
+          "duplicate_faces": 1,
+          "zero_uv_faces": 1,
+          "vn_mismatch_faces": 0,
+          "outward_sample_ok": 0,
+          "outward_sample_fail": 0,
+          "min_triangle_area_cm2": 0.0,
+          "max_triangle_area_cm2": 850.5,
+          "min_edge_length_cm": 2.828427,
+          "signed_volume_cm3": 40361.333333,
+          "local_aabb_min_cm": [
+            -92.0,
+            -37.0,
+            -11.0
+          ],
+          "local_aabb_max_cm": [
+            92.0,
+            37.0,
+            -0.5
+          ],
+          "local_extents_cm": [
+            184.0,
+            74.0,
+            10.5
+          ],
+          "used_materials": [
+            "M_ShellSteel"
+          ],
+          "mtl_ke": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "rotations": {
+          "yaw_0": {
+            "yaw_deg": 0.0,
+            "slab_local_aabb_cm": {
+              "min": [
+                -80.0,
+                -25.0,
+                -9.0
+              ],
+              "max": [
+                80.0,
+                25.0,
+                -3.0
+              ]
+            },
+            "rim_local_aabb_cm": {
+              "min": [
+                -92.0,
+                -37.0,
+                -11.0
+              ],
+              "max": [
+                92.0,
+                37.0,
+                -0.5
+              ]
+            },
+            "sat_intersecting_triangles": 0,
+            "min_xy_clearance_to_slab_cm": 2.828427,
+            "max_xy_penetration_into_slab_cm": [
+              0.0,
+              0.0
+            ],
+            "clears_slab": true,
+            "clears_ceiling": true,
+            "ceiling_clearance_cm": 0.5,
+            "clears_spotlight_origin": true,
+            "spotlight_vertical_clearance_cm": 29.0
+          },
+          "yaw_90": {
+            "yaw_deg": 90.0,
+            "slab_local_aabb_cm": {
+              "min": [
+                -25.0,
+                -80.0,
+                -9.0
+              ],
+              "max": [
+                25.0,
+                80.0,
+                -3.0
+              ]
+            },
+            "rim_local_aabb_cm": {
+              "min": [
+                -37.0,
+                -92.0,
+                -11.0
+              ],
+              "max": [
+                37.0,
+                92.0,
+                -0.5
+              ]
+            },
+            "sat_intersecting_triangles": 0,
+            "min_xy_clearance_to_slab_cm": 2.828427,
+            "max_xy_penetration_into_slab_cm": [
+              0.0,
+              0.0
+            ],
+            "clears_slab": true,
+            "clears_ceiling": true,
+            "ceiling_clearance_cm": 0.5,
+            "clears_spotlight_origin": true,
+            "spotlight_vertical_clearance_cm": 29.0
+          }
+        }
+      }
+    }
+  },
+  "rollback_plan": {
+    "current_state": "Zero active Keel code, content, art, tools, or config files are modified on this branch; rollback of prototype docs is a single revert of this local commit.",
+    "future_integration_guard": "If ever promoted into Source/Shieldbreak/Game/ShieldbreakArena.cpp, gate rim ISM attachment behind !bPackLampFixtures && !FParse::Param(FCommandLine::Get(), TEXT(\"SBNoKeelLampRim\")) so toggling one CLI flag or reverting the single ISM block restores the exact c91559e glow-slab fallback with zero asset or lighting side effects."
+  },
+  "future_in_engine_verification": {
+    "do_not_claim_before_runtime": "Offline geometry verification proves fit, clearance, topology, normals, and triangle budget only; it does NOT prove visual/aesthetic improvement or runtime FPS parity.",
+    "required_views": [
+      "Matched default no-pack Keel hero views looking up at ceiling fixtures (e.g., 6_hero_deck, 12_hero_galleries, 13_hero_bridge, 18_hero_overwatch, 22_hero_ribs) with and without the rim",
+      "Dedicated upward close-up of at least one Yaw=0 spot (e.g., (-1300, 0)) and one Yaw=90 spot (e.g., (+1300, 0)) verifying clean nonemissive ShellSteel framing, no Z-fighting against ceiling Z=1500, no slab clipping, and unobstructed slab glow",
+      "Bridge canopy views (13_hero_bridge, 21_hero_canopy) confirming both canopy-excluded cells (-3900, 0) and (+3900, 0) still spawn 0 interior lamps and 0 rims",
+      "Pack-present check (when SM_LAMP_01 exists without -SBNoKeelPacks) confirming pack lamps still replace the fallback path and 0 duplicate rims spawn"
+    ],
+    "required_perf_and_log_checks": [
+      "Log parity: exact 'Keel: enclosed, 10 interior spot lamps (2400 cm grid, 250 cd)' and unchanged '28' depth lamps / '47' total scene lights",
+      "Zero import warnings (no degenerate tangent/binormal warnings on the 80-tri box-UV mesh)",
+      "A/B fixed-view and 4-bot CSV FPS/frame-time parity against c91559e baseline (verify +0 lights, +0 dynamic MIDs, <=1 ISM draw call, no RDG/RenderLighting regression)",
+      "Verify CastShadow=false, bAffectDistanceFieldLighting=false, and NoCollision in runtime inspection"
+    ]
+  },
+  "artifacts_sha256": {
+    "SM_SB_Kit_KeelShell_LampRim.obj": "30507dfe9b6af608fddf155f06c21d37c85e9466735a6a9e72e99aa61e9f1885",
+    "SM_SB_Kit_KeelShell_LampRim.mtl": "068f2ae60a4490b4f406aa9a8ad1ec8c133a3f2d4e186967c4938e9a076b5be9",
+    "negative_controls/neg_ctrl_intersecting_rim.obj": "1860b9422f22ef71093dace634a92a1e564b9329fb562c49e6502274ce5a2282",
+    "negative_controls/neg_ctrl_degenerate_rim.obj": "80df6bc3b0a4e69ef68b1b9d65a3e4f17f13b3225e09258c17a85ac8f43585e8",
+    "keel_lamp_inset_diagram.svg": "b0fc4ce3d7f59dedb25fd23bef2f64ad94572844b2d857526b4ac26daf6f62cf",
+    "keel_lamp_inset_diagram.png": "de39d9f34d0f66314324b64eaf74b64ab8c09f656c2ae6bd8c2501618d0d43b6"
+  }
+}

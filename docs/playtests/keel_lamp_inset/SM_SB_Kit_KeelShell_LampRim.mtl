@@ -1,0 +1,11 @@
+# SM_SB_Kit_KeelShell_LampRim material library — single shared nonemissive finish
+# Maps to existing Keel material /Game/Shieldbreak/Art/Materials/MI_SB_ShellSteel.MI_SB_ShellSteel (palette key: ShellSteel)
+# BaseColor linear=(0.100, 0.070, 0.125), Metallic=1.00, Roughness=0.34, EmissiveStrength=0.00
+newmtl M_ShellSteel
+Ka 0.025000 0.017500 0.031250
+Kd 0.100000 0.070000 0.125000
+Ks 0.350000 0.350000 0.350000
+Ns 96.000000
+Ke 0.000000 0.000000 0.000000
+d 1.000000
+illum 2
