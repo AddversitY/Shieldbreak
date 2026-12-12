@@ -1,0 +1,133 @@
+# window_controls module=faede4a/gpu_samples.py
+FAIL  #84 red: one valid sb/1 point at +10s, owner asserted, window [0,20]   expect=INVALID   got=QUIET     {"busy": [], "cov": {"samples": 1, "in_window": 1, "outside_window": 0, "valid_in_window": 1, "owner_attributed": 1, "window_s": 20.0, "in_window_span_s": 0.0, "measured_
+FAIL  one valid sb/1 point at +10s, ownerless, window [0,20]                 expect=INVALID   got=QUIET     {"busy": [], "cov": {"samples": 1, "in_window": 1, "outside_window": 0, "valid_in_window": 1, "owner_attributed": null, "window_s": 20.0, "in_window_span_s": 0.0, "measur
+FAIL  sb/1 points every 1 s over [0,20] (point values, interval unknown)     expect=INVALID   got=QUIET     {"busy": [], "cov": {"samples": 21, "in_window": 21, "outside_window": 0, "valid_in_window": 21, "owner_attributed": null, "window_s": 20.0, "in_window_span_s": 20.0, "me
+FAIL  sb/2 single priming sample (its interval start was never observed)     expect=INVALID   got=INVALID/no-reason:uncovered sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (1 samples, 0 timestamped, all outside); load unknown
+FAIL  sb/2 linked pair covers only [9,10] of [0,20]                          expect=INVALID   got=INVALID/no-reason:uncovered sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample time
+FAIL  sb/2 chain 0..20 s, window [0,20] (positive)                           expect=QUIET     got=INVALID   sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  sb/2 chain 0..20 s, window [0.5,19.5] (positive)                       expect=QUIET     got=INVALID   sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  sb/2 query restarted at 11 s: (10,12] undemonstrated                   expect=INVALID   got=INVALID/no-reason:uncovered sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  interval_start 1 ms before previous timestamp                          expect=INVALID   got=INVALID/no-reason:previous provider timestamp sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  seq skips 6 -> 8                                                       expect=INVALID   got=INVALID/no-reason:seq sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  stale endpoint: window end 0.5 s past last provider timestamp          expect=INVALID   got=INVALID/no-reason:uncovered sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  window start 0.5 s before the first observed timestamp                 expect=INVALID   got=INVALID/no-reason:uncovered sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  endpoint sample received 8 s after its timestamp                       expect=INVALID   got=INVALID/no-reason:stale sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  3 s provider intervals exceed max_interval (dilution)                  expect=INVALID   got=INVALID/no-reason:max_interval sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  gap and busy: busy evidence kept, window refused                       expect=INVALID/refused/passive=BUSY/busy=1 got=INVALID/None/passive=None/busy=0 sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  sb/2 interval_start after timestamp                                    expect=INVALID   got=INVALID/no-reason:interval_start schema is not sb-gpu-sample/1; wrong or truncated collector output
+FAIL  sb/2 missing live_pids                                                 expect=INVALID   got=INVALID/no-reason:live_pids schema is not sb-gpu-sample/1; wrong or truncated collector output
+FAIL  sb/2 seq is boolean                                                    expect=INVALID   got=INVALID/no-reason:seq schema is not sb-gpu-sample/1; wrong or truncated collector output
+FAIL  sb/2 reading PID absent from live_pids                                 expect=INVALID   got=INVALID/no-reason:live_pids schema is not sb-gpu-sample/1; wrong or truncated collector output
+FAIL  #84 red: sb/1 external drops, self-count adjusted                      expect=INVALID   got=QUIET     {"busy": [], "cov": {"samples": 3, "in_window": 3, "outside_window": 0, "valid_in_window": 3, "owner_attributed": null, "window_s": 2.0, "in_window_span_s": 2.0, "measure
+FAIL  sb/2 external instance vanishes while its PID is live                  expect=INVALID   got=INVALID/no-reason:unknown churn sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  sb/2 whole external PID vanishes but stays in live_pids                expect=INVALID   got=INVALID/no-reason:unknown churn sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  sb/2 proven exit: PID gone from counters and live_pids (positive churn) expect=QUIET     got=INVALID   sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  sb/2 new external PID and owner engine appear (positive churn)         expect=QUIET     got=INVALID   sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  #84 red: duplicate external value key (99 then 0.05)                   expect=INVALID   got=QUIET     []
+FAIL  duplicate top-level count key                                          expect=INVALID   got=QUIET     []
+FAIL  duplicate interval_start_utc key                                       expect=INVALID   got=INVALID/no-reason:duplicate JSON key schema is not sb-gpu-sample/1; wrong or truncated collector output
+FAIL  CLI replay: ownerless sb/2 chain, default limits (positive)            expect=QUIET     got=INVALID   sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  CLI replay: duplicate own_pid key in a journal record                  expect=INVALID   got=INVALID/no-reason:duplicate JSON key sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  API Monitor(max_gap_s=nan)                                             expect=REJECTED  got=ACCEPTED  no error raised
+FAIL  API Monitor(max_gap_s=inf)                                             expect=REJECTED  got=ACCEPTED  no error raised
+FAIL  API Monitor(max_gap_s=0.0)                                             expect=REJECTED  got=ACCEPTED  no error raised
+FAIL  API Monitor(max_gap_s=-1.0)                                            expect=REJECTED  got=ACCEPTED  no error raised
+FAIL  API Monitor(max_gap_s=True)                                            expect=REJECTED  got=ACCEPTED  no error raised
+FAIL  API Monitor(max_gap_s='15')                                            expect=REJECTED  got=ACCEPTED  no error raised
+FAIL  API Monitor(max_gap_s=None)                                            expect=REJECTED  got=ACCEPTED  no error raised
+FAIL  API Monitor(max_age_s=nan)                                             expect=REJECTED  got=ACCEPTED  no error raised
+FAIL  API Monitor(max_age_s=inf)                                             expect=REJECTED  got=ACCEPTED  no error raised
+FAIL  API Monitor(max_age_s=0.0)                                             expect=REJECTED  got=ACCEPTED  no error raised
+FAIL  API Monitor(max_age_s=-1.0)                                            expect=REJECTED  got=ACCEPTED  no error raised
+FAIL  API Monitor(max_age_s=True)                                            expect=REJECTED  got=ACCEPTED  no error raised
+FAIL  API Monitor(max_age_s='15')                                            expect=REJECTED  got=ACCEPTED  no error raised
+FAIL  API Monitor(max_age_s=None)                                            expect=REJECTED  got=ACCEPTED  no error raised
+FAIL  API Monitor(max_interval_s=nan)                                        expect=REJECTED  got=ERROR:TypeError Monitor.__init__() got an unexpected keyword argument 'max_interval_s'
+FAIL  API Monitor(max_interval_s=inf)                                        expect=REJECTED  got=ERROR:TypeError Monitor.__init__() got an unexpected keyword argument 'max_interval_s'
+FAIL  API Monitor(max_interval_s=0.0)                                        expect=REJECTED  got=ERROR:TypeError Monitor.__init__() got an unexpected keyword argument 'max_interval_s'
+FAIL  API Monitor(max_interval_s=-1.0)                                       expect=REJECTED  got=ERROR:TypeError Monitor.__init__() got an unexpected keyword argument 'max_interval_s'
+FAIL  API Monitor(max_interval_s=True)                                       expect=REJECTED  got=ERROR:TypeError Monitor.__init__() got an unexpected keyword argument 'max_interval_s'
+FAIL  API Monitor(max_interval_s='15')                                       expect=REJECTED  got=ERROR:TypeError Monitor.__init__() got an unexpected keyword argument 'max_interval_s'
+FAIL  API Monitor(max_interval_s=None)                                       expect=REJECTED  got=ERROR:TypeError Monitor.__init__() got an unexpected keyword argument 'max_interval_s'
+FAIL  API evaluate_snapshot(max_age_s=nan)                                   expect=REJECTED  got=ACCEPTED  no error raised
+FAIL  API replay(max_gap_s=nan)                                              expect=INVALID   got=INVALID/no-reason:finite sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  #84 red: CLI --max-gap nan on a 16 s gap                               expect=INVALID   got=exit0:non-JSON stdout (nonstandard JSON constant NaN)/no-reason:finite {
+ "verdict": "QUIET",
+ "gate": "keel",
+ "gate_rule": "external engine instance > 10%",
+ "require_owner": false,
+ "reaso
+FAIL  CLI --max-gap=inf on a valid journal                                   expect=INVALID   got=exit2:non-JSON stdout (nonstandard JSON constant Infinity)/no-reason:finite {
+ "verdict": "INVALID",
+ "gate": "keel",
+ "gate_rule": "external engine instance > 10%",
+ "require_owner": false,
+ "rea
+FAIL  CLI --max-gap=0 on a valid journal                                     expect=INVALID   got=INVALID/no-reason:finite sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  CLI --max-gap=-1 on a valid journal                                    expect=INVALID   got=INVALID/no-reason:finite sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  CLI --max-gap=abc on a valid journal                                   expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0))/no-reason:finite -max-gap MAX_GAP] [--max-age MAX_AGE]
+                             [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-g
+FAIL  CLI --max-age=nan on a valid journal                                   expect=INVALID   got=INVALID/no-reason:finite sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  CLI --max-age=0 on a valid journal                                     expect=INVALID   got=INVALID/no-reason:finite sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  CLI --max-interval=nan on a valid journal                              expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0))/no-reason:finite usage: gpu_samples.py [-h] {watch,replay} ...
+gpu_samples.py: error: unrecognized arguments: --max-interval=nan
+FAIL  CLI --max-interval=-2 on a valid journal                               expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0))/no-reason:finite usage: gpu_samples.py [-h] {watch,replay} ...
+gpu_samples.py: error: unrecognized arguments: --max-interval=-2
+FAIL  #84 red: OwnedChild(lookalike object with pid/poll)                    expect=REJECTED  got=ACCEPTED  no error raised
+FAIL  OwnedChild(exited Popen)                                               expect=REJECTED  got=ACCEPTED  no error raised
+FAIL  caller-asserted own PID via add(), full sb/2 coverage, owner required  expect=INVALID   got=INVALID/no-reason:asserted sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  caller-asserted own PID via add(), ownerless window                    expect=INVALID   got=INVALID/no-reason:asserted sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  no exclusion: owner PID counted as external, ownerless (positive)      expect=QUIET     got=INVALID   sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  live child excluded across a covered chain (positive)                  expect=QUIET     got=NO-TIMESTAMPS schema is not sb-gpu-sample/1; wrong or truncated collector output
+FAIL  live child exits mid-window: its 95% counts                            expect=INVALID   got=NO-TIMESTAMPS owner required but no verified running owned child for this sample; load not attributable; schema is not sb-gpu-sample/1; wrong or truncated collector output
+FAIL  #84 red: CLI ownerless sb/1 journal claims own_pid=420 alive           expect=INVALID   got=QUIET/no-reason:ownership {
+ "verdict": "QUIET",
+ "gate": "keel",
+ "gate_rule": "external engine instance > 10%",
+ "require_owner": false,
+ "reaso
+FAIL  CLI ownerless sb/2 journal claims own_pid=420 alive                    expect=INVALID   got=INVALID/no-reason:ownership sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  CLI journal claims own_pid=420 not alive                               expect=INVALID   got=INVALID/no-reason:ownership sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  CLI owner-required journal, otherwise fully covered                    expect=INVALID   got=INVALID/no-reason:live OwnedChild sample 1: owner required but no verified running owned child for this sample; load not attributable; sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector
+FAIL  #84 red: non-object record null                                        expect=INVALID   got=exit1:non-JSON stdout (Expecting value: line 1 column 1 (char 0)):traceback/no-reason:journal ine 349, in replay
+    if len(recs) < 2 or recs[0].get("kind") != "start" or recs[-1].get("kind") != "end":
+                        ^^^^^^^^^^^
+AttributeError: 'NoneType'
+FAIL  non-object record list mid-journal                                     expect=INVALID   got=exit1:non-JSON stdout (Expecting value: line 1 column 1 (char 0)):traceback/no-reason:journal rmes/profiles/shieldbreak-engine/cache/scratch/acc84/o1/faede4a/gpu_samples.py", line 355, in replay
+    if r.get("kind") != "sample":
+       ^^^^^
+AttributeError: 'list'
+FAIL  non-object record number mid-journal                                   expect=INVALID   got=exit1:non-JSON stdout (Expecting value: line 1 column 1 (char 0)):traceback/no-reason:journal ermes/profiles/shieldbreak-engine/cache/scratch/acc84/o1/faede4a/gpu_samples.py", line 355, in replay
+    if r.get("kind") != "sample":
+       ^^^^^
+AttributeError: 'int'
+FAIL  non-object record string mid-journal                                   expect=INVALID   got=exit1:non-JSON stdout (Expecting value: line 1 column 1 (char 0)):traceback/no-reason:journal ermes/profiles/shieldbreak-engine/cache/scratch/acc84/o1/faede4a/gpu_samples.py", line 355, in replay
+    if r.get("kind") != "sample":
+       ^^^^^
+AttributeError: 'str'
+PASS  unreadable JSON line                                                   expect=INVALID   got=INVALID   journal line 4 unreadable: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+FAIL  NaN token in a record                                                  expect=INVALID   got=INVALID/no-reason:journal sample 1: nan; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output;
+PASS  start record lacks gate                                                expect=INVALID   got=INVALID   journal invalid: gate must be one of ['grip', 'keel'], got None
+PASS  unknown record kind                                                    expect=INVALID   got=INVALID   unexpected journal record 'note'
+FAIL  unexpected key in a sample record                                      expect=INVALID   got=INVALID/no-reason:journal sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  non-UTF-8 bytes                                                        expect=INVALID   got=exit1:non-JSON stdout (Expecting value: line 1 column 1 (char 0)):traceback/no-reason:journal  a.max_gap, a.max_age, a.raw_dir)
+                 ~~~~~~^^
+  File "<frozen codecs>", line 325, in decode
+UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in posi
+PASS  empty journal                                                          expect=INVALID   got=INVALID   journal lacks start/end records; window boundaries unknown
+FAIL  missing journal file                                                   expect=INVALID   got=exit1:non-JSON stdout (Expecting value: line 1 column 1 (char 0)):traceback/no-reason:journal          ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<home>/.hermes/profiles/shieldbreak-engine/cache/scratch/acc
+FAIL  keel: 4 x 3% external (sum 12) stays per-engine QUIET                  expect=QUIET     got=INVALID   sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  grip: 4 x 3% external (sum 12) is BUSY                                 expect=BUSY      got=INVALID   sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  keel: dwm-like 28.24 on one engine is BUSY                             expect=BUSY      got=INVALID   sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  grip: dwm-like 28.24 is BUSY                                           expect=BUSY      got=INVALID   sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  keel: boundary 10.0 is QUIET                                           expect=QUIET     got=INVALID   sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  grip: external sum exactly 10.0 is QUIET                               expect=QUIET     got=INVALID   sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  grip: external sum 10.000001 is BUSY                                   expect=BUSY      got=INVALID   sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  CLI replay: ownerless sb/2 chain with busy external                    expect=BUSY      got=INVALID   sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+FAIL  sb/1 quiet stream: scoring refused, passive QUIET                      expect=INVALID/refused/passive=QUIET/busy=0 got=QUIET/None/passive=None/busy=0 {"busy": [], "cov": {"samples": 21, "in_window": 21, "outside_window": 0, "valid_in_window": 21, "owner_attributed": null, "window_s": 20.0, "in_window_span_s": 20.0, "me
+FAIL  sb/1 stream with a busy sample: refused, busy kept                     expect=INVALID/refused/passive=BUSY/busy=1 got=BUSY/None/passive=None/busy=1 {"busy": [{"pid": 20740, "engtype": "3d", "value": 57.25, "timestamp_utc": "2026-12-12T12:30:05+00:00"}], "cov": {"samples": 21, "in_window": 21, "outside_window": 0, "va
+FAIL  sb/2 full coverage: scoring eligible, passive QUIET                    expect=QUIET/eligible/passive=QUIET/busy=0 got=INVALID/None/passive=None/busy=0 sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: sche
+RESULT window_controls 4/95 passed, 91 failed

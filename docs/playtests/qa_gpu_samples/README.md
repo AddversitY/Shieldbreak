@@ -50,25 +50,70 @@ INVALID takes precedence over BUSY. Busy readings inside invalid samples are sti
   wrong PID).
 - **Collector:** a timeout, a non-zero exit, or a start failure.
 
-**A window `finish(start, end)` is INVALID** in any of these cases:
+### Scored windows versus passive diagnostics (lead/QA #84, task `t_a46042a5`)
+
+A window `finish(start, end)` is **scored** (QUIET or BUSY, `scoring: "eligible"`) only when demonstrable
+provider intervals cover every instant of `[start, end]`. Every other window is INVALID with
+`scoring: "refused"`. Its per-sample results are still summarised under `passive` (`verdict`,
+`quiet`/`busy`/`invalid` counts), and `busy_evidence` is still reported. `passive` is a diagnostic only and is
+never a scored result.
+
+- **Demonstrable interval.** An `sb-gpu-sample/2` sample proves the interval `(previous, this]` only if the
+  sample received immediately before it is from the same `query_id`, has `seq` one lower, and has a
+  `timestamp_utc` that exactly equals this sample's `interval_start_utc`. Both samples must be valid. The
+  first sample of a query (priming) proves nothing, because its start was never observed. Intervals longer
+  than `max_interval_s` (2 s) are INVALID, because averaging dilutes a short burst. Nothing is inferred:
+  there is no "1 s per row", and a point reading proves no span of time.
+- **sb-gpu-sample/1 point readings are never scored.** This is what the current single-shot Get-Counter
+  collector emits. Its output does not show which interval each value measured, so a window made of them is
+  refused with `scoring refused: no demonstrable provider interval`. This applies to `watch` and to every
+  existing journal, including `examples/`. `watch` also has a wall-clock window that starts before its first
+  sample, so it can never be scored. It is a passive check.
+- **External continuity.** Every external instance in the previous sample must still be present in the
+  next one. The only exception is a process proven to have exited: its PID is absent from the next sample's
+  independent `live_pids` list. Any other disappearance is `unknown churn` and makes the window INVALID,
+  whatever the self-reported `count` says. New instances and owner-engine churn are allowed.
+- **Owner exclusion needs a genuine live child.** `OwnedChild` accepts only a `subprocess.Popen` started
+  here that is still running. Exclusion is honoured in a scored window only for samples taken through
+  `Monitor.sample(owned)` while `poll() is None` before and after collection. A PID passed to `Monitor.add` is
+  caller-asserted: it still excludes for that sample's diagnostic verdict, but the window is refused.
+  `evaluate_snapshot(own_pid=...)` stays a trusted-call snapshot judge.
+- **Journals are untrusted.** `replay` never honours `own_pid`/`own_alive`. It refuses a journal that claims
+  them, and it refuses any `require_owner: true` journal. Every journal line must be a JSON object with
+  exactly the keys `watch` writes. Anything else gives a structured INVALID and exit 2: duplicate keys,
+  NaN/Infinity tokens, `null`/list/number/string records, unknown kinds or keys, non-UTF-8 bytes, or a
+  missing/empty file.
+- **Strict JSON.** Duplicate keys in collector output or journals are INVALID, so the last value cannot
+  silently win.
+- **Limits.** `max_gap_s`, `max_age_s` and `max_interval_s` must be finite numbers > 0 (not bool or string).
+  `Monitor`/`evaluate_snapshot` raise `ValueError` otherwise. `replay()` and the CLI (`--max-gap`,
+  `--max-age`, `--max-interval`) return a structured INVALID with exit 2. CLI output is standard JSON
+  (`allow_nan=False`).
+
+`sb-gpu-sample/2` is the contract for an interval-proving provider. It adds `interval_start_utc`, `query_id`
+(8–64 chars of `[A-Za-z0-9_.-]`), `seq` (integer ≥ 1) and `live_pids` (unique PIDs; every reading's PID must
+be listed). **No real collector produces it yet.** Only the offline fake (`controls/fake_powershell.py`
+`chain*` modes) and synthetic fixtures do. So, today, no Windows collector in this folder can yield a scored
+QUIET window. Keel/Grip captures must not treat this adapter as a quiet-desktop pass until such a provider
+exists and is verified on Windows.
+
+**A window is also INVALID** in any of these cases:
 
 - **Bad bounds:** `end <= start` (reversed or empty).
-- **No coverage:** no sample timestamp inside `[start, end]`. Samples outside the window never count as
-  coverage.
-- **Gaps:** the first or last in-window sample is more than `--max-gap` (15 s) from the window edge; a gap
-  over `--max-gap` between samples; a duplicate or out-of-order timestamp.
-- **Owner:** with `require_owner=True`, any in-window sample without the attributed owner. Late appearance
-  and absence throughout both fail.
+- **Gaps:** an uncovered segment anywhere, including before the first demonstrable interval or after the
+  last provider timestamp (stale endpoint); a gap over `--max-gap` between samples; a duplicate or
+  out-of-order timestamp; a `seq` skip or an `interval_start_utc` that does not match.
+- **Owner:** with `require_owner=True`, any window sample (a linked interval overlapping the window, or a
+  timestamp inside it) without the attributed owner. Late appearance and absence throughout both fail.
 - **Faulty samples:** any invalid sample, whether inside or outside the window.
 
-Engine or process churn between valid snapshots is normal and is tested. Only the exact integer PID of
-`OwnedChild(popen)` is excluded, and only while `popen.poll() is None` both before and after collection. Once
-the child exits, its PID counts as external. PID prefixes are never matched. The CLI owns no child, so
-`watch` runs with `require_owner=False`.
+PID prefixes are never matched. Once the child exits, its PID counts as external.
 
 Window output records `peak_external`, `peak_external_sum` and `coverage` (`in_window`, `outside_window`,
-`valid_in_window`, `owner_attributed`, `window_s`, `in_window_span_s`, `measured_s` at 1 s per sample,
-`measured_fraction`, `max_gap_s`). With `--raw-dir`, every BUSY or INVALID sample keeps one file
+`valid_in_window`, `owner_attributed`, `window_s`, `in_window_span_s`, `provider_intervals`,
+`demonstrated_s`, `uncovered_s`, `measured_fraction` = demonstrated/window, `max_interval_s`, `max_gap_s`,
+`proven_exits`, `unknown_churn`). The old `measured_s` (1 s per sample) is gone. With `--raw-dir`, every BUSY
+or INVALID sample keeps one file
 `gpu-<verdict>-<utc>-<n>-<sha12>.json`. The file holds the reasons and the redacted raw text (max 4 MiB) with
 its sha256, is opened with `x` and is never overwritten. Redaction removes UNC hosts, `C:\Users\<name>` and the
 values of `COMPUTERNAME`/`USERNAME`/`USER`/`USERDOMAIN`. A valid snapshot passes through redaction
@@ -89,13 +134,25 @@ Run these from this folder with `python3 -I -B`.
 
 | Command | Expected |
 |---|---|
-| `controls/run_controls.py --impl legacy` | exit 1 (discriminating control) |
+| `controls/run_controls.py --impl legacy` | exit 1 (discriminating control; 10/46) |
 | `controls/run_controls.py --impl adapter --module <0f19d68 copy>/gpu_samples.py --out <new-dir>` | exit 1 (red: before the lead #80 fixes) |
-| `controls/run_controls.py --impl adapter --out <new-dir>` | exit 0 (green) |
+| `controls/run_controls.py --impl adapter --module <faede4a copy>/gpu_samples.py --out <new-dir>` | exit 1 (red: before #84; 73/80) |
+| `controls/run_controls.py --impl adapter --out <new-dir>` | exit 0 (green; 7 expectations superseded by #84, printed with old values) |
+| `controls/window_controls.py --out <new-dir>` | exit 0 (green, 95/95) |
+| `controls/window_controls.py --module <faede4a copy>/gpu_samples.py --out <new-dir>` | exit 1 (red, 4/95) |
 | `controls/replay_run80.py <run80 archive dir>` | exit 0 (real rows; read-only) |
-| `gpu_samples.py replay examples/watch-ok.jsonl` | exit 0 |
-| `gpu_samples.py replay examples/watch-busy.jsonl` | exit 3 |
+| `gpu_samples.py replay examples/watch-ok.jsonl` | exit 2 since #84 (was 0): sb/1 points, scoring refused, `passive` QUIET |
+| `gpu_samples.py replay examples/watch-busy.jsonl` | exit 2 since #84 (was 3): refused, busy evidence kept, `passive` BUSY |
 | `gpu_samples.py replay examples/watch-nan.jsonl --raw-dir <new-dir>` | exit 2 |
+
+The QA-owned `independent.py` from `t_a61b2f02` (sha256 `6c55adae…2eb2b`) gives 32/33 against this
+adapter (exit 1). All seven #84 reds now match. The one remaining mismatch is a known incompatibility:
+`valid owner-engine and external-PID churn` expects QUIET from three sb/1 points with a caller-asserted
+owner (`Monitor.add`). In that data PID 421 vanishes with no exit proof, and the points prove no interval.
+Under #84 all three facts must refuse scoring. The covered, proven equivalents are in `window_controls.py`.
+
+The #84 runs of every command above are in `evidence/w84_*.log`, with scratch paths replaced by `<scratch>`.
+`w84_indep_faede4a.log` is the same `independent.py` against `faede4a` (26/33, exit 1).
 
 Live, counter-only check for independent QA on Windows (bounded to at most 30 samples; not run by the author):
 
@@ -103,6 +160,10 @@ Live, counter-only check for independent QA on Windows (bounded to at most 30 sa
 python3 -I -B gpu_samples.py watch --gate keel --samples 5 --interval 4 --timeout 8 --journal <new>.jsonl --raw-dir <new-dir>
 python3 -I -B gpu_samples.py replay <new>.jsonl     # must reproduce the watch exit code
 ```
+
+Since #84 both commands exit 2 (`scoring: "refused"`), because the real collector emits sb/1 points. That is
+expected, not a fault. The passive check reads the per-sample lines and the `passive` block: timestamps,
+status codes, count against distinct names, and latency. Live availability does not make a window scored.
 
 From WSL, add `--powershell /mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe`.
 
@@ -119,6 +180,10 @@ while p.poll() is None and not scored_done():
         raise RuntimeError(f"GPU {r['verdict']}: {r['reasons'][:3] or r['busy_evidence'][:3]}")
 summary = mon.finish(start, G.utc_now())                 # must be QUIET; archive peak + coverage
 ```
+
+Since #84, `summary` is always INVALID (`scoring: "refused"`) with the current sb/1 collector. That is the
+intended result: no supervisor can get a scored QUIET from this adapter until an interval-proving
+(sb-gpu-sample/2) provider exists and is verified.
 
 The scored window starts when rendering is scored. If the owned PID has not yet appeared in the counters by
 then, that is INVALID, never a pass.
@@ -139,5 +204,17 @@ then, that is INVALID, never a pass.
   INVALID.
 - **Synthetic fixtures.** The 944-reading fixtures are synthetic. The exact Keel #76 bad row was never saved,
   so the "Keel #76 shape" case reproduces the failure class only.
+- **sb-gpu-sample/2 is a contract, not a collector.** Its interval chain and `live_pids` semantics are
+  tested only with synthetic data and the fake chain provider. A Windows provider would have to keep one PDH
+  query open across samples to make `interval_start_utc` equal the previous timestamp. That reintroduces the
+  frozen-instance-set risk from run 80, which the owner and continuity checks would then report as INVALID.
+  Not designed or verified here.
+- **Proven exits are partly unmeasured.** When `live_pids` proves an external exit, that process's load
+  between its last reading and its exit is never measured. No counter can measure it. It is accepted as
+  genuine churn.
+- **New instances.** The first cooked value of an instance that appears mid-chain is accepted as measured.
+  How PDH cooks a rate counter on its first raw sample for a new instance was not verified.
+- **`live_pids` is provider-reported.** It comes from the same document as the counters (meant to be a
+  separate process enumeration), so it is independent of the counter listing but not of the provider.
 - **Not a capture gate.** The adapter judges GPU telemetry only. It does not replace or weaken the desktop,
   input, foreground, lease or runtime gates, and it makes no causal claim about run 80's outcome.

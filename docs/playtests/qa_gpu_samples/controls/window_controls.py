@@ -290,15 +290,17 @@ def cases():
     cli("missing journal file", "INVALID", None, path=os.path.join(OUT, "does-not-exist.jsonl"), must="journal")
 
     # ---- positive controls and gates under full coverage (Grip SUM vs Keel per-engine, dwm) ----
+    # The spread engines exist in every sample (otherwise their vanishing is unknown churn).
+    QS = model({inst(EXT, e, "copy"): "0.05" for e in (8, 9, 10)})
     spread = model({inst(EXT, e, "copy"): "3.0" for e in (1, 8, 9, 10)})
-    sc = chain([Q] * 8 + [spread] + [Q] * 12)
+    sc = chain([QS] * 8 + [spread] + [QS] * 12)
     window("keel: 4 x 3% external (sum 12) stays per-engine QUIET", "QUIET", sc, 0, 20)
     window("grip: 4 x 3% external (sum 12) is BUSY", "BUSY", sc, 0, 20, gate="grip")
     dwm = chain([Q] * 8 + [model({inst(DWM): "28.24"})] + [Q] * 12)
     window("keel: dwm-like 28.24 on one engine is BUSY", "BUSY", dwm, 0, 20)
     window("grip: dwm-like 28.24 is BUSY", "BUSY", dwm, 0, 20, gate="grip")
     window("keel: boundary 10.0 is QUIET", "QUIET", chain([Q] * 8 + [model({inst(EXT): "10.0"})] + [Q] * 12), 0, 20)
-    flat = {k: "0" for k in Q}
+    flat = {k: "0" for k in QS}
     ten = dict(flat, **{inst(EXT, e, "copy"): "2.5" for e in (1, 8, 9, 10)})
     window("grip: external sum exactly 10.0 is QUIET", "QUIET", chain([model(flat)] * 8 + [model(ten)] + [model(flat)] * 12),
            0, 20, gate="grip")
