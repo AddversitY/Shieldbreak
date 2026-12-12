@@ -202,17 +202,17 @@ void AShieldbreakSelfTest::BuildImpactShotSteps()
 	Steps.Add({ TEXT("Firing FPS (20 s)"),
 		[this]()
 		{
-			Value0 = static_cast<float>(GFrameCounter);
-			Value1 = static_cast<float>(FPlatformTime::Seconds());
+			FpsStartFrame = GFrameCounter;
+			FpsStartSeconds = FPlatformTime::Seconds();
 		},
 		[this, Trigger, LogFX, Player](float Elapsed)
 		{
 			Trigger(Elapsed, 0.5f, 20.f);
 			if (Elapsed < 20.f) { return false; }
 			if (AShieldbreakCharacter* P = Player()) { P->StopFire(); }
-			const double Seconds = FPlatformTime::Seconds() - Value1;
+			const double Seconds = FPlatformTime::Seconds() - FpsStartSeconds;
 			const IConsoleVariable* Enabled = IConsoleManager::Get().FindConsoleVariable(TEXT("sb.ImpactFX"));
-			Lines.Add(FString::Printf(TEXT("INFO  firing FPS %.1f over %.1f s (sb.ImpactFX %d)"), (GFrameCounter - Value0) / Seconds, Seconds,
+			Lines.Add(FString::Printf(TEXT("INFO  firing FPS %.1f over %.1f s (sb.ImpactFX %d)"), static_cast<double>(GFrameCounter - FpsStartFrame) / Seconds, Seconds,
 				Enabled ? Enabled->GetInt() : -1));
 			LogFX(TEXT("after firing"));
 			return true;
