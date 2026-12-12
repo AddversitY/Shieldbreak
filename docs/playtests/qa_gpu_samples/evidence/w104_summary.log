@@ -1,0 +1,18 @@
+# QA #104 (t_cd5581bb) on engine/qa-gpu-ticks; base 643e6756d5c29276a4968befa6bad5dc045cdac0
+# adapter sha256 base 3524097ce9878db4ad1bc7efcd1b987ed21b6db10c6a05f7063f2d8b658df3d4
+# adapter sha256 fix  8d00577b0f2105d132b2574f6f461faac583996e5bad87a1a79952589eace915
+# QA bundle gpu-window-qa-return.tgz sha256 5747679ac3ef0cef4a3a6ddc6981d22cce8acb819cbfc7efb97786072ccb94a3 (SHA256SUMS ok)
+# exact_controls.py sha256 3badefc4dd293a05ea648891352e7969399208baec615a23f33c8bfc3d46c17a (unmodified)
+# independent.py   sha256 6c55adae64172e51a3d695704fbcd7c5aabda0e5e45060ba25e5215a0329eb2b (unmodified)
+# All commands: timeout <N>s nice -n 15 python3 -I -B ..., run from docs/playtests/qa_gpu_samples, sequentially.
+replay minimum/100ns-gap.jsonl   base exit 0 (QUIET)   fix exit 2 (INVALID, no stderr)
+replay minimum/adjacent.jsonl    base exit 0 (QUIET)   fix exit 0 (QUIET)
+replay minimum/array-gate.jsonl  base exit 1 (TypeError traceback, no stdout)   fix exit 2 (INVALID, no stderr)
+controls/tick_controls.py --module <643e675 copy>   exit 1, 18/39 (red)
+controls/tick_controls.py                            exit 0, 39/39
+exact_controls.py <adapter> <new-dir>                exit 0, 22/22 (QA run on 643e675: 20/22; only the two #104 cases changed)
+independent.py <adapter>                             exit 1, 32/33; all 33 outcomes identical to QA final.log (sole mismatch: v1 caller-asserted churn, preserved)
+controls/run_controls.py --impl adapter --out <new> exit 0, 80/80
+controls/window_controls.py --out <new>              exit 0, 97/97 (includes live OwnedChild positive and unproven negatives)
+replay examples/watch-{ok,busy,nan}.jsonl            exit 2/2/2; passive QUIET/BUSY/INVALID; busy_count 0/3/0
+controls/replay_run80.py                             not run: run80 archive (Windows-side data) not available in WSL

@@ -119,6 +119,27 @@ its sha256, is opened with `x` and is never overwritten. Redaction removes UNC h
 values of `COMPUTERNAME`/`USERNAME`/`USER`/`USERDOMAIN`. A valid snapshot passes through redaction
 byte-identical (tested).
 
+### 100 ns timestamps and gate types (QA #104, task `t_cd5581bb`)
+
+.NET `o` timestamps have seven fractional digits (100 ns ticks); `datetime` keeps six. Before this fix
+`parse_utc` dropped the seventh digit, so an `interval_start_utc` 100 ns after the previous provider
+timestamp compared equal and a 100 ns hole was scored QUIET. Now:
+
+- `parse_utc` returns `UtcTicks`, a `datetime` subclass that keeps the seventh digit. Its `==`, ordering,
+  hash, `isoformat()` (prints all seven digits when the tick is non-zero) and `± timedelta` are exact.
+- Every decision is made on exact integer ticks or `Fraction` seconds (`_ticks`, `_span`): interval
+  adjacency, `interval_start_utc` before `timestamp_utc`, sample ordering and `max_gap`, `max_age` and the
+  1 s future tolerance, `max_interval`, window bounds, uncovered segments and demonstrated time. Float limits
+  compare exactly, so 1.0000001 s is over a 1 s limit and exactly 1 s is not.
+- Reported seconds keep 7 decimals (a one-tick hole is not shown as 0). Reason texts keep the old 3-decimal
+  form unless that would hide a tick. Plain `datetime` bounds passed to `finish` work as before (tick 0).
+- The gate is type-checked before the membership test. A start record whose gate is `[]`, `{}` or any
+  non-string gives a structured INVALID with exit 2 and no traceback; `Monitor`/`evaluate_snapshot` raise
+  `ValueError` (it was `TypeError`).
+
+Nothing is rounded into eligibility, and no scoring rule, gate or limit was relaxed. A one-tick overlap is
+also INVALID, as before only exact adjacency links.
+
 ## Collector
 
 The collector makes one bounded call per sample: `powershell.exe -NoLogo -NoProfile -NonInteractive
@@ -140,6 +161,8 @@ Run these from this folder with `python3 -I -B`.
 | `controls/run_controls.py --impl adapter --out <new-dir>` | exit 0 (green; 7 expectations superseded by #84, printed with old values) |
 | `controls/window_controls.py --out <new-dir>` | exit 0 (green, 97/97) |
 | `controls/window_controls.py --module <faede4a copy>/gpu_samples.py --out <new-dir>` | exit 1 (red, 4/97) |
+| `controls/tick_controls.py --out <new-dir>` | exit 0 (green, 39/39; QA #104) |
+| `controls/tick_controls.py --module <643e675 copy>/gpu_samples.py --out <new-dir>` | exit 1 (red, 18/39) |
 | `controls/replay_run80.py <run80 archive dir>` | exit 0 (real rows; read-only) |
 | `gpu_samples.py replay examples/watch-ok.jsonl` | exit 2 since #84 (was 0): sb/1 points, scoring refused, `passive` QUIET |
 | `gpu_samples.py replay examples/watch-busy.jsonl` | exit 2 since #84 (was 3): refused, busy evidence kept, `passive` BUSY |
@@ -156,6 +179,8 @@ Its negative twin, where the PID stays in `live_pids`, is INVALID with `unknown_
 
 The #84 runs of every command above are in `evidence/w84_*.log`, with scratch paths replaced by `<scratch>`.
 `w84_indep_faede4a.log` is the same `independent.py` against `faede4a` (26/33, exit 1).
+The QA #104 runs are in `evidence/w104_*.log` (same `<scratch>` replacement); `w104_exact.log` is the
+unmodified QA `exact_controls.py` (sha256 `3badefc4…c17a`), 22/22.
 
 Live, counter-only check for independent QA on Windows (bounded to at most 30 samples; not run by the author):
 

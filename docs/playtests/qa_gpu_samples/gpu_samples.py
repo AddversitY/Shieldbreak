@@ -48,6 +48,7 @@ import os
 import re
 import subprocess
 import sys
+from fractions import Fraction
 
 SCHEMA = "sb-gpu-sample/1"   # point readings from the single-shot collector (passive only)
 SCHEMA2 = "sb-gpu-sample/2"  # interval-proving provider contract (no real collector yet)
@@ -93,8 +94,85 @@ def utc_now():
     return _dt.datetime.now(_dt.timezone.utc)
 
 
+_EPOCH = _dt.datetime(1970, 1, 1, tzinfo=_dt.timezone.utc)
+_US = _dt.timedelta(microseconds=1)
+TICKS_PER_S = 10_000_000  # .NET 100 ns ticks
+
+
+class UtcTicks(_dt.datetime):
+    """A UTC datetime that keeps the seventh fractional digit of a .NET 'o' timestamp
+    (one 100 ns tick below datetime's microsecond). Equality, ordering, hashing,
+    isoformat and +/- timedelta are exact at 100 ns; a tick is never rounded away.
+    Comparison decisions in this module use ``_ticks``/``_span`` (exact integers and
+    fractions). Subtracting two datetimes still yields a microsecond timedelta, so it is
+    used only for display, never for a decision."""
+    tick = 0  # 0..9
+
+    @classmethod
+    def _of(cls, d, tick):
+        r = cls(d.year, d.month, d.day, d.hour, d.minute, d.second, d.microsecond, d.tzinfo, fold=d.fold)
+        r.tick = tick
+        return r
+
+    def _cmp(self, other, op):
+        if not isinstance(other, _dt.datetime) or other.utcoffset() is None:
+            return NotImplemented  # naive or foreign: let datetime decide (False / TypeError)
+        return op(_ticks(self), _ticks(other))
+
+    def __eq__(self, o): return self._cmp(o, lambda a, b: a == b)
+    def __ne__(self, o): return self._cmp(o, lambda a, b: a != b)
+    def __lt__(self, o): return self._cmp(o, lambda a, b: a < b)
+    def __le__(self, o): return self._cmp(o, lambda a, b: a <= b)
+    def __gt__(self, o): return self._cmp(o, lambda a, b: a > b)
+    def __ge__(self, o): return self._cmp(o, lambda a, b: a >= b)
+
+    def __hash__(self):
+        base = _dt.datetime.__hash__(self)
+        return hash((base, self.tick)) if self.tick else base
+
+    def __add__(self, other):
+        r = _dt.datetime.__add__(self, other)
+        return r if r is NotImplemented else UtcTicks._of(r, self.tick)
+    __radd__ = __add__
+
+    def __sub__(self, other):
+        if isinstance(other, _dt.timedelta):
+            return UtcTicks._of(_dt.datetime.__sub__(self, other), self.tick)
+        return _dt.datetime.__sub__(self, other)
+
+    def isoformat(self, sep="T", timespec="auto"):
+        if not self.tick or timespec != "auto":
+            return _dt.datetime.isoformat(self, sep, timespec)
+        s = _dt.datetime.isoformat(self, sep, "microseconds")
+        return f"{s[:-6]}{self.tick}{s[-6:]}"  # always UTC here: insert the tick before '+00:00'
+
+    def __str__(self):
+        return self.isoformat(" ")
+
+    def __repr__(self):
+        return f"{_dt.datetime.__repr__(self)[:-1]}, tick={self.tick})" if self.tick else _dt.datetime.__repr__(self)
+
+
+def _ticks(t):
+    """Exact 100 ns ticks since 1970 for an aware datetime (UtcTicks keeps its seventh digit)."""
+    if not isinstance(t, _dt.datetime) or t.utcoffset() is None:
+        raise TypeError(f"need a timezone-aware datetime, got {t!r}")
+    return _dt.datetime.__sub__(t, _EPOCH) // _US * 10 + (t.tick if isinstance(t, UtcTicks) else 0)
+
+
+def _span(a, b):
+    """Exact seconds from a to b as a Fraction (compares exactly with float limits)."""
+    return Fraction(_ticks(b) - _ticks(a), TICKS_PER_S)
+
+
+def _secs(x):
+    """Seconds for a reason text: 3 decimals as before, 7 when 3 would hide a tick."""
+    s = f"{float(x):.3f}"
+    return s if Fraction(s) == x else f"{float(x):.7f}"
+
+
 def parse_utc(text, what):
-    """Strict ISO-8601 with explicit UTC offset; .NET 'o' has 7 fractional digits."""
+    """Strict ISO-8601 with explicit UTC offset; .NET 'o' has 7 fractional digits, all kept."""
     if not isinstance(text, str):
         raise ValueError(f"{what} missing or not a string")
     m = re.fullmatch(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d{1,7}))?(Z|[+-]\d\d:\d\d)", text)
@@ -102,7 +180,8 @@ def parse_utc(text, what):
         raise ValueError(f"{what} not ISO-8601 UTC: {text[:40]!r}")
     frac = (m[2] or "0").ljust(7, "0")
     tz = "+00:00" if m[3] == "Z" else m[3]
-    return _dt.datetime.fromisoformat(f"{m[1]}.{frac[:6]}{tz}").astimezone(_dt.timezone.utc)
+    d = _dt.datetime.fromisoformat(f"{m[1]}.{frac[:6]}{tz}").astimezone(_dt.timezone.utc)
+    return UtcTicks._of(d, int(frac[6]))
 
 
 def _unique_pairs(pairs):
@@ -130,7 +209,8 @@ def _limit(name, value):
 
 
 def _check_gate(gate):
-    if gate not in GATES:
+    # Type first: an unhashable gate ([] or {}) would raise TypeError on the membership test.
+    if type(gate) is not str or gate not in GATES:
         raise ValueError(f"gate must be one of {sorted(GATES)}, got {gate!r}")
 
 
@@ -189,16 +269,16 @@ def _judge(raw_text, received_utc, own_pid, gate, require_owner, max_age_s):
         return _verdict(reasons + [f"{e}; sample time unknown, cannot prove coverage"], [], extra), meta
     meta["ts"] = ts
     extra.update(timestamp_utc=ts.isoformat(), schema=doc["schema"])
-    age = (received_utc - ts).total_seconds()
+    age = _span(ts, received_utc)  # exact at 100 ns: a tick past a limit is past it
     if age > max_age_s:
-        reasons.append(f"stale sample: timestamp {age:.3f}s before receipt (limit {max_age_s}s)")
-    if age < -1.0 or (coll - ts).total_seconds() < -1.0 or (received_utc - coll).total_seconds() < -1.0:
+        reasons.append(f"stale sample: timestamp {_secs(age)}s before receipt (limit {max_age_s}s)")
+    if age < -1 or _span(ts, coll) < -1 or _span(coll, received_utc) < -1:
         reasons.append("sample timestamp is in the future relative to collection/receipt; clock or data invalid")
     live = None
     if doc["schema"] == SCHEMA2:
         try:
             ist = parse_utc(doc.get("interval_start_utc"), "interval_start_utc")
-            if ist >= ts:
+            if _ticks(ist) >= _ticks(ts):
                 reasons.append(f"interval_start_utc {ist.isoformat()} is not before timestamp_utc; provider interval invalid")
             else:
                 meta["istart"] = ist
@@ -350,17 +430,17 @@ class Monitor:
             res, meta = _judge(raw_text, received_utc, own_pid, self.gate, self.require_owner, self.max_age_s)
         res["owner_proof"] = proof
         ts = res.get("timestamp_utc")
-        if ts:
-            t = _dt.datetime.fromisoformat(ts)
+        t = meta["ts"]  # the parsed instant itself; re-parsing its isoformat text would drop the 7th digit
+        if t is not None:
             if self.last_ts is not None:
-                gap = (t - self.last_ts).total_seconds()
+                gap = _span(self.last_ts, t)
                 if gap <= 0:
                     res["reasons"].append(f"duplicate/out-of-order timestamp {ts} (previous {self.last_ts.isoformat()})")
                 else:
-                    self.max_gap = max(self.max_gap, gap)
+                    self.max_gap = max(self.max_gap, float(gap))
                     if gap > self.max_gap_s:
-                        res["reasons"].append(f"coverage gap {gap:.3f}s > {self.max_gap_s}s between samples")
-            if self.last_ts is None or t > self.last_ts:
+                        res["reasons"].append(f"coverage gap {_secs(gap)}s > {self.max_gap_s}s between samples")
+            if self.last_ts is None or _ticks(t) > _ticks(self.last_ts):
                 self.last_ts = t
         res["verdict"] = INVALID if res["reasons"] else (BUSY if res["busy_evidence"] else QUIET)
         self.reasons += [f"sample {len(self.samples) + 1}: {r}" for r in res["reasons"]]
@@ -411,14 +491,14 @@ class Monitor:
                 elif m["seq"] != p["seq"] + 1:
                     reasons.append(f"sample {k + 1}: seq {m['seq']} does not follow seq {p['seq']} of query "
                                    f"{m['qid']}; provider samples missing or replayed")
-                elif m["istart"] != p["ts"]:
+                elif m["istart"] is None or _ticks(m["istart"]) != _ticks(p["ts"]):  # exact to the 100 ns tick
                     reasons.append(f"sample {k + 1}: interval_start_utc "
                                    f"{m['istart'].isoformat() if m['istart'] else None} does not equal previous provider "
                                    f"timestamp {p['ts'].isoformat()}; interval not demonstrable")
                 else:
-                    length = (m["ts"] - p["ts"]).total_seconds()
+                    length = _span(p["ts"], m["ts"])
                     if length > self.max_interval_s:
-                        reasons.append(f"sample {k + 1}: provider interval {length:.3f}s > max_interval "
+                        reasons.append(f"sample {k + 1}: provider interval {_secs(length)}s > max_interval "
                                        f"{self.max_interval_s}s; a short burst would be diluted")
                     linked = p["valid"] and m["valid"]
             if linked:
@@ -447,13 +527,16 @@ class Monitor:
         intervals cover the whole window; every sample's faults count. ``passive`` summarises
         the per-sample diagnostics and is never a scored result."""
         reasons = list(self.reasons)
-        window = (end_utc - start_utc).total_seconds()
+        # Every bound and coverage decision below is on exact 100 ns ticks (_ticks/_span), so a
+        # one-tick hole, overlap or overrun is never rounded into eligibility.
+        s0, e0 = _ticks(start_utc), _ticks(end_utc)
+        window = _span(start_utc, end_utc)
         links, exits, unknown = self._links(reasons)
         stamped = [(m["ts"], k) for k, m in enumerate(self._meta) if m["ts"] is not None]
-        inside = [(t, k) for t, k in stamped if start_utc <= t <= end_utc]
-        holes, demonstrated = [], 0.0
+        inside = [(t, k) for t, k in stamped if s0 <= _ticks(t) <= e0]
+        holes, demonstrated = [], Fraction(0)
         if window <= 0:
-            reasons.append(f"window end is not after start ({window:.3f}s); window empty or reversed")
+            reasons.append(f"window end is not after start ({_secs(window)}s); window empty or reversed")
         else:
             if not links and any(m["schema"] != SCHEMA2 for m in self._meta) or not self._meta:
                 reasons.append("scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings "
@@ -463,28 +546,28 @@ class Monitor:
                 reasons.append(f"no sample timestamp inside window ({len(self.samples)} samples, "
                                f"{len(stamped)} timestamped, all outside); load unknown")
             cursor = start_utc
-            for _, a, b in sorted(links, key=lambda x: x[1]):
-                lo, hi = max(a, start_utc), min(b, end_utc)
+            for _, a, b in sorted(links, key=lambda x: _ticks(x[1])):
+                lo, hi = max(_ticks(a), s0), min(_ticks(b), e0)
                 if hi > lo:
-                    demonstrated += (hi - lo).total_seconds()
-                if b <= cursor:
+                    demonstrated += Fraction(hi - lo, TICKS_PER_S)
+                if _ticks(b) <= _ticks(cursor):
                     continue
-                if a > cursor:
-                    if a >= end_utc:
+                if _ticks(a) > _ticks(cursor):
+                    if _ticks(a) >= e0:
                         break
                     holes.append((cursor, a))
                 cursor = b
-                if cursor >= end_utc:
+                if _ticks(cursor) >= e0:
                     break
-            if cursor < end_utc:
+            if _ticks(cursor) < e0:
                 holes.append((cursor, end_utc))
             for a, b in holes[:5]:
-                reasons.append(f"window uncovered from {a.isoformat()} to {b.isoformat()} ({(b - a).total_seconds():.3f}s): "
+                reasons.append(f"window uncovered from {a.isoformat()} to {b.isoformat()} ({_secs(_span(a, b))}s): "
                                "no demonstrable provider interval (gap, chain break, priming sample or endpoint "
                                "beyond the last provider timestamp)")
             if len(holes) > 5:
                 reasons.append(f"... {len(holes) - 5} more uncovered segments")
-        relevant = sorted({k for k, a, b in links if a < end_utc and b > start_utc} | {k for _, k in inside})
+        relevant = sorted({k for k, a, b in links if _ticks(a) < e0 and _ticks(b) > s0} | {k for _, k in inside})
         attributed = sum(1 for k in relevant if self._meta[k]["own_present"] is True)
         if self.require_owner and relevant and attributed < len(relevant):
             first = next((self._meta[k]["ts"].isoformat() for k in relevant if self._meta[k]["own_present"] is True), None)
@@ -495,20 +578,22 @@ class Monitor:
             reasons.append(f"owner exclusion in sample(s) {asserted[:5]} was asserted by the caller (Monitor.add or a "
                            "journal), not proven by a live OwnedChild through Monitor.sample; scoring refused")
         valid_in = [k for _, k in inside if self.samples[k]["verdict"] != INVALID]
-        span = (inside[-1][0] - inside[0][0]).total_seconds() if inside else 0.0
+        span = float(_span(inside[0][0], inside[-1][0])) if inside else 0.0
         peak = max((dict(self.samples[k]["peak_external"], timestamp_utc=self.samples[k]["timestamp_utc"]) for k in relevant
                     if self.samples[k].get("peak_external")), key=lambda p: p["value"], default=None)
         peak_sum = max(((self.samples[k]["external_sum"], self.samples[k]["timestamp_utc"]) for k in relevant
                         if "external_sum" in self.samples[k]), default=None)
-        lengths = [(b - a).total_seconds() for _, a, b in links]
+        lengths = [float(_span(a, b)) for _, a, b in links]
+        # Reported seconds keep 7 decimals (one tick), so a 100 ns hole never displays as 0.
+        uncovered = sum((_span(a, b) for a, b in holes), Fraction(0))
         coverage = dict(samples=len(self.samples), in_window=len(inside), outside_window=len(stamped) - len(inside),
                         valid_in_window=len(valid_in), owner_attributed=attributed if self.require_owner else None,
-                        window_s=round(window, 3), in_window_span_s=round(span, 3), provider_intervals=len(links),
-                        demonstrated_s=round(demonstrated, 3),
-                        uncovered_s=round(sum((b - a).total_seconds() for a, b in holes), 3),
-                        measured_fraction=round(min(demonstrated / window, 1.0), 4) if window > 0 else None,
-                        max_interval_s=round(max(lengths), 3) if lengths else None, interval_limit_s=self.max_interval_s,
-                        max_gap_s=round(self.max_gap, 3), gap_limit_s=self.max_gap_s,
+                        window_s=round(float(window), 7), in_window_span_s=round(span, 7), provider_intervals=len(links),
+                        demonstrated_s=round(float(demonstrated), 7),
+                        uncovered_s=round(float(uncovered), 7),
+                        measured_fraction=round(float(min(demonstrated / window, 1)), 7) if window > 0 else None,
+                        max_interval_s=round(max(lengths), 7) if lengths else None, interval_limit_s=self.max_interval_s,
+                        max_gap_s=round(self.max_gap, 7), gap_limit_s=self.max_gap_s,
                         proven_exits=exits, unknown_churn=unknown)
         counts = {v: sum(1 for s in self.samples if s["verdict"] == v) for v in (QUIET, BUSY, INVALID)}
         passive = dict(verdict=INVALID if counts[INVALID] else (BUSY if self.busy else QUIET), samples=len(self.samples),
@@ -557,8 +642,9 @@ def replay(lines, max_gap_s=15.0, max_age_s=5.0, raw_dir=None, max_interval_s=2.
         if set(r) != JOURNAL_KEYS[want]:
             return _refused(f"journal line {n}: {want} record keys {sorted(r)} != {sorted(JOURNAL_KEYS[want])}")
     head = recs[0][1]
-    if head["gate"] not in GATES or type(head["require_owner"]) is not bool:
-        return _refused(f"journal line {recs[0][0]}: gate/require_owner invalid")
+    if type(head["gate"]) is not str or head["gate"] not in GATES or type(head["require_owner"]) is not bool:
+        return _refused(f"journal line {recs[0][0]}: gate/require_owner invalid (gate must be one of "
+                        f"{sorted(GATES)} as a JSON string, got {type(head['gate']).__name__})")
     trust = []
     if head["require_owner"]:
         trust.append("journal requires an owner: an owner-required window cannot be scored from a journal, because "

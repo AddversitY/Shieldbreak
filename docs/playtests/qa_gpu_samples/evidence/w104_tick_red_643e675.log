@@ -1,0 +1,53 @@
+# tick_controls module=base643/gpu_samples.py
+FAIL  #104 red: 100ns-gap: interval starts 100 ns after previous timestamp       expect=INVALID   got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 1.0, "in_window_span_s": 1.0, "provider_intervals": 1, "de
+PASS  #104 adjacent: interval starts exactly at previous timestamp (positive)    expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 1.0, "in_window_span_s": 1.0, "provider_intervals": 1, "de
+FAIL  100 ns overlap: interval starts 100 ns before previous timestamp           expect=INVALID   got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 1.0, "in_window_span_s": 1.0, "provider_intervals": 1, "de
+FAIL  100 ns gap is named in the reason with all seven digits                    expect=INVALID   got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 1.0, "in_window_span_s": 1.0, "provider_intervals": 1, "de
+PASS  21-sample chain, every timestamp ends in tick 3, exact window (positive)   expect=QUIET     got=QUIET     {"samples": 21, "in_window": 21, "outside_window": 0, "valid_in_window": 21, "owner_attributed": null, "window_s": 20.0, "in_window_span_s": 20.0, "provider_intervals": 2
+PASS  same chain, +01:00 offset form of the same instants (positive)             expect=QUIET     got=QUIET     {"samples": 21, "in_window": 21, "outside_window": 0, "valid_in_window": 21, "owner_attributed": null, "window_s": 20.0, "in_window_span_s": 20.0, "provider_intervals": 2
+FAIL  ordering: timestamps 100 ns apart are distinct, not duplicates (positive)  expect=QUIET     got=INVALID   sample 2: interval_start_utc 2026-12-12T16:00:00+00:00 is not before timestamp_utc; provider interval invalid; sample 2: duplicate/out-of-order timestamp 2026-12-12T16:00
+PASS  ordering: second timestamp 100 ns before the first                         expect=INVALID   got=INVALID   sample 2: interval_start_utc 2026-12-12T16:00:00+00:00 is not before timestamp_utc; provider interval invalid; sample 2: duplicate/out-of-order timestamp 2026-12-12T16:00
+FAIL  window end 100 ns past the last provider timestamp                         expect=INVALID   got=QUIET     {"samples": 21, "in_window": 21, "outside_window": 0, "valid_in_window": 21, "owner_attributed": null, "window_s": 20.0, "in_window_span_s": 20.0, "provider_intervals": 2
+FAIL  window start 100 ns before the first linked interval start                 expect=INVALID   got=QUIET     {"samples": 21, "in_window": 21, "outside_window": 0, "valid_in_window": 21, "owner_attributed": null, "window_s": 20.0, "in_window_span_s": 20.0, "provider_intervals": 2
+PASS  window [first+100ns, last-100ns] inside the chain (positive)               expect=QUIET     got=QUIET     {"samples": 21, "in_window": 21, "outside_window": 0, "valid_in_window": 21, "owner_attributed": null, "window_s": 20.0, "in_window_span_s": 20.0, "provider_intervals": 2
+PASS  interval exactly --max-interval=1 (positive)                               expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 1.0, "in_window_span_s": 1.0, "provider_intervals": 1, "de
+FAIL  interval 1.0000001 s > --max-interval=1                                    expect=INVALID   got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 1.0, "in_window_span_s": 1.0, "provider_intervals": 1, "de
+PASS  gap exactly --max-gap=1 (positive)                                         expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 1.0, "in_window_span_s": 1.0, "provider_intervals": 1, "de
+FAIL  gap 1.0000001 s > --max-gap=1                                              expect=INVALID   got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 1.0, "in_window_span_s": 1.0, "provider_intervals": 1, "de
+PASS  received exactly --max-age=5 after timestamp (positive)                    expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 1.0, "in_window_span_s": 1.0, "provider_intervals": 1, "de
+FAIL  received 5.0000001 s after timestamp > --max-age=5                         expect=INVALID   got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 1.0, "in_window_span_s": 1.0, "provider_intervals": 1, "de
+PASS  received exactly 1 s before timestamp (positive, clock tolerance)          expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 1.0, "in_window_span_s": 1.0, "provider_intervals": 1, "de
+FAIL  received 1.0000001 s before timestamp                                      expect=INVALID   got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 1.0, "in_window_span_s": 1.0, "provider_intervals": 1, "de
+FAIL  parse_utc keeps the seventh digit in ==, <, hash, isoformat and + timedelta expect=EXACT     got=ROUNDED   failed: ['gap_ne', 'gap_gt', 'iso', 'shifted']
+FAIL  #104 red: start record gate array []                                       expect=INVALID   got=exit1:non-JSON stdout (Expecting value: line 1 column 1 (char 0)):traceback , line 560, in replay
+    if head["gate"] not in GATES or type(head["require_owner"]) is not bool:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: cannot use 'list' as a dict
+FAIL  #104 red: start record gate object {}                                      expect=INVALID   got=exit1:non-JSON stdout (Expecting value: line 1 column 1 (char 0)):traceback , line 560, in replay
+    if head["gate"] not in GATES or type(head["require_owner"]) is not bool:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: cannot use 'dict' as a dict
+FAIL  #104 red: start record gate array ["keel"]                                 expect=INVALID   got=exit1:non-JSON stdout (Expecting value: line 1 column 1 (char 0)):traceback , line 560, in replay
+    if head["gate"] not in GATES or type(head["require_owner"]) is not bool:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: cannot use 'list' as a dict
+FAIL  #104 red: start record gate object {"keel": 1}                             expect=INVALID   got=exit1:non-JSON stdout (Expecting value: line 1 column 1 (char 0)):traceback , line 560, in replay
+    if head["gate"] not in GATES or type(head["require_owner"]) is not bool:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: cannot use 'dict' as a dict
+PASS  #104 red: start record gate number 1                                       expect=INVALID   got=INVALID   journal line 1: gate/require_owner invalid
+PASS  #104 red: start record gate boolean true                                   expect=INVALID   got=INVALID   journal line 1: gate/require_owner invalid
+PASS  #104 red: start record gate null                                           expect=INVALID   got=INVALID   journal line 1: gate/require_owner invalid
+PASS  #104 red: start record gate wrong case "KEEL"                              expect=INVALID   got=INVALID   journal line 1: gate/require_owner invalid
+PASS  #104 red: start record gate padded "keel "                                 expect=INVALID   got=INVALID   journal line 1: gate/require_owner invalid
+PASS  start gate grip, otherwise identical (positive)                            expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 1.0, "in_window_span_s": 1.0, "provider_intervals": 1, "de
+FAIL  API Monitor(gate=[])                                                       expect=REJECTED  got=ERROR:TypeError cannot use 'list' as a dict key (unhashable type: 'list')
+FAIL  API evaluate_snapshot(gate=[])                                             expect=REJECTED  got=ERROR:TypeError cannot use 'list' as a dict key (unhashable type: 'list')
+FAIL  API replay(start gate [])                                                  expect=INVALID   got=ERROR:TypeError cannot use 'list' as a dict key (unhashable type: 'list')
+FAIL  API Monitor(gate={})                                                       expect=REJECTED  got=ERROR:TypeError cannot use 'dict' as a dict key (unhashable type: 'dict')
+FAIL  API evaluate_snapshot(gate={})                                             expect=REJECTED  got=ERROR:TypeError cannot use 'dict' as a dict key (unhashable type: 'dict')
+FAIL  API replay(start gate {})                                                  expect=INVALID   got=ERROR:TypeError cannot use 'dict' as a dict key (unhashable type: 'dict')
+PASS  API Monitor(gate=1)                                                        expect=REJECTED  got=REJECTED  gate must be one of ['grip', 'keel'], got 1
+PASS  API evaluate_snapshot(gate=1)                                              expect=REJECTED  got=REJECTED  gate must be one of ['grip', 'keel'], got 1
+PASS  API replay(start gate 1)                                                   expect=INVALID   got=INVALID   journal line 1: gate/require_owner invalid
+RESULT tick_controls 18/39 passed, 21 failed
