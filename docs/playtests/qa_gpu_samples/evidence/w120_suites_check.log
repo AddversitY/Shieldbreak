@@ -1,0 +1,15 @@
+#84 all 33 tuples unchanged; mismatch: ['valid owner-engine and external-PID churn']
+#104 22/22; changed observed results: []
+qa112red 56 /59 fail: ['decimal-gap-equality', 'decimal-interval-equality', 'decimal-age-equality']
+qa112 59 /59 fail: []
+tick39 RESULT tick_controls 39/39 passed, 0 failed
+run80 RESULT impl=adapter 80/80 passed, 0 failed, 0 not applicable
+window97 RESULT window_controls 97/97 passed, 0 failed
+engine234 RESULT limit_controls 234/234 passed, 0 failed
+passive ok QUIET 0
+passive busy BUSY 3
+passive nan INVALID 0
+minimum 100ns-gap INVALID ['sample 2: interval_start_utc 2026-12-12T16:00:00.0000001+00:00 does not equal previous provider timestamp 2026-12-12T16:00:00+00:00; interval not demonstrable', 'window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00 (1.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)']
+minimum adjacent QUIET []
+minimum array-gate INVALID ["journal line 1: gate/require_owner invalid (gate must be one of ['grip', 'keel'] as a JSON string, got list)"]
+Default coverage gap/interval (green): 15.0 2.0

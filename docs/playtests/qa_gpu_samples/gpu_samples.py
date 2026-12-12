@@ -249,12 +249,30 @@ def _shown(q):
     return f"{n // 10 ** z}e{z - k}"
 
 
+def _plain(value):
+    """True for given values whose str()/repr() is safe and was always shown (CLI text, float, an
+    int small enough for str(); Python refuses str() of ints over 4300 digits)."""
+    return type(value) in (str, float) or (type(value) is int and value.bit_length() <= 4000)
+
+
+def _given(value):
+    """Bounded description of an untrusted non-plain value (huge int, Limit) for an error message.
+    Never raises, and never shows a Limit's own display text, which is not trusted."""
+    if type(value) is int:
+        return f"<{'negative ' if value < 0 else ''}{value.bit_length()}-bit int>"
+    n, d = value.numerator, value.denominator
+    if max(n.bit_length(), d.bit_length()) > 200:
+        return f"Limit(<{n.bit_length()}-bit numerator{', negative' if n < 0 else ''}>/<{d.bit_length()}-bit denominator>)"
+    return f"Limit({n}/{d})"
+
+
 def _exact_limit(name, q, given):
+    """The one constructor of normalized limits: exact q with 0 < q <= largest double."""
     if q <= 0:
-        raise ValueError(f"{name} must be a finite number > 0, got {given!r}")
+        raise ValueError(f"{name} must be a finite number > 0, got {repr(given) if _plain(given) else _given(given)}")
     if q > _FLOAT_MAX:
         raise ValueError(f"{name} must be a finite number > 0 no larger than {sys.float_info.max!r} s, "
-                         f"got {str(given)[:40]!r} (out of range)")
+                         f"got {repr(str(given)[:40]) if _plain(given) else _given(given)} (out of range)")
     return Limit(q, _shown(q))
 
 
@@ -268,12 +286,33 @@ def limit_from_text(name, text):
     return _exact_limit(name, Fraction(text), text)
 
 
+def _decimal_den(d):
+    """True if d = 2^a * 5^b, i.e. the value is an exact terminating decimal."""
+    d >>= (d & -d).bit_length() - 1
+    while d % 5 == 0:
+        d //= 5
+    return d == 1
+
+
 def _limit(name, value):
-    """API limits: int, or float meaning the decimal that is its shortest repr (the literal 0.3
-    means exactly 0.3 s, 0.1 + 0.2 means 0.30000000000000004 s). bool, str, None and other types
-    are rejected, as are nonfinite, zero, negative and out-of-range values."""
+    """THE public boundary for API limits (Monitor, its limit attributes, replay, evaluate_snapshot).
+    Input is untrusted; the result is always a NEW normalized Limit, so nothing a caller passed in
+    is kept by reference. Accepted: int; float, meaning the decimal of its shortest repr (the
+    literal 0.3 means exactly 0.3 s, 0.1 + 0.2 means 0.30000000000000004 s); and an exact-type
+    Limit, which is revalidated like any other value from its exact numerator/denominator (its
+    display text is ignored and recomputed). Every accepted value is finite, > 0, no larger than
+    the largest double and an exact decimal. bool, str, None, Fraction, Decimal, Limit subclasses
+    and other types are rejected, as are nonfinite, zero, negative and out-of-range values. Errors
+    are always ValueError."""
     if type(value) is Limit:
-        return value
+        try:
+            n, d = value.numerator, value.denominator
+        except AttributeError:
+            raise ValueError(f"{name} must be a finite number > 0, got a Limit with no value") from None
+        if type(n) is not int or type(d) is not int or d <= 0 or not _decimal_den(d):
+            raise ValueError(f"{name} must be a finite number > 0 and an exact decimal, got a malformed or "
+                             f"non-decimal Limit {_given(value) if type(n) is int and type(d) is int else ''}".rstrip())
+        return _exact_limit(name, Fraction(n, d), value)
     if type(value) is float:
         if not math.isfinite(value) or value <= 0:
             raise ValueError(f"{name} must be a finite number > 0, got {value!r}")
@@ -281,6 +320,18 @@ def _limit(name, value):
     if type(value) is int:
         return _exact_limit(name, Fraction(value), value)
     raise ValueError(f"{name} must be a finite number > 0, got {repr(value)[:60]}")
+
+
+def _limit_property(name):
+    """A limit attribute whose every assignment passes the _limit boundary; reads return the copy."""
+    slot = "_" + name
+
+    def get(self):
+        return self.__dict__[slot]
+
+    def put(self, value):
+        self.__dict__[slot] = _limit(name, value)
+    return property(get, put, doc=f"{name}: normalized exact Limit; each assignment is validated by _limit")
 
 
 def _check_gate(gate):
@@ -483,12 +534,18 @@ class Monitor:
         if type(require_owner) is not bool:
             raise ValueError("require_owner must be True or False")
         self.gate, self.require_owner = gate, require_owner
-        self.max_gap_s = _limit("max_gap_s", max_gap_s)
-        self.max_age_s = _limit("max_age_s", max_age_s)
-        self.max_interval_s = _limit("max_interval_s", max_interval_s)
+        self.max_gap_s = max_gap_s  # each assignment goes through _limit (properties below)
+        self.max_age_s = max_age_s
+        self.max_interval_s = max_interval_s
         self.raw_dir = raw_dir
         self.samples, self.last_ts, self.reasons, self.busy, self.max_gap = [], None, [], [], 0.0
         self._meta = []
+
+    # Limits are public attributes, so assigning one is a public input like the constructor
+    # argument: it is normalized by _limit (ValueError if invalid) and only the copy is stored.
+    max_gap_s = _limit_property("max_gap_s")
+    max_age_s = _limit_property("max_age_s")
+    max_interval_s = _limit_property("max_interval_s")
 
     def add(self, raw_text, received_utc, own_pid=None, collector_error=None):
         """Judge one collector output. An ``own_pid`` given here is ASSERTED by the caller:
@@ -742,6 +799,49 @@ def replay(lines, max_gap_s=15.0, max_age_s=5.0, raw_dir=None, max_interval_s=2.
     return res
 
 
+LIMIT_OPTIONS = {"--max-gap": ("max_gap_s", "15"), "--max-age": ("max_age_s", "5"),
+                 "--max-interval": ("max_interval_s", "2")}
+
+
+def take_limit_args(args, options):
+    """CLI boundary for duration limits. ``args`` follow the subcommand; ``options`` are all of that
+    subcommand's long option strings. Every --max-gap/--max-age/--max-interval occurrence, whether
+    split ("--max-age -inf"), joined ("--max-age=-inf") or an unambiguous abbreviation as argparse
+    allows ("--max-a"), is removed and its raw text validated here with limit_from_text, so a value
+    that starts with '-' can never be mistaken for an option. Scanning stops at "--", as argparse
+    does. A limit option needs a value: the next token, taken verbatim like any argparse option value.
+    Returns (remaining args for argparse, {name: Limit}, last occurrence wins, defaults filled in).
+    Raises ValueError, which the CLI reports as a structured configuration INVALID (exit 2)."""
+    rest, texts, i = [], {}, 0
+    while i < len(args):
+        tok = args[i]
+        i += 1
+        if tok == "--":
+            rest += args[i - 1:]
+            break
+        if not tok.startswith("--"):
+            rest.append(tok)
+            continue
+        opt, eq, val = tok.partition("=")
+        hits = [opt] if opt in options else [o for o in options if o.startswith(opt)]
+        if len(hits) > 1 and any(h in LIMIT_OPTIONS for h in hits):
+            raise ValueError(f"ambiguous option {opt[:40]!r} could match {', '.join(sorted(hits))}")
+        if len(hits) != 1 or hits[0] not in LIMIT_OPTIONS:
+            rest.append(tok)
+            continue
+        name = LIMIT_OPTIONS[hits[0]][0]
+        if not eq:
+            if i >= len(args):
+                raise ValueError(f"{name} ({hits[0]}) needs a value: a finite number of seconds > 0")
+            val, i = args[i], i + 1
+        texts.setdefault(name, []).append(val)
+    lim = {}
+    for name, default in LIMIT_OPTIONS.values():
+        for text in texts.get(name, [default]):  # every occurrence must be valid; the last one is used
+            lim[name] = limit_from_text(name, text)
+    return rest, lim
+
+
 def _cli(argv):
     import argparse
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
@@ -753,13 +853,15 @@ def _cli(argv):
     w.add_argument("--timeout", type=float, default=8.0, help="per-collector timeout, 2..20 s")
     w.add_argument("--journal", help="write a replayable JSONL journal here (must not exist)")
     w.add_argument("--powershell", default=POWERSHELL)
-    for p in (w, sub.add_parser("replay", help="re-judge a watch journal offline")):
+    longs = {"watch": ["--gate", "--samples", "--interval", "--timeout", "--journal", "--powershell"], "replay": []}
+    for p, cmd in ((w, "watch"), (sub.add_parser("replay", help="re-judge a watch journal offline"), "replay")):
+        # Help text only: limit options are taken and validated by take_limit_args before argparse runs.
         p.add_argument("--max-gap", default="15", help="finite seconds > 0 (default 15)")
         p.add_argument("--max-age", default="5", help="finite seconds > 0 (default 5)")
         p.add_argument("--max-interval", default="2", help="finite seconds > 0 per provider interval (default 2)")
         p.add_argument("--raw-dir", help="keep redacted raw text of BUSY/INVALID samples here")
+        longs[cmd] += [*LIMIT_OPTIONS, "--raw-dir", "--help"]
     sub.choices["replay"].add_argument("journal")
-    a = ap.parse_args(argv)
 
     def emit(res):
         try:
@@ -770,13 +872,19 @@ def _cli(argv):
         print(text)
         return EXIT[res["verdict"]]
 
-    try:
-        lim = {}
-        for name, text in (("max_gap_s", a.max_gap), ("max_age_s", a.max_age), ("max_interval_s", a.max_interval)):
-            # Exact decimal, never float(): float("0.29999999999999999999") is the double nearest 0.3.
-            lim[name] = limit_from_text(name, text)
-    except ValueError as e:
-        return emit(_refused(f"configuration invalid: {e}"))
+    # Duration limits are taken from the raw argv and validated BEFORE argparse, so any limit value,
+    # including a split "-inf", gives a structured INVALID (exit 2) rather than an argparse usage
+    # error. Exact decimal, never float(): float("0.29999999999999999999") is the double nearest 0.3.
+    lim = None
+    if argv and argv[0] in longs:
+        try:
+            rest, lim = take_limit_args(list(argv[1:]), longs[argv[0]])
+        except ValueError as e:
+            return emit(_refused(f"configuration invalid: {e}"))
+        argv = [argv[0], *rest]
+    a = ap.parse_args(argv)
+    if lim is None:  # unreachable: argparse accepts only a subcommand in `longs` as the first token
+        return emit(_refused("configuration invalid: duration limits were not validated"))
     if a.cmd == "replay":
         try:
             with open(a.journal, "rb") as f:

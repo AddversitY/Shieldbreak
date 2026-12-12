@@ -1,0 +1,19 @@
+CLI separate
+usage: gpu_samples.py replay [-h] [--max-gap MAX_GAP] [--max-age MAX_AGE]
+                             [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-interval: expected one argument
+CLI separate exit=2
+CLI joined
+{
+ "verdict": "INVALID",
+ "scoring": "refused",
+ "reasons": [
+  "configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-1; at most 64 characters, exponent at most 3 digits; no sign, spaces, '_', hex, nan or inf), got '-inf'"
+ ]
+}
+CLI joined exit=2
+default {"verdict": "INVALID", "scoring": "refused", "reasons": ["sample 2: stale sample: timestamp 5.0000001s before receipt (limit 5.0s)", "window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00 (1.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)"]}
+int_age_10pow400 {"verdict": "INVALID", "scoring": "refused", "reasons": ["configuration invalid: max_age_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got '1000000000000000000000000000000000000000' (out of range)"]}
+limit_age_10pow400 {"verdict": "QUIET", "scoring": "eligible", "reasons": []}
+limit_interval_10pow400 OverflowError integer division result too large for a float

@@ -1,0 +1,301 @@
+# input_controls module=red/gpu_samples.py
+PASS  #120 minimum replay() defaults on 5.0000001 s stale                        expect=INVALID   got=INVALID   sample 2: stale sample: timestamp 5.0000001s before receipt (limit 5.0s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00
+PASS  #120 minimum replay(max_age_s=10**400)                                     expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got '1000000000000000000000000000000000000000'
+FAIL  #120 minimum replay(max_age_s=Limit(10**400,'1e400'))                      expect=INVALID   got=QUIET     -
+FAIL  #120 minimum replay(max_interval_s=Limit(10**400,'1e400'))                 expect=INVALID   got=ERROR:OverflowError integer division result too large for a float
+FAIL  #120 minimum replay(max_gap_s=Limit(10**400,'1e400'))                      expect=INVALID   got=ERROR:OverflowError integer division result too large for a float
+FAIL  API replay(max_interval_s=Limit(10**400,'1e400') out of range)             expect=INVALID   got=ERROR:OverflowError integer division result too large for a float
+FAIL  API Monitor(max_interval_s=Limit(10**400,'1e400') out of range)            expect=REJECTED  got=ACCEPTED  no error
+FAIL  API Monitor().max_interval_s = Limit(10**400,'1e400') out of range         expect=REJECTED  got=ACCEPTED  no error
+FAIL  API replay(max_interval_s=Limit(0,'0') zero)                               expect=INVALID   got=INVALID:not-config sample 2: provider interval 1.000s > max_interval 0s; a short burst would be diluted; sample 3: provider interval 1.000s > max_interval 0s; a short bu
+FAIL  API Monitor(max_interval_s=Limit(0,'0') zero)                              expect=REJECTED  got=ACCEPTED  no error
+FAIL  API Monitor().max_interval_s = Limit(0,'0') zero                           expect=REJECTED  got=ACCEPTED  no error
+FAIL  API replay(max_interval_s=Limit(-1,'-1') negative)                         expect=INVALID   got=INVALID:not-config sample 2: provider interval 1.000s > max_interval -1s; a short burst would be diluted; sample 3: provider interval 1.000s > max_interval -1s; a short
+FAIL  API Monitor(max_interval_s=Limit(-1,'-1') negative)                        expect=REJECTED  got=ACCEPTED  no error
+FAIL  API Monitor().max_interval_s = Limit(-1,'-1') negative                     expect=REJECTED  got=ACCEPTED  no error
+FAIL  API replay(max_interval_s=Limit(-3/10,'0.3') negative behind valid text)   expect=INVALID   got=INVALID:not-config sample 2: provider interval 1.000s > max_interval 0.3s; a short burst would be diluted; sample 3: provider interval 1.000s > max_interval 0.3s; a shor
+FAIL  API Monitor(max_interval_s=Limit(-3/10,'0.3') negative behind valid text)  expect=REJECTED  got=ACCEPTED  no error
+FAIL  API Monitor().max_interval_s = Limit(-3/10,'0.3') negative behind valid text expect=REJECTED  got=ACCEPTED  no error
+FAIL  API replay(max_interval_s=Limit(1/3) not an exact decimal)                 expect=INVALID   got=INVALID:not-config sample 2: provider interval 1.000s > max_interval 0.3s; a short burst would be diluted; sample 3: provider interval 1.000s > max_interval 0.3s; a shor
+FAIL  API Monitor(max_interval_s=Limit(1/3) not an exact decimal)                expect=REJECTED  got=ACCEPTED  no error
+FAIL  API Monitor().max_interval_s = Limit(1/3) not an exact decimal             expect=REJECTED  got=ACCEPTED  no error
+FAIL  API replay(max_interval_s=Limit(10**5000) huge numerator)                  expect=INVALID   got=ERROR:OverflowError integer division result too large for a float
+FAIL  API Monitor(max_interval_s=Limit(10**5000) huge numerator)                 expect=REJECTED  got=ACCEPTED  no error
+FAIL  API Monitor().max_interval_s = Limit(10**5000) huge numerator              expect=REJECTED  got=ACCEPTED  no error
+FAIL  API replay(max_interval_s=Limit(-10**5000) huge negative)                  expect=INVALID   got=ERROR:OverflowError integer division result too large for a float
+FAIL  API Monitor(max_interval_s=Limit(-10**5000) huge negative)                 expect=REJECTED  got=ACCEPTED  no error
+FAIL  API Monitor().max_interval_s = Limit(-10**5000) huge negative              expect=REJECTED  got=ACCEPTED  no error
+PASS  API replay(max_interval_s=Limit subclass (valid 0.3 value))                expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got Limit(0.3)
+PASS  API Monitor(max_interval_s=Limit subclass (valid 0.3 value))               expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0, got Limit(0.3)
+FAIL  API Monitor().max_interval_s = Limit subclass (valid 0.3 value)            expect=REJECTED  got=ACCEPTED  no error
+FAIL  API replay(max_interval_s=bare Limit with no value (object.__new__))       expect=INVALID   got=ERROR:AttributeError 'gpu_samples_under_test.Limit' object has no attribute '_numerator'
+FAIL  API Monitor(max_interval_s=bare Limit with no value (object.__new__))      expect=REJECTED  got=ACCEPTED  no error
+FAIL  API Monitor().max_interval_s = bare Limit with no value (object.__new__)   expect=REJECTED  got=ACCEPTED  no error
+FAIL  API replay(max_gap_s=Limit(10**400,'1e400') out of range)                  expect=INVALID   got=ERROR:OverflowError integer division result too large for a float
+FAIL  API Monitor(max_gap_s=Limit(10**400,'1e400') out of range)                 expect=REJECTED  got=ACCEPTED  no error
+FAIL  API Monitor().max_gap_s = Limit(10**400,'1e400') out of range              expect=REJECTED  got=ACCEPTED  no error
+FAIL  API replay(max_gap_s=Limit(0,'0') zero)                                    expect=INVALID   got=INVALID:not-config sample 2: coverage gap 1.000s > 0s between samples; sample 3: coverage gap 1.000s > 0s between samples; window uncovered from 2026-12-12T16:00:00+00:0
+FAIL  API Monitor(max_gap_s=Limit(0,'0') zero)                                   expect=REJECTED  got=ACCEPTED  no error
+FAIL  API Monitor().max_gap_s = Limit(0,'0') zero                                expect=REJECTED  got=ACCEPTED  no error
+FAIL  API replay(max_gap_s=Limit(-1,'-1') negative)                              expect=INVALID   got=INVALID:not-config sample 2: coverage gap 1.000s > -1s between samples; sample 3: coverage gap 1.000s > -1s between samples; window uncovered from 2026-12-12T16:00:00+00
+FAIL  API Monitor(max_gap_s=Limit(-1,'-1') negative)                             expect=REJECTED  got=ACCEPTED  no error
+FAIL  API Monitor().max_gap_s = Limit(-1,'-1') negative                          expect=REJECTED  got=ACCEPTED  no error
+FAIL  API replay(max_gap_s=Limit(-3/10,'0.3') negative behind valid text)        expect=INVALID   got=INVALID:not-config sample 2: coverage gap 1.000s > 0.3s between samples; sample 3: coverage gap 1.000s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+
+FAIL  API Monitor(max_gap_s=Limit(-3/10,'0.3') negative behind valid text)       expect=REJECTED  got=ACCEPTED  no error
+FAIL  API Monitor().max_gap_s = Limit(-3/10,'0.3') negative behind valid text    expect=REJECTED  got=ACCEPTED  no error
+FAIL  API replay(max_gap_s=Limit(1/3) not an exact decimal)                      expect=INVALID   got=INVALID:not-config sample 2: coverage gap 1.000s > 0.3s between samples; sample 3: coverage gap 1.000s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+
+FAIL  API Monitor(max_gap_s=Limit(1/3) not an exact decimal)                     expect=REJECTED  got=ACCEPTED  no error
+FAIL  API Monitor().max_gap_s = Limit(1/3) not an exact decimal                  expect=REJECTED  got=ACCEPTED  no error
+FAIL  API replay(max_gap_s=Limit(10**5000) huge numerator)                       expect=INVALID   got=ERROR:OverflowError integer division result too large for a float
+FAIL  API Monitor(max_gap_s=Limit(10**5000) huge numerator)                      expect=REJECTED  got=ACCEPTED  no error
+FAIL  API Monitor().max_gap_s = Limit(10**5000) huge numerator                   expect=REJECTED  got=ACCEPTED  no error
+FAIL  API replay(max_gap_s=Limit(-10**5000) huge negative)                       expect=INVALID   got=ERROR:OverflowError integer division result too large for a float
+FAIL  API Monitor(max_gap_s=Limit(-10**5000) huge negative)                      expect=REJECTED  got=ACCEPTED  no error
+FAIL  API Monitor().max_gap_s = Limit(-10**5000) huge negative                   expect=REJECTED  got=ACCEPTED  no error
+PASS  API replay(max_gap_s=Limit subclass (valid 0.3 value))                     expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got Limit(0.3)
+PASS  API Monitor(max_gap_s=Limit subclass (valid 0.3 value))                    expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0, got Limit(0.3)
+FAIL  API Monitor().max_gap_s = Limit subclass (valid 0.3 value)                 expect=REJECTED  got=ACCEPTED  no error
+FAIL  API replay(max_gap_s=bare Limit with no value (object.__new__))            expect=INVALID   got=ERROR:AttributeError 'gpu_samples_under_test.Limit' object has no attribute '_numerator'
+FAIL  API Monitor(max_gap_s=bare Limit with no value (object.__new__))           expect=REJECTED  got=ACCEPTED  no error
+FAIL  API Monitor().max_gap_s = bare Limit with no value (object.__new__)        expect=REJECTED  got=ACCEPTED  no error
+FAIL  API replay(max_age_s=Limit(10**400,'1e400') out of range)                  expect=INVALID   got=QUIET     -
+FAIL  API Monitor(max_age_s=Limit(10**400,'1e400') out of range)                 expect=REJECTED  got=ACCEPTED  no error
+FAIL  API Monitor().max_age_s = Limit(10**400,'1e400') out of range              expect=REJECTED  got=ACCEPTED  no error
+FAIL  API replay(max_age_s=Limit(0,'0') zero)                                    expect=INVALID   got=QUIET     -
+FAIL  API Monitor(max_age_s=Limit(0,'0') zero)                                   expect=REJECTED  got=ACCEPTED  no error
+FAIL  API Monitor().max_age_s = Limit(0,'0') zero                                expect=REJECTED  got=ACCEPTED  no error
+FAIL  API replay(max_age_s=Limit(-1,'-1') negative)                              expect=INVALID   got=INVALID:not-config sample 1: stale sample: timestamp 0.000s before receipt (limit -1s); sample 2: stale sample: timestamp 0.000s before receipt (limit -1s); sample 3: st
+FAIL  API Monitor(max_age_s=Limit(-1,'-1') negative)                             expect=REJECTED  got=ACCEPTED  no error
+FAIL  API Monitor().max_age_s = Limit(-1,'-1') negative                          expect=REJECTED  got=ACCEPTED  no error
+FAIL  API replay(max_age_s=Limit(-3/10,'0.3') negative behind valid text)        expect=INVALID   got=INVALID:not-config sample 1: stale sample: timestamp 0.000s before receipt (limit 0.3s); sample 2: stale sample: timestamp 0.000s before receipt (limit 0.3s); sample 3:
+FAIL  API Monitor(max_age_s=Limit(-3/10,'0.3') negative behind valid text)       expect=REJECTED  got=ACCEPTED  no error
+FAIL  API Monitor().max_age_s = Limit(-3/10,'0.3') negative behind valid text    expect=REJECTED  got=ACCEPTED  no error
+FAIL  API replay(max_age_s=Limit(1/3) not an exact decimal)                      expect=INVALID   got=QUIET     -
+FAIL  API Monitor(max_age_s=Limit(1/3) not an exact decimal)                     expect=REJECTED  got=ACCEPTED  no error
+FAIL  API Monitor().max_age_s = Limit(1/3) not an exact decimal                  expect=REJECTED  got=ACCEPTED  no error
+FAIL  API replay(max_age_s=Limit(10**5000) huge numerator)                       expect=INVALID   got=QUIET     -
+FAIL  API Monitor(max_age_s=Limit(10**5000) huge numerator)                      expect=REJECTED  got=ACCEPTED  no error
+FAIL  API Monitor().max_age_s = Limit(10**5000) huge numerator                   expect=REJECTED  got=ACCEPTED  no error
+FAIL  API replay(max_age_s=Limit(-10**5000) huge negative)                       expect=INVALID   got=INVALID:not-config sample 1: stale sample: timestamp 0.000s before receipt (limit 1s); sample 2: stale sample: timestamp 0.000s before receipt (limit 1s); sample 3: stal
+FAIL  API Monitor(max_age_s=Limit(-10**5000) huge negative)                      expect=REJECTED  got=ACCEPTED  no error
+FAIL  API Monitor().max_age_s = Limit(-10**5000) huge negative                   expect=REJECTED  got=ACCEPTED  no error
+PASS  API replay(max_age_s=Limit subclass (valid 0.3 value))                     expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got Limit(0.3)
+PASS  API Monitor(max_age_s=Limit subclass (valid 0.3 value))                    expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got Limit(0.3)
+FAIL  API Monitor().max_age_s = Limit subclass (valid 0.3 value)                 expect=REJECTED  got=ACCEPTED  no error
+FAIL  API replay(max_age_s=bare Limit with no value (object.__new__))            expect=INVALID   got=ERROR:AttributeError 'gpu_samples_under_test.Limit' object has no attribute '_numerator'
+FAIL  API Monitor(max_age_s=bare Limit with no value (object.__new__))           expect=REJECTED  got=ACCEPTED  no error
+FAIL  API Monitor().max_age_s = bare Limit with no value (object.__new__)        expect=REJECTED  got=ACCEPTED  no error
+FAIL  API evaluate_snapshot(max_age_s=Limit(10**400,'1e400') out of range)       expect=REJECTED  got=ACCEPTED  no error
+FAIL  API evaluate_snapshot(max_age_s=Limit(0,'0') zero)                         expect=REJECTED  got=ACCEPTED  no error
+FAIL  API evaluate_snapshot(max_age_s=Limit(-1,'-1') negative)                   expect=REJECTED  got=ACCEPTED  no error
+FAIL  API evaluate_snapshot(max_age_s=Limit(-3/10,'0.3') negative behind valid text) expect=REJECTED  got=ACCEPTED  no error
+FAIL  API evaluate_snapshot(max_age_s=Limit(1/3) not an exact decimal)           expect=REJECTED  got=ACCEPTED  no error
+FAIL  API evaluate_snapshot(max_age_s=Limit(10**5000) huge numerator)            expect=REJECTED  got=ACCEPTED  no error
+FAIL  API evaluate_snapshot(max_age_s=Limit(-10**5000) huge negative)            expect=REJECTED  got=ACCEPTED  no error
+PASS  API evaluate_snapshot(max_age_s=Limit subclass (valid 0.3 value))          expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got Limit(0.3)
+FAIL  API evaluate_snapshot(max_age_s=bare Limit with no value (object.__new__)) expect=REJECTED  got=ERROR:AttributeError 'gpu_samples_under_test.Limit' object has no attribute '_numerator'
+FAIL  API Monitor().max_interval_s = -1 (raw int after construction)             expect=REJECTED  got=ACCEPTED  no error
+FAIL  API replay(max_interval_s=10**5000) huge int                               expect=INVALID   got=INVALID/no-reason:max_interval_s configuration invalid: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit
+FAIL  API Monitor().max_gap_s = -1 (raw int after construction)                  expect=REJECTED  got=ACCEPTED  no error
+FAIL  API replay(max_gap_s=10**5000) huge int                                    expect=INVALID   got=INVALID/no-reason:max_gap_s configuration invalid: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit
+FAIL  API Monitor().max_age_s = -1 (raw int after construction)                  expect=REJECTED  got=ACCEPTED  no error
+FAIL  API replay(max_age_s=10**5000) huge int                                    expect=INVALID   got=INVALID/no-reason:max_age_s configuration invalid: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit
+PASS  API replay(max_interval_s=limit_from_text('0.3')) on 0.3 s                 expect=QUIET     got=QUIET     -
+PASS  API replay(max_interval_s=Limit(3/10, shown=None)) on 0.3 s                expect=QUIET     got=QUIET     -
+PASS  API replay(max_interval_s=limit_from_text('0.3')) on 0.3000001 s           expect=INVALID   got=INVALID   sample 2: provider interval 0.3000001s > max_interval 0.3s; a short burst would be diluted
+FAIL  API replay(max_interval_s=Limit(3/10, shown=None)) on 0.3000001 s          expect=INVALID   got=ERROR:TypeError __format__ must return a str, not NoneType
+FAIL  API Monitor(max_interval_s=Limit) keeps a normalized copy                  expect=ACCEPTED  got=NOT-COPIED Limit forged
+FAIL  API Monitor().max_interval_s = 0.3 normalized (positive)                   expect=ACCEPTED  got=NOT-NORMALIZED 0.3
+PASS  API replay(max_gap_s=limit_from_text('0.3')) on 0.3 s                      expect=QUIET     got=QUIET     -
+PASS  API replay(max_gap_s=Limit(3/10, shown=None)) on 0.3 s                     expect=QUIET     got=QUIET     -
+PASS  API replay(max_gap_s=limit_from_text('0.3')) on 0.3000001 s                expect=INVALID   got=INVALID   sample 2: coverage gap 0.3000001s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:00.3000001+00:00 (0.3000
+FAIL  API replay(max_gap_s=Limit(3/10, shown=None)) on 0.3000001 s               expect=INVALID   got=ERROR:TypeError __format__ must return a str, not NoneType
+FAIL  API Monitor(max_gap_s=Limit) keeps a normalized copy                       expect=ACCEPTED  got=NOT-COPIED Limit forged
+FAIL  API Monitor().max_gap_s = 0.3 normalized (positive)                        expect=ACCEPTED  got=NOT-NORMALIZED 0.3
+PASS  API replay(max_age_s=limit_from_text('0.3')) on 0.3 s                      expect=QUIET     got=QUIET     -
+PASS  API replay(max_age_s=Limit(3/10, shown=None)) on 0.3 s                     expect=QUIET     got=QUIET     -
+PASS  API replay(max_age_s=limit_from_text('0.3')) on 0.3000001 s                expect=INVALID   got=INVALID   sample 2: stale sample: timestamp 0.3000001s before receipt (limit 0.3s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00
+FAIL  API replay(max_age_s=Limit(3/10, shown=None)) on 0.3000001 s               expect=INVALID   got=ERROR:TypeError __format__ must return a str, not NoneType
+FAIL  API Monitor(max_age_s=Limit) keeps a normalized copy                       expect=ACCEPTED  got=NOT-COPIED Limit forged
+FAIL  API Monitor().max_age_s = 0.3 normalized (positive)                        expect=ACCEPTED  got=NOT-NORMALIZED 0.3
+FAIL  CLI split --max-interval -inf                                              expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-interval: expected on
+PASS  CLI joined --max-interval=-inf                                             expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
+FAIL  CLI split --max-interval -nan                                              expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-interval: expected on
+PASS  CLI joined --max-interval=-nan                                             expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
+FAIL  CLI split --max-interval -Infinity                                         expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-interval: expected on
+PASS  CLI joined --max-interval=-Infinity                                        expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
+FAIL  CLI split --max-interval -NaN                                              expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-interval: expected on
+PASS  CLI joined --max-interval=-NaN                                             expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
+PASS  CLI split --max-interval -1                                                expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
+PASS  CLI joined --max-interval=-1                                               expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
+PASS  CLI split --max-interval -0.3                                              expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
+PASS  CLI joined --max-interval=-0.3                                             expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
+PASS  CLI split --max-interval -0                                                expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
+PASS  CLI joined --max-interval=-0                                               expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
+PASS  CLI split --max-interval 0                                                 expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got '0'
+PASS  CLI joined --max-interval=0                                                expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got '0'
+PASS  CLI split --max-interval 1e400                                             expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got '1e400' (out of range)
+PASS  CLI joined --max-interval=1e400                                            expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got '1e400' (out of range)
+FAIL  CLI split --max-interval -x                                                expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-interval: expected on
+PASS  CLI joined --max-interval=-x                                               expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
+FAIL  CLI split --max-interval --                                                expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-interval: expected on
+FAIL  CLI split --max-interval --max-age                                         expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-interval: expected on
+PASS  CLI joined --max-interval=--max-age                                        expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
+FAIL  CLI abbreviated split --max-i -inf                                         expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-interval: expected on
+PASS  CLI abbreviated joined --max-i=-inf                                        expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
+FAIL  CLI split --max-interval with no value (last token)                        expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-interval: expected on
+FAIL  CLI split --max-interval -inf then --max-interval 0.3: every occurrence is validated expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-interval: expected on
+FAIL  CLI watch split --max-interval -inf (collector tripwire)                   expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr  [--max-interval MAX_INTERVAL]
+                               [--raw-dir RAW_DIR]
+input_controls.py watch: error: argument --max-interval: expected on
+PASS  CLI watch joined --max-interval=-inf (collector tripwire)                  expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
+FAIL  CLI split --max-gap -inf                                                   expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-gap: expected on
+PASS  CLI joined --max-gap=-inf                                                  expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
+FAIL  CLI split --max-gap -nan                                                   expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-gap: expected on
+PASS  CLI joined --max-gap=-nan                                                  expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
+FAIL  CLI split --max-gap -Infinity                                              expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-gap: expected on
+PASS  CLI joined --max-gap=-Infinity                                             expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
+FAIL  CLI split --max-gap -NaN                                                   expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-gap: expected on
+PASS  CLI joined --max-gap=-NaN                                                  expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
+PASS  CLI split --max-gap -1                                                     expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
+PASS  CLI joined --max-gap=-1                                                    expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
+PASS  CLI split --max-gap -0.3                                                   expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
+PASS  CLI joined --max-gap=-0.3                                                  expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
+PASS  CLI split --max-gap -0                                                     expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
+PASS  CLI joined --max-gap=-0                                                    expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
+PASS  CLI split --max-gap 0                                                      expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got '0'
+PASS  CLI joined --max-gap=0                                                     expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got '0'
+PASS  CLI split --max-gap 1e400                                                  expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got '1e400' (out of range)
+PASS  CLI joined --max-gap=1e400                                                 expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got '1e400' (out of range)
+FAIL  CLI split --max-gap -x                                                     expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-gap: expected on
+PASS  CLI joined --max-gap=-x                                                    expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
+FAIL  CLI split --max-gap --                                                     expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-gap: expected on
+FAIL  CLI split --max-gap --max-age                                              expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-gap: expected on
+PASS  CLI joined --max-gap=--max-age                                             expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
+FAIL  CLI abbreviated split --max-g -inf                                         expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-gap: expected on
+PASS  CLI abbreviated joined --max-g=-inf                                        expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
+FAIL  CLI split --max-gap with no value (last token)                             expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-gap: expected on
+FAIL  CLI split --max-gap -inf then --max-gap 0.3: every occurrence is validated expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-gap: expected on
+FAIL  CLI watch split --max-gap -inf (collector tripwire)                        expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr       [--max-interval MAX_INTERVAL]
+                               [--raw-dir RAW_DIR]
+input_controls.py watch: error: argument --max-gap: expected on
+PASS  CLI watch joined --max-gap=-inf (collector tripwire)                       expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
+FAIL  CLI split --max-age -inf                                                   expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-age: expected on
+PASS  CLI joined --max-age=-inf                                                  expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
+FAIL  CLI split --max-age -nan                                                   expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-age: expected on
+PASS  CLI joined --max-age=-nan                                                  expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
+FAIL  CLI split --max-age -Infinity                                              expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-age: expected on
+PASS  CLI joined --max-age=-Infinity                                             expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
+FAIL  CLI split --max-age -NaN                                                   expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-age: expected on
+PASS  CLI joined --max-age=-NaN                                                  expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
+PASS  CLI split --max-age -1                                                     expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
+PASS  CLI joined --max-age=-1                                                    expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
+PASS  CLI split --max-age -0.3                                                   expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
+PASS  CLI joined --max-age=-0.3                                                  expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
+PASS  CLI split --max-age -0                                                     expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
+PASS  CLI joined --max-age=-0                                                    expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
+PASS  CLI split --max-age 0                                                      expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got '0'
+PASS  CLI joined --max-age=0                                                     expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got '0'
+PASS  CLI split --max-age 1e400                                                  expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got '1e400' (out of range)
+PASS  CLI joined --max-age=1e400                                                 expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got '1e400' (out of range)
+FAIL  CLI split --max-age -x                                                     expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-age: expected on
+PASS  CLI joined --max-age=-x                                                    expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
+FAIL  CLI split --max-age --                                                     expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-age: expected on
+FAIL  CLI split --max-age --max-age                                              expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-age: expected on
+PASS  CLI joined --max-age=--max-age                                             expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
+FAIL  CLI abbreviated split --max-a -inf                                         expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-age: expected on
+PASS  CLI abbreviated joined --max-a=-inf                                        expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
+FAIL  CLI split --max-age with no value (last token)                             expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-age: expected on
+FAIL  CLI split --max-age -inf then --max-age 0.3: every occurrence is validated expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-age: expected on
+FAIL  CLI watch split --max-age -inf (collector tripwire)                        expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr       [--max-interval MAX_INTERVAL]
+                               [--raw-dir RAW_DIR]
+input_controls.py watch: error: argument --max-age: expected on
+PASS  CLI watch joined --max-age=-inf (collector tripwire)                       expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
+FAIL  CLI ambiguous --max -inf                                                   expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr  [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: ambiguous option: --max could match --max-gap, --max-age, --ma
+PASS  CLI split --max-interval 0.3 on 0.3 s                                      expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 0.3, "in_window_span_s": 0.3, "provide
+PASS  CLI joined --max-interval=0.3 on 0.3 s                                     expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 0.3, "in_window_span_s": 0.3, "provide
+PASS  CLI abbreviated --max-i 3e-1 on 0.3 s                                      expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 0.3, "in_window_span_s": 0.3, "provide
+PASS  CLI split --max-interval 0.3 on 0.3000001 s                                expect=INVALID   got=INVALID   sample 2: provider interval 0.3000001s > max_interval 0.3s; a short burst would be diluted
+PASS  CLI joined --max-interval=0.3 on 0.3000001 s                               expect=INVALID   got=INVALID   sample 2: provider interval 0.3000001s > max_interval 0.3s; a short burst would be diluted
+PASS  CLI abbreviated --max-i 3e-1 on 0.3000001 s                                expect=INVALID   got=INVALID   sample 2: provider interval 0.3000001s > max_interval 0.3s; a short burst would be diluted
+PASS  CLI split --max-interval 0.29999999999999999999 on 0.3 s (exact text kept) expect=INVALID   got=INVALID   sample 2: provider interval 0.300s > max_interval 0.29999999999999999999s; a short burst would be diluted
+PASS  CLI split --max-gap 0.3 on 0.3 s                                           expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 0.3, "in_window_span_s": 0.3, "provide
+PASS  CLI joined --max-gap=0.3 on 0.3 s                                          expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 0.3, "in_window_span_s": 0.3, "provide
+PASS  CLI abbreviated --max-g 3e-1 on 0.3 s                                      expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 0.3, "in_window_span_s": 0.3, "provide
+PASS  CLI split --max-gap 0.3 on 0.3000001 s                                     expect=INVALID   got=INVALID   sample 2: coverage gap 0.3000001s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:00.3000001+00:00 (0.3000
+PASS  CLI joined --max-gap=0.3 on 0.3000001 s                                    expect=INVALID   got=INVALID   sample 2: coverage gap 0.3000001s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:00.3000001+00:00 (0.3000
+PASS  CLI abbreviated --max-g 3e-1 on 0.3000001 s                                expect=INVALID   got=INVALID   sample 2: coverage gap 0.3000001s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:00.3000001+00:00 (0.3000
+PASS  CLI split --max-gap 0.29999999999999999999 on 0.3 s (exact text kept)      expect=INVALID   got=INVALID   sample 2: coverage gap 0.300s > 0.29999999999999999999s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:00.300000
+PASS  CLI split --max-age 0.3 on 0.3 s                                           expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 1.0, "in_window_span_s": 1.0, "provide
+PASS  CLI joined --max-age=0.3 on 0.3 s                                          expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 1.0, "in_window_span_s": 1.0, "provide
+PASS  CLI abbreviated --max-a 3e-1 on 0.3 s                                      expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 1.0, "in_window_span_s": 1.0, "provide
+PASS  CLI split --max-age 0.3 on 0.3000001 s                                     expect=INVALID   got=INVALID   sample 2: stale sample: timestamp 0.3000001s before receipt (limit 0.3s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00
+PASS  CLI joined --max-age=0.3 on 0.3000001 s                                    expect=INVALID   got=INVALID   sample 2: stale sample: timestamp 0.3000001s before receipt (limit 0.3s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00
+PASS  CLI abbreviated --max-a 3e-1 on 0.3000001 s                                expect=INVALID   got=INVALID   sample 2: stale sample: timestamp 0.3000001s before receipt (limit 0.3s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00
+PASS  CLI split --max-age 0.29999999999999999999 on 0.3 s (exact text kept)      expect=INVALID   got=INVALID   sample 2: stale sample: timestamp 0.300s before receipt (limit 0.29999999999999999999s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12
+PASS  CLI repeated option: last value wins (0.3000001 then 0.3 on 0.3000001 s)   expect=INVALID   got=INVALID   sample 2: provider interval 0.3000001s > max_interval 0.3s; a short burst would be diluted
+PASS  CLI defaults unchanged on a valid 1 s chain (positive)                     expect=QUIET     got=QUIET     {"samples": 3, "in_window": 3, "outside_window": 0, "valid_in_window": 3, "owner_attributed": null, "window_s": 2.0, "in_window_span_s": 2.0, "provide
+PASS  CLI default --max-age 5 on 5.0000001 s stale                               expect=INVALID   got=INVALID   sample 2: stale sample: timestamp 5.0000001s before receipt (limit 5.0s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00
+RESULT input_controls 96/231 passed, 135 failed

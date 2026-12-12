@@ -165,6 +165,33 @@ inclusive, one tick more is over it, and there is no tolerance.
   `interval_limit_s`/`gap_limit_s` as JSON numbers (`float` of the limit); decisions never use that float.
 - Defaults (15 s gap, 5 s age, 2 s interval), gates, owner rules, sampling and the collector are unchanged.
 
+### Limit input boundary (QA #120, task `t_0a8b5e02`)
+
+QA #120 found two public paths that skipped validation. An API caller could pass a pre-built `Limit`,
+which was trusted as-is: `Limit(10**400, '1e400')` scored a sample 5.0000001 s stale as QUIET/eligible
+for `max_age_s` and raised `OverflowError` for interval/gap. And split CLI `--max-interval -inf` was taken
+by argparse as an option, so it exited 2 with usage text and no JSON. The fix keeps untrusted input apart
+from normalized configuration and validates at exactly two boundaries:
+
+- **API: `_limit` is the only way in.** `Monitor(...)`, assigning `Monitor.max_gap_s`/`max_age_s`/
+  `max_interval_s` after construction, `replay()` and `evaluate_snapshot()` all go through it. It accepts
+  `int`, `float` (the decimal of its shortest repr) or an exact-type `Limit`. A `Limit` gets the same
+  checks as any other value, using its exact numerator and denominator, and its display text is ignored.
+  The value must be finite, > 0, no larger than the largest double, and an exact decimal. The result is
+  always a new normalized `Limit`, so a caller's object is never kept or trusted. Zero, negative, out-of-
+  range, non-decimal (`1/3`), malformed or empty `Limit`s and `Limit` subclasses raise `ValueError`
+  (`Monitor`, `evaluate_snapshot`) or return a configuration INVALID (`replay`). They never produce QUIET or
+  another exception type. Error text never calls `str()` on a huge int.
+- **CLI: limits are taken out before argparse.** `take_limit_args` removes every `--max-gap`/`--max-age`/
+  `--max-interval` occurrence and checks it with `limit_from_text`. That covers split, joined and
+  unambiguous abbreviations (`--max-a`, as argparse allows). A split value is always the next token, even
+  `-inf` or `--`. A missing value or an ambiguous prefix (`--max`) is also a configuration INVALID. Every
+  occurrence must be valid, and the last one is used. Scanning stops at `--`. Failures give strict JSON
+  INVALID, `scoring: "refused"` and exit 2, for both `replay` and `watch`, before any sampling. Other
+  arguments still go to argparse unchanged.
+- Valid values are unchanged: exact decimal text, float semantics, inclusive comparisons with no tolerance,
+  and the same defaults and diagnostics.
+
 ## Collector
 
 The collector makes one bounded call per sample: `powershell.exe -NoLogo -NoProfile -NonInteractive
@@ -190,6 +217,8 @@ Run these from this folder with `python3 -I -B`.
 | `controls/tick_controls.py --module <643e675 copy>/gpu_samples.py --out <new-dir>` | exit 1 (red, 18/39) |
 | `controls/limit_controls.py --out <new-dir>` | exit 0 (green, 234/234; QA #112) |
 | `controls/limit_controls.py --module <9e3952a copy>/gpu_samples.py --out <new-dir>` | exit 1 (red, 190/234) |
+| `controls/input_controls.py --out <new-dir>` | exit 0 (green, 231/231; QA #120) |
+| `controls/input_controls.py --module <ce4cac5 copy>/gpu_samples.py --out <new-dir>` | exit 1 (red, 96/231) |
 | `controls/replay_run80.py <run80 archive dir>` | exit 0 (real rows; read-only) |
 | `gpu_samples.py replay examples/watch-ok.jsonl` | exit 2 since #84 (was 0): sb/1 points, scoring refused, `passive` QUIET |
 | `gpu_samples.py replay examples/watch-busy.jsonl` | exit 2 since #84 (was 3): refused, busy evidence kept, `passive` BUSY |
@@ -214,6 +243,13 @@ green suites, the QA minimum repro for all three limits (exits 0/0/0 at 0.3 s, 0
 2/2/2 at 0.3000001 s), the unmodified QA `independent_ticks.py` (sha256 `9f2a0ab7…1833`) 59/59, unmodified
 `exact_controls.py` 22/22 and `independent.py` (sha256 `6c55adae…2eb2`) 32/33 with all 33 outcome tuples
 identical to QA's #112 run.
+
+The QA #120 runs are in `evidence/w120_*.log`. `input_controls` is red on `ce4cac5` (96/231) and green
+(231/231). QA's unmodified `minimum.sh` shows the stale `Limit` age QUIET and the interval
+`OverflowError` turning into configuration INVALID, and split `-inf` now returns JSON. QA's unmodified
+`decimal_oracle.py` goes from 291/303 (red, the same 12 failures QA reported) to 303/303. QA's unmodified
+`suites.sh` and `check_suites.py` pass: #112 59/59 (red 56/59), exact 22/22, tick 39/39, run 80/80, window
+97/97, decimal 234/234, #84 33-tuple parity with the known v1 mismatch, passive 2/2/2 and minimum 2/0/2.
 
 Live, counter-only check for independent QA on Windows (bounded to at most 30 samples; not run by the author):
 
