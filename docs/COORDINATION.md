@@ -1,3 +1,26 @@
+**QA GPU sample adapter ready for independent Windows counter-only check (shieldbreak-engine, 2026-12-12, branch `engine/qa-gpu-samples`, task `t_540d469e`, base `c91559ef`, code commits `0f19d68` + `51b32c9`; QA `t_a61b2f02`).**
+- **Why:**
+  - **Keel `t_97bce31f` run 76 B:** the supervisor's typeperf CSV parse threw a blank `StopIteration` on child sample 5 (owned child 33556 exit 124). The raw row was not saved, so the exact cause is unknown. A verbatim cut of that parse (`supervisor.py` lines 28–35 and 55, source sha256 `ee30ccb4…`) also scores NaN, unknown-key, negative, failed-status, duplicate and stale samples as QUIET, so they hide load.
+  - **Lead note #80 (Grip run 80):** one `Get-Counter -MaxSamples 205` stream opened before launch kept a single 926-name set, so owned PIDs 34048/7376 never appeared. External peaks were 30.165/13.569 % (dwm PID 2024). On those rows, `0f19d68` scored the first post-launch sample QUIET with the owner absent, and scored a window containing no sample QUIET.
+- **What:** `docs/playtests/qa_gpu_samples/gpu_samples.py` is QA tooling only, removable, stdlib, with no service and no product code.
+  - **Collector:** one bounded `Get-Counter -MaxSamples 1` call per sample (`-EncodedCommand`, 8 s timeout), so the wildcard is re-enumerated every time. It returns structured instance/value/status readings with UTC timestamps.
+  - **Verdicts and exits:** `QUIET` 0, `INVALID` 2 (fail closed), `BUSY` 3.
+  - **Gates:** two fixed gates, chosen by the caller: `keel` (any external engine `>10` %) and `grip` (`fsum` of external engines `>10` %).
+  - **Owner:** `Monitor(gate=, require_owner=)` has no defaults. Only the exact PID of a running `OwnedChild(Popen)` is excluded. With `require_owner`, a missing, late or unverified owned PID is INVALID, and so is an owner-only sample.
+  - **Windows:** a reversed or empty window, or one with no in-window sample, is INVALID. Coverage counts in-window samples only. Output reports `peak_external`, `peak_external_sum` and `coverage`, and keeps redacted raw text for BUSY/INVALID.
+  - **CLI:** bounded `watch --gate` (≤30 samples) and offline `replay`.
+- **Offline evidence** (`docs/playtests/qa_gpu_samples/evidence/`):
+
+  | Run | Result |
+  |---|---|
+  | Legacy cut | 14/46, exit 1 |
+  | Red: `0f19d68` on the same cases | 61/80, exit 1 |
+  | Green: `51b32c9` | 80/80, exit 0 |
+  | Read-only replay of the real run-80 rows | exit 0: every check INVALID, with dwm busy evidence kept |
+
+  The cases include churn, late PID appearance and absence throughout.
+- **Not verified:** No real `Get-Counter`/PowerShell call was made (headless runs block `powershell.exe`). Live re-enumeration latency for a new UE PID, the PS 5.1 JSON shape, Status values and the INVALID rate are for `t_a61b2f02`. No supervisor, game source or Windows tree was changed, and existing gates are unchanged.
+
 **Keel visual correction ready for Unreal QA (shieldbreak-visuals, 2026-12-11, branch `wt/t_b440b92e`, worktree `.worktrees/t_b440b92e`, task `t_b440b92e`, base `ad69b9ab`, code/art commits `eda454f`, `205bf90`, `cc89b79`).**
 - **Flat canopy restored as default (`eda454f`):** Made the accepted `c6e0009 -SBNoKeelCanopyDepth` flat canopy the normal look in `Source/Shieldbreak/Game/ShieldbreakArena.cpp` (static `MI_SB_ShellHull`/`MI_SB_ShellSteel` dark recess, 0 dynamic canopy MIDs, all 4 authored `ShellLamp` discs visible, original 2 downward spots per bridge, 0 coffer uplights -> `28` depth lamps / `47` total Keel scene lights, `-8` movable spotlights vs `c6e0009` default). Preserved `-SBNoKeelCanopyDepth` as explicit flat override and gated the rejected canopy depth pass behind opt-in `-SBKeelCanopyDepth`. Preserved bridge sightlines, collision, and retained Breach art (`TornRib` 6,360 tris, `CatwalkTruss` 2,212 tris, 0 extra Breach lights or MIDs).
 - **Window fallback root cause & fix (`205bf90`):** Traced both moving window artifacts in `docs/playtests/2026-12-08_keel_canopy_ribs/` (neither came from `M_SB_KeelPhotoSpace`, which does not exist in `Content/Shieldbreak/Art/Keel/`): (1) the moving translucent grey disc was `MI_SB_KeelWindowGlass` (`TLM_SURFACE_PER_PIXEL_LIGHTING`, `Roughness=0.16`) reflecting Keel's 3 Breach Starlight zone lights (`X={-2400, 0, +2400}, Y=3300, Z=1050, SourceRadius=200 cm`) 267 cm behind the glass (3D mirror projection matches View 28 center `X=37.2%, Y=50.0%`, diameter `44.6%` V-FOV, and View 29 edge exit); (2) the moving cream crescents and blocky dark wedge overlapping the planet came from `M_SB_KeelDeepSpace` sampling `T_SB_KeelDebris` on near-field planes at 250 m / 90 m. Fix: require all four photo assets (`M_SB_KeelPhotoSpace` + `T_SB_SpaceStars/Planet/Moon`) before enabling photo space; when any photo asset is absent (default today) or `-SBKeelPaintedSpace` / `-SBKeelFlatSpace` is set, fall back to clean `M_SB_KeelSpace` with `WindowGlass=nullptr` (no debris bodies, no glass glare discs; logs `Keel windows: painted-fallback (M_SB_KeelSpace) (glass=off).`). Keep `-SBKeelLegacyDeepSpace` opt-in for diagnostics only. Also set `SetAffectTranslucentLighting(false)` on the 3 Breach Starlight and 2 bridge zone lights so future `MI_SB_KeelWindowGlass` (photo space or opt-in legacy deep space) never renders 4 m specular discs while leaving opaque lighting unchanged.

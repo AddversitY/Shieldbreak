@@ -1,0 +1,61 @@
+# cut verified against source; impl=legacy
+PASS  snapshot[keel]: normal 944 readings, quiet                 expect=QUIET   got=QUIET
+PASS  snapshot[keel]: boundary external 10.0 (limit is >10)      expect=QUIET   got=QUIET
+PASS  snapshot[keel]: external 10.000001 just above limit        expect=BUSY    got=BUSY    external GPU engine above 10 percent
+PASS  snapshot[keel]: busy external 87.5                         expect=BUSY    got=BUSY    external GPU engine above 10 percent
+PASS  snapshot[keel]: owned PID 95% excluded                     expect=QUIET   got=QUIET
+PASS  snapshot[keel]: PID prefix: own 3355 vs busy 33556         expect=BUSY    got=BUSY    external GPU engine above 10 percent
+PASS  snapshot[keel]: PID prefix: own 335560 vs busy 33556       expect=BUSY    got=BUSY    external GPU engine above 10 percent
+PASS  snapshot[keel]: no verified owner -> owned load counts     expect=BUSY    got=BUSY    external GPU engine above 10 percent
+FAIL  snapshot[keel]: short row (last value missing)             expect=INVALID got=BLANK   StopIteration
+FAIL  snapshot[keel]: missing value row / empty readings         expect=INVALID got=BLANK   StopIteration
+FAIL  snapshot[keel]: NaN hides busy external                    expect=INVALID got=QUIET
+FAIL  snapshot[keel]: unknown counter key hides busy external    expect=INVALID got=QUIET
+FAIL  snapshot[keel]: negative value                             expect=INVALID got=QUIET
+FAIL  snapshot[keel]: infinite value                             expect=INVALID got=BUSY    external GPU engine above 10 percent
+FAIL  snapshot[keel]: external value 150 (outside 0..100)        expect=INVALID got=BUSY    external GPU engine above 10 percent
+PASS  snapshot[keel]: blank value                                expect=INVALID got=INVALID ValueError: could not convert string to float: ''
+FAIL  snapshot[keel]: failed counter status reads 0              expect=INVALID got=QUIET
+FAIL  snapshot[keel]: duplicate instance                         expect=INVALID got=QUIET
+FAIL  snapshot[keel]: stale sample (40 s old)                    expect=INVALID got=QUIET
+FAIL  snapshot[keel]: future timestamp                           expect=INVALID got=QUIET
+SKIP  snapshot[keel]: count says 945, 944 sent (truncated)       expect=INVALID got=N/A     not expressible in typeperf CSV / legacy has no such gate
+SKIP  snapshot[keel]: missing timestamp                          expect=INVALID got=N/A     not expressible in typeperf CSV / legacy has no such gate
+SKIP  snapshot[keel]: reading lacks status field                 expect=INVALID got=N/A     not expressible in typeperf CSV / legacy has no such gate
+SKIP  snapshot[keel]: value sent as JSON number                  expect=INVALID got=N/A     not expressible in typeperf CSV / legacy has no such gate
+SKIP  snapshot[keel]: bare JSON NaN token                        expect=INVALID got=N/A     not expressible in typeperf CSV / legacy has no such gate
+SKIP  snapshot[keel]: wrong counter path for instance            expect=INVALID got=N/A     not expressible in typeperf CSV / legacy has no such gate
+SKIP  snapshot[keel]: truncated JSON text                        expect=INVALID got=N/A     not expressible in typeperf CSV / legacy has no such gate
+SKIP  snapshot[keel]: non-JSON collector chatter                 expect=INVALID got=N/A     not expressible in typeperf CSV / legacy has no such gate
+FAIL  snapshot[keel]: leading-zero PID key                       expect=INVALID got=QUIET
+FAIL  snapshot[keel]: owner required, owned PID absent (startup) expect=INVALID got=QUIET
+FAIL  snapshot[keel]: owner required, PID absent, dwm 28% also busy expect=INVALID got=BUSY    external GPU engine above 10 percent
+FAIL  snapshot[keel]: owner required but no verified owner       expect=INVALID got=QUIET
+FAIL  snapshot[keel]: owner-only sample (no external readings)   expect=INVALID got=QUIET
+PASS  snapshot[keel]: keel gate: 4 x 3% external (sum 12) stays per-engine quiet expect=QUIET   got=QUIET
+SKIP  snapshot[grip]: grip gate: 4 x 3% external (sum 12) is BUSY expect=BUSY    got=N/A     not expressible in typeperf CSV / legacy has no such gate
+SKIP  snapshot[grip]: grip gate: external sum exactly 10.0 is quiet expect=QUIET   got=N/A     not expressible in typeperf CSV / legacy has no such gate
+SKIP  snapshot[grip]: grip gate: external sum 10.000001 is BUSY  expect=BUSY    got=N/A     not expressible in typeperf CSV / legacy has no such gate
+SKIP  snapshot[grip]: grip gate: single dwm-like engine 28.24    expect=BUSY    got=N/A     not expressible in typeperf CSV / legacy has no such gate
+PASS  window[keel]: churn 912->944->976 instances, all quiet     expect=QUIET   got=QUIET
+PASS  window[keel]: churn with busy external in sample 3         expect=BUSY    got=BUSY    external GPU engine above 10 percent
+FAIL  window[keel]: Keel #76 shape: 4 good then short sample 5   expect=INVALID got=BLANK   StopIteration
+FAIL  window[keel]: short sample 5 also carries busy evidence    expect=INVALID got=BLANK   StopIteration
+FAIL  window[keel]: duplicate timestamp across snapshots         expect=INVALID got=QUIET
+FAIL  window[keel]: out-of-order timestamp                       expect=INVALID got=QUIET
+FAIL  window[keel]: 30 s gap between valid snapshots             expect=INVALID got=QUIET
+FAIL  window[keel]: window tail uncovered (end 40 s after last)  expect=INVALID got=QUIET
+FAIL  window[keel]: window head uncovered (first 30 s after start) expect=INVALID got=QUIET
+FAIL  window[keel]: no samples at all                            expect=INVALID got=BLANK   no samples, no check
+FAIL  window[keel]: valid quiet then stale replayed snapshot     expect=INVALID got=QUIET
+FAIL  window[keel]: lead #80: one sample at t, window [t+1, t+11] expect=INVALID got=QUIET
+FAIL  window[keel]: all samples before the window                expect=INVALID got=QUIET
+FAIL  window[keel]: reversed window (end before start)           expect=INVALID got=QUIET
+FAIL  window[keel]: zero-length window                           expect=INVALID got=QUIET
+FAIL  window[keel]: late PID appearance (2 absent, 2 present)    expect=INVALID got=QUIET
+FAIL  window[keel]: owned PID absent throughout (frozen set)     expect=INVALID got=QUIET
+PASS  window[keel]: owned PID present throughout, churn          expect=QUIET   got=QUIET
+FAIL  window[keel]: owner required, owner unverified in sample 2 expect=INVALID got=QUIET
+SKIP  window[grip]: grip window: sum 12 in sample 2              expect=BUSY    got=N/A     legacy has no such gate
+PASS  window[keel]: keel window: same sum 12 is per-engine quiet expect=QUIET   got=QUIET
+RESULT impl=legacy 14/46 passed, 32 failed, 13 not applicable
