@@ -1,0 +1,1439 @@
+{
+  "schema_version": "1.0.0",
+  "title": "Keel Offline Visual Comparison Guide & Machine-Readable View Checklist",
+  "purpose": "Reusable offline visual inspection reference and ROI checklist for future independent QA task t_97bce31f. Built exclusively from checked-in historical stills, Blender Cycles authored references, current camera source, and QA criteria at base commit c91559ef.",
+  "provenance": {
+    "prepared_by": "shieldbreak-visuals",
+    "prep_task_id": "t_893c1efa",
+    "target_qa_task_id": "t_97bce31f",
+    "branch": "visuals/keel-qa-reference",
+    "base_commit": "c91559ef1c7d29367ad0064d3cd1bf9396abd9c8",
+    "camera_source_file": "Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp",
+    "arena_source_file": "Source/Shieldbreak/Game/ShieldbreakArena.cpp",
+    "coordination_source_file": "docs/COORDINATION.md",
+    "contains_fresh_unreal_evidence": false,
+    "issues_qa_signoff": false,
+    "contains_fps_verdict": false
+  },
+  "coordinate_convention": {
+    "format": "[x0, y0, x1, y1]",
+    "origin": "top-left (0.0, 0.0)",
+    "bounds": "normalized [0.0, 1.0] with 0.0 <= x0 < x1 <= 1.0 and 0.0 <= y0 < y1 <= 1.0",
+    "chirality_caveat": "Blender Cycles authored renders (1600x900) place Unreal (X,Y,Z) numerically at (X*0.01, Y*0.01, Z*0.01) in Blender RH Z-up space; Unreal 5.8 (LH Z-up) mirrors horizontal left/right screen chirality (x_ue ~= 1.0 - x_blender) while vertical heights, distances, and occlusion clearances remain identical."
+  },
+  "qa_controls": {
+    "target_capture_resolution": [1280, 720],
+    "required_imports": [
+      {
+        "asset": "SM_SB_Kit_KeelShell_TornRib",
+        "expected_triangles": 6360,
+        "nanite": true,
+        "origin_commit": "ad69b9abe70df2e5036284b186c8bc601c7a6d0a"
+      },
+      {
+        "asset": "SM_SB_Kit_KeelShell_CatwalkTruss",
+        "expected_triangles": 2212,
+        "nanite": true,
+        "origin_commit": "ad69b9abe70df2e5036284b186c8bc601c7a6d0a"
+      },
+      {
+        "asset": "MI_SB_ShellScreen",
+        "expected_emissive_scale": 0.06,
+        "expected_import_log": "updated /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen",
+        "origin_commit": "cc89b7986372bfbca1b3402c9ff95ff0ddbaab32"
+      }
+    ],
+    "cli_flags": [
+      {
+        "flag": "default (no Keel override flags)",
+        "arena_symbol": "SBKeelCanopyDepth",
+        "expected_canopy_mode": "flat (MI_SB_ShellHull/MI_SB_ShellSteel, 0 dynamic canopy MIDs, 4 visible ShellLamp discs, 2 down spots/bridge, 0 coffer uplights -> 28 depth lamps)",
+        "expected_window_mode": "painted-fallback (M_SB_KeelSpace) (glass=off) when NASA photo textures are absent"
+      },
+      {
+        "flag": "-SBNoKeelCanopyDepth",
+        "arena_symbol": "SBNoKeelCanopyDepth",
+        "expected_canopy_mode": "explicit flat canopy override; must match default pixel-for-pixel on 13/18/21",
+        "expected_window_mode": "unchanged (painted-fallback)"
+      },
+      {
+        "flag": "-SBKeelCanopyDepth",
+        "arena_symbol": "SBKeelCanopyDepth",
+        "expected_canopy_mode": "opt-in diagnostic only (rejected c6e0009 canopy depth pass: 4 spots + 2 coffer uplights/bridge, dynamic triplanar MIDs)",
+        "expected_window_mode": "unchanged"
+      },
+      {
+        "flag": "-SBKeelPaintedSpace",
+        "arena_symbol": "SBKeelPaintedSpace",
+        "expected_canopy_mode": "unchanged (flat default)",
+        "expected_window_mode": "explicit painted-fallback (M_SB_KeelSpace, glass=off); must match default on 28/29"
+      },
+      {
+        "flag": "-SBKeelFlatSpace",
+        "arena_symbol": "SBKeelFlatSpace",
+        "expected_canopy_mode": "unchanged (flat default)",
+        "expected_window_mode": "explicit flat painted-fallback (M_SB_KeelSpace, glass=off); must match default on 28/29"
+      },
+      {
+        "flag": "-SBKeelLegacyDeepSpace",
+        "arena_symbol": "SBKeelLegacyDeepSpace",
+        "expected_canopy_mode": "unchanged",
+        "expected_window_mode": "opt-in diagnostic only (legacy M_SB_KeelDeepSpace + T_SB_KeelDebris; zone lights now SetAffectTranslucentLighting(false))"
+      }
+    ],
+    "expected_runtime_logs": [
+      "Keel windows: painted-fallback (M_SB_KeelSpace) (glass=off).",
+      "Keel depth: <N> overhead pieces, 28 lamps."
+    ],
+    "photo_parallax_policy": {
+      "photo_assets_tracked": false,
+      "photo_parallax_tested": false,
+      "require_parallax_from_painted_sky": false,
+      "note": "Do NOT download NASA photos or run Tools/MakeKeelPhotoSpace.bat without Vincent authorization. Painted sky M_SB_KeelSpace sits at infinity, so planet and moon stay fixed in screen space between 28 and 29 while foreground mullions shift."
+    }
+  },
+  "roi_categories": {
+    "canopy_recess": {
+      "label": "Canopy Recess & Blue Rim",
+      "color_hex": "#22D3EE",
+      "short_tag": "CANOPY"
+    },
+    "fixture_disc": {
+      "label": "ShellLamp Fixture Disc / Clean Target",
+      "color_hex": "#4ADE80",
+      "short_tag": "FIXTURE"
+    },
+    "hotspot_or_emissive": {
+      "label": "Vault Hotspot Watch / Emissive Defect",
+      "color_hex": "#FBBF24",
+      "short_tag": "HOTSPOT/EMISSIVE"
+    },
+    "window_artifact_or_occlusion": {
+      "label": "Moving Window Artifact / Legacy Occlusion",
+      "color_hex": "#F43F5E",
+      "short_tag": "DEFECT/OCCLUSION"
+    },
+    "geometry_or_sightline": {
+      "label": "Sightline / Window / Hero Geometry / Disambiguation",
+      "color_hex": "#A78BFA",
+      "short_tag": "GEOM/SIGHTLINE"
+    }
+  },
+  "provenance_inventory": [
+    {
+      "id": "hist_13_after",
+      "path": "docs/playtests/2026-12-08_keel_canopy_ribs/keel_after_13_hero_bridge.jpg",
+      "source_kind": "rendered_unreal_historical",
+      "source_label": "RENDERED — UE 5.8 HISTORICAL (f1f7da8)",
+      "git_commit": "150cf9f55c9b5d80143ca24b6de89912dc53c1fa",
+      "capture_date": "2026-12-08",
+      "width": 1280,
+      "height": 720,
+      "bytes": 96016,
+      "sha256": "bb1b214ca9cc36fa7917f1a912e0e9f13e23d7d1677aa4ce11a79de7c8c7555f",
+      "comparability": "same_camera_historical_reference",
+      "notes": "Same camera as c91559ef 13_hero_bridge. Shows flat canopy recess and 3 in-frustum ShellLamp discs, but predates ShellScreen 0.06 reconciliation (bright console slab still present) and painted-window fallback."
+    },
+    {
+      "id": "hist_18_after",
+      "path": "docs/playtests/2026-12-08_keel_canopy_ribs/keel_after_18_hero_overwatch.jpg",
+      "source_kind": "rendered_unreal_historical",
+      "source_label": "RENDERED — UE 5.8 HISTORICAL (f1f7da8)",
+      "git_commit": "150cf9f55c9b5d80143ca24b6de89912dc53c1fa",
+      "capture_date": "2026-12-08",
+      "width": 1280,
+      "height": 720,
+      "bytes": 112568,
+      "sha256": "404f16af19708a408aeb4b3c3d2766b82b8326e090ee49a11fe7118de0a67a59",
+      "comparability": "same_camera_historical_reference",
+      "notes": "Same camera as c91559ef 18_hero_overwatch. Shows flat canopy recess and 2 in-frustum ShellLamp discs; predates ShellScreen 0.06 (bright right console slab still visible)."
+    },
+    {
+      "id": "hist_21_after",
+      "path": "docs/playtests/2026-12-08_keel_canopy_ribs/keel_after_21_hero_canopy.jpg",
+      "source_kind": "rendered_unreal_historical",
+      "source_label": "RENDERED — UE 5.8 HISTORICAL (f1f7da8)",
+      "git_commit": "150cf9f55c9b5d80143ca24b6de89912dc53c1fa",
+      "capture_date": "2026-12-08",
+      "width": 1280,
+      "height": 720,
+      "bytes": 92525,
+      "sha256": "4aeb72f9b91ede7893ee384c3919b90a0c5b5bb31311d64c0111a34681410019",
+      "comparability": "same_camera_historical_reference",
+      "notes": "Same camera as c91559ef 21_hero_canopy. Primary fixture-disc check showing all 4 authored ShellLamp discs inside dark flat recess; predates ShellScreen 0.06."
+    },
+    {
+      "id": "hist_22_after",
+      "path": "docs/playtests/2026-12-08_keel_canopy_ribs/keel_after_22_hero_ribs.jpg",
+      "source_kind": "rendered_unreal_historical",
+      "source_label": "RENDERED — UE 5.8 LEGACY OCCLUDED (f1f7da8)",
+      "git_commit": "150cf9f55c9b5d80143ca24b6de89912dc53c1fa",
+      "capture_date": "2026-12-08",
+      "width": 1280,
+      "height": 720,
+      "bytes": 54584,
+      "sha256": "b80ad907b233f692616df3bea96256bbe7020a2ac4debdc74ce348b7a602284e",
+      "comparability": "incomparable_legacy_occluded_camera",
+      "notes": "INCOMPARABLE with revised 22_hero_ribs. Legacy camera (-2000, 2300, 250) -> (0, 2700, 1250) sat 25 cm inside TallColumn_400x300x1500, producing ~80% occluded dark mass."
+    },
+    {
+      "id": "hist_28_after",
+      "path": "docs/playtests/2026-12-08_keel_canopy_ribs/keel_after_28_hero_parallax_a.jpg",
+      "source_kind": "rendered_unreal_historical",
+      "source_label": "RENDERED — UE 5.8 HISTORICAL DEFECTS (f1f7da8)",
+      "git_commit": "150cf9f55c9b5d80143ca24b6de89912dc53c1fa",
+      "capture_date": "2026-12-08",
+      "width": 1280,
+      "height": 720,
+      "bytes": 72859,
+      "sha256": "e734492ab6a536ff6750d195e617809993eccce4d600d6f5d6a2f62e30a4e6aa",
+      "comparability": "same_camera_defect_baseline",
+      "notes": "Same camera as c91559ef 28_hero_parallax_a. Documents BOTH pre-fix moving artifacts: MI_SB_KeelWindowGlass specular glare disc centered at (0.374, 0.500) and M_SB_KeelDeepSpace/T_SB_KeelDebris cream crescents + dark wedge."
+    },
+    {
+      "id": "hist_29_after",
+      "path": "docs/playtests/2026-12-08_keel_canopy_ribs/keel_after_29_hero_parallax_b.jpg",
+      "source_kind": "rendered_unreal_historical",
+      "source_label": "RENDERED — UE 5.8 HISTORICAL DEFECTS (f1f7da8)",
+      "git_commit": "150cf9f55c9b5d80143ca24b6de89912dc53c1fa",
+      "capture_date": "2026-12-08",
+      "width": 1280,
+      "height": 720,
+      "bytes": 62447,
+      "sha256": "fa60db12901d22da3e8209a3ed732edf7899b53a30c551808d506dd7fdfe0c86",
+      "comparability": "same_camera_defect_baseline",
+      "notes": "Same camera as c91559ef 29_hero_parallax_b (+10m X translation, same orientation as 28). Glare disc exits left edge + new right lobe; cream crescents & wedge shift while painted planet/moon remain stationary."
+    },
+    {
+      "id": "hist_6_after",
+      "path": "docs/playtests/2026-12-08_keel_canopy_ribs/keel_after_6_hero_deck.jpg",
+      "source_kind": "rendered_unreal_historical",
+      "source_label": "RENDERED — UE 5.8 HISTORICAL (f1f7da8)",
+      "git_commit": "150cf9f55c9b5d80143ca24b6de89912dc53c1fa",
+      "capture_date": "2026-12-08",
+      "width": 1280,
+      "height": 720,
+      "bytes": 164576,
+      "sha256": "047cd15a39d5bb819779a60fbc2634f374d6a21a91e9bdf568c41c9434b418a8",
+      "comparability": "same_camera_historical_reference",
+      "notes": "Same camera as c91559ef 6_hero_deck. Archived reference for #25 fixture/deck check (girder truss lamp strips vs brighter curved top-left strip)."
+    },
+    {
+      "id": "hist_13_before",
+      "path": "docs/playtests/2026-12-08_keel_canopy_ribs/keel_before_13_hero_bridge.jpg",
+      "source_kind": "rendered_unreal_historical",
+      "source_label": "RENDERED — UE 5.8 HISTORICAL -SBNoKeelDepth (f1f7da8)",
+      "git_commit": "150cf9f55c9b5d80143ca24b6de89912dc53c1fa",
+      "capture_date": "2026-12-08",
+      "width": 1280,
+      "height": 720,
+      "bytes": 103310,
+      "sha256": "e14237ce61c1bb31cbade2ec35d81218b52ee658d4ae56f7e02cc26b6282009f",
+      "comparability": "incomparable_legacy_flags_no_canopy",
+      "notes": "Captured with -SBNoKeelDepth -SBKeelWallGlyphs -SBKeelLightSeams -SBKeelPurpleLines (CommandCanopy omitted); archived context only, not a flat-canopy target."
+    },
+    {
+      "id": "hist_18_before",
+      "path": "docs/playtests/2026-12-08_keel_canopy_ribs/keel_before_18_hero_overwatch.jpg",
+      "source_kind": "rendered_unreal_historical",
+      "source_label": "RENDERED — UE 5.8 HISTORICAL -SBNoKeelDepth (f1f7da8)",
+      "git_commit": "150cf9f55c9b5d80143ca24b6de89912dc53c1fa",
+      "capture_date": "2026-12-08",
+      "width": 1280,
+      "height": 720,
+      "bytes": 123468,
+      "sha256": "92fdeab5aed34d4c34823995055f7a35f2ee3c5967bb8d0fd38d80336ea75ca1",
+      "comparability": "incomparable_legacy_flags_no_canopy",
+      "notes": "Captured with -SBNoKeelDepth legacy flags (CommandCanopy omitted); archived context only."
+    },
+    {
+      "id": "hist_21_before",
+      "path": "docs/playtests/2026-12-08_keel_canopy_ribs/keel_before_21_hero_canopy.jpg",
+      "source_kind": "rendered_unreal_historical",
+      "source_label": "RENDERED — UE 5.8 HISTORICAL -SBNoKeelDepth (f1f7da8)",
+      "git_commit": "150cf9f55c9b5d80143ca24b6de89912dc53c1fa",
+      "capture_date": "2026-12-08",
+      "width": 1280,
+      "height": 720,
+      "bytes": 105819,
+      "sha256": "ea49268d65c7c6ba9f7231dceccec3916ef195a8dd70887d5e0a8de117d6e1c0",
+      "comparability": "incomparable_legacy_flags_no_canopy",
+      "notes": "Captured with -SBNoKeelDepth (no CommandCanopy overhead, exposed legacy vaulted ceiling); shows what disappears if Keel depth is turned off."
+    },
+    {
+      "id": "hist_22_before",
+      "path": "docs/playtests/2026-12-08_keel_canopy_ribs/keel_before_22_hero_ribs.jpg",
+      "source_kind": "rendered_unreal_historical",
+      "source_label": "RENDERED — UE 5.8 HISTORICAL -SBNoKeelDepth (f1f7da8)",
+      "git_commit": "150cf9f55c9b5d80143ca24b6de89912dc53c1fa",
+      "capture_date": "2026-12-08",
+      "width": 1280,
+      "height": 720,
+      "bytes": 100452,
+      "sha256": "d172987e112e925712dd071669cdd1de6bc59ac2ea17e863acde051a6eac96dc",
+      "comparability": "incomparable_legacy_occluded_camera",
+      "notes": "Legacy occluded camera (-2000, 2300, 250) with -SBNoKeelDepth; incomparable with revised 22_hero_ribs."
+    },
+    {
+      "id": "hist_28_before",
+      "path": "docs/playtests/2026-12-08_keel_canopy_ribs/keel_before_28_hero_parallax_a.jpg",
+      "source_kind": "rendered_unreal_historical",
+      "source_label": "RENDERED — UE 5.8 HISTORICAL -SBNoKeelDepth (f1f7da8)",
+      "git_commit": "150cf9f55c9b5d80143ca24b6de89912dc53c1fa",
+      "capture_date": "2026-12-08",
+      "width": 1280,
+      "height": 720,
+      "bytes": 73164,
+      "sha256": "b4dbd0feadcbb91052c4a7738054096cbbe2c35aaa89d12e9d0c10daa736e235",
+      "comparability": "same_camera_defect_baseline",
+      "notes": "Confirms moving grey glare disc and cream crescents persisted under -SBNoKeelDepth flags prior to 205bf90."
+    },
+    {
+      "id": "hist_29_before",
+      "path": "docs/playtests/2026-12-08_keel_canopy_ribs/keel_before_29_hero_parallax_b.jpg",
+      "source_kind": "rendered_unreal_historical",
+      "source_label": "RENDERED — UE 5.8 HISTORICAL -SBNoKeelDepth (f1f7da8)",
+      "git_commit": "150cf9f55c9b5d80143ca24b6de89912dc53c1fa",
+      "capture_date": "2026-12-08",
+      "width": 1280,
+      "height": 720,
+      "bytes": 62466,
+      "sha256": "34e48615dda7be031a05e1a62d188471094303dd8d023b0a8f51f40062637eda",
+      "comparability": "same_camera_defect_baseline",
+      "notes": "Confirms shifted moving glare disc and cream crescents persisted under -SBNoKeelDepth flags prior to 205bf90."
+    },
+    {
+      "id": "hist_6_before",
+      "path": "docs/playtests/2026-12-08_keel_canopy_ribs/keel_before_6_hero_deck.jpg",
+      "source_kind": "rendered_unreal_historical",
+      "source_label": "RENDERED — UE 5.8 HISTORICAL -SBNoKeelDepth (f1f7da8)",
+      "git_commit": "150cf9f55c9b5d80143ca24b6de89912dc53c1fa",
+      "capture_date": "2026-12-08",
+      "width": 1280,
+      "height": 720,
+      "bytes": 130865,
+      "sha256": "006713f449cc082f93ca3e02b98ffe64613bed1f79a359b5a43e6644e276312d",
+      "comparability": "incomparable_legacy_flags_no_canopy",
+      "notes": "Legacy -SBNoKeelDepth deck capture; archived context only."
+    },
+    {
+      "id": "hist_contact_sheet",
+      "path": "docs/playtests/2026-12-08_keel_canopy_ribs/contact_sheet_before_after.jpg",
+      "source_kind": "rendered_unreal_contact_sheet",
+      "source_label": "RENDERED — UE 5.8 HISTORICAL CONTACT SHEET (f1f7da8)",
+      "git_commit": "150cf9f55c9b5d80143ca24b6de89912dc53c1fa",
+      "capture_date": "2026-12-08",
+      "width": 960,
+      "height": 2044,
+      "bytes": 291528,
+      "sha256": "cb628d7ca36d2c00644bfb337e48b41fe5b2bffc5ca3a38541fb10fe9e92e6de",
+      "comparability": "historical_summary_sheet",
+      "notes": "2026-12-08 composite of before/after views 6, 13, 18, 21, 22 (occluded), 28, 29."
+    },
+    {
+      "id": "auth_breach_01_v22",
+      "path": "docs/playtests/2026-12-11_keel_breach_ribs/breach_01_view22_floor.jpg",
+      "source_kind": "authored_blender_cycles",
+      "source_label": "AUTHORED — BLENDER CYCLES 96spp (ad69b9ab)",
+      "git_commit": "ad69b9abe70df2e5036284b186c8bc601c7a6d0a",
+      "capture_date": "2026-12-11",
+      "width": 1600,
+      "height": 900,
+      "bytes": 322764,
+      "sha256": "17773ea832b50d5751ce283ef213ccc9de1f612f6e79f8607858066f571bcdd5",
+      "comparability": "authored_target_not_unreal_render_x_mirrored",
+      "notes": "Blender 5.3 Cycles AgX authored target for revised 22_hero_ribs (Cam_View22_Floor_Matched, low-tri 6,360 TornRib / 2,212 CatwalkTruss). NOT Unreal QA evidence; horizontal X chirality is mirrored relative to Unreal LH Z-up."
+    },
+    {
+      "id": "auth_breach_02_v30",
+      "path": "docs/playtests/2026-12-11_keel_breach_ribs/breach_02_bridge_catwalk.jpg",
+      "source_kind": "authored_blender_cycles",
+      "source_label": "AUTHORED — BLENDER CYCLES 96spp (ad69b9ab)",
+      "git_commit": "ad69b9abe70df2e5036284b186c8bc601c7a6d0a",
+      "capture_date": "2026-12-11",
+      "width": 1600,
+      "height": 900,
+      "bytes": 255843,
+      "sha256": "b009d6b3a0821dc8fc626027ba59ccda35a89fdaa016c5eb15ca25d15f5a67fe",
+      "comparability": "authored_target_not_unreal_render_x_mirrored",
+      "notes": "Blender 5.3 Cycles AgX authored target for new 30_hero_breach_bridge (Cam_Bridge_Catwalk). NOT Unreal QA evidence; horizontal X chirality is mirrored relative to Unreal LH Z-up."
+    },
+    {
+      "id": "auth_breach_03_v11",
+      "path": "docs/playtests/2026-12-11_keel_breach_ribs/breach_03_view11_matched.jpg",
+      "source_kind": "authored_blender_cycles",
+      "source_label": "AUTHORED — BLENDER CYCLES 96spp (ad69b9ab)",
+      "git_commit": "ad69b9abe70df2e5036284b186c8bc601c7a6d0a",
+      "capture_date": "2026-12-11",
+      "width": 1600,
+      "height": 900,
+      "bytes": 299022,
+      "sha256": "e557d9edbb3b3d2d5e64302584505d453cbfe13fc6e89de274b5a214ac8bcf71",
+      "comparability": "authored_target_not_unreal_render_x_mirrored",
+      "notes": "Blender 5.3 Cycles AgX authored target for existing 11_hero_breach (Cam_View11_Breach_Matched). NOT Unreal QA evidence; horizontal X chirality is mirrored relative to Unreal LH Z-up."
+    },
+    {
+      "id": "auth_breach_04_top",
+      "path": "docs/playtests/2026-12-11_keel_breach_ribs/breach_04_overhead_routing.jpg",
+      "source_kind": "authored_blender_cycles",
+      "source_label": "AUTHORED — BLENDER CYCLES 96spp (ad69b9ab)",
+      "git_commit": "ad69b9abe70df2e5036284b186c8bc601c7a6d0a",
+      "capture_date": "2026-12-11",
+      "width": 1600,
+      "height": 900,
+      "bytes": 223382,
+      "sha256": "fd8e5bd08a3d23408d85a42da76fc7788eda4d75809c33aca217ee70fa05bcf9",
+      "comparability": "authored_routing_reference_only",
+      "notes": "Blender 5.3 Cycles overhead routing/cutaway reference (Cam_Overhead_Routing, loosely analogous to 2_top); confirms 5 TornRib bays, 16 CatwalkTruss bays, 4 TallColumns, open door portals."
+    },
+    {
+      "id": "auth_breach_05_closeup",
+      "path": "docs/playtests/2026-12-11_keel_breach_ribs/breach_05_hero_closeup.jpg",
+      "source_kind": "authored_blender_cycles",
+      "source_label": "AUTHORED — BLENDER CYCLES 96spp (ad69b9ab)",
+      "git_commit": "ad69b9abe70df2e5036284b186c8bc601c7a6d0a",
+      "capture_date": "2026-12-11",
+      "width": 1600,
+      "height": 900,
+      "bytes": 301501,
+      "sha256": "1dd3f66b86511a03f4f521e8278390fd178372eaf78842e211ca1752767f7aba",
+      "comparability": "authored_detail_study_no_ue_camera",
+      "notes": "Blender 5.3 Cycles detail study (Cam_Hero_Closeup, no matching Unreal SelfTest camera) for TornRib yoke collars, baffled luminaire trough, amber core, conduits, and CatwalkTruss fascia."
+    }
+  ],
+  "missing_and_incomparable_ledger": [
+    {
+      "id": "missing_fresh_c91559ef",
+      "status": "missing_awaiting_qa",
+      "scope": "All views (13, 18, 21, 28, 29, 22, 11, 30, 6, 25, 26, 27) on c91559ef",
+      "reason": "Offline visual preparation only (t_893c1efa). No Windows/Unreal capture has run on c91559ef; all fresh default, flat (-SBNoKeelCanopyDepth), painted (-SBKeelPaintedSpace/-SBKeelFlatSpace), and opt-in diagnostic slots remain intentionally empty for t_97bce31f."
+    },
+    {
+      "id": "missing_c6e0009_canopy_pairs",
+      "status": "missing_not_checked_into_repo",
+      "scope": "c6e0009 accepted flat (-SBNoKeelCanopyDepth) and rejected default (+SBKeelCanopyDepth vault hotspot) captures",
+      "reason": "Reviewed externally in t_af219d3c / t_d414fbe4, not checked into this git repository. Historical 2026-12-08 f1f7da8 stills provide same-camera structural flat-canopy framing, while t_97bce31f must verify c91559ef default vs -SBNoKeelCanopyDepth (and optional -SBKeelCanopyDepth diagnostic) directly."
+    },
+    {
+      "id": "incomparable_view22_cameras",
+      "status": "incomparable_camera_change",
+      "scope": "22_hero_ribs across three camera revisions",
+      "reason": "Legacy f1f7da8/c6e0009 (-2000,2300,250)->(0,2700,1250) sat 25 cm inside TallColumn_400x300x1500 (~80% occluded). Intermediate 81f21a2 (-550,2200,170)->(0,2600,1150) was not ported. Current c91559ef revised camera (-580,2400,180)->(1250,2920,880) matches Cam_View22_Floor_Matched. Never compare pixels or FPS across different View 22 cameras."
+    },
+    {
+      "id": "incomparable_cycles_vs_unreal",
+      "status": "incomparable_renderer_and_chirality",
+      "scope": "docs/playtests/2026-12-11_keel_breach_ribs/breach_01..05_*.jpg (1600x900 Blender Cycles)",
+      "reason": "Authored offline Cycles AgX 96-sample art/layout references, NOT Unreal Engine 5.8 1280x720 deferred captures. Horizontal screen chirality is mirrored (x_ue ~= 1 - x_blender) due to Blender RH Z-up vs Unreal LH Z-up."
+    },
+    {
+      "id": "missing_view11_and_view30_unreal",
+      "status": "missing_historical_unreal_still",
+      "scope": "11_hero_breach and 30_hero_breach_bridge",
+      "reason": "11_hero_breach was not included in docs/playtests/2026-12-08_keel_canopy_ribs/, and 30_hero_breach_bridge was newly added in c19d182. Only Blender Cycles authored targets (breach_03_view11_matched.jpg, breach_02_bridge_catwalk.jpg) exist in this repo."
+    },
+    {
+      "id": "missing_25_followup_stills",
+      "status": "missing_historical_unreal_still",
+      "scope": "25_hero_reactor, 26_hero_door_in, 27_hero_door_out",
+      "reason": "No historical Unreal stills for views 25, 26, or 27 are checked into 2026-12-08_keel_canopy_ribs/ or 2026-12-11_keel_breach_ribs/. Only 6_hero_deck has an archived f1f7da8 still here."
+    },
+    {
+      "id": "untested_photo_parallax",
+      "status": "untested_policy_hold",
+      "scope": "M_SB_KeelPhotoSpace + T_SB_SpaceStars/Planet/Moon parallax on 28/29",
+      "reason": "No NASA photo assets are tracked in Content/ and downloading requires Vincent authorization. Do not require celestial parallax from painted M_SB_KeelSpace; report photo parallax explicitly as untested."
+    },
+    {
+      "id": "untested_symmetric_mirrors",
+      "status": "untested_camera_coverage",
+      "scope": "Blue bridge (+X) canopy/consoles/doors and symmetric opposite-side mirrors of 6/13/18/21/26/27",
+      "reason": "Hero cameras 6, 13, 18, 21, 26, 27 inspect the red (-X) bridge and approach deck. Disclose untested +X blue-side mirrors explicitly in t_97bce31f."
+    },
+    {
+      "id": "no_offline_fps_comparison",
+      "status": "untested_awaiting_qa",
+      "scope": "3_spawn fixed-view and 4-bot FPS / frame-time comparisons",
+      "reason": "No Unreal runs occurred in t_893c1efa. Repeated controlled fixed-view and four-bot FPS/frame times with warmup and smoke-failure reporting belong exclusively to t_97bce31f; never compare FPS across different cameras."
+    }
+  ],
+  "views": [
+    {
+      "view_id": "13_hero_bridge",
+      "group": "canopy_and_console",
+      "display_name": "View 13 — Red Bridge Canopy & Console",
+      "camera": {
+        "from_cm": [-4000.0, 900.0, 520.0],
+        "look_at_cm": [-5200.0, 0.0, 1000.0],
+        "source_line": 4132,
+        "camera_status": "unchanged_since_2026-12-08"
+      },
+      "primary_reference_id": "hist_13_after",
+      "secondary_reference_ids": ["hist_13_before"],
+      "qa_pass_criteria": [
+        "Default and -SBNoKeelCanopyDepth match as dark flat canopy recess with blue edge rim.",
+        "In-frustum ShellLamp discs (3 visible in View 13; all 4 verified in View 21) remain clearly visible.",
+        "No bright uplight/coffer hotspot on the ceiling vault flanking or above the canopy.",
+        "Foreground eye-level console screen drops from historical white-blue slab (0.15) to reconciled ShellScreen 0.06.",
+        "Bridge sightlines (red bulkhead emblem/flag zone, aft corridor arch, panoramic viewport) remain unchanged."
+      ],
+      "inspection_regions": [
+        {
+          "roi_id": "13_C1",
+          "short_label": "C1 Canopy",
+          "name": "Command canopy recess & blue rim",
+          "category": "canopy_recess",
+          "bbox": [0.478, 0.0, 1.0, 0.312],
+          "sub_bbox": [0.61, 0.0, 0.934, 0.235],
+          "check": "Dark flat recess (MI_SB_ShellHull/MI_SB_ShellSteel) with crisp blue rim; must match -SBNoKeelCanopyDepth."
+        },
+        {
+          "roi_id": "13_F1",
+          "short_label": "F1",
+          "name": "ShellLamp disc 1 (front-left in frustum)",
+          "category": "fixture_disc",
+          "bbox": [0.749, 0.045, 0.769, 0.066],
+          "check": "Visible warm-white authored ShellLamp disc inside dark recess."
+        },
+        {
+          "roi_id": "13_F2",
+          "short_label": "F2",
+          "name": "ShellLamp disc 2 (mid)",
+          "category": "fixture_disc",
+          "bbox": [0.791, 0.111, 0.809, 0.129],
+          "check": "Visible warm-white authored ShellLamp disc inside dark recess."
+        },
+        {
+          "roi_id": "13_F3",
+          "short_label": "F3",
+          "name": "ShellLamp disc 3 (rear-right; 4th outside frustum)",
+          "category": "fixture_disc",
+          "bbox": [0.825, 0.167, 0.841, 0.183],
+          "check": "Visible warm-white authored ShellLamp disc (4th disc confirmed in View 21)."
+        },
+        {
+          "roi_id": "13_H1",
+          "short_label": "H1 Vault",
+          "name": "Ceiling vault / coffer hotspot watch zone",
+          "category": "hotspot_or_emissive",
+          "bbox": [0.42, 0.0, 0.74, 0.33],
+          "check": "NO coffer uplight blowout on vault/ribs above/left of canopy (0 coffer uplights in default)."
+        },
+        {
+          "roi_id": "13_S1",
+          "short_label": "S1 Screen",
+          "name": "Foreground eye-level bridge console screen (0.15 -> 0.06)",
+          "category": "hotspot_or_emissive",
+          "bbox": [0.213, 0.801, 0.329, 0.871],
+          "check": "Historical still shows bright white-blue 0.15 slab; fresh c91559ef must read dimmed at ShellScreen 0.06 (no white slab)."
+        },
+        {
+          "roi_id": "13_G1",
+          "short_label": "G1 Flag/Sight",
+          "name": "Red-team bulkhead emblem/flag zone & bridge sightline",
+          "category": "geometry_or_sightline",
+          "bbox": [0.553, 0.64, 0.662, 0.923],
+          "check": "Unchanged bridge sightline, bulkhead readability, and aft corridor opening [0.903, 0.680, 1.000, 0.865]."
+        },
+        {
+          "roi_id": "13_W1",
+          "short_label": "W1 Window",
+          "name": "Bridge panoramic space viewport",
+          "category": "geometry_or_sightline",
+          "bbox": [0.0, 0.036, 0.768, 0.677],
+          "check": "Clean painted space (M_SB_KeelSpace, glass=off); no glare discs or debris silhouettes."
+        }
+      ],
+      "fresh_capture_slots": [
+        {
+          "slot_id": "13_fresh_default",
+          "label": "Fresh c91559ef Default (1280x720)",
+          "cli_flags": "",
+          "status": "empty_awaiting_t_97bce31f",
+          "expected_filename_pattern": "Keel_default_13_hero_bridge.png",
+          "captured_path": null,
+          "captured_sha256": null
+        },
+        {
+          "slot_id": "13_fresh_flat",
+          "label": "Fresh c91559ef Flat Override (-SBNoKeelCanopyDepth)",
+          "cli_flags": "-SBNoKeelCanopyDepth",
+          "status": "empty_awaiting_t_97bce31f",
+          "expected_filename_pattern": "Keel_flat_13_hero_bridge.png",
+          "captured_path": null,
+          "captured_sha256": null
+        },
+        {
+          "slot_id": "13_fresh_optin_depth",
+          "label": "Optional Diagnostic (-SBKeelCanopyDepth)",
+          "cli_flags": "-SBKeelCanopyDepth",
+          "status": "optional_diagnostic_empty",
+          "expected_filename_pattern": "Keel_depthdiag_13_hero_bridge.png",
+          "captured_path": null,
+          "captured_sha256": null
+        }
+      ]
+    },
+    {
+      "view_id": "18_hero_overwatch",
+      "group": "canopy_and_console",
+      "display_name": "View 18 — Red Overwatch Canopy, Console & Window",
+      "camera": {
+        "from_cm": [-4000.0, -1000.0, 540.0],
+        "look_at_cm": [-5000.0, 200.0, 760.0],
+        "source_line": 4137,
+        "camera_status": "unchanged_since_2026-12-08"
+      },
+      "primary_reference_id": "hist_18_after",
+      "secondary_reference_ids": ["hist_18_before"],
+      "qa_pass_criteria": [
+        "Default and -SBNoKeelCanopyDepth match as dark flat canopy recess with blue rim and 2 visible in-frustum ShellLamp discs.",
+        "No uplight hotspot on the curved left ceiling vault above/left of canopy.",
+        "Right foreground eye-level console screen dimmed from bright white-blue 0.15 slab to 0.06.",
+        "Overwatch space viewport clean (no faint glare disc near moon); far archway sightline unchanged."
+      ],
+      "inspection_regions": [
+        {
+          "roi_id": "18_C1",
+          "short_label": "C1 Canopy",
+          "name": "Command canopy recess & blue rim",
+          "category": "canopy_recess",
+          "bbox": [0.122, 0.0, 0.483, 0.222],
+          "sub_bbox": [0.191, 0.0, 0.395, 0.16],
+          "check": "Dark flat recess with crisp blue rim; identical between default and -SBNoKeelCanopyDepth."
+        },
+        {
+          "roi_id": "18_F1",
+          "short_label": "F1",
+          "name": "ShellLamp disc 1 (upper-right in frustum)",
+          "category": "fixture_disc",
+          "bbox": [0.285, 0.052, 0.299, 0.068],
+          "check": "Visible warm-white authored ShellLamp disc."
+        },
+        {
+          "roi_id": "18_F2",
+          "short_label": "F2",
+          "name": "ShellLamp disc 2 (lower-left in frustum)",
+          "category": "fixture_disc",
+          "bbox": [0.264, 0.111, 0.276, 0.124],
+          "check": "Visible warm-white authored ShellLamp disc."
+        },
+        {
+          "roi_id": "18_H1",
+          "short_label": "H1 Vault",
+          "name": "Curved left ceiling vault / coffer hotspot watch zone",
+          "category": "hotspot_or_emissive",
+          "bbox": [0.075, 0.0, 0.285, 0.295],
+          "check": "NO coffer uplight blowout on vault curve above/left of canopy."
+        },
+        {
+          "roi_id": "18_S1",
+          "short_label": "S1 Screen",
+          "name": "Foreground right eye-level console screen (0.15 -> 0.06)",
+          "category": "hotspot_or_emissive",
+          "bbox": [0.717, 0.669, 0.825, 0.741],
+          "check": "Historical still shows bright white-blue 0.15 slab; fresh c91559ef must show dimmed ShellScreen 0.06."
+        },
+        {
+          "roi_id": "18_W1",
+          "short_label": "W1 Window",
+          "name": "Overwatch space viewport & moon region",
+          "category": "geometry_or_sightline",
+          "bbox": [0.363, 0.0, 1.0, 0.546],
+          "sub_bbox": [0.644, 0.235, 0.669, 0.281],
+          "check": "Clean painted space (glass=off); verify no faint glare disc near crescent moon [0.644, 0.235, 0.669, 0.281]."
+        },
+        {
+          "roi_id": "18_G1",
+          "short_label": "G1 Arch",
+          "name": "Far bulkhead archway / bridge corridor sightline",
+          "category": "geometry_or_sightline",
+          "bbox": [0.111, 0.528, 0.266, 0.701],
+          "check": "Unchanged down-corridor sightline through far archway."
+        }
+      ],
+      "fresh_capture_slots": [
+        {
+          "slot_id": "18_fresh_default",
+          "label": "Fresh c91559ef Default (1280x720)",
+          "cli_flags": "",
+          "status": "empty_awaiting_t_97bce31f",
+          "expected_filename_pattern": "Keel_default_18_hero_overwatch.png",
+          "captured_path": null,
+          "captured_sha256": null
+        },
+        {
+          "slot_id": "18_fresh_flat",
+          "label": "Fresh c91559ef Flat Override (-SBNoKeelCanopyDepth)",
+          "cli_flags": "-SBNoKeelCanopyDepth",
+          "status": "empty_awaiting_t_97bce31f",
+          "expected_filename_pattern": "Keel_flat_18_hero_overwatch.png",
+          "captured_path": null,
+          "captured_sha256": null
+        },
+        {
+          "slot_id": "18_fresh_optin_depth",
+          "label": "Optional Diagnostic (-SBKeelCanopyDepth)",
+          "cli_flags": "-SBKeelCanopyDepth",
+          "status": "optional_diagnostic_empty",
+          "expected_filename_pattern": "Keel_depthdiag_18_hero_overwatch.png",
+          "captured_path": null,
+          "captured_sha256": null
+        }
+      ]
+    },
+    {
+      "view_id": "21_hero_canopy",
+      "group": "canopy_and_console",
+      "display_name": "View 21 — Primary Canopy Recess & 4 Fixture Discs",
+      "camera": {
+        "from_cm": [-4000.0, -1600.0, 620.0],
+        "look_at_cm": [-4500.0, 300.0, 820.0],
+        "source_line": 4145,
+        "camera_status": "unchanged_since_2026-12-08"
+      },
+      "primary_reference_id": "hist_21_after",
+      "secondary_reference_ids": ["hist_21_before"],
+      "qa_pass_criteria": [
+        "All 4 authored ShellLamp discs (F1..F4 at y = -240, -80, +80, +240) visibly read inside the dark canopy recess.",
+        "Default and -SBNoKeelCanopyDepth match cleanly: dark recess, blue inner/outer trim, zero ceiling vault uplight hotspot.",
+        "Helm console upright & desk screens drop from 0.15 bright slab to 0.06.",
+        "Far archway sightline and starboard space viewport remain unobstructed."
+      ],
+      "inspection_regions": [
+        {
+          "roi_id": "21_C1",
+          "short_label": "C1 Canopy",
+          "name": "Command canopy dark recess & full blue rim",
+          "category": "canopy_recess",
+          "bbox": [0.376, 0.0, 0.677, 0.324],
+          "sub_bbox": [0.409, 0.105, 0.546, 0.305],
+          "check": "Dark recessed bay (inner [0.409,0.105,0.546,0.305]) framed by neon-blue outer/starboard rim."
+        },
+        {
+          "roi_id": "21_F1",
+          "short_label": "F1",
+          "name": "ShellLamp disc 1 (nearest)",
+          "category": "fixture_disc",
+          "bbox": [0.473, 0.204, 0.487, 0.216],
+          "check": "1st of 4 authored ShellLamp discs clearly visible."
+        },
+        {
+          "roi_id": "21_F2",
+          "short_label": "F2",
+          "name": "ShellLamp disc 2",
+          "category": "fixture_disc",
+          "bbox": [0.464, 0.241, 0.476, 0.251],
+          "check": "2nd of 4 authored ShellLamp discs clearly visible."
+        },
+        {
+          "roi_id": "21_F3",
+          "short_label": "F3",
+          "name": "ShellLamp disc 3",
+          "category": "fixture_disc",
+          "bbox": [0.456, 0.272, 0.466, 0.28],
+          "check": "3rd of 4 authored ShellLamp discs clearly visible."
+        },
+        {
+          "roi_id": "21_F4",
+          "short_label": "F4",
+          "name": "ShellLamp disc 4 (farthest)",
+          "category": "fixture_disc",
+          "bbox": [0.45, 0.296, 0.458, 0.303],
+          "check": "4th of 4 authored ShellLamp discs clearly visible."
+        },
+        {
+          "roi_id": "21_H1",
+          "short_label": "H1 Vault",
+          "name": "Port ceiling vault / coffer uplight hotspot watch zone",
+          "category": "hotspot_or_emissive",
+          "bbox": [0.352, 0.0, 0.49, 0.285],
+          "check": "Primary c6e0009 hotspot zone: must stay dark/controlled (NO bright coffer uplight wash)."
+        },
+        {
+          "roi_id": "21_S1",
+          "short_label": "S1 Console",
+          "name": "Near helm console upright & desk screens (0.15 -> 0.06)",
+          "category": "hotspot_or_emissive",
+          "bbox": [0.625, 0.687, 0.713, 0.768],
+          "check": "Upright [0.671, 0.687, 0.711, 0.737] + desk [0.625, 0.725, 0.713, 0.768] must drop to ShellScreen 0.06."
+        },
+        {
+          "roi_id": "21_G1",
+          "short_label": "G1 Arch",
+          "name": "Far bulkhead archway / corridor sightline",
+          "category": "geometry_or_sightline",
+          "bbox": [0.384, 0.542, 0.483, 0.662],
+          "check": "Unchanged central bridge corridor sightline."
+        }
+      ],
+      "fresh_capture_slots": [
+        {
+          "slot_id": "21_fresh_default",
+          "label": "Fresh c91559ef Default (1280x720)",
+          "cli_flags": "",
+          "status": "empty_awaiting_t_97bce31f",
+          "expected_filename_pattern": "Keel_default_21_hero_canopy.png",
+          "captured_path": null,
+          "captured_sha256": null
+        },
+        {
+          "slot_id": "21_fresh_flat",
+          "label": "Fresh c91559ef Flat Override (-SBNoKeelCanopyDepth)",
+          "cli_flags": "-SBNoKeelCanopyDepth",
+          "status": "empty_awaiting_t_97bce31f",
+          "expected_filename_pattern": "Keel_flat_21_hero_canopy.png",
+          "captured_path": null,
+          "captured_sha256": null
+        },
+        {
+          "slot_id": "21_fresh_optin_depth",
+          "label": "Optional Diagnostic (-SBKeelCanopyDepth)",
+          "cli_flags": "-SBKeelCanopyDepth",
+          "status": "optional_diagnostic_empty",
+          "expected_filename_pattern": "Keel_depthdiag_21_hero_canopy.png",
+          "captured_path": null,
+          "captured_sha256": null
+        }
+      ]
+    },
+    {
+      "view_id": "28_hero_parallax_a",
+      "group": "window_painted_fallback",
+      "display_name": "View 28 — Breach Window Station A (-5 m X)",
+      "camera": {
+        "from_cm": [-500.0, 3150.0, 820.0],
+        "look_at_cm": [-100.0, 4150.0, 1120.0],
+        "source_line": 4161,
+        "camera_status": "unchanged_since_2026-12-08",
+        "pair_translation_note": "10 m (-500 -> +500 cm X) paired with 29_hero_parallax_b; identical look vector (+400, +1000, +300) cm."
+      },
+      "primary_reference_id": "hist_28_after",
+      "secondary_reference_ids": ["hist_28_before"],
+      "qa_pass_criteria": [
+        "Default, -SBKeelPaintedSpace, and -SBKeelFlatSpace all log 'Keel windows: painted-fallback (M_SB_KeelSpace) (glass=off).' and match.",
+        "Translucent circular grey glare disc (D1, centered near 0.374, 0.500 in historical still) is COMPLETELY GONE.",
+        "All cream crescent debris silhouettes (D2..D3) and blocky dark debris wedge overlapping planet (D4) are COMPLETELY GONE.",
+        "Painted gas giant planet (P1) and crescent moon (P2) remain clean; do NOT require parallax from painted sky (photo parallax untested)."
+      ],
+      "inspection_regions": [
+        {
+          "roi_id": "28_D1",
+          "short_label": "D1 GlareDisc",
+          "name": "Moving translucent grey glare disc (MI_SB_KeelWindowGlass)",
+          "category": "window_artifact_or_occlusion",
+          "bbox": [0.254, 0.278, 0.5, 0.722],
+          "check": "DEFECT TO ELIMINATE: 3D mirror reflection of Breach Starlight light (center 0.374, 0.500, 44.4% V-FOV). Must be 100% absent."
+        },
+        {
+          "roi_id": "28_D2",
+          "short_label": "D2 CrescL",
+          "name": "Far-left cream crescent debris (T_SB_KeelDebris)",
+          "category": "window_artifact_or_occlusion",
+          "bbox": [0.095, 0.625, 0.11, 0.665],
+          "check": "DEFECT TO ELIMINATE: near-field debris silhouette left of mullion. Must be absent."
+        },
+        {
+          "roi_id": "28_D3",
+          "short_label": "D3 CrescMid",
+          "name": "Mid-pane cream crescent debris cluster near moon",
+          "category": "window_artifact_or_occlusion",
+          "bbox": [0.317, 0.583, 0.384, 0.715],
+          "check": "DEFECT TO ELIMINATE: two near-field cream crescents ([0.317,0.646,0.347,0.715] & [0.347,0.583,0.384,0.682]). Must be absent."
+        },
+        {
+          "roi_id": "28_D4",
+          "short_label": "D4 Wedge",
+          "name": "Blocky dark debris wedge + stepped cream rim over planet",
+          "category": "window_artifact_or_occlusion",
+          "bbox": [0.813, 0.66, 1.0, 0.771],
+          "check": "DEFECT TO ELIMINATE: M_SB_KeelDeepSpace near-field dark wedge overlapping lower planet rim. Must be absent."
+        },
+        {
+          "roi_id": "28_P1",
+          "short_label": "P1 Planet",
+          "name": "Painted gas giant planet (M_SB_KeelSpace)",
+          "category": "geometry_or_sightline",
+          "bbox": [0.734, 0.26, 1.0, 0.746],
+          "check": "Clean unobstructed painted planet rim; same screen position in View 29 (zero parallax expected in painted sky)."
+        },
+        {
+          "roi_id": "28_P2",
+          "short_label": "P2 Moon",
+          "name": "Painted crescent moon (M_SB_KeelSpace)",
+          "category": "geometry_or_sightline",
+          "bbox": [0.405, 0.368, 0.429, 0.412],
+          "check": "Clean painted moon unobstructed by grey glare halo; stationary between 28 and 29."
+        },
+        {
+          "roi_id": "28_M1",
+          "short_label": "M1 Mullion",
+          "name": "Foreground tilted vertical window mullion (Station A)",
+          "category": "geometry_or_sightline",
+          "bbox": [0.156, 0.0, 0.298, 0.858],
+          "check": "Foreground framing reference: shifts rightward to [0.318, 0.000, 0.420, 0.878] in View 29 across 10 m +X translation."
+        }
+      ],
+      "fresh_capture_slots": [
+        {
+          "slot_id": "28_fresh_default",
+          "label": "Fresh c91559ef Default Painted-Fallback (1280x720)",
+          "cli_flags": "",
+          "status": "empty_awaiting_t_97bce31f",
+          "expected_filename_pattern": "Keel_default_28_hero_parallax_a.png",
+          "captured_path": null,
+          "captured_sha256": null
+        },
+        {
+          "slot_id": "28_fresh_painted",
+          "label": "Fresh c91559ef Explicit Painted (-SBKeelPaintedSpace / -SBKeelFlatSpace)",
+          "cli_flags": "-SBKeelPaintedSpace",
+          "status": "empty_awaiting_t_97bce31f",
+          "expected_filename_pattern": "Keel_painted_28_hero_parallax_a.png",
+          "captured_path": null,
+          "captured_sha256": null
+        },
+        {
+          "slot_id": "28_fresh_legacy_diag",
+          "label": "Optional Diagnostic (-SBKeelLegacyDeepSpace)",
+          "cli_flags": "-SBKeelLegacyDeepSpace",
+          "status": "optional_diagnostic_empty",
+          "expected_filename_pattern": "Keel_legacydeep_28_hero_parallax_a.png",
+          "captured_path": null,
+          "captured_sha256": null
+        }
+      ]
+    },
+    {
+      "view_id": "29_hero_parallax_b",
+      "group": "window_painted_fallback",
+      "display_name": "View 29 — Breach Window Station B (+5 m X, 10 m Shift)",
+      "camera": {
+        "from_cm": [500.0, 3150.0, 820.0],
+        "look_at_cm": [900.0, 4150.0, 1120.0],
+        "source_line": 4162,
+        "camera_status": "unchanged_since_2026-12-08",
+        "pair_translation_note": "10 m (+X) from 28_hero_parallax_a, identical camera orientation."
+      },
+      "primary_reference_id": "hist_29_after",
+      "secondary_reference_ids": ["hist_29_before"],
+      "qa_pass_criteria": [
+        "Default, -SBKeelPaintedSpace, and -SBKeelFlatSpace match cleanly (glass=off).",
+        "Left-edge exiting glare disc (D1), right-edge glare lobe (D2), shifted cream crescents (D3..D4), and lower-right dark wedge (D5) are COMPLETELY GONE.",
+        "Foreground mullion shifts rightward vs View 28; painted planet (P1) and moon (P2) stay at the same screen coordinates (expected for painted sky)."
+      ],
+      "inspection_regions": [
+        {
+          "roi_id": "29_D1",
+          "short_label": "D1 GlareExitL",
+          "name": "Shifted translucent grey glare disc exiting left edge",
+          "category": "window_artifact_or_occlusion",
+          "bbox": [0.0, 0.468, 0.058, 0.716],
+          "check": "DEFECT TO ELIMINATE: View 28's glare disc shifted to far-left edge across 10 m translation. Must be absent."
+        },
+        {
+          "roi_id": "29_D2",
+          "short_label": "D2 GlareLobeR",
+          "name": "Secondary translucent glare lobe entering right edge",
+          "category": "window_artifact_or_occlusion",
+          "bbox": [0.935, 0.145, 1.0, 0.535],
+          "check": "DEFECT TO ELIMINATE: reflection from adjacent Breach Starlight zone light. Must be absent."
+        },
+        {
+          "roi_id": "29_D3",
+          "short_label": "D3 CrescL",
+          "name": "Far-left cream crescent debris",
+          "category": "window_artifact_or_occlusion",
+          "bbox": [0.098, 0.622, 0.114, 0.666],
+          "check": "DEFECT TO ELIMINATE: near-field debris silhouette. Must be absent."
+        },
+        {
+          "roi_id": "29_D4",
+          "short_label": "D4 CrescMid",
+          "name": "Shifted mid-frame cream crescent debris + sliver",
+          "category": "window_artifact_or_occlusion",
+          "bbox": [0.399, 0.568, 0.478, 0.713],
+          "check": "DEFECT TO ELIMINATE: shifted debris crescents ([0.399,0.692,0.415,0.713] & [0.414,0.568,0.478,0.680]). Must be absent."
+        },
+        {
+          "roi_id": "29_D5",
+          "short_label": "D5 Wedge",
+          "name": "Shifted lower-right blocky dark wedge + cream rim",
+          "category": "window_artifact_or_occlusion",
+          "bbox": [0.824, 0.658, 1.0, 0.77],
+          "check": "DEFECT TO ELIMINATE: near-field dark wedge overlapping planet lower limb. Must be absent."
+        },
+        {
+          "roi_id": "29_P1",
+          "short_label": "P1 Planet",
+          "name": "Painted gas giant planet (stationary vs View 28)",
+          "category": "geometry_or_sightline",
+          "bbox": [0.736, 0.262, 1.0, 0.74],
+          "check": "Clean unobstructed painted planet; same screen coordinates as View 28 (zero parallax expected)."
+        },
+        {
+          "roi_id": "29_P2",
+          "short_label": "P2 Moon",
+          "name": "Painted crescent moon (stationary vs View 28)",
+          "category": "geometry_or_sightline",
+          "bbox": [0.409, 0.368, 0.432, 0.412],
+          "check": "Clean painted moon right of shifted mullion; stationary vs View 28."
+        },
+        {
+          "roi_id": "29_M1",
+          "short_label": "M1 Mullion",
+          "name": "Foreground tilted vertical window mullion (Station B)",
+          "category": "geometry_or_sightline",
+          "bbox": [0.318, 0.0, 0.42, 0.878],
+          "check": "Shifted rightward relative to View 28, confirming 10 m +X camera translation."
+        }
+      ],
+      "fresh_capture_slots": [
+        {
+          "slot_id": "29_fresh_default",
+          "label": "Fresh c91559ef Default Painted-Fallback (1280x720)",
+          "cli_flags": "",
+          "status": "empty_awaiting_t_97bce31f",
+          "expected_filename_pattern": "Keel_default_29_hero_parallax_b.png",
+          "captured_path": null,
+          "captured_sha256": null
+        },
+        {
+          "slot_id": "29_fresh_painted",
+          "label": "Fresh c91559ef Explicit Painted (-SBKeelPaintedSpace / -SBKeelFlatSpace)",
+          "cli_flags": "-SBKeelPaintedSpace",
+          "status": "empty_awaiting_t_97bce31f",
+          "expected_filename_pattern": "Keel_painted_29_hero_parallax_b.png",
+          "captured_path": null,
+          "captured_sha256": null
+        },
+        {
+          "slot_id": "29_fresh_legacy_diag",
+          "label": "Optional Diagnostic (-SBKeelLegacyDeepSpace)",
+          "cli_flags": "-SBKeelLegacyDeepSpace",
+          "status": "optional_diagnostic_empty",
+          "expected_filename_pattern": "Keel_legacydeep_29_hero_parallax_b.png",
+          "captured_path": null,
+          "captured_sha256": null
+        }
+      ]
+    },
+    {
+      "view_id": "22_hero_ribs",
+      "group": "breach_ribs_revised_vs_legacy",
+      "display_name": "View 22 — Revised Breach Rib Bay Floor Shot (vs Legacy Occluded)",
+      "camera": {
+        "from_cm": [-580.0, 2400.0, 180.0],
+        "look_at_cm": [1250.0, 2920.0, 880.0],
+        "source_line": 4148,
+        "camera_status": "revised_in_c19d182_retained_in_c91559ef",
+        "superseded_cameras": [
+          {
+            "label": "Legacy occluded (f1f7da8 / c6e0009)",
+            "from_cm": [-2000.0, 2300.0, 250.0],
+            "look_at_cm": [0.0, 2700.0, 1250.0],
+            "status": "incomparable_occluded_inside_TallColumn_400x300x1500",
+            "still_id": "hist_22_after"
+          },
+          {
+            "label": "Intermediate un-ported (81f21a2)",
+            "from_cm": [-550.0, 2200.0, 170.0],
+            "look_at_cm": [0.0, 2600.0, 1150.0],
+            "status": "superseded_not_ported_no_still_in_repo",
+            "still_id": null
+          }
+        ]
+      },
+      "primary_reference_id": "auth_breach_01_v22",
+      "incomparable_historical_reference_id": "hist_22_after",
+      "secondary_reference_ids": ["hist_22_before", "auth_breach_05_closeup"],
+      "qa_pass_criteria": [
+        "Camera is strictly unobstructed (no legacy ~80% column occlusion mass); document exact camera difference vs both older 22s.",
+        "Low-tri retained TornRib (6,360 tris, ceiling-hanging, lowest tip 7.14 m) shows segmented silhouette, baffled trough, and amber core without extra Breach practical glare.",
+        "Low-tri retained CatwalkTruss (2,212 tris, headroom 5.23 m) shows open truss underside cleanly beneath the Breach window.",
+        "Account for Blender-to-Unreal horizontal X-chirality mirror (x_ue ~= 1 - x_blender) when matching breach_01_view22_floor.jpg."
+      ],
+      "legacy_occluded_regions": [
+        {
+          "roi_id": "22OLD_O1",
+          "short_label": "O1 BlackMass",
+          "name": "Overhead pitch-black occluded column/bulkhead mass",
+          "category": "window_artifact_or_occlusion",
+          "bbox": [0.393, 0.0, 1.0, 0.511],
+          "check": "LEGACY OCCLUSION (INCOMPARABLE): camera sat 25 cm inside TallColumn_400x300x1500."
+        },
+        {
+          "roi_id": "22OLD_O2",
+          "short_label": "O2 ColLeft",
+          "name": "Left foreground dark column interior occluder",
+          "category": "window_artifact_or_occlusion",
+          "bbox": [0.0, 0.0, 0.375, 1.0],
+          "check": "LEGACY OCCLUSION (INCOMPARABLE): column face fills left third."
+        },
+        {
+          "roi_id": "22OLD_O3",
+          "short_label": "O3 Slabs",
+          "name": "Lower-center & lower-right occluder slabs",
+          "category": "window_artifact_or_occlusion",
+          "bbox": [0.437, 0.558, 1.0, 1.0],
+          "check": "LEGACY OCCLUSION: blocks floor and TornRibs."
+        },
+        {
+          "roi_id": "22OLD_G1",
+          "short_label": "G1 Slit",
+          "name": "Narrow background corridor slit",
+          "category": "geometry_or_sightline",
+          "bbox": [0.385, 0.425, 0.445, 1.0],
+          "check": "Only ~6% horizontal gap peeking through legacy occlusion."
+        }
+      ],
+      "inspection_regions": [
+        {
+          "roi_id": "22AUTH_R1",
+          "short_label": "R1 TornRib1",
+          "name": "Foreground ceiling-hanging TornRib tip (Blender X; UE mirror [0.560..0.600])",
+          "category": "fixture_disc",
+          "bbox": [0.4, 0.0, 0.44, 0.188],
+          "ue_mirrored_x_hint": [0.56, 0.0, 0.6, 0.188],
+          "check": "Ceiling-hanging torn tip (7.14 m above floor, never touches floor). Distinct from TallColumns."
+        },
+        {
+          "roi_id": "22AUTH_R2",
+          "short_label": "R2 TornRib2",
+          "name": "Midground ceiling-hanging TornRib + baffled luminaire trough",
+          "category": "fixture_disc",
+          "bbox": [0.545, 0.232, 0.606, 0.525],
+          "ue_mirrored_x_hint": [0.394, 0.232, 0.455, 0.525],
+          "check": "Check segmented TornRib silhouette, baffled M_ShellLamp trough, and amber core (0 extra Breach lights)."
+        },
+        {
+          "roi_id": "22AUTH_T1",
+          "short_label": "T1 Truss",
+          "name": "CatwalkTruss fascia & underside (5.23 m headroom)",
+          "category": "canopy_recess",
+          "bbox": [0.0, 0.075, 0.433, 0.678],
+          "ue_mirrored_x_hint": [0.567, 0.075, 1.0, 0.678],
+          "check": "Check open Warren truss pockets, underside cross-brackets, and emissive cove strips."
+        },
+        {
+          "roi_id": "22AUTH_C1",
+          "short_label": "C1 TallCol",
+          "name": "Floor-to-ceiling TallColumn_1 (disambiguation: NOT TornRib)",
+          "category": "geometry_or_sightline",
+          "bbox": [0.413, 0.0, 0.562, 0.988],
+          "ue_mirrored_x_hint": [0.438, 0.0, 0.587, 0.988],
+          "check": "Disambiguation box: floor-to-ceiling structural pillar (TallColumn_2 behind at [0.576, 0.288, 0.692, 0.892])."
+        },
+        {
+          "roi_id": "22AUTH_W1",
+          "short_label": "W1 Window",
+          "name": "North panoramic Breach window & planet vista",
+          "category": "geometry_or_sightline",
+          "bbox": [0.0, 0.0, 0.432, 0.57],
+          "ue_mirrored_x_hint": [0.568, 0.0, 1.0, 0.57],
+          "check": "Check clean painted space (M_SB_KeelSpace, glass=off) above catwalk."
+        }
+      ],
+      "fresh_capture_slots": [
+        {
+          "slot_id": "22_fresh_default",
+          "label": "Fresh c91559ef Revised 22_hero_ribs (1280x720)",
+          "cli_flags": "",
+          "status": "empty_awaiting_t_97bce31f",
+          "expected_filename_pattern": "Keel_default_22_hero_ribs.png",
+          "captured_path": null,
+          "captured_sha256": null
+        }
+      ]
+    },
+    {
+      "view_id": "11_hero_breach",
+      "group": "breach_ribs_revised_vs_legacy",
+      "display_name": "View 11 — Breach Rib / Truss / Pickup Vista (Authored Target Only)",
+      "camera": {
+        "from_cm": [-700.0, 2500.0, 820.0],
+        "look_at_cm": [1200.0, 3600.0, 1050.0],
+        "source_line": 4130,
+        "camera_status": "existing_camera_no_checked_in_unreal_still"
+      },
+      "primary_reference_id": "auth_breach_03_v11",
+      "incomparable_historical_reference_id": null,
+      "secondary_reference_ids": ["auth_breach_04_top"],
+      "qa_pass_criteria": [
+        "Confirm segmented ceiling-hanging TornRibs (6,360 tris), open CatwalkTruss underside/fascia (2,212 tris), and clear pickup/floor readability.",
+        "Confirm zero extra Breach practical glare hotspots (15 Breach lights removed in ad69b9ab).",
+        "Confirm clean painted space through Breach panoramic window (no glare disc or debris crescents).",
+        "Apply Blender-to-Unreal X-mirror caveat (x_ue ~= 1 - x_blender) when using breach_03_view11_matched.jpg."
+      ],
+      "inspection_regions": [
+        {
+          "roi_id": "11AUTH_R1",
+          "short_label": "R1 TornRibs",
+          "name": "Ceiling-hanging TornRib band (near + far ribs)",
+          "category": "fixture_disc",
+          "bbox": [0.578, 0.0, 0.766, 0.728],
+          "ue_mirrored_x_hint": [0.234, 0.0, 0.422, 0.728],
+          "check": "Segmented hanging ribs with baffled luminaire troughs & amber core tips (lowest tip 7.14 m)."
+        },
+        {
+          "roi_id": "11AUTH_T1",
+          "short_label": "T1 Truss",
+          "name": "CatwalkTruss fascia & underside beam",
+          "category": "canopy_recess",
+          "bbox": [0.241, 0.692, 0.603, 1.0],
+          "ue_mirrored_x_hint": [0.397, 0.692, 0.759, 1.0],
+          "check": "Open slotted truss fascia and underside bays (no collapsed primitive slab)."
+        },
+        {
+          "roi_id": "11AUTH_P1",
+          "short_label": "P1 Pickup",
+          "name": "Elevated catwalk pickup pad & lower floor sightline",
+          "category": "hotspot_or_emissive",
+          "bbox": [0.253, 0.715, 0.362, 0.76],
+          "ue_mirrored_x_hint": [0.638, 0.715, 0.747, 0.76],
+          "check": "Pickup readability on catwalk deck; lower floor aisle [0.455, 0.775, 0.940, 1.000] clear."
+        },
+        {
+          "roi_id": "11AUTH_W1",
+          "short_label": "W1 Window",
+          "name": "Breach panoramic north window",
+          "category": "geometry_or_sightline",
+          "bbox": [0.253, 0.185, 0.598, 0.642],
+          "ue_mirrored_x_hint": [0.402, 0.185, 0.747, 0.642],
+          "check": "Clean painted space vista (glass=off)."
+        },
+        {
+          "roi_id": "11AUTH_C1",
+          "short_label": "C1 TallCols",
+          "name": "Floor-to-ceiling TallColumns pair (disambiguation)",
+          "category": "geometry_or_sightline",
+          "bbox": [0.602, 0.09, 0.886, 1.0],
+          "ue_mirrored_x_hint": [0.114, 0.09, 0.398, 1.0],
+          "check": "Disambiguation: floor-to-ceiling structural pillars distinct from ceiling-hanging TornRibs."
+        }
+      ],
+      "fresh_capture_slots": [
+        {
+          "slot_id": "11_fresh_default",
+          "label": "Fresh c91559ef 11_hero_breach (1280x720)",
+          "cli_flags": "",
+          "status": "empty_awaiting_t_97bce31f",
+          "expected_filename_pattern": "Keel_default_11_hero_breach.png",
+          "captured_path": null,
+          "captured_sha256": null
+        }
+      ]
+    },
+    {
+      "view_id": "30_hero_breach_bridge",
+      "group": "breach_ribs_revised_vs_legacy",
+      "display_name": "View 30 — New Breach Catwalk-Bridge Vista (Authored Target Only)",
+      "camera": {
+        "from_cm": [-3350.0, 3200.0, 810.0],
+        "look_at_cm": [600.0, 2720.0, 840.0],
+        "source_line": 4164,
+        "camera_status": "new_in_c19d182_no_unreal_still"
+      },
+      "primary_reference_id": "auth_breach_02_v30",
+      "incomparable_historical_reference_id": null,
+      "secondary_reference_ids": ["auth_breach_04_top"],
+      "qa_pass_criteria": [
+        "Receding ceiling-hanging TornRib bays read cleanly down the Breach right aisle without floor occlusion.",
+        "Elevated catwalk deck/curb sightline to far bulkhead remains unobstructed.",
+        "North panoramic window renders clean painted space (no glare disc or debris crescents).",
+        "Apply Blender-to-Unreal X-mirror caveat (x_ue ~= 1 - x_blender) when using breach_02_bridge_catwalk.jpg."
+      ],
+      "inspection_regions": [
+        {
+          "roi_id": "30AUTH_R1",
+          "short_label": "R1 TornRibs",
+          "name": "Receding ceiling-hanging TornRib bays",
+          "category": "fixture_disc",
+          "bbox": [0.548, 0.0, 0.946, 0.648],
+          "ue_mirrored_x_hint": [0.054, 0.0, 0.452, 0.648],
+          "check": "Foreground bay [0.801,0.000,0.946,0.648] and midground bay [0.548,0.210,0.596,0.505] terminate in mid-air."
+        },
+        {
+          "roi_id": "30AUTH_T1",
+          "short_label": "T1 Catwalk",
+          "name": "Elevated catwalk bridge deck & right truss curb",
+          "category": "canopy_recess",
+          "bbox": [0.0, 0.526, 0.625, 1.0],
+          "ue_mirrored_x_hint": [0.375, 0.526, 1.0, 1.0],
+          "check": "Clean elevated walkway and chamfered drop-off curb sightline."
+        },
+        {
+          "roi_id": "30AUTH_W1",
+          "short_label": "W1 Window",
+          "name": "North panoramic window & planet vista",
+          "category": "geometry_or_sightline",
+          "bbox": [0.0, 0.0, 0.414, 0.646],
+          "ue_mirrored_x_hint": [0.586, 0.0, 1.0, 0.646],
+          "check": "Clean painted space vista (glass=off); no glare discs or debris crescents."
+        },
+        {
+          "roi_id": "30AUTH_C1",
+          "short_label": "C1 TallCols",
+          "name": "TallColumns colonnade (disambiguation)",
+          "category": "geometry_or_sightline",
+          "bbox": [0.464, 0.075, 0.77, 1.0],
+          "ue_mirrored_x_hint": [0.23, 0.075, 0.536, 1.0],
+          "check": "Disambiguation: 3 floor-to-ceiling structural columns distinct from ceiling-hanging TornRibs."
+        }
+      ],
+      "fresh_capture_slots": [
+        {
+          "slot_id": "30_fresh_default",
+          "label": "Fresh c91559ef 30_hero_breach_bridge (1280x720)",
+          "cli_flags": "",
+          "status": "empty_awaiting_t_97bce31f",
+          "expected_filename_pattern": "Keel_default_30_hero_breach_bridge.png",
+          "captured_path": null,
+          "captured_sha256": null
+        }
+      ]
+    },
+    {
+      "view_id": "6_hero_deck",
+      "group": "pr25_followups",
+      "display_name": "View 6 — #25 Fixture & Approach Deck Recheck",
+      "camera": {
+        "from_cm": [-1800.0, 1400.0, 520.0],
+        "look_at_cm": [0.0, 0.0, 520.0],
+        "source_line": 4125,
+        "camera_status": "unchanged_since_2026-12-08"
+      },
+      "primary_reference_id": "hist_6_after",
+      "secondary_reference_ids": ["hist_6_before"],
+      "qa_pass_criteria": [
+        "Recheck #25 fixture alignment along ceiling girder truss strips against archived 2026-12-08 still.",
+        "Note top-left curved strip relative brightness (flagged in 2026-12-08 README) and confirm deck/portal readability.",
+        "Disclose untested +X opposite-side mirror."
+      ],
+      "inspection_regions": [
+        {
+          "roi_id": "6_F1",
+          "short_label": "F1 Girders",
+          "name": "Ceiling girder truss lamp strips",
+          "category": "fixture_disc",
+          "bbox": [0.41, 0.15, 0.94, 0.34],
+          "check": "Linear truss lamp strips follow structural girders cleanly."
+        },
+        {
+          "roi_id": "6_H1",
+          "short_label": "H1 CurveStrip",
+          "name": "Top-left brighter curved fixture strip (#25 watch)",
+          "category": "hotspot_or_emissive",
+          "bbox": [0.12, 0.0, 0.39, 0.21],
+          "check": "2026-12-08 README noted this curved strip blooms brighter than girder strips; compare against archived baseline."
+        },
+        {
+          "roi_id": "6_G1",
+          "short_label": "G1 Portal",
+          "name": "Far-right arched corridor portal landmark",
+          "category": "geometry_or_sightline",
+          "bbox": [0.88, 0.45, 0.97, 0.54],
+          "check": "Deck navigation landmark readability preserved."
+        }
+      ],
+      "fresh_capture_slots": [
+        {
+          "slot_id": "6_fresh_default",
+          "label": "Fresh c91559ef 6_hero_deck (1280x720)",
+          "cli_flags": "",
+          "status": "empty_awaiting_t_97bce31f",
+          "expected_filename_pattern": "Keel_default_6_hero_deck.png",
+          "captured_path": null,
+          "captured_sha256": null
+        }
+      ]
+    },
+    {
+      "view_id": "25_hero_reactor",
+      "group": "pr25_followups",
+      "display_name": "View 25 — #25 Galleries Reactor Crown (Missing Archived Still)",
+      "camera": {
+        "from_cm": [120.0, -2560.0, 170.0],
+        "look_at_cm": [-80.0, -2950.0, 1250.0],
+        "source_line": 4154,
+        "camera_status": "unchanged_no_checked_in_still"
+      },
+      "primary_reference_id": null,
+      "secondary_reference_ids": [],
+      "qa_pass_criteria": [
+        "MISSING EVIDENCE IN THIS REPO: no historical still checked in here; cross-check against archived #25 QA evidence during t_97bce31f.",
+        "Verify warm reactor cell lamps and crown readability without floating lights."
+      ],
+      "inspection_regions": [],
+      "fresh_capture_slots": [
+        {
+          "slot_id": "25_fresh_default",
+          "label": "Fresh c91559ef 25_hero_reactor (1280x720)",
+          "cli_flags": "",
+          "status": "empty_awaiting_t_97bce31f",
+          "expected_filename_pattern": "Keel_default_25_hero_reactor.png",
+          "captured_path": null,
+          "captured_sha256": null
+        }
+      ]
+    },
+    {
+      "view_id": "26_hero_door_in",
+      "group": "pr25_followups",
+      "display_name": "View 26 — #25 Red Bridge +Y Side Door Inward (Missing Archived Still)",
+      "camera": {
+        "from_cm": [-3850.0, 1650.0, 520.0],
+        "look_at_cm": [-4600.0, 1650.0, 480.0],
+        "source_line": 4157,
+        "camera_status": "unchanged_no_checked_in_still"
+      },
+      "primary_reference_id": null,
+      "secondary_reference_ids": [],
+      "qa_pass_criteria": [
+        "MISSING EVIDENCE IN THIS REPO: no historical still checked in here; recheck #25 door clearance against archived evidence during t_97bce31f.",
+        "Confirm clean doorway clearance into red bridge and disclose untested +X / -Y mirror doors."
+      ],
+      "inspection_regions": [],
+      "fresh_capture_slots": [
+        {
+          "slot_id": "26_fresh_default",
+          "label": "Fresh c91559ef 26_hero_door_in (1280x720)",
+          "cli_flags": "",
+          "status": "empty_awaiting_t_97bce31f",
+          "expected_filename_pattern": "Keel_default_26_hero_door_in.png",
+          "captured_path": null,
+          "captured_sha256": null
+        }
+      ]
+    },
+    {
+      "view_id": "27_hero_door_out",
+      "group": "pr25_followups",
+      "display_name": "View 27 — #25 Red Bridge +Y Side Door Outward (Missing Archived Still)",
+      "camera": {
+        "from_cm": [-4550.0, 1650.0, 520.0],
+        "look_at_cm": [-3600.0, 1650.0, 480.0],
+        "source_line": 4158,
+        "camera_status": "unchanged_no_checked_in_still"
+      },
+      "primary_reference_id": null,
+      "secondary_reference_ids": [],
+      "qa_pass_criteria": [
+        "MISSING EVIDENCE IN THIS REPO: no historical still checked in here; recheck #25 door clearance against archived evidence during t_97bce31f.",
+        "Confirm clean outward doorway clearance beside overwatch stairs and disclose untested mirrors."
+      ],
+      "inspection_regions": [],
+      "fresh_capture_slots": [
+        {
+          "slot_id": "27_fresh_default",
+          "label": "Fresh c91559ef 27_hero_door_out (1280x720)",
+          "cli_flags": "",
+          "status": "empty_awaiting_t_97bce31f",
+          "expected_filename_pattern": "Keel_default_27_hero_door_out.png",
+          "captured_path": null,
+          "captured_sha256": null
+        }
+      ]
+    }
+  ]
+}
