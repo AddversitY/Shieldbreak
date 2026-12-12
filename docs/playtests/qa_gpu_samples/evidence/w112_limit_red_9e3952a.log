@@ -1,0 +1,236 @@
+# limit_controls module=qa_gpu_samples/gpu_samples.py
+PASS  #112 CLI --max-interval 0.3, interval 0.2999999 s                          expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 0.2999999, "in_window_span_s": 0.2999999, "provider_interv
+PASS  #112 API replay(max_interval_s=0.3), interval 0.2999999 s                  expect=QUIET     got=QUIET     -
+FAIL  #112 CLI --max-interval 0.3, interval 0.3 s                                expect=QUIET     got=INVALID   sample 2: provider interval 0.300s > max_interval 0.3s; a short burst would be diluted
+FAIL  #112 API replay(max_interval_s=0.3), interval 0.3 s                        expect=QUIET     got=INVALID   sample 2: provider interval 0.300s > max_interval 0.3s; a short burst would be diluted
+PASS  #112 CLI --max-interval 0.3, interval 0.3000001 s                          expect=INVALID   got=INVALID   sample 2: provider interval 0.3000001s > max_interval 0.3s; a short burst would be diluted
+PASS  #112 API replay(max_interval_s=0.3), interval 0.3000001 s                  expect=INVALID   got=INVALID   sample 2: provider interval 0.3000001s > max_interval 0.3s; a short burst would be diluted
+PASS  #112 CLI --max-gap 0.3, gap 0.2999999 s                                    expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 0.2999999, "in_window_span_s": 0.2999999, "provider_interv
+PASS  #112 API replay(max_gap_s=0.3), gap 0.2999999 s                            expect=QUIET     got=QUIET     -
+FAIL  #112 CLI --max-gap 0.3, gap 0.3 s                                          expect=QUIET     got=INVALID   sample 2: coverage gap 0.300s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:00.300000+00:00 (0.300s): no demonstrable provid
+FAIL  #112 API replay(max_gap_s=0.3), gap 0.3 s                                  expect=QUIET     got=INVALID   sample 2: coverage gap 0.300s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:00.300000+00:00 (0.300s): no demonstrable provid
+PASS  #112 CLI --max-gap 0.3, gap 0.3000001 s                                    expect=INVALID   got=INVALID   sample 2: coverage gap 0.3000001s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:00.3000001+00:00 (0.3000001s): no demonstrab
+PASS  #112 API replay(max_gap_s=0.3), gap 0.3000001 s                            expect=INVALID   got=INVALID   sample 2: coverage gap 0.3000001s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:00.3000001+00:00 (0.3000001s): no demonstrab
+PASS  #112 CLI --max-age 0.3, age 0.2999999 s                                    expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 1.0, "in_window_span_s": 1.0, "provider_intervals": 1, "de
+PASS  #112 API replay(max_age_s=0.3), age 0.2999999 s                            expect=QUIET     got=QUIET     -
+FAIL  #112 CLI --max-age 0.3, age 0.3 s                                          expect=QUIET     got=INVALID   sample 2: stale sample: timestamp 0.300s before receipt (limit 0.3s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00 (1.000s): no demonstrab
+FAIL  #112 API replay(max_age_s=0.3), age 0.3 s                                  expect=QUIET     got=INVALID   sample 2: stale sample: timestamp 0.300s before receipt (limit 0.3s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00 (1.000s): no demonstrab
+PASS  #112 CLI --max-age 0.3, age 0.3000001 s                                    expect=INVALID   got=INVALID   sample 2: stale sample: timestamp 0.3000001s before receipt (limit 0.3s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00 (1.000s): no demons
+PASS  #112 API replay(max_age_s=0.3), age 0.3000001 s                            expect=INVALID   got=INVALID   sample 2: stale sample: timestamp 0.3000001s before receipt (limit 0.3s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00 (1.000s): no demons
+PASS  reason names 0.3000001s > max_interval 0.3s                                expect=INVALID   got=INVALID   sample 2: provider interval 0.3000001s > max_interval 0.3s; a short burst would be diluted
+PASS  reason names 0.3000001s > 0.3s gap                                         expect=INVALID   got=INVALID   sample 2: coverage gap 0.3000001s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:00.3000001+00:00 (0.3000001s): no demonstrab
+PASS  reason names stale 0.3000001s (limit 0.3s)                                 expect=INVALID   got=INVALID   sample 2: stale sample: timestamp 0.3000001s before receipt (limit 0.3s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00 (1.000s): no demons
+FAIL  coverage reports limits as plain JSON numbers (positive)                   expect=QUIET     got=INVALID   sample 2: coverage gap 0.300s > 0.3s between samples; sample 2: provider interval 0.300s > max_interval 0.3s; a short burst would be diluted; window uncovered from 2026-1
+PASS  coverage interval_limit_s/gap_limit_s == 0.3 (JSON numbers)                expect=OK        got=OK        {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 1, "owner_attributed": null, "window_s": 0.3, "in_window_span_s": 0.3, "provider_intervals": 0, "de
+PASS  API evaluate_snapshot(max_age_s=0.3), age 0.2999999 s                      expect=QUIET     got=QUIET     -
+FAIL  API evaluate_snapshot(max_age_s=0.3), age 0.3 s                            expect=QUIET     got=INVALID   stale sample: timestamp 0.300s before receipt (limit 0.3s)
+PASS  API evaluate_snapshot(max_age_s=0.3), age 0.3000001 s                      expect=INVALID   got=INVALID   stale sample: timestamp 0.3000001s before receipt (limit 0.3s)
+PASS  API Monitor(max_interval_s=0.3).finish, span 0.2999999 s                   expect=QUIET     got=QUIET     -
+FAIL  API Monitor(max_interval_s=0.3).finish, span 0.3 s                         expect=QUIET     got=INVALID   sample 2: provider interval 0.300s > max_interval 0.3s; a short burst would be diluted
+PASS  API Monitor(max_interval_s=0.3).finish, span 0.3000001 s                   expect=INVALID   got=INVALID   sample 2: provider interval 0.3000001s > max_interval 0.3s; a short burst would be diluted
+PASS  API Monitor(max_gap_s=0.3).finish, span 0.2999999 s                        expect=QUIET     got=QUIET     -
+FAIL  API Monitor(max_gap_s=0.3).finish, span 0.3 s                              expect=QUIET     got=INVALID   sample 2: coverage gap 0.300s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:00.300000+00:00 (0.300s): no demonstrable provid
+PASS  API Monitor(max_gap_s=0.3).finish, span 0.3000001 s                        expect=INVALID   got=INVALID   sample 2: coverage gap 0.3000001s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:00.3000001+00:00 (0.3000001s): no demonstrab
+FAIL  CLI --max-interval=3e-1 on exact 0.3 s (scientific exactly 0.3)            expect=QUIET     got=INVALID   sample 2: provider interval 0.300s > max_interval 0.3s; a short burst would be diluted
+FAIL  CLI --max-interval=0.30 on exact 0.3 s (trailing zero)                     expect=QUIET     got=INVALID   sample 2: provider interval 0.300s > max_interval 0.3s; a short burst would be diluted
+FAIL  CLI --max-interval=0.3000000 on exact 0.3 s (seven decimals)               expect=QUIET     got=INVALID   sample 2: provider interval 0.300s > max_interval 0.3s; a short burst would be diluted
+FAIL  CLI --max-interval=300e-3 on exact 0.3 s (scientific 0.3)                  expect=QUIET     got=INVALID   sample 2: provider interval 0.300s > max_interval 0.3s; a short burst would be diluted
+FAIL  CLI --max-interval=0.300000000000000000001 on exact 0.3 s (exactly above 0.3 (positive)) expect=QUIET     got=INVALID   sample 2: provider interval 0.300s > max_interval 0.3s; a short burst would be diluted
+PASS  CLI --max-interval=0.29999999999999999999 on exact 0.3 s (below 0.3; float() rounds it UP to 0.3) expect=INVALID   got=INVALID   sample 2: provider interval 0.300s > max_interval 0.3s; a short burst would be diluted
+PASS  CLI --max-interval=2.9999999999999999e-1 on exact 0.3 s (below 0.3 in scientific; float() rounds UP) expect=INVALID   got=INVALID   sample 2: provider interval 0.300s > max_interval 0.3s; a short burst would be diluted
+PASS  CLI --max-interval=0.2999999 on exact 0.3 s (one tick below 0.3)           expect=INVALID   got=INVALID   sample 2: provider interval 0.300s > max_interval 0.2999999s; a short burst would be diluted
+PASS  CLI --max-age=0.29999999999999999999 on age exactly 0.3 s (float rounds UP) expect=INVALID   got=INVALID   sample 2: stale sample: timestamp 0.300s before receipt (limit 0.3s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00 (1.000s): no demonstrab
+PASS  CLI --max-gap=0.29999999999999999999 on gap exactly 0.3 s (float rounds UP) expect=INVALID   got=INVALID   sample 2: coverage gap 0.300s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:00.300000+00:00 (0.300s): no demonstrable provid
+FAIL  reason shows the exact limit text, not the rounded double                  expect=INVALID   got=INVALID/no-reason:max_interval 0.29999999999999999999s sample 2: provider interval 0.300s > max_interval 0.3s; a short burst would be diluted
+PASS  CLI default limits on a valid 1 s chain (positive)                         expect=QUIET     got=QUIET     {"samples": 3, "in_window": 3, "outside_window": 0, "valid_in_window": 3, "owner_attributed": null, "window_s": 2.0, "in_window_span_s": 2.0, "provider_intervals": 2, "de
+PASS  CLI --max-interval='nan'                                                   expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got nan
+PASS  CLI --max-interval='NaN'                                                   expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got nan
+PASS  CLI --max-interval='inf'                                                   expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got inf
+PASS  CLI --max-interval='-inf'                                                  expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got -inf
+PASS  CLI --max-interval='Infinity'                                              expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got inf
+PASS  CLI --max-interval='0'                                                     expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got 0.0
+PASS  CLI --max-interval='0.0'                                                   expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got 0.0
+PASS  CLI --max-interval='0e5'                                                   expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got 0.0
+PASS  CLI --max-interval='-0.3'                                                  expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got -0.3
+PASS  CLI --max-interval='-1'                                                    expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got -1.0
+PASS  CLI --max-interval='+0.3'                                                  expect=INVALID   got=INVALID   sample 2: provider interval 1.000s > max_interval 0.3s; a short burst would be diluted; sample 3: provider interval 1.000s > max_interval 0.3s; a short burst would be dil
+PASS  CLI --max-interval=' 0.3'                                                  expect=INVALID   got=INVALID   sample 2: provider interval 1.000s > max_interval 0.3s; a short burst would be diluted; sample 3: provider interval 1.000s > max_interval 0.3s; a short burst would be dil
+PASS  CLI --max-interval='0.3 '                                                  expect=INVALID   got=INVALID   sample 2: provider interval 1.000s > max_interval 0.3s; a short burst would be diluted; sample 3: provider interval 1.000s > max_interval 0.3s; a short burst would be dil
+PASS  CLI --max-interval='.3'                                                    expect=INVALID   got=INVALID   sample 2: provider interval 1.000s > max_interval 0.3s; a short burst would be diluted; sample 3: provider interval 1.000s > max_interval 0.3s; a short burst would be dil
+FAIL  CLI --max-interval='3.'                                                    expect=INVALID   got=QUIET     {"samples": 3, "in_window": 3, "outside_window": 0, "valid_in_window": 3, "owner_attributed": null, "window_s": 2.0, "in_window_span_s": 2.0, "provider_intervals": 2, "de
+PASS  CLI --max-interval='0x1p-2'                                                expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got '0x1p-2'
+FAIL  CLI --max-interval='1_0'                                                   expect=INVALID   got=QUIET     {"samples": 3, "in_window": 3, "outside_window": 0, "valid_in_window": 3, "owner_attributed": null, "window_s": 2.0, "in_window_span_s": 2.0, "provider_intervals": 2, "de
+PASS  CLI --max-interval='0.3s'                                                  expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got '0.3s'
+PASS  CLI --max-interval='abc'                                                   expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got 'abc'
+PASS  CLI --max-interval=''                                                      expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got ''
+PASS  CLI --max-interval='٠.٣'                                                   expect=INVALID   got=INVALID   sample 2: provider interval 1.000s > max_interval 0.3s; a short burst would be diluted; sample 3: provider interval 1.000s > max_interval 0.3s; a short burst would be dil
+PASS  CLI --max-interval='０.３'                                                   expect=INVALID   got=INVALID   sample 2: provider interval 1.000s > max_interval 0.3s; a short burst would be diluted; sample 3: provider interval 1.000s > max_interval 0.3s; a short burst would be dil
+PASS  CLI --max-interval='1e99999'                                               expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got inf
+PASS  CLI --max-interval='1e999999999'                                           expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got inf
+PASS  CLI --max-interval='1e400'                                                 expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got inf
+PASS  CLI --max-interval='999999999999999999999999'                              expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got inf
+PASS  CLI --max-interval='0.0000000000000000000000'                              expect=INVALID   got=INVALID   sample 2: provider interval 1.000s > max_interval 3e-81s; a short burst would be diluted; sample 3: provider interval 1.000s > max_interval 3e-81s; a short burst would be
+PASS  CLI --max-gap='nan'                                                        expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got nan
+PASS  CLI --max-gap='NaN'                                                        expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got nan
+PASS  CLI --max-gap='inf'                                                        expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got inf
+PASS  CLI --max-gap='-inf'                                                       expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got -inf
+PASS  CLI --max-gap='Infinity'                                                   expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got inf
+PASS  CLI --max-gap='0'                                                          expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got 0.0
+PASS  CLI --max-gap='0.0'                                                        expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got 0.0
+PASS  CLI --max-gap='0e5'                                                        expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got 0.0
+PASS  CLI --max-gap='-0.3'                                                       expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got -0.3
+PASS  CLI --max-gap='-1'                                                         expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got -1.0
+FAIL  CLI --max-gap='+0.3'                                                       expect=INVALID   got=INVALID/no-reason:max_gap sample 2: coverage gap 1.000s > 0.3s between samples; sample 3: coverage gap 1.000s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T
+FAIL  CLI --max-gap=' 0.3'                                                       expect=INVALID   got=INVALID/no-reason:max_gap sample 2: coverage gap 1.000s > 0.3s between samples; sample 3: coverage gap 1.000s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T
+FAIL  CLI --max-gap='0.3 '                                                       expect=INVALID   got=INVALID/no-reason:max_gap sample 2: coverage gap 1.000s > 0.3s between samples; sample 3: coverage gap 1.000s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T
+FAIL  CLI --max-gap='.3'                                                         expect=INVALID   got=INVALID/no-reason:max_gap sample 2: coverage gap 1.000s > 0.3s between samples; sample 3: coverage gap 1.000s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T
+FAIL  CLI --max-gap='3.'                                                         expect=INVALID   got=QUIET     {"samples": 3, "in_window": 3, "outside_window": 0, "valid_in_window": 3, "owner_attributed": null, "window_s": 2.0, "in_window_span_s": 2.0, "provider_intervals": 2, "de
+PASS  CLI --max-gap='0x1p-2'                                                     expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got '0x1p-2'
+FAIL  CLI --max-gap='1_0'                                                        expect=INVALID   got=QUIET     {"samples": 3, "in_window": 3, "outside_window": 0, "valid_in_window": 3, "owner_attributed": null, "window_s": 2.0, "in_window_span_s": 2.0, "provider_intervals": 2, "de
+PASS  CLI --max-gap='0.3s'                                                       expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got '0.3s'
+PASS  CLI --max-gap='abc'                                                        expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got 'abc'
+PASS  CLI --max-gap=''                                                           expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got ''
+FAIL  CLI --max-gap='٠.٣'                                                        expect=INVALID   got=INVALID/no-reason:max_gap sample 2: coverage gap 1.000s > 0.3s between samples; sample 3: coverage gap 1.000s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T
+FAIL  CLI --max-gap='０.３'                                                        expect=INVALID   got=INVALID/no-reason:max_gap sample 2: coverage gap 1.000s > 0.3s between samples; sample 3: coverage gap 1.000s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T
+PASS  CLI --max-gap='1e99999'                                                    expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got inf
+PASS  CLI --max-gap='1e999999999'                                                expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got inf
+PASS  CLI --max-gap='1e400'                                                      expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got inf
+PASS  CLI --max-gap='999999999999999999999999'                                   expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got inf
+FAIL  CLI --max-gap='0.0000000000000000000000'                                   expect=INVALID   got=INVALID/no-reason:max_gap sample 2: coverage gap 1.000s > 3e-81s between samples; sample 3: coverage gap 1.000s > 3e-81s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12
+PASS  CLI --max-age='nan'                                                        expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got nan
+PASS  CLI --max-age='NaN'                                                        expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got nan
+PASS  CLI --max-age='inf'                                                        expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got inf
+PASS  CLI --max-age='-inf'                                                       expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got -inf
+PASS  CLI --max-age='Infinity'                                                   expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got inf
+PASS  CLI --max-age='0'                                                          expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got 0.0
+PASS  CLI --max-age='0.0'                                                        expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got 0.0
+PASS  CLI --max-age='0e5'                                                        expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got 0.0
+PASS  CLI --max-age='-0.3'                                                       expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got -0.3
+PASS  CLI --max-age='-1'                                                         expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got -1.0
+FAIL  CLI --max-age='+0.3'                                                       expect=INVALID   got=QUIET     {"samples": 3, "in_window": 3, "outside_window": 0, "valid_in_window": 3, "owner_attributed": null, "window_s": 2.0, "in_window_span_s": 2.0, "provider_intervals": 2, "de
+FAIL  CLI --max-age=' 0.3'                                                       expect=INVALID   got=QUIET     {"samples": 3, "in_window": 3, "outside_window": 0, "valid_in_window": 3, "owner_attributed": null, "window_s": 2.0, "in_window_span_s": 2.0, "provider_intervals": 2, "de
+FAIL  CLI --max-age='0.3 '                                                       expect=INVALID   got=QUIET     {"samples": 3, "in_window": 3, "outside_window": 0, "valid_in_window": 3, "owner_attributed": null, "window_s": 2.0, "in_window_span_s": 2.0, "provider_intervals": 2, "de
+FAIL  CLI --max-age='.3'                                                         expect=INVALID   got=QUIET     {"samples": 3, "in_window": 3, "outside_window": 0, "valid_in_window": 3, "owner_attributed": null, "window_s": 2.0, "in_window_span_s": 2.0, "provider_intervals": 2, "de
+FAIL  CLI --max-age='3.'                                                         expect=INVALID   got=QUIET     {"samples": 3, "in_window": 3, "outside_window": 0, "valid_in_window": 3, "owner_attributed": null, "window_s": 2.0, "in_window_span_s": 2.0, "provider_intervals": 2, "de
+PASS  CLI --max-age='0x1p-2'                                                     expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got '0x1p-2'
+FAIL  CLI --max-age='1_0'                                                        expect=INVALID   got=QUIET     {"samples": 3, "in_window": 3, "outside_window": 0, "valid_in_window": 3, "owner_attributed": null, "window_s": 2.0, "in_window_span_s": 2.0, "provider_intervals": 2, "de
+PASS  CLI --max-age='0.3s'                                                       expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got '0.3s'
+PASS  CLI --max-age='abc'                                                        expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got 'abc'
+PASS  CLI --max-age=''                                                           expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got ''
+FAIL  CLI --max-age='٠.٣'                                                        expect=INVALID   got=QUIET     {"samples": 3, "in_window": 3, "outside_window": 0, "valid_in_window": 3, "owner_attributed": null, "window_s": 2.0, "in_window_span_s": 2.0, "provider_intervals": 2, "de
+FAIL  CLI --max-age='０.３'                                                        expect=INVALID   got=QUIET     {"samples": 3, "in_window": 3, "outside_window": 0, "valid_in_window": 3, "owner_attributed": null, "window_s": 2.0, "in_window_span_s": 2.0, "provider_intervals": 2, "de
+PASS  CLI --max-age='1e99999'                                                    expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got inf
+PASS  CLI --max-age='1e999999999'                                                expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got inf
+PASS  CLI --max-age='1e400'                                                      expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got inf
+PASS  CLI --max-age='999999999999999999999999'                                   expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got inf
+FAIL  CLI --max-age='0.0000000000000000000000'                                   expect=INVALID   got=QUIET     {"samples": 3, "in_window": 3, "outside_window": 0, "valid_in_window": 3, "owner_attributed": null, "window_s": 2.0, "in_window_span_s": 2.0, "provider_intervals": 2, "de
+FAIL  CLI --max-gap=1e-999 (exact positive, tiny): 1 s gap over it               expect=INVALID   got=INVALID/no-reason:coverage gap configuration invalid: max_gap_s must be a finite number > 0, got 0.0
+PASS  CLI --max-gap=1e300 (exact, large; positive)                               expect=QUIET     got=QUIET     {"samples": 3, "in_window": 3, "outside_window": 0, "valid_in_window": 3, "owner_attributed": null, "window_s": 2.0, "in_window_span_s": 2.0, "provider_intervals": 2, "de
+PASS  API replay(max_interval_s=0.1+0.2) on exact 0.3 s (positive)               expect=QUIET     got=QUIET     -
+PASS  API replay(max_interval_s=nextafter(0.3,0)) on exact 0.3 s                 expect=INVALID   got=INVALID   sample 2: provider interval 0.300s > max_interval 0.29999999999999993s; a short burst would be diluted
+PASS  API replay(max_interval_s=1) int on 0.3000001 s (positive)                 expect=QUIET     got=QUIET     -
+PASS  API Monitor(max_interval_s=nan)                                            expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0, got nan
+PASS  API replay(max_interval_s=nan)                                             expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got nan
+PASS  API Monitor(max_interval_s=inf)                                            expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0, got inf
+PASS  API replay(max_interval_s=inf)                                             expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got inf
+PASS  API Monitor(max_interval_s=-inf)                                           expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0, got -inf
+PASS  API replay(max_interval_s=-inf)                                            expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got -inf
+PASS  API Monitor(max_interval_s=0)                                              expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0, got 0
+PASS  API replay(max_interval_s=0)                                               expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got 0
+PASS  API Monitor(max_interval_s=0.0)                                            expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0, got 0.0
+PASS  API replay(max_interval_s=0.0)                                             expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got 0.0
+PASS  API Monitor(max_interval_s=-0.0)                                           expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0, got -0.0
+PASS  API replay(max_interval_s=-0.0)                                            expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got -0.0
+PASS  API Monitor(max_interval_s=-0.3)                                           expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0, got -0.3
+PASS  API replay(max_interval_s=-0.3)                                            expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got -0.3
+PASS  API Monitor(max_interval_s=True)                                           expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0, got True
+PASS  API replay(max_interval_s=True)                                            expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got True
+PASS  API Monitor(max_interval_s=False)                                          expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0, got False
+PASS  API replay(max_interval_s=False)                                           expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got False
+PASS  API Monitor(max_interval_s=None)                                           expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0, got None
+PASS  API replay(max_interval_s=None)                                            expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got None
+PASS  API Monitor(max_interval_s=0.3)                                            expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0, got '0.3'
+PASS  API replay(max_interval_s=0.3)                                             expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got '0.3'
+PASS  API Monitor(max_interval_s=[])                                             expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0, got []
+PASS  API replay(max_interval_s=[])                                              expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got []
+PASS  API Monitor(max_interval_s={})                                             expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0, got {}
+PASS  API replay(max_interval_s={})                                              expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got {}
+FAIL  API Monitor(max_interval_s=10000000000000000000)                           expect=REJECTED  got=ERROR:OverflowError int too large to convert to float
+FAIL  API replay(max_interval_s=10000000000000000000)                            expect=INVALID   got=ERROR:OverflowError int too large to convert to float
+PASS  API Monitor(max_interval_s=inf)                                            expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0, got inf
+PASS  API replay(max_interval_s=inf)                                             expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got inf
+PASS  API replay(max_gap_s=0.1+0.2) on exact 0.3 s (positive)                    expect=QUIET     got=QUIET     -
+PASS  API replay(max_gap_s=nextafter(0.3,0)) on exact 0.3 s                      expect=INVALID   got=INVALID   sample 2: coverage gap 0.300s > 0.29999999999999993s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:00.300000+00:00 (0.300s): no dem
+PASS  API replay(max_gap_s=1) int on 0.3000001 s (positive)                      expect=QUIET     got=QUIET     -
+PASS  API Monitor(max_gap_s=nan)                                                 expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0, got nan
+PASS  API replay(max_gap_s=nan)                                                  expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got nan
+PASS  API Monitor(max_gap_s=inf)                                                 expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0, got inf
+PASS  API replay(max_gap_s=inf)                                                  expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got inf
+PASS  API Monitor(max_gap_s=-inf)                                                expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0, got -inf
+PASS  API replay(max_gap_s=-inf)                                                 expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got -inf
+PASS  API Monitor(max_gap_s=0)                                                   expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0, got 0
+PASS  API replay(max_gap_s=0)                                                    expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got 0
+PASS  API Monitor(max_gap_s=0.0)                                                 expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0, got 0.0
+PASS  API replay(max_gap_s=0.0)                                                  expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got 0.0
+PASS  API Monitor(max_gap_s=-0.0)                                                expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0, got -0.0
+PASS  API replay(max_gap_s=-0.0)                                                 expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got -0.0
+PASS  API Monitor(max_gap_s=-0.3)                                                expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0, got -0.3
+PASS  API replay(max_gap_s=-0.3)                                                 expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got -0.3
+PASS  API Monitor(max_gap_s=True)                                                expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0, got True
+PASS  API replay(max_gap_s=True)                                                 expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got True
+PASS  API Monitor(max_gap_s=False)                                               expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0, got False
+PASS  API replay(max_gap_s=False)                                                expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got False
+PASS  API Monitor(max_gap_s=None)                                                expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0, got None
+PASS  API replay(max_gap_s=None)                                                 expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got None
+PASS  API Monitor(max_gap_s=0.3)                                                 expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0, got '0.3'
+PASS  API replay(max_gap_s=0.3)                                                  expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got '0.3'
+PASS  API Monitor(max_gap_s=[])                                                  expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0, got []
+PASS  API replay(max_gap_s=[])                                                   expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got []
+PASS  API Monitor(max_gap_s={})                                                  expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0, got {}
+PASS  API replay(max_gap_s={})                                                   expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got {}
+FAIL  API Monitor(max_gap_s=10000000000000000000)                                expect=REJECTED  got=ERROR:OverflowError int too large to convert to float
+FAIL  API replay(max_gap_s=10000000000000000000)                                 expect=INVALID   got=ERROR:OverflowError int too large to convert to float
+PASS  API Monitor(max_gap_s=inf)                                                 expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0, got inf
+PASS  API replay(max_gap_s=inf)                                                  expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got inf
+PASS  API replay(max_age_s=0.1+0.2) on exact 0.3 s (positive)                    expect=QUIET     got=QUIET     -
+PASS  API replay(max_age_s=nextafter(0.3,0)) on exact 0.3 s                      expect=INVALID   got=INVALID   sample 2: stale sample: timestamp 0.300s before receipt (limit 0.29999999999999993s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00 (1.000s
+PASS  API replay(max_age_s=1) int on 0.3000001 s (positive)                      expect=QUIET     got=QUIET     -
+PASS  API Monitor(max_age_s=nan)                                                 expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got nan
+PASS  API replay(max_age_s=nan)                                                  expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got nan
+PASS  API Monitor(max_age_s=inf)                                                 expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got inf
+PASS  API replay(max_age_s=inf)                                                  expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got inf
+PASS  API Monitor(max_age_s=-inf)                                                expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got -inf
+PASS  API replay(max_age_s=-inf)                                                 expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got -inf
+PASS  API Monitor(max_age_s=0)                                                   expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got 0
+PASS  API replay(max_age_s=0)                                                    expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got 0
+PASS  API Monitor(max_age_s=0.0)                                                 expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got 0.0
+PASS  API replay(max_age_s=0.0)                                                  expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got 0.0
+PASS  API Monitor(max_age_s=-0.0)                                                expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got -0.0
+PASS  API replay(max_age_s=-0.0)                                                 expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got -0.0
+PASS  API Monitor(max_age_s=-0.3)                                                expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got -0.3
+PASS  API replay(max_age_s=-0.3)                                                 expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got -0.3
+PASS  API Monitor(max_age_s=True)                                                expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got True
+PASS  API replay(max_age_s=True)                                                 expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got True
+PASS  API Monitor(max_age_s=False)                                               expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got False
+PASS  API replay(max_age_s=False)                                                expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got False
+PASS  API Monitor(max_age_s=None)                                                expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got None
+PASS  API replay(max_age_s=None)                                                 expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got None
+PASS  API Monitor(max_age_s=0.3)                                                 expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got '0.3'
+PASS  API replay(max_age_s=0.3)                                                  expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got '0.3'
+PASS  API Monitor(max_age_s=[])                                                  expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got []
+PASS  API replay(max_age_s=[])                                                   expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got []
+PASS  API Monitor(max_age_s={})                                                  expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got {}
+PASS  API replay(max_age_s={})                                                   expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got {}
+FAIL  API Monitor(max_age_s=10000000000000000000)                                expect=REJECTED  got=ERROR:OverflowError int too large to convert to float
+FAIL  API replay(max_age_s=10000000000000000000)                                 expect=INVALID   got=ERROR:OverflowError int too large to convert to float
+PASS  API Monitor(max_age_s=inf)                                                 expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got inf
+PASS  API replay(max_age_s=inf)                                                  expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got inf
+FAIL  API evaluate_snapshot(max_age_s=10**400)                                   expect=REJECTED  got=ERROR:OverflowError int too large to convert to float
+PASS  API Monitor(max_gap_s=1e308) huge finite float (positive)                  expect=ACCEPTED  got=ACCEPTED  -
+PASS  default --max-interval 2: interval exactly 2 s (positive)                  expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 2.0, "in_window_span_s": 2.0, "provider_intervals": 1, "de
+PASS  default --max-interval 2: interval 2.0000001 s                             expect=INVALID   got=INVALID   sample 2: provider interval 2.0000001s > max_interval 2.0s; a short burst would be diluted
+PASS  default --max-age 5: received exactly 5 s late (positive)                  expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 1.0, "in_window_span_s": 1.0, "provider_intervals": 1, "de
+PASS  default --max-age 5: received 5.0000001 s late                             expect=INVALID   got=INVALID   sample 2: stale sample: timestamp 5.0000001s before receipt (limit 5.0s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00 (1.000s): no demons
+PASS  --max-interval=20: gap exactly 15 s (positive)                             expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 15.0, "in_window_span_s": 15.0, "provider_intervals": 1, "
+PASS  --max-interval=20: gap 15.0000001 s > default 15                           expect=INVALID   got=INVALID   sample 2: coverage gap 15.0000001s > 15.0s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:15.0000001+00:00 (15.0000001s): no demonst
+RESULT limit_controls 190/234 passed, 44 failed
