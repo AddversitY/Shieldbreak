@@ -1,0 +1,72 @@
+timeout 10s nice -n 19 g++ -std=c++17 -O0 -Wall -Wextra /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t_f7e010f9/qa_red/candidate.cpp -o /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t_f7e010f9/qa_red/candidate.bin exit=0
+timeout 3s nice -n 19 /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t_f7e010f9/qa_red/candidate.bin /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t_f7e010f9/qa_red/scenarios.txt exit=0
+candidate valid_30: passed=4 failed=0 modeled curb=12 other=0 OK -
+candidate flat_curb_and_floor_30: passed=4 failed=1 modeled curb=0 other=0 OK FAIL  Curb slide test crossed the 40 cm curb top before clearing its edge  -- no supported frame after the press stood 37-43 cm up between the curb's front and edge
+candidate no_curb_30: passed=0 failed=2 modeled curb=0 other=0 OK FAIL  Curb slide test spawned its 40 cm curb  -- SpawnTestBlock returned null
+candidate wrong_height_36_30: passed=4 failed=1 modeled curb=0 other=0 OK FAIL  Curb slide test crossed the 40 cm curb top before clearing its edge  -- no supported frame after the press stood 37-43 cm up between the curb's front and edge
+candidate wrong_height_44_30: passed=4 failed=1 modeled curb=0 other=0 OK FAIL  Curb slide test crossed the 40 cm curb top before clearing its edge  -- no supported frame after the press stood 37-43 cm up between the curb's front and edge
+candidate invalid_gap_nan_30: passed=4 failed=1 modeled curb=0 other=0 OK FAIL  Curb slide test crossed the 40 cm curb top before clearing its edge  -- no supported frame after the press stood 37-43 cm up between the curb's front and edge
+candidate missing_top_samples_30: passed=4 failed=1 modeled curb=0 other=0 OK FAIL  Curb slide test crossed the 40 cm curb top before clearing its edge  -- no supported frame after the press stood 37-43 cm up between the curb's front and edge
+candidate fallback_ends_before_edge_30: passed=3 failed=1 modeled curb=76 other=0 OK FAIL  ...down on the lower floor within a frame of clearing the edge, still sliding, keeping its speed  -- landed -1 frames / -1.00 cm after clearing (-1 = never); sliding=1, -1.00 uu/s 0.1 s after, 1500.00 at the edge
+candidate press_no_slide_30: passed=1 failed=3 modeled curb=12 other=0 OK FAIL  A crouch at sprint speed starts the slide within one frame  -- slide after -1 frames, scrape after -1 (-1 = never)
+candidate no_press_timeout_30: passed=0 failed=2 modeled curb=0 other=0 OK FAIL  One crouch is one slide over a 40 cm curb finished in time  -- timed out after 8.0 s (phase 0)
+candidate parallel_shelf_never_contacts_spawned_curb_30: passed=4 failed=0 modeled curb=0 other=12 UNEXPECTED -
+candidate valid_60: passed=4 failed=0 modeled curb=24 other=0 OK -
+candidate flat_curb_and_floor_60: passed=4 failed=1 modeled curb=0 other=0 OK FAIL  Curb slide test crossed the 40 cm curb top before clearing its edge  -- no supported frame after the press stood 37-43 cm up between the curb's front and edge
+candidate no_curb_60: passed=0 failed=2 modeled curb=0 other=0 OK FAIL  Curb slide test spawned its 40 cm curb  -- SpawnTestBlock returned null
+candidate wrong_height_36_60: passed=4 failed=1 modeled curb=0 other=0 OK FAIL  Curb slide test crossed the 40 cm curb top before clearing its edge  -- no supported frame after the press stood 37-43 cm up between the curb's front and edge
+candidate wrong_height_44_60: passed=4 failed=1 modeled curb=0 other=0 OK FAIL  Curb slide test crossed the 40 cm curb top before clearing its edge  -- no supported frame after the press stood 37-43 cm up between the curb's front and edge
+candidate invalid_gap_nan_60: passed=4 failed=1 modeled curb=0 other=0 OK FAIL  Curb slide test crossed the 40 cm curb top before clearing its edge  -- no supported frame after the press stood 37-43 cm up between the curb's front and edge
+candidate missing_top_samples_60: passed=4 failed=1 modeled curb=0 other=0 OK FAIL  Curb slide test crossed the 40 cm curb top before clearing its edge  -- no supported frame after the press stood 37-43 cm up between the curb's front and edge
+candidate fallback_ends_before_edge_60: passed=3 failed=1 modeled curb=151 other=0 OK FAIL  ...down on the lower floor within a frame of clearing the edge, still sliding, keeping its speed  -- landed -1 frames / -1.00 cm after clearing (-1 = never); sliding=1, -1.00 uu/s 0.1 s after, 1500.00 at the edge
+candidate press_no_slide_60: passed=1 failed=3 modeled curb=24 other=0 OK FAIL  A crouch at sprint speed starts the slide within one frame  -- slide after -1 frames, scrape after -1 (-1 = never)
+candidate no_press_timeout_60: passed=0 failed=2 modeled curb=0 other=0 OK FAIL  One crouch is one slide over a 40 cm curb finished in time  -- timed out after 8.0 s (phase 0)
+candidate parallel_shelf_never_contacts_spawned_curb_60: passed=4 failed=0 modeled curb=0 other=24 UNEXPECTED -
+candidate valid_120: passed=4 failed=0 modeled curb=49 other=0 OK -
+candidate flat_curb_and_floor_120: passed=4 failed=1 modeled curb=0 other=0 OK FAIL  Curb slide test crossed the 40 cm curb top before clearing its edge  -- no supported frame after the press stood 37-43 cm up between the curb's front and edge
+candidate no_curb_120: passed=0 failed=2 modeled curb=0 other=0 OK FAIL  Curb slide test spawned its 40 cm curb  -- SpawnTestBlock returned null
+candidate wrong_height_36_120: passed=4 failed=1 modeled curb=0 other=0 OK FAIL  Curb slide test crossed the 40 cm curb top before clearing its edge  -- no supported frame after the press stood 37-43 cm up between the curb's front and edge
+candidate wrong_height_44_120: passed=4 failed=1 modeled curb=0 other=0 OK FAIL  Curb slide test crossed the 40 cm curb top before clearing its edge  -- no supported frame after the press stood 37-43 cm up between the curb's front and edge
+candidate invalid_gap_nan_120: passed=4 failed=1 modeled curb=0 other=0 OK FAIL  Curb slide test crossed the 40 cm curb top before clearing its edge  -- no supported frame after the press stood 37-43 cm up between the curb's front and edge
+candidate missing_top_samples_120: passed=4 failed=1 modeled curb=0 other=0 OK FAIL  Curb slide test crossed the 40 cm curb top before clearing its edge  -- no supported frame after the press stood 37-43 cm up between the curb's front and edge
+candidate fallback_ends_before_edge_120: passed=3 failed=1 modeled curb=301 other=0 OK FAIL  ...down on the lower floor within a frame of clearing the edge, still sliding, keeping its speed  -- landed -1 frames / -1.00 cm after clearing (-1 = never); sliding=1, -1.00 uu/s 0.1 s after, 1500.00 at the edge
+candidate press_no_slide_120: passed=1 failed=3 modeled curb=49 other=0 OK FAIL  A crouch at sprint speed starts the slide within one frame  -- slide after -1 frames, scrape after -1 (-1 = never)
+candidate no_press_timeout_120: passed=0 failed=2 modeled curb=0 other=0 OK FAIL  One crouch is one slide over a 40 cm curb finished in time  -- timed out after 8.0 s (phase 0)
+candidate parallel_shelf_never_contacts_spawned_curb_120: passed=4 failed=0 modeled curb=0 other=49 UNEXPECTED -
+candidate {'as expected': 30, 'unexpected': 3}
+timeout 10s nice -n 19 g++ -std=c++17 -O0 -Wall -Wextra /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t_f7e010f9/qa_red/mutant.cpp -o /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t_f7e010f9/qa_red/mutant.bin exit=0
+timeout 3s nice -n 19 /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t_f7e010f9/qa_red/mutant.bin /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t_f7e010f9/qa_red/scenarios.txt exit=0
+mutant valid_30: passed=4 failed=0 modeled curb=12 other=0 OK -
+mutant flat_curb_and_floor_30: passed=4 failed=0 modeled curb=0 other=0 OK -
+mutant no_curb_30: passed=0 failed=2 modeled curb=0 other=0 OK FAIL  Curb slide test spawned its 40 cm curb  -- SpawnTestBlock returned null
+mutant wrong_height_36_30: passed=4 failed=0 modeled curb=0 other=0 UNEXPECTED -
+mutant wrong_height_44_30: passed=4 failed=0 modeled curb=0 other=0 UNEXPECTED -
+mutant invalid_gap_nan_30: passed=4 failed=0 modeled curb=0 other=0 UNEXPECTED -
+mutant missing_top_samples_30: passed=4 failed=0 modeled curb=0 other=0 UNEXPECTED -
+mutant fallback_ends_before_edge_30: passed=3 failed=1 modeled curb=76 other=0 OK FAIL  ...down on the lower floor within a frame of clearing the edge, still sliding, keeping its speed  -- landed -1 frames / -1.00 cm after clearing (-1 = never); sliding=1, -1.00 uu/s 0.1 s after, 1500.00 at the edge
+mutant press_no_slide_30: passed=1 failed=3 modeled curb=12 other=0 OK FAIL  A crouch at sprint speed starts the slide within one frame  -- slide after -1 frames, scrape after -1 (-1 = never)
+mutant no_press_timeout_30: passed=0 failed=2 modeled curb=0 other=0 OK FAIL  One crouch is one slide over a 40 cm curb finished in time  -- timed out after 8.0 s (phase 0)
+mutant parallel_shelf_never_contacts_spawned_curb_30: passed=4 failed=0 modeled curb=0 other=12 UNEXPECTED -
+mutant valid_60: passed=4 failed=0 modeled curb=24 other=0 OK -
+mutant flat_curb_and_floor_60: passed=4 failed=0 modeled curb=0 other=0 OK -
+mutant no_curb_60: passed=0 failed=2 modeled curb=0 other=0 OK FAIL  Curb slide test spawned its 40 cm curb  -- SpawnTestBlock returned null
+mutant wrong_height_36_60: passed=4 failed=0 modeled curb=0 other=0 UNEXPECTED -
+mutant wrong_height_44_60: passed=4 failed=0 modeled curb=0 other=0 UNEXPECTED -
+mutant invalid_gap_nan_60: passed=4 failed=0 modeled curb=0 other=0 UNEXPECTED -
+mutant missing_top_samples_60: passed=4 failed=0 modeled curb=0 other=0 UNEXPECTED -
+mutant fallback_ends_before_edge_60: passed=3 failed=1 modeled curb=151 other=0 OK FAIL  ...down on the lower floor within a frame of clearing the edge, still sliding, keeping its speed  -- landed -1 frames / -1.00 cm after clearing (-1 = never); sliding=1, -1.00 uu/s 0.1 s after, 1500.00 at the edge
+mutant press_no_slide_60: passed=1 failed=3 modeled curb=24 other=0 OK FAIL  A crouch at sprint speed starts the slide within one frame  -- slide after -1 frames, scrape after -1 (-1 = never)
+mutant no_press_timeout_60: passed=0 failed=2 modeled curb=0 other=0 OK FAIL  One crouch is one slide over a 40 cm curb finished in time  -- timed out after 8.0 s (phase 0)
+mutant parallel_shelf_never_contacts_spawned_curb_60: passed=4 failed=0 modeled curb=0 other=24 UNEXPECTED -
+mutant valid_120: passed=4 failed=0 modeled curb=49 other=0 OK -
+mutant flat_curb_and_floor_120: passed=4 failed=0 modeled curb=0 other=0 OK -
+mutant no_curb_120: passed=0 failed=2 modeled curb=0 other=0 OK FAIL  Curb slide test spawned its 40 cm curb  -- SpawnTestBlock returned null
+mutant wrong_height_36_120: passed=4 failed=0 modeled curb=0 other=0 UNEXPECTED -
+mutant wrong_height_44_120: passed=4 failed=0 modeled curb=0 other=0 UNEXPECTED -
+mutant invalid_gap_nan_120: passed=4 failed=0 modeled curb=0 other=0 UNEXPECTED -
+mutant missing_top_samples_120: passed=4 failed=0 modeled curb=0 other=0 UNEXPECTED -
+mutant fallback_ends_before_edge_120: passed=3 failed=1 modeled curb=301 other=0 OK FAIL  ...down on the lower floor within a frame of clearing the edge, still sliding, keeping its speed  -- landed -1 frames / -1.00 cm after clearing (-1 = never); sliding=1, -1.00 uu/s 0.1 s after, 1500.00 at the edge
+mutant press_no_slide_120: passed=1 failed=3 modeled curb=49 other=0 OK FAIL  A crouch at sprint speed starts the slide within one frame  -- slide after -1 frames, scrape after -1 (-1 = never)
+mutant no_press_timeout_120: passed=0 failed=2 modeled curb=0 other=0 OK FAIL  One crouch is one slide over a 40 cm curb finished in time  -- timed out after 8.0 s (phase 0)
+mutant parallel_shelf_never_contacts_spawned_curb_120: passed=4 failed=0 modeled curb=0 other=49 UNEXPECTED -
+mutant {'as expected': 18, 'unexpected': 15}

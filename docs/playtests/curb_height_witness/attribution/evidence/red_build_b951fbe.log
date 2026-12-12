@@ -1,0 +1,2 @@
+nice -n 19 timeout 180 g++ -std=c++17 -O0 -Wall -Wextra -o /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t_f7e010f9/red_v3/b951fbe.bin /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t_f7e010f9/red_v3/b951fbe.cpp
+exit 0
