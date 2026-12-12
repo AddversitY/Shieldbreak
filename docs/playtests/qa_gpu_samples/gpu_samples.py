@@ -229,9 +229,24 @@ LIMIT_TEXT_RE = re.compile(r"[0-9]+(?:\.[0-9]+)?(?:[eE][-+]?[0-9]{1,3})?")
 _FLOAT_MAX = Fraction(sys.float_info.max)
 
 
+# Longest exact digit string _shown writes. 640 is the smallest int-to-str limit Python allows
+# (sys.int_info.str_digits_check_threshold), so display never depends on, or trips, that setting.
+_SHOWN_DIGITS = 640
+
+
+def _digits(n):
+    """Decimal digit count of an int n > 0, without converting it to text."""
+    d = max(1, (n.bit_length() - 1) * 30102 // 100000)  # 0.30102 < log10(2): never over the count
+    while n >= 10 ** d:
+        d += 1
+    return d
+
+
 def _shown(q):
     """Display text for exact seconds q: the shortest float repr when that is exactly q (so 15
-    shows as 15.0 and 0.3 as 0.3, as before), else the exact decimal (scientific if long)."""
+    shows as 15.0 and 0.3 as 0.3, as before), else the exact decimal (scientific if long). A
+    decimal over _SHOWN_DIGITS significant digits shows its leading digits, truncated (never
+    rounded), marked '...' with its digit count. Display only: comparisons use the exact q."""
     r = repr(float(q))
     if Fraction(r) == q:
         return r
@@ -242,6 +257,10 @@ def _shown(q):
         d5, b = d5 // 5, b + 1
     k = max(a, b)
     n = q.numerator * 10 ** k // den
+    count = _digits(n)  # with k > 0 n is not a multiple of 10, so these are all significant
+    if count > _SHOWN_DIGITS:
+        lead = n // 10 ** (count - 17)
+        return f"{lead // 10 ** 16}.{lead % 10 ** 16:016d}...({count} digits)e{count - 1 - k}"
     plain = f"{n // 10 ** k}.{n % 10 ** k:0{k}d}".rstrip("0").rstrip(".") if k else str(n)
     if len(plain) <= 32:
         return plain

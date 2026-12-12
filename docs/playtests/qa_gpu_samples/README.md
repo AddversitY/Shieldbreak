@@ -192,6 +192,21 @@ from normalized configuration and validates at exactly two boundaries:
 - Valid values are unchanged: exact decimal text, float semantics, inclusive comparisons with no tolerance,
   and the same defaults and diagnostics.
 
+QA #135 (extended, 90/91) found that #120 made a valid limit's *display* able to refuse it. `_limit`
+recomputes the display text with `_shown`, which wrote the scaled numerator with `str()`. A valid exact
+decimal with more digits than Python's int-to-str limit (4300), such as `Limit(Fraction(d+1, d))` at
+`d = 10**4300`, made `str()` raise `ValueError`. `Monitor` then refused the limit, and `replay()` returned
+configuration INVALID for a valid 1 s journal. The fix changes display only. `_shown` counts digits
+without text (`_digits`). A decimal over 640 significant digits (Python's smallest allowed
+int-to-str limit, so the setting never matters) shows its first 17 digits, truncated rather than rounded,
+as `1.0000000000000000...(4301 digits)e0`. Shorter values show exactly as before. The stored value,
+every comparison, defaults, validation and the CLI are unchanged, and nothing global is set.
+`controls/display_controls.py` covers all three limits on both sides of 1 s at `d = 10**4299`, `10**4300`
+and `10**4301`, using `Monitor`, assignment and `replay()`. Above 1 s is QUIET. Below 1 s is a timing
+refusal, never configuration. Stale samples and invalid values still refuse. A misleading display text
+is ignored. Formatting matches the base on normal values, and it passes under `-X int_max_str_digits=640`
+and `=0`.
+
 ## Collector
 
 The collector makes one bounded call per sample: `powershell.exe -NoLogo -NoProfile -NonInteractive
@@ -219,6 +234,8 @@ Run these from this folder with `python3 -I -B`.
 | `controls/limit_controls.py --module <9e3952a copy>/gpu_samples.py --out <new-dir>` | exit 1 (red, 190/234) |
 | `controls/input_controls.py --out <new-dir>` | exit 0 (green, 231/231; QA #120) |
 | `controls/input_controls.py --module <ce4cac5 copy>/gpu_samples.py --out <new-dir>` | exit 1 (red, 96/231) |
+| `controls/display_controls.py --baseline <6c138e5 copy>/gpu_samples.py --out <new-dir>` | exit 0 (green, 124/124; QA #135; also with `-X int_max_str_digits=640` and `=0`) |
+| `controls/display_controls.py --module <6c138e5 copy>/gpu_samples.py --baseline <same> --out <new-dir>` | exit 1 (red, 74/124) |
 | `controls/replay_run80.py <run80 archive dir>` | exit 0 (real rows; read-only) |
 | `gpu_samples.py replay examples/watch-ok.jsonl` | exit 2 since #84 (was 0): sb/1 points, scoring refused, `passive` QUIET |
 | `gpu_samples.py replay examples/watch-busy.jsonl` | exit 2 since #84 (was 3): refused, busy evidence kept, `passive` BUSY |
