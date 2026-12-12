@@ -1,0 +1,17 @@
+cut /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/gripcache2/old.cpp lines 1951-2001 (51 lines) -> /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/gripcache2/old/grip.inc
+PASS  transient: the not-ready first trace misses (precondition) -- NOT FOUND
+FAIL  transient: same asset is valid by the self-test's 2.2 s read -- still NOT FOUND (cached miss)
+PASS  transient: no re-trace in the frames inside the retry gap -- 0 traces
+PASS  transient: at most 2 traces to recover -- 1 probes, 0 line traces after the first
+PASS  persistent miss: never reported valid -- NOT FOUND
+PASS  persistent miss: bounded traces (<= 4 probes in 30 s at 60 FPS) -- 1 probes
+PASS  persistent miss: no traces after 10 s -- 0 line traces
+PASS  warm valid: first trace finds the 1.85 cm grip -- half width 1.85, centre Y -1.55, 0 line traces after the first probe, 1 probes
+PASS  warm valid: kept, no re-trace for 30 s -- half width 1.85, centre Y -1.55, 0 line traces after the first probe, 1 probes
+PASS  unrelated: valid asset valid every frame, 1 probe -- 1 probes
+FAIL  unrelated: transient asset recovers beside the others -- NOT FOUND
+PASS  unrelated: miss stays a miss, bounded -- 1 probes
+PASS  unrelated: same-name other object unaffected by the transient's miss -- valid
+PASS  no mesh / no socket / null: invalid, untraced -- 0 traces
+2 failed
+exit 2

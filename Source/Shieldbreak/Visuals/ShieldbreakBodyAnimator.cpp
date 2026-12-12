@@ -1952,19 +1952,27 @@ namespace ShieldbreakBodyAnimatorPrivate
 	struct FPistolGrip { FVector Centre = FVector::ZeroVector; float HalfWidth = 0.f; bool bValid = false; };
 
 	/** Traced once per gun mesh: across the gun (X) at a height 3 cm below the Trigger socket, stepping back from the
-	 *  trigger until the solid grip is found and then until it ends. */
+	 *  trigger until the solid grip is found and then until it ends. A found grip is kept for good. A miss is traced
+	 *  again at most PistolGripMaxProbes times in all, PistolGripRetrySeconds apart, then kept: QA (t_7c22b59a) saw the
+	 *  Sniper's first trace, on its draw frame, miss while its mesh was still being readied, and the cached miss failed
+	 *  the hold check for the rest of the run although the same mesh measured valid in the full self-test. */
+	constexpr int32 PistolGripMaxProbes = 4;
+	constexpr double PistolGripRetrySeconds = 1.0;
 	const FPistolGrip& MeasurePistolGrip(UStaticMeshComponent* Gun)
 	{
-		static TMap<TWeakObjectPtr<const UStaticMesh>, FPistolGrip> Cache;
+		struct FEntry { FPistolGrip Grip; double ProbedAt = 0.0; int32 Probes = 0; };
+		static TMap<TWeakObjectPtr<const UStaticMesh>, FEntry> Cache;
 		const UStaticMesh* Asset = Gun ? Gun->GetStaticMesh() : nullptr;
 		static const FPistolGrip None;
 		if (!Asset || !Gun->DoesSocketExist(TEXT("Trigger")))
 		{
 			return None;
 		}
-		if (const FPistolGrip* Found = Cache.Find(Asset))
+		const double Now = FPlatformTime::Seconds();
+		FEntry* Entry = Cache.Find(Asset);
+		if (Entry && (Entry->Grip.bValid || Entry->Probes >= PistolGripMaxProbes || Now - Entry->ProbedAt < PistolGripRetrySeconds))
 		{
-			return *Found;
+			return Entry->Grip;
 		}
 		FPistolGrip Grip;
 		const FTransform Xf = Gun->GetComponentTransform();
@@ -1995,9 +2003,16 @@ namespace ShieldbreakBodyAnimatorPrivate
 			Grip.HalfWidth = static_cast<float>(FMath::Abs(B.X - A.X) * 0.5);
 			Grip.bValid = Grip.HalfWidth > 0.3f;
 		}
-		UE_LOG(LogShieldbreak, Log, TEXT("Pistol grip of %s: centre %s, half width %.2f cm, %s"), *Asset->GetName(),
-			*Grip.Centre.ToCompactString(), Grip.HalfWidth, Grip.bValid ? TEXT("valid") : TEXT("NOT FOUND"));
-		return Cache.Add(Asset, Grip);
+		if (!Entry)
+		{
+			Entry = &Cache.Add(Asset);
+		}
+		Entry->Grip = Grip;
+		Entry->ProbedAt = Now;
+		++Entry->Probes;
+		UE_LOG(LogShieldbreak, Log, TEXT("Pistol grip of %s: centre %s, half width %.2f cm, %s (trace %d of at most %d)"), *Asset->GetName(),
+			*Grip.Centre.ToCompactString(), Grip.HalfWidth, Grip.bValid ? TEXT("valid") : TEXT("NOT FOUND"), Entry->Probes, PistolGripMaxProbes);
+		return Entry->Grip;
 	}
 
 	/** Where the right hand's curled fingers expect the grip: the centre of the arc through the middle and ring fingers'
