@@ -2755,8 +2755,8 @@ void AShieldbreakSelfTest::BuildSteps()
 		{
 			ClearDummies();
 			Phase = 0;
-			Value0 = static_cast<float>(GFrameCounter);
-			Value1 = static_cast<float>(FPlatformTime::Seconds());
+			FpsStartFrame = GFrameCounter;
+			FpsStartSeconds = FPlatformTime::Seconds();
 			if (AShieldbreakGameMode* GameMode = GetWorld()->GetAuthGameMode<AShieldbreakGameMode>())
 			{
 				GameMode->SetBotCount(4);
@@ -2899,8 +2899,8 @@ void AShieldbreakSelfTest::BuildSteps()
 			}
 			Check(TEXT("No bot stays stuck in one spot for 20 s"), StuckReports.Num() == 0,
 				FString::Printf(TEXT("%d stuck: %s"), StuckReports.Num(), *FString::Join(StuckReports, TEXT("; "))));
-			const float RealSeconds = static_cast<float>(FPlatformTime::Seconds()) - Value1;
-			const float Fps = (static_cast<float>(GFrameCounter) - Value0) / FMath::Max(1.f, RealSeconds);
+			const double RealSeconds = FPlatformTime::Seconds() - FpsStartSeconds;
+			const double Fps = static_cast<double>(GFrameCounter - FpsStartFrame) / FMath::Max(1.0, RealSeconds);
 			Lines.Add(FString::Printf(TEXT("INFO  average %.1f FPS over %.0f real seconds with 4 bots"), Fps, RealSeconds));
 			Check(TEXT("4 bots joined"), Bots == 4, FString::Printf(TEXT("%d bots"), Bots));
 			Check(TEXT("Bots find and fight each other"), Kills > 0, FString::Printf(TEXT("%d kills+deaths in 75 s"), Kills));
@@ -4432,12 +4432,12 @@ void AShieldbreakSelfTest::BuildShotSteps()
 		auto LookFPS = [this](const FString& What)
 		{
 			Steps.Add({ FString::Printf(TEXT("GunLook FPS %s"), *What),
-				[this]() { Value0 = static_cast<float>(GFrameCounter); Value1 = static_cast<float>(FPlatformTime::Seconds()); },
+				[this]() { FpsStartFrame = GFrameCounter; FpsStartSeconds = FPlatformTime::Seconds(); },
 				[this, What](float Elapsed)
 				{
 					if (Elapsed < 10.f) { return false; }
-					const double Seconds = FPlatformTime::Seconds() - Value1;
-					Lines.Add(FString::Printf(TEXT("INFO  %s: %.1f FPS over %.1f s"), *What, (GFrameCounter - Value0) / Seconds, Seconds));
+					const double Seconds = FPlatformTime::Seconds() - FpsStartSeconds;
+					Lines.Add(FString::Printf(TEXT("INFO  %s: %.1f FPS over %.1f s"), *What, static_cast<double>(GFrameCounter - FpsStartFrame) / Seconds, Seconds));
 					return true;
 				}, 15.f });
 		};
@@ -4658,8 +4658,8 @@ void AShieldbreakSelfTest::BuildShotSteps()
 		Steps.Add({ TEXT("Fixed-view FPS (20 s)"),
 			[this]()
 			{
-				Value0 = static_cast<float>(GFrameCounter);
-				Value1 = static_cast<float>(FPlatformTime::Seconds());
+				FpsStartFrame = GFrameCounter;
+				FpsStartSeconds = FPlatformTime::Seconds();
 			},
 			[this](float Elapsed)
 			{
@@ -4667,8 +4667,8 @@ void AShieldbreakSelfTest::BuildShotSteps()
 				{
 					return false;
 				}
-				const double Seconds = FPlatformTime::Seconds() - Value1;
-				Lines.Add(FString::Printf(TEXT("INFO  fixed-view FPS %.1f over %.1f s"), (GFrameCounter - Value0) / Seconds, Seconds));
+				const double Seconds = FPlatformTime::Seconds() - FpsStartSeconds;
+				Lines.Add(FString::Printf(TEXT("INFO  fixed-view FPS %.1f over %.1f s"), static_cast<double>(GFrameCounter - FpsStartFrame) / Seconds, Seconds));
 				return true;
 			}, 25.f });
 		// One frame's GPU cost by pass (the log gets the ProfileGPU tree), so a speed pass knows what to cut. Compare its
@@ -4950,15 +4950,15 @@ void AShieldbreakSelfTest::BuildShotSteps()
 			[this]()
 			{
 				if (B) { B->Destroy(); B = nullptr; }
-				Value0 = static_cast<float>(GFrameCounter);
-				Value1 = static_cast<float>(FPlatformTime::Seconds());
+				FpsStartFrame = GFrameCounter;
+				FpsStartSeconds = FPlatformTime::Seconds();
 			},
 			[this](float Elapsed)
 			{
 				if (Elapsed < 20.f) { return false; }
-				const double Seconds = FPlatformTime::Seconds() - Value1;
+				const double Seconds = FPlatformTime::Seconds() - FpsStartSeconds;
 				Lines.Add(FString::Printf(TEXT("INFO  fixed-view FPS %.1f over %.1f s (first person, no bots)"),
-					(GFrameCounter - Value0) / Seconds, Seconds));
+					static_cast<double>(GFrameCounter - FpsStartFrame) / Seconds, Seconds));
 				return true;
 			}, 25.f });
 		// After the FPS figure (so it stays comparable): the sidearm and the Sniper idle and mid reload.

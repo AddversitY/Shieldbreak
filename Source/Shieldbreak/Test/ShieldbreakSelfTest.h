@@ -117,6 +117,10 @@ private:
 	float Mark = -1.f;
 	float Value0 = 0.f;
 	float Value1 = 0.f;
+	// Start of an aggregate FPS window, full width: FPlatformTime::Seconds() starts at 2^24 on Windows, where a float
+	// steps 2 s, and frame IDs past 2^24 no longer fit a float either.
+	uint64 FpsStartFrame = 0;
+	double FpsStartSeconds = 0.0;
 	FVector LastHand = FVector::ZeroVector;
 	int32 Phase = 0;
 };
