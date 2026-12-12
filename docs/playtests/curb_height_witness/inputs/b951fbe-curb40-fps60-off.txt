@@ -1,0 +1,27 @@
+PASS  Requested test filter matches a step  -- over a 40 cm curb
+Shieldbreak self-test, 2026.12.11-04.48.56
+-- Settle
+-- One crouch is one slide over a 40 cm curb
+INFO  curb slide: frame 32, dt 16.67 ms, x -6.36 past the edge, gap 40.09 cm, 943.89 uu/s, sliding 1, falling 0
+INFO  curb slide: frame 33, dt 16.67 ms, x 9.13 past the edge, gap 40.09 cm, 929.55 uu/s, sliding 0, falling 1
+INFO  curb slide: frame 34, dt 16.67 ms, x 24.62 past the edge, gap 39.87 cm, 929.55 uu/s, sliding 0, falling 1
+INFO  curb slide: frame 35, dt 16.67 ms, x 40.12 past the edge, gap 39.21 cm, 929.55 uu/s, sliding 0, falling 1
+INFO  curb slide: frame 36, dt 16.67 ms, x 55.61 past the edge, gap 38.13 cm, 929.55 uu/s, sliding 0, falling 1
+INFO  curb slide: frame 37, dt 16.67 ms, x 71.10 past the edge, gap 36.60 cm, 929.55 uu/s, sliding 0, falling 1
+INFO  curb slide: frame 38, dt 16.67 ms, x 86.60 past the edge, gap 34.64 cm, 929.55 uu/s, sliding 0, falling 1
+INFO  curb slide: frame 39, dt 16.67 ms, x 102.09 past the edge, gap 32.25 cm, 929.55 uu/s, sliding 0, falling 1
+INFO  curb slide: frame 40, dt 16.67 ms, x 117.58 past the edge, gap 29.41 cm, 929.55 uu/s, sliding 0, falling 1
+INFO  curb slide: frame 41, dt 16.67 ms, x 133.07 past the edge, gap 26.15 cm, 929.55 uu/s, sliding 0, falling 1
+INFO  curb slide: frame 42, dt 16.67 ms, x 148.57 past the edge, gap 22.44 cm, 929.55 uu/s, sliding 0, falling 1
+INFO  curb slide: frame 43, dt 16.67 ms, x 164.06 past the edge, gap 18.31 cm, 929.55 uu/s, sliding 0, falling 1
+INFO  curb slide: frame 44, dt 16.67 ms, x 179.56 past the edge, gap 13.73 cm, 929.55 uu/s, sliding 0, falling 1
+INFO  curb slide: frame 45, dt 16.67 ms, x 195.05 past the edge, gap 8.72 cm, 929.55 uu/s, sliding 0, falling 1
+INFO  curb slide: frame 46, dt 16.67 ms, x 210.54 past the edge, gap 3.28 cm, 929.55 uu/s, sliding 0, falling 1
+INFO  curb slide: frame 47, dt 16.67 ms, x 224.76 past the edge, gap 2.15 cm, 777.74 uu/s, sliding 0, falling 0
+INFO  curb slide summary: 60.0 FPS over 47 frames, reach 30.00 cm, entry after 1 frames, scrape after 2, 1 starts, 1 scrapes, 14 falling frames, 0 penetrating frames, landed 11 frames / 182.76 cm past clearing, top speed after 929.55
+PASS  A crouch at sprint speed starts the slide within one frame  -- slide after 1 frames, scrape after 2 (-1 = never)
+FAIL  One crouch over a 40 cm curb is one slide: one start, one scrape, never airborne  -- 1 starts, 1 scrapes, 14 falling frames, top speed after the edge 929.55 (at the edge 987.41)
+FAIL  ...down on the lower floor within a frame of clearing the edge, still sliding, keeping its speed  -- landed 11 frames / 182.76 cm after clearing (-1 = never); sliding=0, 929.55 uu/s 0.1 s after, 987.41 at the edge
+PASS  ...and the capsule never sinks into the curb or floor  -- 0 of 47 frames overlapped by more than 1 cm
+PASS  The camera never sits inside a character or draws the viewer's own body  -- checked every frame
+RESULT 4 passed, 2 failed

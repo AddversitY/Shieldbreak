@@ -1,0 +1,19 @@
+PASS  Requested test filter matches a step  -- over a 40 cm curb
+Shieldbreak self-test, 2026.12.11-04.48.31
+-- Settle
+-- One crouch is one slide over a 40 cm curb
+INFO  curb slide: frame 16, dt 33.33 ms, x -2.65 past the edge, gap 40.09 cm, 942.54 uu/s, sliding 1, falling 0
+INFO  curb slide: frame 17, dt 33.33 ms, x 27.82 past the edge, gap 30.90 cm, 913.88 uu/s, sliding 0, falling 1
+INFO  curb slide: frame 18, dt 33.33 ms, x 58.28 past the edge, gap 30.02 cm, 913.88 uu/s, sliding 0, falling 1
+INFO  curb slide: frame 19, dt 33.33 ms, x 88.74 past the edge, gap 27.41 cm, 913.88 uu/s, sliding 0, falling 1
+INFO  curb slide: frame 20, dt 33.33 ms, x 119.20 past the edge, gap 23.06 cm, 913.88 uu/s, sliding 0, falling 1
+INFO  curb slide: frame 21, dt 33.33 ms, x 149.67 past the edge, gap 16.96 cm, 913.88 uu/s, sliding 0, falling 1
+INFO  curb slide: frame 22, dt 33.33 ms, x 180.13 past the edge, gap 9.12 cm, 913.88 uu/s, sliding 0, falling 1
+INFO  curb slide: frame 23, dt 33.33 ms, x 210.46 past the edge, gap 2.15 cm, 865.83 uu/s, sliding 0, falling 0
+INFO  curb slide summary: 30.0 FPS over 23 frames, reach 30.00 cm, entry after 1 frames, scrape after 2, 1 starts, 1 scrapes, 6 falling frames, 0 penetrating frames, landed 5 frames / 168.46 cm past clearing, top speed after 913.88
+PASS  A crouch at sprint speed starts the slide within one frame  -- slide after 1 frames, scrape after 2 (-1 = never)
+FAIL  One crouch over a 40 cm curb is one slide: one start, one scrape, never airborne  -- 1 starts, 1 scrapes, 6 falling frames, top speed after the edge 913.88 (at the edge 1000.89)
+FAIL  ...down on the lower floor within a frame of clearing the edge, still sliding, keeping its speed  -- landed 5 frames / 168.46 cm after clearing (-1 = never); sliding=0, 913.88 uu/s 0.1 s after, 1000.89 at the edge
+PASS  ...and the capsule never sinks into the curb or floor  -- 0 of 23 frames overlapped by more than 1 cm
+PASS  The camera never sits inside a character or draws the viewer's own body  -- checked every frame
+RESULT 4 passed, 2 failed

@@ -1,0 +1,2 @@
+nice -n 19 timeout 180 g++ -std=c++17 -O0 -Wall -Wextra -o $O/full4/base.bin $O/full4/base.cpp
+exit 0

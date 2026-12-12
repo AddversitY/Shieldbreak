@@ -1,0 +1,7 @@
+30 on observed pre-edge gap 40.09 original [True, True, True, True] flat-gap mutation (other observations held fixed) [True, True, True, True]
+30 off observed pre-edge gap 40.09 original [True, False, False, True] flat-gap mutation (other observations held fixed) [True, False, False, True]
+60 on observed pre-edge gap 40.09 original [True, True, True, True] flat-gap mutation (other observations held fixed) [True, True, True, True]
+60 off observed pre-edge gap 40.09 original [True, False, False, True] flat-gap mutation (other observations held fixed) [True, False, False, True]
+120 on observed pre-edge gap 40.08 original [True, True, True, True] flat-gap mutation (other observations held fixed) [True, True, True, True]
+120 off observed pre-edge gap 40.08 original [True, False, False, True] flat-gap mutation (other observations held fixed) [True, False, False, True]
+Flat controls not rejected by four predicates: [(30, 'on'), (60, 'on'), (120, 'on')]

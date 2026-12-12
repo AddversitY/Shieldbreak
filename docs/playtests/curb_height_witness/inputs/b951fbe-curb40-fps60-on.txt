@@ -1,0 +1,22 @@
+PASS  Requested test filter matches a step  -- over a 40 cm curb
+Shieldbreak self-test, 2026.12.11-04.47.14
+-- Settle
+-- One crouch is one slide over a 40 cm curb
+INFO  curb slide: frame 32, dt 16.67 ms, x -6.35 past the edge, gap 40.09 cm, 943.88 uu/s, sliding 1, falling 0
+INFO  curb slide: frame 33, dt 16.67 ms, x 9.14 past the edge, gap 40.09 cm, 929.54 uu/s, sliding 1, falling 0
+INFO  curb slide: frame 34, dt 16.67 ms, x 24.40 past the edge, gap 33.85 cm, 915.28 uu/s, sliding 1, falling 0
+INFO  curb slide: frame 35, dt 16.67 ms, x 39.42 past the edge, gap 8.96 cm, 901.11 uu/s, sliding 1, falling 0
+INFO  curb slide: frame 36, dt 16.67 ms, x 54.20 past the edge, gap 2.15 cm, 887.02 uu/s, sliding 1, falling 0
+INFO  curb slide: frame 37, dt 16.67 ms, x 68.75 past the edge, gap 0.15 cm, 873.01 uu/s, sliding 1, falling 0
+INFO  curb slide: frame 38, dt 16.67 ms, x 83.07 past the edge, gap 0.14 cm, 859.08 uu/s, sliding 1, falling 0
+INFO  curb slide: frame 39, dt 16.67 ms, x 97.16 past the edge, gap 0.14 cm, 845.24 uu/s, sliding 1, falling 0
+INFO  curb slide: frame 40, dt 16.67 ms, x 111.01 past the edge, gap 0.14 cm, 831.47 uu/s, sliding 1, falling 0
+INFO  curb slide: frame 41, dt 16.67 ms, x 124.64 past the edge, gap 0.14 cm, 817.79 uu/s, sliding 1, falling 0
+INFO  curb slide: frame 42, dt 16.67 ms, x 138.05 past the edge, gap 0.14 cm, 804.19 uu/s, sliding 1, falling 0
+INFO  curb slide summary: 60.0 FPS over 42 frames, reach 47.40 cm, entry after 1 frames, scrape after 2, 1 starts, 1 scrapes, 0 falling frames, 0 penetrating frames, landed 0 frames / 12.20 cm past clearing, top speed after 887.02
+PASS  A crouch at sprint speed starts the slide within one frame  -- slide after 1 frames, scrape after 2 (-1 = never)
+PASS  One crouch over a 40 cm curb is one slide: one start, one scrape, never airborne  -- 1 starts, 1 scrapes, 0 falling frames, top speed after the edge 887.02 (at the edge 987.40)
+PASS  ...down on the lower floor within a frame of clearing the edge, still sliding, keeping its speed  -- landed 0 frames / 12.20 cm after clearing (-1 = never); sliding=1, 804.19 uu/s 0.1 s after, 987.40 at the edge
+PASS  ...and the capsule never sinks into the curb or floor  -- 0 of 42 frames overlapped by more than 1 cm
+PASS  The camera never sits inside a character or draws the viewer's own body  -- checked every frame
+RESULT 6 passed, 0 failed

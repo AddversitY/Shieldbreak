@@ -1,0 +1,6 @@
+10:29:04 EST 2026-12-12, WSL, offline
+attachment t_28c78605 #31 b951-curb-witness-controls.tar.gz sha256 9a37f339c5c4f7b309196aa2f9f26137482810a53d65ca81e13c9263661b4482 (verified)
+fresh dirs: $TMPDIR/t3f59_lead.6tfH (extract), $TMPDIR/t3f59_red.t72s (run); run/Source -> base/Source (git show b951fbe:Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp, blob 45e1c30929b469ec12e189876de179a356f92512)
+timeout 5s nice -n 19 python3 -I -B "$R/run/lead_curb_gap_1000.py" "$R/run"  -> exit 1 (expected 1)
+output sha256 7c2c1f7bf513ba493174e14c54006370c15d9c3948e3be1849ad69685dff4820
+This is the lead's report-level predicate model only (no fixture code executed).
