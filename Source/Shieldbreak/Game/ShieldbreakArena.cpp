@@ -106,6 +106,26 @@ namespace ShieldbreakArenaPrivate
 			&& !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelAlienSlice")) && LoadKeelShell(TEXT("WallBay")) != nullptr;
 	}
 
+	/** -SBKeelFallbackDeck: Keel's two mirrored horizontal metal approach slabs (26 x 40 m, top at Z 350, between each
+	 *  base and the midship). Empty unless exactly that mirrored pair is in the layout, so nothing else is ever decked. */
+	TArray<FBox> KeelFallbackDeckSlabs(const FShieldbreakMapLayout& Layout)
+	{
+		TArray<FBox> Slabs;
+		for (const FShieldbreakMapBlock& Block : Layout.Blocks)
+		{
+			const FVector Size = Block.Max - Block.Min;
+			if (Block.Style == FName(TEXT("metal")) && FMath::IsNearlyEqual(Block.Min.Z, static_cast<double>(Layout.FloorZ), 1.0)
+				&& FMath::IsNearlyEqual(Block.Max.Z, Layout.FloorZ + 350.0, 1.0) && Size.X >= 2000.0 && Size.Y >= 2000.0)
+			{
+				Slabs.Add(FBox(Block.Min, Block.Max));
+			}
+		}
+		const bool bMirroredPair = Slabs.Num() == 2 && FMath::IsNearlyEqual(Slabs[0].Min.X, -Slabs[1].Max.X, 1.0)
+			&& FMath::IsNearlyEqual(Slabs[0].Max.X, -Slabs[1].Min.X, 1.0) && FMath::IsNearlyEqual(Slabs[0].Min.Y, Slabs[1].Min.Y, 1.0)
+			&& FMath::IsNearlyEqual(Slabs[0].Max.Y, Slabs[1].Max.Y, 1.0);
+		return bMirroredPair ? Slabs : TArray<FBox>();
+	}
+
 	/** Emissive share of the mountain ring's colour; -SBMountainLight=<x> overrides it for comparisons. */
 	float MountainSelfLight()
 	{
@@ -2863,12 +2883,40 @@ void AShieldbreakArena::BuildCladding()
 		return;
 	}
 	// Keel on the Fab pack's grid replaces the hull-kit cladding (local pack only; -SBNoKeelPackKit keeps the hull kit).
-	if (MapId == FName(TEXT("Keel")) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelPacks"))
-		&& !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelPackKit")) && BuildKeelPackKit())
+	const bool bTriedKeelPacks = MapId == FName(TEXT("Keel")) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelPacks"))
+		&& !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelPackKit"));
+	if (bTriedKeelPacks && BuildKeelPackKit())
 	{
 		return;
 	}
 	const FShieldbreakMapLook& Look = ShieldbreakMapArt::GetLook(MapId);
+	// -SBKeelFallbackDeck (opt-in, 2026-12-12): when the local Fab packs are missing, the hull kit's top plates on Keel's
+	// two mirrored approach slabs are replaced (never overlaid) by the shell kit's FloorPlate, as on the pack grid: its
+	// own glossy slots, top 1.4 cm over the collision, no shadows or distance field, visual only. Off with the explicit
+	// pack or shell opt-outs, the Quaternius panels, a missing FloorPlate or hull tile, or any other slab layout.
+	const bool bDeckRequested = FParse::Param(FCommandLine::Get(), TEXT("SBKeelFallbackDeck"));
+	const TCHAR* DeckOff = nullptr;
+	UStaticMesh* DeckPlate = nullptr;
+	TArray<FBox> DeckSlabs;
+	if (bDeckRequested)
+	{
+		if (!bTriedKeelPacks)
+		{
+			DeckOff = TEXT("off: not Keel, or packs explicitly off");
+		}
+		else if (Look.CladKit != FName(TEXT("H")) || FParse::Param(FCommandLine::Get(), TEXT("SBQuaterniusClad")))
+		{
+			DeckOff = TEXT("off: not the hull kit");
+		}
+		else
+		{
+			DeckPlate = ShieldbreakArenaPrivate::KeelShellOn(MapId) ? ShieldbreakArenaPrivate::LoadKeelShell(TEXT("FloorPlate")) : nullptr;
+			DeckSlabs = DeckPlate ? ShieldbreakArenaPrivate::KeelFallbackDeckSlabs(Layout) : TArray<FBox>();
+			DeckOff = !DeckPlate ? TEXT("off: shell kit or FloorPlate missing") : DeckSlabs.Num() != 2 ? TEXT("off: approach slabs not found") : nullptr;
+		}
+	}
+	UInstancedStaticMeshComponent* FallbackDeck = nullptr;
+	int32 DeckCount = 0;
 	// -SBCladTint=R,G,B overrides the map's plate tint, for before/after shots.
 	FLinearColor CladTint = Look.CladTint;
 	FString TintArg;
@@ -2943,6 +2991,43 @@ void AShieldbreakArena::BuildCladding()
 				continue;
 			}
 		}
+		// -SBKeelFallbackDeck: this group's top plates on an approach slab (CladTop lays them flat, 1 cm over the top)
+		// become FloorPlate decks with the same centre and footprint; every other plate stays as it was.
+		const TArray<FTransform>* Plates = &Group.Instances;
+		TArray<FTransform> Kept;
+		if (!DeckOff && DeckPlate && Group.Piece.ToString().StartsWith(TEXT("Floor")) && Group.Piece != FName(TEXT("FloorDark")))
+		{
+			for (const FTransform& Instance : Group.Instances)
+			{
+				const FVector At = Instance.GetLocation();
+				const FBox* Slab = DeckSlabs.FindByPredicate([&At](const FBox& S)
+				{
+					return At.X > S.Min.X && At.X < S.Max.X && At.Y > S.Min.Y && At.Y < S.Max.Y && FMath::IsNearlyEqual(At.Z, S.Max.Z + 1.0, 0.05);
+				});
+				if (!Slab || Instance.GetUnitAxis(EAxis::Z).Z < 0.999)
+				{
+					Kept.Add(Instance);
+					continue;
+				}
+				if (!FallbackDeck)
+				{
+					FallbackDeck = AddDecoration<UInstancedStaticMeshComponent>(TEXT("KeelFallbackDeck"), DeckPlate);
+					FallbackDeck->SetCastShadow(false);
+					FallbackDeck->bAffectDistanceFieldLighting = false;
+				}
+				// The FloorPlate is a 400 cm square laid unturned (like the pack grid's): swap the scales of a turned plate.
+				const FVector Scale = Instance.GetScale3D();
+				const bool bTurned = FMath::Abs(Instance.GetUnitAxis(EAxis::X).X) < 0.5;
+				FallbackDeck->AddInstance(FTransform(FRotator::ZeroRotator, FVector(At.X, At.Y, Slab->Max.Z + 0.6),
+					bTurned ? FVector(Scale.Y, Scale.X, 1.0) : FVector(Scale.X, Scale.Y, 1.0)));
+				++DeckCount;
+			}
+			Plates = &Kept;
+			if (Kept.Num() == 0)
+			{
+				continue;
+			}
+		}
 		auto* Instances = AddDecoration<UInstancedStaticMeshComponent>(TEXT("Cladding"), Mesh);
 		// The blocks underneath already cast the shadows; the panels sit 1-2 cm off them.
 		Instances->SetCastShadow(false);
@@ -2996,16 +3081,27 @@ void AShieldbreakArena::BuildCladding()
 				}
 			}
 		}
-		for (const FTransform& Instance : Group.Instances)
+		for (const FTransform& Instance : *Plates)
 		{
 			Instances->AddInstance(Instance);
 		}
 		Instances->RegisterComponent();
 		AddInstanceComponent(Instances);
 		++Kinds;
-		Placed += Group.Instances.Num();
+		Placed += Plates->Num();
 	}
 	UE_LOG(LogShieldbreak, Log, TEXT("%s cladding: %d kit pieces, %d instances (visual only)."), *Layout.DisplayName, Kinds, Placed);
+	if (FallbackDeck)
+	{
+		FallbackDeck->RegisterComponent();
+		AddInstanceComponent(FallbackDeck);
+	}
+	if (bDeckRequested)
+	{
+		// Compact QA line: the actual replacement count (2 slabs x 10 x 7 = 140 on the current layout).
+		UE_LOG(LogShieldbreak, Log, TEXT("Keel fallback deck: %d approach-slab top plates replaced by shell FloorPlate on %d slabs (%s)."),
+			DeckCount, DeckSlabs.Num(), DeckOff ? DeckOff : DeckCount == 0 ? TEXT("off: no hull top plates there") : TEXT("visual only"));
+	}
 }
 
 void AShieldbreakArena::BuildBackdrop()
