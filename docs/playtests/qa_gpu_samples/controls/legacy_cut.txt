@@ -1,0 +1,9 @@
+    rows=list(csv.reader(io.StringIO(text)))
+    head=next(r for r in rows if r and 'PDH-CSV' in r[0]); vals=next(r for r in rows if len(r)==len(head) and r!=head)
+    engines=[]
+    for key,val in zip(head[1:],vals[1:]):
+        m=re.search(r'pid_(\d+)_.*_engtype_([^)]*)\)',key,re.I)
+        if m: engines.append((int(m[1]),m[2],float(val)))
+    if not engines: raise RuntimeError('no per-process GPU engines reported')
+    ext=sorted((v,p,t) for p,t,v in engines if p!=own_pid and v>0)[-8:]
+    if any(v>10 for v,_,_ in row['external_gpu']): raise RuntimeError('external GPU engine above 10 percent')
