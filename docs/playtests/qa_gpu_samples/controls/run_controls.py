@@ -207,6 +207,26 @@ WIN = [
 ]
 
 
+# Lead/QA #84 (t_a46042a5): these earlier expectations certified windows that the evidence
+# cannot support. Each journal window replays sb-gpu-sample/1 point snapshots 8 s apart
+# (what each reading measured is unknown, so most of the window is unproven) and the
+# journal itself claims own_pid/own_alive, which an untrusted replay must never honour.
+# The expectation change is applied here, printed beside the result with the old value,
+# and never hides a failure. Covered sb-gpu-sample/2 equivalents (QUIET, BUSY, churn,
+# keel vs grip) are in controls/window_controls.py.
+SUPERSEDED = {
+    "churn 912->944->976 instances, all quiet": ("INVALID", "QUIET"),
+    "churn with busy external in sample 3": ("INVALID", "BUSY"),
+    "owned PID present throughout, churn": ("INVALID", "QUIET"),
+    "grip window: sum 12 in sample 2": ("INVALID", "BUSY"),
+    "keel window: same sum 12 is per-engine quiet": ("INVALID", "QUIET"),
+    # The CLI watch owns no query interval proof (single-shot sb/1) and its wall-clock window
+    # starts before the first sample, so its window can never be scored.
+    "CLI watch x3 + replay: ok": ("INVALID", "QUIET"),
+    "CLI watch x3 + replay: busy": ("INVALID", "BUSY"),
+}
+
+
 def legacy_window(snaps):
     vs = [legacy_verdict(to_csv(s[1], T0, **(s[4] if len(s) > 4 and s[4] else {})), OWN) for s in snaps]
     for want in ("BLANK", "INVALID", "BUSY"):
@@ -351,15 +371,23 @@ def main():
             ap.error("--out must name a new directory")
         os.makedirs(a.out)
         rows += [(n, e, g, w + (f" [raw kept: {os.path.basename(k)}]" if k else "")) for n, e, g, w, k in collector_cases(a.out)]
-    fails = 0
-    for name, expect, got, why in rows:
+    fails, changed = 0, 0
+    for i, (name, expect, got, why) in enumerate(rows):
+        key = name.split(": ", 1)[1] if name.startswith(("window[", "snapshot[")) else name
+        note = ""
+        if key in SUPERSEDED:
+            new, old = SUPERSEDED[key]
+            assert old == expect, f"superseded table out of date for {name!r}: {old} != {expect}"
+            expect, note, changed = new, f" [#84: expectation was {old}]", changed + 1
+            rows[i] = (name, expect, got, why)
         if got == "N/A":
             status = "SKIP"
         else:
             ok = got == expect and (got == "QUIET" or why.strip())
             status = "PASS" if ok else "FAIL"
             fails += not ok
-        print(f"{status}  {name:<58} expect={expect:<7} got={got:<7} {why[:170]}".rstrip())
+        print(f"{status}  {name:<58} expect={expect:<7} got={got:<7}{note} {why[:170]}".rstrip())
+    print(f"# {changed} expectations superseded by lead/QA #84 (old values printed beside each)")
     n = sum(1 for r in rows if r[2] != "N/A")
     print(f"RESULT impl={a.impl} {n - fails}/{n} passed, {fails} failed, {len(rows) - n} not applicable")
     if a.impl == "adapter":

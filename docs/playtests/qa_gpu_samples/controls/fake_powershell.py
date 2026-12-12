@@ -4,6 +4,13 @@
 Mode comes from FAKE_PS_MODE: ok, busy, sleep, exit1, garbage, nan, stale, ownbusy
 (ownbusy: the PID in FAKE_PS_OWN runs a 3D engine at 95 percent).
 Writes nothing; prints one snapshot shaped exactly like the real collector.
+
+Chain modes (t_a46042a5) stand in for a HYPOTHETICAL interval-proving provider
+(sb-gpu-sample/2) that keeps one counter query open: chain, chainbusy, chainown.
+Each call reads and rewrites only the JSON state file named by FAKE_PS_STATE
+(query id, seq, previous timestamp), so consecutive calls form one linked chain;
+chainown puts FAKE_PS_OWN on a 3D engine at 95 percent. No real collector in this
+folder produces sb-gpu-sample/2 today.
 """
 import datetime as dt, json, os, sys, time
 
@@ -25,12 +32,20 @@ for pid in (4, 20740, 33556, 10000):
     for eng, typ in enumerate(("3D", "Copy", "VideoDecode")):
         inst = f"pid_{pid}_luid_0x00000000_0x0000f0a1_phys_0_eng_{eng}_engtype_{typ}".lower()
         val = "0.05"
-        if pid == 33556 and typ == "3D" and mode == "ownbusy":
+        if pid == 33556 and typ == "3D" and mode in ("ownbusy", "chainown"):
             inst = inst.replace("pid_33556_", f"pid_{os.environ['FAKE_PS_OWN']}_")
             val = "95.0"
         if pid == 20740 and typ == "3D":
-            val = {"busy": "57.25", "nan": "NaN"}.get(mode, "0.08")
+            val = {"busy": "57.25", "nan": "NaN", "chainbusy": "57.25"}.get(mode, "0.08")
         read.append(dict(path=f"\\gpu engine({inst})\\utilization percentage", instance=inst, value=val, status=0))
-print(json.dumps(dict(schema="sb-gpu-sample/1", timestamp_utc=ts.strftime("%Y-%m-%dT%H:%M:%S.%f0Z"),
-                      collected_utc=now.strftime("%Y-%m-%dT%H:%M:%S.%f0Z"), count=len(read), readings=read),
-                 separators=(",", ":")))
+iso = lambda t: t.strftime("%Y-%m-%dT%H:%M:%S.%f0Z")
+doc = dict(schema="sb-gpu-sample/1", timestamp_utc=iso(ts), collected_utc=iso(now), count=len(read), readings=read)
+if mode.startswith("chain"):
+    path = os.environ["FAKE_PS_STATE"]
+    st = json.load(open(path)) if os.path.exists(path) else dict(query_id="fake-chain-0001", seq=0,
+                                                                  prev=iso(ts - dt.timedelta(seconds=1)))
+    doc.update(schema="sb-gpu-sample/2", interval_start_utc=st["prev"], query_id=st["query_id"], seq=st["seq"] + 1,
+               live_pids=sorted({int(r["instance"].split("_")[1]) for r in read}))
+    with open(path, "w") as f:
+        json.dump(dict(query_id=st["query_id"], seq=st["seq"] + 1, prev=iso(ts)), f)
+print(json.dumps(doc, separators=(",", ":")))
