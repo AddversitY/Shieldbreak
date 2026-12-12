@@ -161,7 +161,7 @@ def _ticks(t):
 
 
 def _span(a, b):
-    """Exact seconds from a to b as a Fraction (compares exactly with float limits)."""
+    """Exact seconds from a to b as a Fraction (compares exactly with Limit, an exact Fraction)."""
     return Fraction(_ticks(b) - _ticks(a), TICKS_PER_S)
 
 
@@ -202,10 +202,85 @@ def strict_json(text):
     return json.loads(text, object_pairs_hook=_unique_pairs, parse_constant=_no_constant)
 
 
+class Limit(Fraction):
+    """A duration limit in exact rational seconds. Durations (exact 100 ns ticks) are compared
+    with it exactly and inclusively: a duration equal to the limit is within it, one tick more
+    is over it. No tolerance, no rounding. ``str``/f-string shows the limit as configured."""
+
+    def __new__(cls, value, shown):
+        self = super().__new__(cls, value)
+        self.shown = shown
+        return self
+
+    def __str__(self):
+        return self.shown
+
+    def __format__(self, spec):
+        return self.shown if not spec else format(float(self), spec)
+
+    def __repr__(self):
+        return f"Limit({self.shown})"
+
+
+# CLI (and replay) limit text: ASCII digits, optional fraction, optional exponent of at most 3
+# digits, at most 64 characters. Everything else (nan/inf, sign, whitespace, '.3', '3.', '_',
+# hex, non-ASCII digits, longer exponents) is refused, so no input is guessed at or rounded.
+LIMIT_TEXT_RE = re.compile(r"[0-9]+(?:\.[0-9]+)?(?:[eE][-+]?[0-9]{1,3})?")
+_FLOAT_MAX = Fraction(sys.float_info.max)
+
+
+def _shown(q):
+    """Display text for exact seconds q: the shortest float repr when that is exactly q (so 15
+    shows as 15.0 and 0.3 as 0.3, as before), else the exact decimal (scientific if long)."""
+    r = repr(float(q))
+    if Fraction(r) == q:
+        return r
+    den = q.denominator  # decimal text, float repr or int: always 2^a * 5^b
+    a = (den & -den).bit_length() - 1
+    d5, b = den >> a, 0
+    while d5 % 5 == 0:
+        d5, b = d5 // 5, b + 1
+    k = max(a, b)
+    n = q.numerator * 10 ** k // den
+    plain = f"{n // 10 ** k}.{n % 10 ** k:0{k}d}".rstrip("0").rstrip(".") if k else str(n)
+    if len(plain) <= 32:
+        return plain
+    z = len(str(n)) - len(str(n).rstrip("0"))
+    return f"{n // 10 ** z}e{z - k}"
+
+
+def _exact_limit(name, q, given):
+    if q <= 0:
+        raise ValueError(f"{name} must be a finite number > 0, got {given!r}")
+    if q > _FLOAT_MAX:
+        raise ValueError(f"{name} must be a finite number > 0 no larger than {sys.float_info.max!r} s, "
+                         f"got {str(given)[:40]!r} (out of range)")
+    return Limit(q, _shown(q))
+
+
+def limit_from_text(name, text):
+    """Exact limit from decimal text (CLI): '0.3' is exactly 3/10 s and '3e-1' the same; extra
+    digits are kept, so '0.29999999999999999999' stays below 0.3 (float() would round it up)."""
+    if type(text) is not str or len(text) > 64 or not LIMIT_TEXT_RE.fullmatch(text):
+        raise ValueError(f"{name} must be a finite number > 0 written as plain decimal digits with an optional "
+                         f"fraction and exponent (e.g. 0.3, 15, 3e-1; at most 64 characters, exponent at most 3 "
+                         f"digits; no sign, spaces, '_', hex, nan or inf), got {str(text)[:40]!r}")
+    return _exact_limit(name, Fraction(text), text)
+
+
 def _limit(name, value):
-    if type(value) not in (int, float) or not math.isfinite(value) or value <= 0:
-        raise ValueError(f"{name} must be a finite number > 0, got {value!r}")
-    return float(value)
+    """API limits: int, or float meaning the decimal that is its shortest repr (the literal 0.3
+    means exactly 0.3 s, 0.1 + 0.2 means 0.30000000000000004 s). bool, str, None and other types
+    are rejected, as are nonfinite, zero, negative and out-of-range values."""
+    if type(value) is Limit:
+        return value
+    if type(value) is float:
+        if not math.isfinite(value) or value <= 0:
+            raise ValueError(f"{name} must be a finite number > 0, got {value!r}")
+        return _exact_limit(name, Fraction(repr(value)), value)
+    if type(value) is int:
+        return _exact_limit(name, Fraction(value), value)
+    raise ValueError(f"{name} must be a finite number > 0, got {repr(value)[:60]}")
 
 
 def _check_gate(gate):
@@ -592,8 +667,9 @@ class Monitor:
                         demonstrated_s=round(float(demonstrated), 7),
                         uncovered_s=round(float(uncovered), 7),
                         measured_fraction=round(float(min(demonstrated / window, 1)), 7) if window > 0 else None,
-                        max_interval_s=round(max(lengths), 7) if lengths else None, interval_limit_s=self.max_interval_s,
-                        max_gap_s=round(self.max_gap, 7), gap_limit_s=self.max_gap_s,
+                        max_interval_s=round(max(lengths), 7) if lengths else None,
+                        interval_limit_s=float(self.max_interval_s),  # JSON number; decisions use the exact Limit
+                        max_gap_s=round(self.max_gap, 7), gap_limit_s=float(self.max_gap_s),
                         proven_exits=exits, unknown_churn=unknown)
         counts = {v: sum(1 for s in self.samples if s["verdict"] == v) for v in (QUIET, BUSY, INVALID)}
         passive = dict(verdict=INVALID if counts[INVALID] else (BUSY if self.busy else QUIET), samples=len(self.samples),
@@ -697,11 +773,8 @@ def _cli(argv):
     try:
         lim = {}
         for name, text in (("max_gap_s", a.max_gap), ("max_age_s", a.max_age), ("max_interval_s", a.max_interval)):
-            try:
-                num = float(text)
-            except ValueError:
-                raise ValueError(f"{name} must be a finite number > 0, got {text!r}") from None
-            lim[name] = _limit(name, num)
+            # Exact decimal, never float(): float("0.29999999999999999999") is the double nearest 0.3.
+            lim[name] = limit_from_text(name, text)
     except ValueError as e:
         return emit(_refused(f"configuration invalid: {e}"))
     if a.cmd == "replay":

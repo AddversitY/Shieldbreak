@@ -88,7 +88,7 @@ never a scored result.
 - **Limits.** `max_gap_s`, `max_age_s` and `max_interval_s` must be finite numbers > 0 (not bool or string).
   `Monitor`/`evaluate_snapshot` raise `ValueError` otherwise. `replay()` and the CLI (`--max-gap`,
   `--max-age`, `--max-interval`) return a structured INVALID with exit 2. CLI output is standard JSON
-  (`allow_nan=False`).
+  (`allow_nan=False`). Limits are exact and inclusive (see "Exact decimal limits" below).
 
 `sb-gpu-sample/2` is the contract for an interval-proving provider. It adds `interval_start_utc`, `query_id`
 (8–64 chars of `[A-Za-z0-9_.-]`), `seq` (integer ≥ 1) and `live_pids` (unique PIDs; every reading's PID must
@@ -140,6 +140,31 @@ timestamp compared equal and a 100 ns hole was scored QUIET. Now:
 Nothing is rounded into eligibility, and no scoring rule, gate or limit was relaxed. A one-tick overlap is
 also INVALID, as before only exact adjacency links.
 
+### Exact decimal limits (QA #112, task `t_52ef5972`)
+
+After #104, durations were exact (`Fraction` of 100 ns ticks) but limits were still `float`. `float("0.3")` is
+slightly below 3/10, so an interval, gap or age of exactly 0.3 s was refused with `0.300s > 0.3s`. Now every
+limit is a `Limit`, an exact `Fraction`, and every check is `duration > limit` on exact values: the limit is
+inclusive, one tick more is over it, and there is no tolerance.
+
+- **CLI text** (`--max-interval`, `--max-gap`, `--max-age`) is parsed as an exact decimal, never through
+  `float()`. Accepted: ASCII digits, an optional `.digits` fraction and an optional exponent of at most three
+  digits (`0.3`, `0.30`, `15`, `3e-1`, `300e-3`), at most 64 characters, value > 0 and no larger than the
+  largest double. Extra digits are kept: `0.300000000000000000001` is just above 0.3, and
+  `0.29999999999999999999` or `2.9999999999999999e-1` is below 0.3, so they refuse an exact 0.3 s duration
+  (`float()` rounds both up to the 0.3 double). Everything else is a structured INVALID, exit 2:
+  `nan`/`inf`, zero, a sign, spaces, `.3`, `3.`, `_`, hex, non-ASCII digits, units, exponents of four or
+  more digits (refused before any big-number work), values that overflow a double, and overlong text.
+- **API floats** (`Monitor`, `replay`, `evaluate_snapshot`) mean the decimal of their shortest `repr`, which
+  is what the literal says: `0.3` is exactly 0.3 s, `0.1 + 0.2` is 0.30000000000000004 s and
+  `math.nextafter(0.3, 0)` is 0.29999999999999993 s (refuses 0.3 s). `int` is exact. bool, str, None,
+  `Fraction`/`Decimal` and other types, nonfinite, zero, negative and out-of-range values (for example
+  `10**400`, which raised `OverflowError` before) raise `ValueError` or give a structured INVALID.
+- **Diagnostics** show the limit as configured: `0.3s`, `15.0s` and `5.0s` (as before), or the exact text
+  when the double would misstate it (`max_interval 0.29999999999999999999s`). Coverage keeps
+  `interval_limit_s`/`gap_limit_s` as JSON numbers (`float` of the limit); decisions never use that float.
+- Defaults (15 s gap, 5 s age, 2 s interval), gates, owner rules, sampling and the collector are unchanged.
+
 ## Collector
 
 The collector makes one bounded call per sample: `powershell.exe -NoLogo -NoProfile -NonInteractive
@@ -163,6 +188,8 @@ Run these from this folder with `python3 -I -B`.
 | `controls/window_controls.py --module <faede4a copy>/gpu_samples.py --out <new-dir>` | exit 1 (red, 4/97) |
 | `controls/tick_controls.py --out <new-dir>` | exit 0 (green, 39/39; QA #104) |
 | `controls/tick_controls.py --module <643e675 copy>/gpu_samples.py --out <new-dir>` | exit 1 (red, 18/39) |
+| `controls/limit_controls.py --out <new-dir>` | exit 0 (green, 234/234; QA #112) |
+| `controls/limit_controls.py --module <9e3952a copy>/gpu_samples.py --out <new-dir>` | exit 1 (red, 190/234) |
 | `controls/replay_run80.py <run80 archive dir>` | exit 0 (real rows; read-only) |
 | `gpu_samples.py replay examples/watch-ok.jsonl` | exit 2 since #84 (was 0): sb/1 points, scoring refused, `passive` QUIET |
 | `gpu_samples.py replay examples/watch-busy.jsonl` | exit 2 since #84 (was 3): refused, busy evidence kept, `passive` BUSY |
@@ -181,6 +208,12 @@ The #84 runs of every command above are in `evidence/w84_*.log`, with scratch pa
 `w84_indep_faede4a.log` is the same `independent.py` against `faede4a` (26/33, exit 1).
 The QA #104 runs are in `evidence/w104_*.log` (same `<scratch>` replacement); `w104_exact.log` is the
 unmodified QA `exact_controls.py` (sha256 `3badefc4…c17a`), 22/22.
+
+The QA #112 runs are in `evidence/w112_*.log`: the red `limit_controls` run on `9e3952a` (190/234), the
+green suites, the QA minimum repro for all three limits (exits 0/0/0 at 0.3 s, 0/0/0 at 0.2999999 s,
+2/2/2 at 0.3000001 s), the unmodified QA `independent_ticks.py` (sha256 `9f2a0ab7…1833`) 59/59, unmodified
+`exact_controls.py` 22/22 and `independent.py` (sha256 `6c55adae…2eb2`) 32/33 with all 33 outcome tuples
+identical to QA's #112 run.
 
 Live, counter-only check for independent QA on Windows (bounded to at most 30 samples; not run by the author):
 

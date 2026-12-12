@@ -1,0 +1,971 @@
+# commands and exits (verify.sh; nice -n 15, bounded timeouts, sequential)
+min-interval-final timeout 5s nice -n 15 python3 -I -B <home>/projects/Shieldbreak-fps-precision/gpu-bounds/docs/playtests/qa_gpu_samples/gpu_samples.py replay <scratch>/qa/ticks-output/decimal-interval-equality.jsonl --max-interval 0.3
+min-interval-final exit=0
+min-interval-base643 timeout 5s nice -n 15 python3 -I -B <scratch>/qa/base.py replay <scratch>/qa/ticks-output/decimal-interval-equality.jsonl --max-interval 0.3
+min-interval-base643 exit=0
+min-interval-below-final timeout 5s nice -n 15 python3 -I -B <home>/projects/Shieldbreak-fps-precision/gpu-bounds/docs/playtests/qa_gpu_samples/gpu_samples.py replay <scratch>/qa/ticks-output/decimal-interval-below.jsonl --max-interval 0.3
+min-interval-below-final exit=0
+min-interval-above-final timeout 5s nice -n 15 python3 -I -B <home>/projects/Shieldbreak-fps-precision/gpu-bounds/docs/playtests/qa_gpu_samples/gpu_samples.py replay <scratch>/qa/ticks-output/decimal-interval-above.jsonl --max-interval 0.3
+min-interval-above-final exit=2
+min-gap-final timeout 5s nice -n 15 python3 -I -B <home>/projects/Shieldbreak-fps-precision/gpu-bounds/docs/playtests/qa_gpu_samples/gpu_samples.py replay <scratch>/qa/ticks-output/decimal-gap-equality.jsonl --max-gap 0.3
+min-gap-final exit=0
+min-gap-base643 timeout 5s nice -n 15 python3 -I -B <scratch>/qa/base.py replay <scratch>/qa/ticks-output/decimal-gap-equality.jsonl --max-gap 0.3
+min-gap-base643 exit=0
+min-gap-below-final timeout 5s nice -n 15 python3 -I -B <home>/projects/Shieldbreak-fps-precision/gpu-bounds/docs/playtests/qa_gpu_samples/gpu_samples.py replay <scratch>/qa/ticks-output/decimal-gap-below.jsonl --max-gap 0.3
+min-gap-below-final exit=0
+min-gap-above-final timeout 5s nice -n 15 python3 -I -B <home>/projects/Shieldbreak-fps-precision/gpu-bounds/docs/playtests/qa_gpu_samples/gpu_samples.py replay <scratch>/qa/ticks-output/decimal-gap-above.jsonl --max-gap 0.3
+min-gap-above-final exit=2
+min-age-final timeout 5s nice -n 15 python3 -I -B <home>/projects/Shieldbreak-fps-precision/gpu-bounds/docs/playtests/qa_gpu_samples/gpu_samples.py replay <scratch>/qa/ticks-output/decimal-age-equality.jsonl --max-age 0.3
+min-age-final exit=0
+min-age-base643 timeout 5s nice -n 15 python3 -I -B <scratch>/qa/base.py replay <scratch>/qa/ticks-output/decimal-age-equality.jsonl --max-age 0.3
+min-age-base643 exit=0
+min-age-below-final timeout 5s nice -n 15 python3 -I -B <home>/projects/Shieldbreak-fps-precision/gpu-bounds/docs/playtests/qa_gpu_samples/gpu_samples.py replay <scratch>/qa/ticks-output/decimal-age-below.jsonl --max-age 0.3
+min-age-below-final exit=0
+min-age-above-final timeout 5s nice -n 15 python3 -I -B <home>/projects/Shieldbreak-fps-precision/gpu-bounds/docs/playtests/qa_gpu_samples/gpu_samples.py replay <scratch>/qa/ticks-output/decimal-age-above.jsonl --max-age 0.3
+min-age-above-final exit=2
+w104-100ns-gap timeout 5s nice -n 15 python3 -I -B <home>/projects/Shieldbreak-fps-precision/gpu-bounds/docs/playtests/qa_gpu_samples/gpu_samples.py replay <scratch>/qa/original/minimum/100ns-gap.jsonl
+w104-100ns-gap exit=2
+w104-adjacent timeout 5s nice -n 15 python3 -I -B <home>/projects/Shieldbreak-fps-precision/gpu-bounds/docs/playtests/qa_gpu_samples/gpu_samples.py replay <scratch>/qa/original/minimum/adjacent.jsonl
+w104-adjacent exit=0
+w104-array-gate timeout 5s nice -n 15 python3 -I -B <home>/projects/Shieldbreak-fps-precision/gpu-bounds/docs/playtests/qa_gpu_samples/gpu_samples.py replay <scratch>/qa/original/minimum/array-gate.jsonl
+w104-array-gate exit=2
+limit234 timeout 300s nice -n 15 python3 -I -B controls/limit_controls.py --out <scratch>/v1/limit-output
+limit234 exit=0
+tick39 timeout 120s nice -n 15 python3 -I -B controls/tick_controls.py --out <scratch>/v1/tick-output
+tick39 exit=0
+run80 timeout 120s nice -n 15 python3 -I -B controls/run_controls.py --impl adapter --out <scratch>/v1/run-output
+run80 exit=0
+window97 timeout 120s nice -n 15 python3 -I -B controls/window_controls.py --out <scratch>/v1/window-output
+window97 exit=0
+qa112-indep59 timeout 120s nice -n 15 python3 -I -B <scratch>/qa/independent_ticks.py <scratch>/qa/base.py <home>/projects/Shieldbreak-fps-precision/gpu-bounds/docs/playtests/qa_gpu_samples/gpu_samples.py <scratch>/qa/original/minimum/adjacent.jsonl <scratch>/v1/indep-output
+qa112-indep59 exit=0
+exact104-22 timeout 120s nice -n 15 python3 -I -B <scratch>/qa/original/exact_controls.py <home>/projects/Shieldbreak-fps-precision/gpu-bounds/docs/playtests/qa_gpu_samples/gpu_samples.py <scratch>/v1/exact-output
+exact104-22 exit=0
+old84-33 timeout 120s nice -n 15 python3 -I -B <scratch>/qa/original/independent.py <home>/projects/Shieldbreak-fps-precision/gpu-bounds/docs/playtests/qa_gpu_samples/gpu_samples.py
+old84-33 exit=1
+passive-ok timeout 5s nice -n 15 python3 -I -B <home>/projects/Shieldbreak-fps-precision/gpu-bounds/docs/playtests/qa_gpu_samples/gpu_samples.py replay <home>/projects/Shieldbreak-fps-precision/gpu-bounds/docs/playtests/qa_gpu_samples/examples/watch-ok.jsonl
+passive-ok exit=2
+passive-busy timeout 5s nice -n 15 python3 -I -B <home>/projects/Shieldbreak-fps-precision/gpu-bounds/docs/playtests/qa_gpu_samples/gpu_samples.py replay <home>/projects/Shieldbreak-fps-precision/gpu-bounds/docs/playtests/qa_gpu_samples/examples/watch-busy.jsonl
+passive-busy exit=2
+passive-nan timeout 5s nice -n 15 python3 -I -B <home>/projects/Shieldbreak-fps-precision/gpu-bounds/docs/playtests/qa_gpu_samples/gpu_samples.py replay <home>/projects/Shieldbreak-fps-precision/gpu-bounds/docs/playtests/qa_gpu_samples/examples/watch-nan.jsonl
+passive-nan exit=2
+done
+
+## min-age-above-final stdout
+{
+ "verdict": "INVALID",
+ "scoring": "refused",
+ "gate": "keel",
+ "gate_rule": "external engine instance > 10%",
+ "require_owner": false,
+ "reasons": [
+  "sample 2: stale sample: timestamp 0.3000001s before receipt (limit 0.3s)",
+  "window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00 (1.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)"
+ ],
+ "busy_evidence": [],
+ "busy_count": 0,
+ "peak_external": {
+  "value": 0.0,
+  "pid": 91,
+  "engtype": "3D",
+  "timestamp_utc": "2026-12-12T16:00:00+00:00"
+ },
+ "peak_external_sum": {
+  "value": 0.0,
+  "timestamp_utc": "2026-12-12T16:00:01+00:00"
+ },
+ "coverage": {
+  "samples": 2,
+  "in_window": 2,
+  "outside_window": 0,
+  "valid_in_window": 1,
+  "owner_attributed": null,
+  "window_s": 1.0,
+  "in_window_span_s": 1.0,
+  "provider_intervals": 0,
+  "demonstrated_s": 0.0,
+  "uncovered_s": 1.0,
+  "measured_fraction": 0.0,
+  "max_interval_s": null,
+  "interval_limit_s": 2.0,
+  "max_gap_s": 1.0,
+  "gap_limit_s": 15.0,
+  "proven_exits": 0,
+  "unknown_churn": 0
+ },
+ "passive": {
+  "verdict": "INVALID",
+  "samples": 2,
+  "quiet": 1,
+  "busy": 0,
+  "invalid": 1,
+  "note": "per-sample diagnostics only; not a scored window result"
+ },
+ "limit_percent": 10.0
+}
+## min-age-above-final stderr (0 bytes)
+
+## min-age-base643 stdout
+{
+ "verdict": "QUIET",
+ "scoring": "eligible",
+ "gate": "keel",
+ "gate_rule": "external engine instance > 10%",
+ "require_owner": false,
+ "reasons": [],
+ "busy_evidence": [],
+ "busy_count": 0,
+ "peak_external": {
+  "value": 0.0,
+  "pid": 91,
+  "engtype": "3D",
+  "timestamp_utc": "2026-12-12T16:00:00+00:00"
+ },
+ "peak_external_sum": {
+  "value": 0.0,
+  "timestamp_utc": "2026-12-12T16:00:01+00:00"
+ },
+ "coverage": {
+  "samples": 2,
+  "in_window": 2,
+  "outside_window": 0,
+  "valid_in_window": 2,
+  "owner_attributed": null,
+  "window_s": 1.0,
+  "in_window_span_s": 1.0,
+  "provider_intervals": 1,
+  "demonstrated_s": 1.0,
+  "uncovered_s": 0,
+  "measured_fraction": 1.0,
+  "max_interval_s": 1.0,
+  "interval_limit_s": 2.0,
+  "max_gap_s": 1.0,
+  "gap_limit_s": 15.0,
+  "proven_exits": 0,
+  "unknown_churn": 0
+ },
+ "passive": {
+  "verdict": "QUIET",
+  "samples": 2,
+  "quiet": 2,
+  "busy": 0,
+  "invalid": 0,
+  "note": "per-sample diagnostics only; not a scored window result"
+ },
+ "limit_percent": 10.0
+}
+## min-age-base643 stderr (0 bytes)
+
+## min-age-below-final stdout
+{
+ "verdict": "QUIET",
+ "scoring": "eligible",
+ "gate": "keel",
+ "gate_rule": "external engine instance > 10%",
+ "require_owner": false,
+ "reasons": [],
+ "busy_evidence": [],
+ "busy_count": 0,
+ "peak_external": {
+  "value": 0.0,
+  "pid": 91,
+  "engtype": "3D",
+  "timestamp_utc": "2026-12-12T16:00:00+00:00"
+ },
+ "peak_external_sum": {
+  "value": 0.0,
+  "timestamp_utc": "2026-12-12T16:00:01+00:00"
+ },
+ "coverage": {
+  "samples": 2,
+  "in_window": 2,
+  "outside_window": 0,
+  "valid_in_window": 2,
+  "owner_attributed": null,
+  "window_s": 1.0,
+  "in_window_span_s": 1.0,
+  "provider_intervals": 1,
+  "demonstrated_s": 1.0,
+  "uncovered_s": 0.0,
+  "measured_fraction": 1.0,
+  "max_interval_s": 1.0,
+  "interval_limit_s": 2.0,
+  "max_gap_s": 1.0,
+  "gap_limit_s": 15.0,
+  "proven_exits": 0,
+  "unknown_churn": 0
+ },
+ "passive": {
+  "verdict": "QUIET",
+  "samples": 2,
+  "quiet": 2,
+  "busy": 0,
+  "invalid": 0,
+  "note": "per-sample diagnostics only; not a scored window result"
+ },
+ "limit_percent": 10.0
+}
+## min-age-below-final stderr (0 bytes)
+
+## min-age-final stdout
+{
+ "verdict": "QUIET",
+ "scoring": "eligible",
+ "gate": "keel",
+ "gate_rule": "external engine instance > 10%",
+ "require_owner": false,
+ "reasons": [],
+ "busy_evidence": [],
+ "busy_count": 0,
+ "peak_external": {
+  "value": 0.0,
+  "pid": 91,
+  "engtype": "3D",
+  "timestamp_utc": "2026-12-12T16:00:00+00:00"
+ },
+ "peak_external_sum": {
+  "value": 0.0,
+  "timestamp_utc": "2026-12-12T16:00:01+00:00"
+ },
+ "coverage": {
+  "samples": 2,
+  "in_window": 2,
+  "outside_window": 0,
+  "valid_in_window": 2,
+  "owner_attributed": null,
+  "window_s": 1.0,
+  "in_window_span_s": 1.0,
+  "provider_intervals": 1,
+  "demonstrated_s": 1.0,
+  "uncovered_s": 0.0,
+  "measured_fraction": 1.0,
+  "max_interval_s": 1.0,
+  "interval_limit_s": 2.0,
+  "max_gap_s": 1.0,
+  "gap_limit_s": 15.0,
+  "proven_exits": 0,
+  "unknown_churn": 0
+ },
+ "passive": {
+  "verdict": "QUIET",
+  "samples": 2,
+  "quiet": 2,
+  "busy": 0,
+  "invalid": 0,
+  "note": "per-sample diagnostics only; not a scored window result"
+ },
+ "limit_percent": 10.0
+}
+## min-age-final stderr (0 bytes)
+
+## min-gap-above-final stdout
+{
+ "verdict": "INVALID",
+ "scoring": "refused",
+ "gate": "keel",
+ "gate_rule": "external engine instance > 10%",
+ "require_owner": false,
+ "reasons": [
+  "sample 2: coverage gap 0.3000001s > 0.3s between samples",
+  "window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:00.3000001+00:00 (0.3000001s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)"
+ ],
+ "busy_evidence": [],
+ "busy_count": 0,
+ "peak_external": {
+  "value": 0.0,
+  "pid": 91,
+  "engtype": "3D",
+  "timestamp_utc": "2026-12-12T16:00:00+00:00"
+ },
+ "peak_external_sum": {
+  "value": 0.0,
+  "timestamp_utc": "2026-12-12T16:00:00.3000001+00:00"
+ },
+ "coverage": {
+  "samples": 2,
+  "in_window": 2,
+  "outside_window": 0,
+  "valid_in_window": 1,
+  "owner_attributed": null,
+  "window_s": 0.3000001,
+  "in_window_span_s": 0.3000001,
+  "provider_intervals": 0,
+  "demonstrated_s": 0.0,
+  "uncovered_s": 0.3000001,
+  "measured_fraction": 0.0,
+  "max_interval_s": null,
+  "interval_limit_s": 2.0,
+  "max_gap_s": 0.3000001,
+  "gap_limit_s": 0.3,
+  "proven_exits": 0,
+  "unknown_churn": 0
+ },
+ "passive": {
+  "verdict": "INVALID",
+  "samples": 2,
+  "quiet": 1,
+  "busy": 0,
+  "invalid": 1,
+  "note": "per-sample diagnostics only; not a scored window result"
+ },
+ "limit_percent": 10.0
+}
+## min-gap-above-final stderr (0 bytes)
+
+## min-gap-base643 stdout
+{
+ "verdict": "QUIET",
+ "scoring": "eligible",
+ "gate": "keel",
+ "gate_rule": "external engine instance > 10%",
+ "require_owner": false,
+ "reasons": [],
+ "busy_evidence": [],
+ "busy_count": 0,
+ "peak_external": {
+  "value": 0.0,
+  "pid": 91,
+  "engtype": "3D",
+  "timestamp_utc": "2026-12-12T16:00:00+00:00"
+ },
+ "peak_external_sum": {
+  "value": 0.0,
+  "timestamp_utc": "2026-12-12T16:00:00.300000+00:00"
+ },
+ "coverage": {
+  "samples": 2,
+  "in_window": 2,
+  "outside_window": 0,
+  "valid_in_window": 2,
+  "owner_attributed": null,
+  "window_s": 0.3,
+  "in_window_span_s": 0.3,
+  "provider_intervals": 1,
+  "demonstrated_s": 0.3,
+  "uncovered_s": 0,
+  "measured_fraction": 1.0,
+  "max_interval_s": 0.3,
+  "interval_limit_s": 2.0,
+  "max_gap_s": 0.3,
+  "gap_limit_s": 0.3,
+  "proven_exits": 0,
+  "unknown_churn": 0
+ },
+ "passive": {
+  "verdict": "QUIET",
+  "samples": 2,
+  "quiet": 2,
+  "busy": 0,
+  "invalid": 0,
+  "note": "per-sample diagnostics only; not a scored window result"
+ },
+ "limit_percent": 10.0
+}
+## min-gap-base643 stderr (0 bytes)
+
+## min-gap-below-final stdout
+{
+ "verdict": "QUIET",
+ "scoring": "eligible",
+ "gate": "keel",
+ "gate_rule": "external engine instance > 10%",
+ "require_owner": false,
+ "reasons": [],
+ "busy_evidence": [],
+ "busy_count": 0,
+ "peak_external": {
+  "value": 0.0,
+  "pid": 91,
+  "engtype": "3D",
+  "timestamp_utc": "2026-12-12T16:00:00+00:00"
+ },
+ "peak_external_sum": {
+  "value": 0.0,
+  "timestamp_utc": "2026-12-12T16:00:00.2999999+00:00"
+ },
+ "coverage": {
+  "samples": 2,
+  "in_window": 2,
+  "outside_window": 0,
+  "valid_in_window": 2,
+  "owner_attributed": null,
+  "window_s": 0.2999999,
+  "in_window_span_s": 0.2999999,
+  "provider_intervals": 1,
+  "demonstrated_s": 0.2999999,
+  "uncovered_s": 0.0,
+  "measured_fraction": 1.0,
+  "max_interval_s": 0.2999999,
+  "interval_limit_s": 2.0,
+  "max_gap_s": 0.2999999,
+  "gap_limit_s": 0.3,
+  "proven_exits": 0,
+  "unknown_churn": 0
+ },
+ "passive": {
+  "verdict": "QUIET",
+  "samples": 2,
+  "quiet": 2,
+  "busy": 0,
+  "invalid": 0,
+  "note": "per-sample diagnostics only; not a scored window result"
+ },
+ "limit_percent": 10.0
+}
+## min-gap-below-final stderr (0 bytes)
+
+## min-gap-final stdout
+{
+ "verdict": "QUIET",
+ "scoring": "eligible",
+ "gate": "keel",
+ "gate_rule": "external engine instance > 10%",
+ "require_owner": false,
+ "reasons": [],
+ "busy_evidence": [],
+ "busy_count": 0,
+ "peak_external": {
+  "value": 0.0,
+  "pid": 91,
+  "engtype": "3D",
+  "timestamp_utc": "2026-12-12T16:00:00+00:00"
+ },
+ "peak_external_sum": {
+  "value": 0.0,
+  "timestamp_utc": "2026-12-12T16:00:00.300000+00:00"
+ },
+ "coverage": {
+  "samples": 2,
+  "in_window": 2,
+  "outside_window": 0,
+  "valid_in_window": 2,
+  "owner_attributed": null,
+  "window_s": 0.3,
+  "in_window_span_s": 0.3,
+  "provider_intervals": 1,
+  "demonstrated_s": 0.3,
+  "uncovered_s": 0.0,
+  "measured_fraction": 1.0,
+  "max_interval_s": 0.3,
+  "interval_limit_s": 2.0,
+  "max_gap_s": 0.3,
+  "gap_limit_s": 0.3,
+  "proven_exits": 0,
+  "unknown_churn": 0
+ },
+ "passive": {
+  "verdict": "QUIET",
+  "samples": 2,
+  "quiet": 2,
+  "busy": 0,
+  "invalid": 0,
+  "note": "per-sample diagnostics only; not a scored window result"
+ },
+ "limit_percent": 10.0
+}
+## min-gap-final stderr (0 bytes)
+
+## min-interval-above-final stdout
+{
+ "verdict": "INVALID",
+ "scoring": "refused",
+ "gate": "keel",
+ "gate_rule": "external engine instance > 10%",
+ "require_owner": false,
+ "reasons": [
+  "sample 2: provider interval 0.3000001s > max_interval 0.3s; a short burst would be diluted"
+ ],
+ "busy_evidence": [],
+ "busy_count": 0,
+ "peak_external": {
+  "value": 0.0,
+  "pid": 91,
+  "engtype": "3D",
+  "timestamp_utc": "2026-12-12T16:00:00+00:00"
+ },
+ "peak_external_sum": {
+  "value": 0.0,
+  "timestamp_utc": "2026-12-12T16:00:00.3000001+00:00"
+ },
+ "coverage": {
+  "samples": 2,
+  "in_window": 2,
+  "outside_window": 0,
+  "valid_in_window": 2,
+  "owner_attributed": null,
+  "window_s": 0.3000001,
+  "in_window_span_s": 0.3000001,
+  "provider_intervals": 1,
+  "demonstrated_s": 0.3000001,
+  "uncovered_s": 0.0,
+  "measured_fraction": 1.0,
+  "max_interval_s": 0.3000001,
+  "interval_limit_s": 0.3,
+  "max_gap_s": 0.3000001,
+  "gap_limit_s": 15.0,
+  "proven_exits": 0,
+  "unknown_churn": 0
+ },
+ "passive": {
+  "verdict": "QUIET",
+  "samples": 2,
+  "quiet": 2,
+  "busy": 0,
+  "invalid": 0,
+  "note": "per-sample diagnostics only; not a scored window result"
+ },
+ "limit_percent": 10.0
+}
+## min-interval-above-final stderr (0 bytes)
+
+## min-interval-base643 stdout
+{
+ "verdict": "QUIET",
+ "scoring": "eligible",
+ "gate": "keel",
+ "gate_rule": "external engine instance > 10%",
+ "require_owner": false,
+ "reasons": [],
+ "busy_evidence": [],
+ "busy_count": 0,
+ "peak_external": {
+  "value": 0.0,
+  "pid": 91,
+  "engtype": "3D",
+  "timestamp_utc": "2026-12-12T16:00:00+00:00"
+ },
+ "peak_external_sum": {
+  "value": 0.0,
+  "timestamp_utc": "2026-12-12T16:00:00.300000+00:00"
+ },
+ "coverage": {
+  "samples": 2,
+  "in_window": 2,
+  "outside_window": 0,
+  "valid_in_window": 2,
+  "owner_attributed": null,
+  "window_s": 0.3,
+  "in_window_span_s": 0.3,
+  "provider_intervals": 1,
+  "demonstrated_s": 0.3,
+  "uncovered_s": 0,
+  "measured_fraction": 1.0,
+  "max_interval_s": 0.3,
+  "interval_limit_s": 0.3,
+  "max_gap_s": 0.3,
+  "gap_limit_s": 15.0,
+  "proven_exits": 0,
+  "unknown_churn": 0
+ },
+ "passive": {
+  "verdict": "QUIET",
+  "samples": 2,
+  "quiet": 2,
+  "busy": 0,
+  "invalid": 0,
+  "note": "per-sample diagnostics only; not a scored window result"
+ },
+ "limit_percent": 10.0
+}
+## min-interval-base643 stderr (0 bytes)
+
+## min-interval-below-final stdout
+{
+ "verdict": "QUIET",
+ "scoring": "eligible",
+ "gate": "keel",
+ "gate_rule": "external engine instance > 10%",
+ "require_owner": false,
+ "reasons": [],
+ "busy_evidence": [],
+ "busy_count": 0,
+ "peak_external": {
+  "value": 0.0,
+  "pid": 91,
+  "engtype": "3D",
+  "timestamp_utc": "2026-12-12T16:00:00+00:00"
+ },
+ "peak_external_sum": {
+  "value": 0.0,
+  "timestamp_utc": "2026-12-12T16:00:00.2999999+00:00"
+ },
+ "coverage": {
+  "samples": 2,
+  "in_window": 2,
+  "outside_window": 0,
+  "valid_in_window": 2,
+  "owner_attributed": null,
+  "window_s": 0.2999999,
+  "in_window_span_s": 0.2999999,
+  "provider_intervals": 1,
+  "demonstrated_s": 0.2999999,
+  "uncovered_s": 0.0,
+  "measured_fraction": 1.0,
+  "max_interval_s": 0.2999999,
+  "interval_limit_s": 0.3,
+  "max_gap_s": 0.2999999,
+  "gap_limit_s": 15.0,
+  "proven_exits": 0,
+  "unknown_churn": 0
+ },
+ "passive": {
+  "verdict": "QUIET",
+  "samples": 2,
+  "quiet": 2,
+  "busy": 0,
+  "invalid": 0,
+  "note": "per-sample diagnostics only; not a scored window result"
+ },
+ "limit_percent": 10.0
+}
+## min-interval-below-final stderr (0 bytes)
+
+## min-interval-final stdout
+{
+ "verdict": "QUIET",
+ "scoring": "eligible",
+ "gate": "keel",
+ "gate_rule": "external engine instance > 10%",
+ "require_owner": false,
+ "reasons": [],
+ "busy_evidence": [],
+ "busy_count": 0,
+ "peak_external": {
+  "value": 0.0,
+  "pid": 91,
+  "engtype": "3D",
+  "timestamp_utc": "2026-12-12T16:00:00+00:00"
+ },
+ "peak_external_sum": {
+  "value": 0.0,
+  "timestamp_utc": "2026-12-12T16:00:00.300000+00:00"
+ },
+ "coverage": {
+  "samples": 2,
+  "in_window": 2,
+  "outside_window": 0,
+  "valid_in_window": 2,
+  "owner_attributed": null,
+  "window_s": 0.3,
+  "in_window_span_s": 0.3,
+  "provider_intervals": 1,
+  "demonstrated_s": 0.3,
+  "uncovered_s": 0.0,
+  "measured_fraction": 1.0,
+  "max_interval_s": 0.3,
+  "interval_limit_s": 0.3,
+  "max_gap_s": 0.3,
+  "gap_limit_s": 15.0,
+  "proven_exits": 0,
+  "unknown_churn": 0
+ },
+ "passive": {
+  "verdict": "QUIET",
+  "samples": 2,
+  "quiet": 2,
+  "busy": 0,
+  "invalid": 0,
+  "note": "per-sample diagnostics only; not a scored window result"
+ },
+ "limit_percent": 10.0
+}
+## min-interval-final stderr (0 bytes)
+
+## passive-busy stdout
+{
+ "verdict": "INVALID",
+ "scoring": "refused",
+ "gate": "keel",
+ "gate_rule": "external engine instance > 10%",
+ "require_owner": false,
+ "reasons": [
+  "scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings (the single-shot Get-Counter collector) do not show which interval each value measured, so they are passive diagnostics only",
+  "window uncovered from 2026-12-12T12:42:53.269129+00:00 to 2026-12-12T12:42:53.754922+00:00 (0.4857930s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)"
+ ],
+ "busy_evidence": [
+  {
+   "pid": 20740,
+   "engtype": "3d",
+   "value": 57.25,
+   "timestamp_utc": "2026-12-12T12:42:53.291247+00:00"
+  },
+  {
+   "pid": 20740,
+   "engtype": "3d",
+   "value": 57.25,
+   "timestamp_utc": "2026-12-12T12:42:53.518088+00:00"
+  },
+  {
+   "pid": 20740,
+   "engtype": "3d",
+   "value": 57.25,
+   "timestamp_utc": "2026-12-12T12:42:53.749300+00:00"
+  }
+ ],
+ "busy_count": 3,
+ "peak_external": {
+  "value": 57.25,
+  "pid": 20740,
+  "engtype": "3d",
+  "timestamp_utc": "2026-12-12T12:42:53.291247+00:00"
+ },
+ "peak_external_sum": {
+  "value": 57.8,
+  "timestamp_utc": "2026-12-12T12:42:53.749300+00:00"
+ },
+ "coverage": {
+  "samples": 3,
+  "in_window": 3,
+  "outside_window": 0,
+  "valid_in_window": 3,
+  "owner_attributed": null,
+  "window_s": 0.485793,
+  "in_window_span_s": 0.458053,
+  "provider_intervals": 0,
+  "demonstrated_s": 0.0,
+  "uncovered_s": 0.485793,
+  "measured_fraction": 0.0,
+  "max_interval_s": null,
+  "interval_limit_s": 2.0,
+  "max_gap_s": 0.231212,
+  "gap_limit_s": 15.0,
+  "proven_exits": 0,
+  "unknown_churn": 0
+ },
+ "passive": {
+  "verdict": "BUSY",
+  "samples": 3,
+  "quiet": 0,
+  "busy": 3,
+  "invalid": 0,
+  "note": "per-sample diagnostics only; not a scored window result"
+ },
+ "limit_percent": 10.0
+}
+## passive-busy stderr (0 bytes)
+
+## passive-nan stdout
+{
+ "verdict": "INVALID",
+ "scoring": "refused",
+ "gate": "keel",
+ "gate_rule": "external engine instance > 10%",
+ "require_owner": false,
+ "reasons": [
+  "sample 1: reading[3]: nonfinite/malformed value 'NaN' for 'pid_20740_luid_0x00000000_0x0000f0a1_phys_0_eng_0_engtype_3d'",
+  "sample 2: reading[3]: nonfinite/malformed value 'NaN' for 'pid_20740_luid_0x00000000_0x0000f0a1_phys_0_eng_0_engtype_3d'",
+  "sample 3: reading[3]: nonfinite/malformed value 'NaN' for 'pid_20740_luid_0x00000000_0x0000f0a1_phys_0_eng_0_engtype_3d'",
+  "scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings (the single-shot Get-Counter collector) do not show which interval each value measured, so they are passive diagnostics only",
+  "window uncovered from 2026-12-12T12:42:53.863003+00:00 to 2026-12-12T12:42:54.340768+00:00 (0.4777650s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)"
+ ],
+ "busy_evidence": [],
+ "busy_count": 0,
+ "peak_external": {
+  "value": 0.05,
+  "pid": 33556,
+  "engtype": "videodecode",
+  "timestamp_utc": "2026-12-12T12:42:53.884650+00:00"
+ },
+ "peak_external_sum": {
+  "value": 0.55,
+  "timestamp_utc": "2026-12-12T12:42:54.336824+00:00"
+ },
+ "coverage": {
+  "samples": 3,
+  "in_window": 3,
+  "outside_window": 0,
+  "valid_in_window": 0,
+  "owner_attributed": null,
+  "window_s": 0.477765,
+  "in_window_span_s": 0.452174,
+  "provider_intervals": 0,
+  "demonstrated_s": 0.0,
+  "uncovered_s": 0.477765,
+  "measured_fraction": 0.0,
+  "max_interval_s": null,
+  "interval_limit_s": 2.0,
+  "max_gap_s": 0.226894,
+  "gap_limit_s": 15.0,
+  "proven_exits": 0,
+  "unknown_churn": 0
+ },
+ "passive": {
+  "verdict": "INVALID",
+  "samples": 3,
+  "quiet": 0,
+  "busy": 0,
+  "invalid": 3,
+  "note": "per-sample diagnostics only; not a scored window result"
+ },
+ "limit_percent": 10.0
+}
+## passive-nan stderr (0 bytes)
+
+## passive-ok stdout
+{
+ "verdict": "INVALID",
+ "scoring": "refused",
+ "gate": "keel",
+ "gate_rule": "external engine instance > 10%",
+ "require_owner": false,
+ "reasons": [
+  "scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings (the single-shot Get-Counter collector) do not show which interval each value measured, so they are passive diagnostics only",
+  "window uncovered from 2026-12-12T12:42:52.663587+00:00 to 2026-12-12T12:42:53.153136+00:00 (0.4895490s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)"
+ ],
+ "busy_evidence": [],
+ "busy_count": 0,
+ "peak_external": {
+  "value": 0.08,
+  "pid": 20740,
+  "engtype": "3d",
+  "timestamp_utc": "2026-12-12T12:42:52.689659+00:00"
+ },
+ "peak_external_sum": {
+  "value": 0.63,
+  "timestamp_utc": "2026-12-12T12:42:53.147158+00:00"
+ },
+ "coverage": {
+  "samples": 3,
+  "in_window": 3,
+  "outside_window": 0,
+  "valid_in_window": 3,
+  "owner_attributed": null,
+  "window_s": 0.489549,
+  "in_window_span_s": 0.457499,
+  "provider_intervals": 0,
+  "demonstrated_s": 0.0,
+  "uncovered_s": 0.489549,
+  "measured_fraction": 0.0,
+  "max_interval_s": null,
+  "interval_limit_s": 2.0,
+  "max_gap_s": 0.231081,
+  "gap_limit_s": 15.0,
+  "proven_exits": 0,
+  "unknown_churn": 0
+ },
+ "passive": {
+  "verdict": "QUIET",
+  "samples": 3,
+  "quiet": 3,
+  "busy": 0,
+  "invalid": 0,
+  "note": "per-sample diagnostics only; not a scored window result"
+ },
+ "limit_percent": 10.0
+}
+## passive-ok stderr (0 bytes)
+
+## w104-100ns-gap stdout
+{
+ "verdict": "INVALID",
+ "scoring": "refused",
+ "gate": "keel",
+ "gate_rule": "external engine instance > 10%",
+ "require_owner": false,
+ "reasons": [
+  "sample 2: interval_start_utc 2026-12-12T16:00:00.0000001+00:00 does not equal previous provider timestamp 2026-12-12T16:00:00+00:00; interval not demonstrable",
+  "window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00 (1.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)"
+ ],
+ "busy_evidence": [],
+ "busy_count": 0,
+ "peak_external": {
+  "value": 0.0,
+  "pid": 91,
+  "engtype": "3D",
+  "timestamp_utc": "2026-12-12T16:00:00+00:00"
+ },
+ "peak_external_sum": {
+  "value": 0.0,
+  "timestamp_utc": "2026-12-12T16:00:01+00:00"
+ },
+ "coverage": {
+  "samples": 2,
+  "in_window": 2,
+  "outside_window": 0,
+  "valid_in_window": 2,
+  "owner_attributed": null,
+  "window_s": 1.0,
+  "in_window_span_s": 1.0,
+  "provider_intervals": 0,
+  "demonstrated_s": 0.0,
+  "uncovered_s": 1.0,
+  "measured_fraction": 0.0,
+  "max_interval_s": null,
+  "interval_limit_s": 2.0,
+  "max_gap_s": 1.0,
+  "gap_limit_s": 15.0,
+  "proven_exits": 0,
+  "unknown_churn": 0
+ },
+ "passive": {
+  "verdict": "QUIET",
+  "samples": 2,
+  "quiet": 2,
+  "busy": 0,
+  "invalid": 0,
+  "note": "per-sample diagnostics only; not a scored window result"
+ },
+ "limit_percent": 10.0
+}
+## w104-100ns-gap stderr (0 bytes)
+
+## w104-adjacent stdout
+{
+ "verdict": "QUIET",
+ "scoring": "eligible",
+ "gate": "keel",
+ "gate_rule": "external engine instance > 10%",
+ "require_owner": false,
+ "reasons": [],
+ "busy_evidence": [],
+ "busy_count": 0,
+ "peak_external": {
+  "value": 0.0,
+  "pid": 91,
+  "engtype": "3D",
+  "timestamp_utc": "2026-12-12T16:00:00+00:00"
+ },
+ "peak_external_sum": {
+  "value": 0.0,
+  "timestamp_utc": "2026-12-12T16:00:01+00:00"
+ },
+ "coverage": {
+  "samples": 2,
+  "in_window": 2,
+  "outside_window": 0,
+  "valid_in_window": 2,
+  "owner_attributed": null,
+  "window_s": 1.0,
+  "in_window_span_s": 1.0,
+  "provider_intervals": 1,
+  "demonstrated_s": 1.0,
+  "uncovered_s": 0.0,
+  "measured_fraction": 1.0,
+  "max_interval_s": 1.0,
+  "interval_limit_s": 2.0,
+  "max_gap_s": 1.0,
+  "gap_limit_s": 15.0,
+  "proven_exits": 0,
+  "unknown_churn": 0
+ },
+ "passive": {
+  "verdict": "QUIET",
+  "samples": 2,
+  "quiet": 2,
+  "busy": 0,
+  "invalid": 0,
+  "note": "per-sample diagnostics only; not a scored window result"
+ },
+ "limit_percent": 10.0
+}
+## w104-adjacent stderr (0 bytes)
+
+## w104-array-gate stdout
+{
+ "verdict": "INVALID",
+ "scoring": "refused",
+ "reasons": [
+  "journal line 1: gate/require_owner invalid (gate must be one of ['grip', 'keel'] as a JSON string, got list)"
+ ]
+}
+## w104-array-gate stderr (0 bytes)
