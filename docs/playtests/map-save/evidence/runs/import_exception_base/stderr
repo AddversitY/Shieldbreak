@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-save/docs/playtests/map-save/import_child.py", line 115, in <module>
+    exec(compile(source, "Tools/import_map_art.py", "exec"), env)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/import_map_art.py", line 199, in <module>
+    want = sizes.get(name)
+    
+  File "Tools/import_map_art.py", line 178, in main
+    sizes = {name: size for name, size in sizes.items() if name.startswith(prefix)}
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-save/docs/playtests/map-save/import_child.py", line 74, in go
+    raise RuntimeError("injected save exception " + name)
+RuntimeError: injected save exception SM_SB_Kit_KeelShell_BridgeConsole

@@ -1,0 +1,26 @@
+{
+ "cached": [
+  "ShellHull",
+  "ShellSteel"
+ ],
+ "calls": [
+  [
+   "save_loaded_asset",
+   "M_SB_Surface"
+  ],
+  [
+   "save_asset",
+   "MI_SB_ShellSteel"
+  ],
+  [
+   "save_asset",
+   "MI_SB_ShellHull"
+  ],
+  [
+   "save_asset",
+   "MI_SB_ShellScreen"
+  ]
+ ],
+ "error": "RuntimeError: Could not save /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen",
+ "repeat_screen_saves": null
+}
