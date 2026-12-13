@@ -1,0 +1,7 @@
+view=owned outside=1 walker=1 stander=1 expected=1
+view=foreign outside=1 walker=1 stander=1 expected=0
+view=overview outside=0 walker=1 stander=1 expected=0
+view=chase outside=0 walker=1 stander=1 expected=0
+view=null outside=0 walker=1 stander=1 expected=0
+assertion-predicate mismatches: 9 (not runtime)
+exit=1

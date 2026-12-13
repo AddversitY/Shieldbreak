@@ -1,0 +1,193 @@
+base sha256 3e9926f30df443bef66b4598e0ac37fca9504215b6ac12cfc314749899b15615
+cand sha256 34774db1b89ada89b8c5fed2892c3b6a0446a4c2f35dfbd5f2a13bbd5d2f0650
+compile warnings: base 0, cand 0
+base  valid                            fps=30  want=PPP    got=PPP    ok
+base  valid                            fps=60  want=PPP    got=PPP    ok
+base  valid                            fps=144 want=PPP    got=PPP    ok
+base  foreign_same_class               fps=30  want=PPP    got=PPP    ok
+base  foreign_same_class               fps=60  want=PPP    got=PPP    ok
+base  foreign_same_class               fps=144 want=PPP    got=PPP    ok
+base  other_soldier_death_camera       fps=30  want=PPP    got=PPP    ok
+base  other_soldier_death_camera       fps=60  want=PPP    got=PPP    ok
+base  other_soldier_death_camera       fps=144 want=PPP    got=PPP    ok
+base  overview                         fps=30  want=FPP    got=FPP    ok
+base  overview                         fps=60  want=FPP    got=FPP    ok
+base  overview                         fps=144 want=FPP    got=FPP    ok
+base  chase                            fps=30  want=FPP    got=FPP    ok
+base  chase                            fps=60  want=FPP    got=FPP    ok
+base  chase                            fps=144 want=FPP    got=FPP    ok
+base  null_deathcam_controller_view    fps=30  want=FPP    got=FPP    ok
+base  null_deathcam_controller_view    fps=60  want=FPP    got=FPP    ok
+base  null_deathcam_controller_view    fps=144 want=FPP    got=FPP    ok
+base  null_null_adversarial            fps=30  want=FPP    got=FPP    ok
+base  null_null_adversarial            fps=60  want=FPP    got=FPP    ok
+base  null_null_adversarial            fps=144 want=FPP    got=FPP    ok
+base  null_deathcam_own_slot           fps=30  want=FPP    got=FPP    ok
+base  null_deathcam_own_slot           fps=60  want=FPP    got=FPP    ok
+base  null_deathcam_own_slot           fps=144 want=FPP    got=FPP    ok
+base  no_manager                       fps=30  want=FFP    got=FFP    ok
+base  no_manager                       fps=60  want=FFP    got=FFP    ok
+base  no_manager                       fps=144 want=FFP    got=FFP    ok
+base  no_controller                    fps=30  want=FFP    got=FFP    ok
+base  no_controller                    fps=60  want=FFP    got=FFP    ok
+base  no_controller                    fps=144 want=FFP    got=FFP    ok
+base  sub1_outside_check_frame         fps=30  want=PPP    got=PPP    ok
+base  sub1_outside_check_frame         fps=60  want=PPP    got=PPP    ok
+base  sub1_outside_check_frame         fps=144 want=PPP    got=PPP    ok
+base  sub1_walk_reference_frame        fps=30  want=PPP    got=PPP    ok
+base  sub1_walk_reference_frame        fps=60  want=PPP    got=PPP    ok
+base  sub1_walk_reference_frame        fps=144 want=PPP    got=PPP    ok
+base  sub1_walk_mid                    fps=30  want=PPP    got=PPP    ok
+base  sub1_walk_mid                    fps=60  want=PPP    got=PPP    ok
+base  sub1_walk_mid                    fps=144 want=PPP    got=PPP    ok
+base  sub1_walk_mid_controller         fps=30  want=PPP    got=PPP    ok
+base  sub1_walk_mid_controller         fps=60  want=PPP    got=PPP    ok
+base  sub1_walk_mid_controller         fps=144 want=PPP    got=PPP    ok
+base  sub1_walk_verdict_frame          fps=30  want=PPP    got=PPP    ok
+base  sub1_walk_verdict_frame          fps=60  want=PPP    got=PPP    ok
+base  sub1_walk_verdict_frame          fps=144 want=PPP    got=PPP    ok
+base  sub1_stand_first_frame           fps=30  want=PPP    got=PPP    ok
+base  sub1_stand_first_frame           fps=60  want=PPP    got=PPP    ok
+base  sub1_stand_first_frame           fps=144 want=PPP    got=PPP    ok
+base  sub1_stand_mid                   fps=30  want=PPP    got=PPP    ok
+base  sub1_stand_mid                   fps=60  want=PPP    got=PPP    ok
+base  sub1_stand_mid                   fps=144 want=PPP    got=PPP    ok
+base  sub1_stand_mid_no_manager        fps=30  want=PPP    got=PPP    ok
+base  sub1_stand_mid_no_manager        fps=60  want=PPP    got=PPP    ok
+base  sub1_stand_mid_no_manager        fps=144 want=PPP    got=PPP    ok
+base  sub1_stand_verdict_frame         fps=30  want=PPP    got=PPP    ok
+base  sub1_stand_verdict_frame         fps=60  want=PPP    got=PPP    ok
+base  sub1_stand_verdict_frame         fps=144 want=PPP    got=PPP    ok
+base  repeat_sub1_walk_then_clean      fps=30  want=PPPPPP got=PPPPPP ok
+base  repeat_sub1_walk_then_clean      fps=60  want=PPPPPP got=PPPPPP ok
+base  repeat_sub1_walk_then_clean      fps=144 want=PPPPPP got=PPPPPP ok
+base  repeat_sub1_stand_then_clean     fps=30  want=PPPPPP got=PPPPPP ok
+base  repeat_sub1_stand_then_clean     fps=60  want=PPPPPP got=PPPPPP ok
+base  repeat_sub1_stand_then_clean     fps=144 want=PPPPPP got=PPPPPP ok
+base  alive_subject                    fps=30  want=FFF    got=FFF    ok
+base  alive_subject                    fps=60  want=FFF    got=FFF    ok
+base  alive_subject                    fps=144 want=FFF    got=FFF    ok
+base  real_inside_cvar_off             fps=30  want=PFF    got=PFF    ok
+base  real_inside_cvar_off             fps=60  want=PFF    got=PFF    ok
+base  real_inside_cvar_off             fps=144 want=PFF    got=PFF    ok
+base  bad_distance_100                 fps=30  want=FPF    got=FPF    ok
+base  bad_distance_100                 fps=60  want=FPF    got=FPF    ok
+base  bad_distance_100                 fps=144 want=FPF    got=FPF    ok
+base  walker_misses_spot               fps=30  want=PFP    got=PFP    ok
+base  walker_misses_spot               fps=60  want=PFP    got=PFP    ok
+base  walker_misses_spot               fps=144 want=PFP    got=PFP    ok
+base  stander_not_over_body            fps=30  want=PPF    got=PPF    ok
+base  stander_not_over_body            fps=60  want=PPF    got=PPF    ok
+base  stander_not_over_body            fps=144 want=PPF    got=PPF    ok
+cand  valid                            fps=30  want=PPP    got=PPP    ok
+cand  valid                            fps=60  want=PPP    got=PPP    ok
+cand  valid                            fps=144 want=PPP    got=PPP    ok
+cand  foreign_same_class               fps=30  want=FFF    got=FFF    ok
+cand  foreign_same_class               fps=60  want=FFF    got=FFF    ok
+cand  foreign_same_class               fps=144 want=FFF    got=FFF    ok
+cand  other_soldier_death_camera       fps=30  want=FFF    got=FFF    ok
+cand  other_soldier_death_camera       fps=60  want=FFF    got=FFF    ok
+cand  other_soldier_death_camera       fps=144 want=FFF    got=FFF    ok
+cand  overview                         fps=30  want=FFF    got=FFF    ok
+cand  overview                         fps=60  want=FFF    got=FFF    ok
+cand  overview                         fps=144 want=FFF    got=FFF    ok
+cand  chase                            fps=30  want=FFF    got=FFF    ok
+cand  chase                            fps=60  want=FFF    got=FFF    ok
+cand  chase                            fps=144 want=FFF    got=FFF    ok
+cand  null_deathcam_controller_view    fps=30  want=FFF    got=FFF    ok
+cand  null_deathcam_controller_view    fps=60  want=FFF    got=FFF    ok
+cand  null_deathcam_controller_view    fps=144 want=FFF    got=FFF    ok
+cand  null_null_adversarial            fps=30  want=FFF    got=FFF    ok
+cand  null_null_adversarial            fps=60  want=FFF    got=FFF    ok
+cand  null_null_adversarial            fps=144 want=FFF    got=FFF    ok
+cand  null_deathcam_own_slot           fps=30  want=FFF    got=FFF    ok
+cand  null_deathcam_own_slot           fps=60  want=FFF    got=FFF    ok
+cand  null_deathcam_own_slot           fps=144 want=FFF    got=FFF    ok
+cand  no_manager                       fps=30  want=FFF    got=FFF    ok
+cand  no_manager                       fps=60  want=FFF    got=FFF    ok
+cand  no_manager                       fps=144 want=FFF    got=FFF    ok
+cand  no_controller                    fps=30  want=FFF    got=FFF    ok
+cand  no_controller                    fps=60  want=FFF    got=FFF    ok
+cand  no_controller                    fps=144 want=FFF    got=FFF    ok
+cand  sub1_outside_check_frame         fps=30  want=FPP    got=FPP    ok
+cand  sub1_outside_check_frame         fps=60  want=FPP    got=FPP    ok
+cand  sub1_outside_check_frame         fps=144 want=FPP    got=FPP    ok
+cand  sub1_walk_reference_frame        fps=30  want=PFP    got=PFP    ok
+cand  sub1_walk_reference_frame        fps=60  want=PFP    got=PFP    ok
+cand  sub1_walk_reference_frame        fps=144 want=PFP    got=PFP    ok
+cand  sub1_walk_mid                    fps=30  want=PFP    got=PFP    ok
+cand  sub1_walk_mid                    fps=60  want=PFP    got=PFP    ok
+cand  sub1_walk_mid                    fps=144 want=PFP    got=PFP    ok
+cand  sub1_walk_mid_controller         fps=30  want=PFP    got=PFP    ok
+cand  sub1_walk_mid_controller         fps=60  want=PFP    got=PFP    ok
+cand  sub1_walk_mid_controller         fps=144 want=PFP    got=PFP    ok
+cand  sub1_walk_verdict_frame          fps=30  want=PFP    got=PFP    ok
+cand  sub1_walk_verdict_frame          fps=60  want=PFP    got=PFP    ok
+cand  sub1_walk_verdict_frame          fps=144 want=PFP    got=PFP    ok
+cand  sub1_stand_first_frame           fps=30  want=PPF    got=PPF    ok
+cand  sub1_stand_first_frame           fps=60  want=PPF    got=PPF    ok
+cand  sub1_stand_first_frame           fps=144 want=PPF    got=PPF    ok
+cand  sub1_stand_mid                   fps=30  want=PPF    got=PPF    ok
+cand  sub1_stand_mid                   fps=60  want=PPF    got=PPF    ok
+cand  sub1_stand_mid                   fps=144 want=PPF    got=PPF    ok
+cand  sub1_stand_mid_no_manager        fps=30  want=PPF    got=PPF    ok
+cand  sub1_stand_mid_no_manager        fps=60  want=PPF    got=PPF    ok
+cand  sub1_stand_mid_no_manager        fps=144 want=PPF    got=PPF    ok
+cand  sub1_stand_verdict_frame         fps=30  want=PPF    got=PPF    ok
+cand  sub1_stand_verdict_frame         fps=60  want=PPF    got=PPF    ok
+cand  sub1_stand_verdict_frame         fps=144 want=PPF    got=PPF    ok
+cand  repeat_sub1_walk_then_clean      fps=30  want=PFPPPP got=PFPPPP ok
+cand  repeat_sub1_walk_then_clean      fps=60  want=PFPPPP got=PFPPPP ok
+cand  repeat_sub1_walk_then_clean      fps=144 want=PFPPPP got=PFPPPP ok
+cand  repeat_sub1_stand_then_clean     fps=30  want=PPFPPP got=PPFPPP ok
+cand  repeat_sub1_stand_then_clean     fps=60  want=PPFPPP got=PPFPPP ok
+cand  repeat_sub1_stand_then_clean     fps=144 want=PPFPPP got=PPFPPP ok
+cand  alive_subject                    fps=30  want=FFF    got=FFF    ok
+cand  alive_subject                    fps=60  want=FFF    got=FFF    ok
+cand  alive_subject                    fps=144 want=FFF    got=FFF    ok
+cand  real_inside_cvar_off             fps=30  want=PFF    got=PFF    ok
+cand  real_inside_cvar_off             fps=60  want=PFF    got=PFF    ok
+cand  real_inside_cvar_off             fps=144 want=PFF    got=PFF    ok
+cand  bad_distance_100                 fps=30  want=FPF    got=FPF    ok
+cand  bad_distance_100                 fps=60  want=FPF    got=FPF    ok
+cand  bad_distance_100                 fps=144 want=FPF    got=FPF    ok
+cand  walker_misses_spot               fps=30  want=PFP    got=PFP    ok
+cand  walker_misses_spot               fps=60  want=PFP    got=PFP    ok
+cand  walker_misses_spot               fps=144 want=PFP    got=PFP    ok
+cand  stander_not_over_body            fps=30  want=PPF    got=PPF    ok
+cand  stander_not_over_body            fps=60  want=PPF    got=PPF    ok
+cand  stander_not_over_body            fps=144 want=PPF    got=PPF    ok
+base reproduces its expected results incl. 29 false-green step verdicts per fps: yes
+candidate meets every expectation: yes
+timing valid                    fps=30  same names/timeouts/end times/check counts
+timing valid                    fps=60  same names/timeouts/end times/check counts
+timing valid                    fps=144 same names/timeouts/end times/check counts
+timing alive_subject            fps=30  same names/timeouts/end times/check counts
+timing alive_subject            fps=60  same names/timeouts/end times/check counts
+timing alive_subject            fps=144 same names/timeouts/end times/check counts
+timing real_inside_cvar_off     fps=30  same names/timeouts/end times/check counts
+timing real_inside_cvar_off     fps=60  same names/timeouts/end times/check counts
+timing real_inside_cvar_off     fps=144 same names/timeouts/end times/check counts
+timing bad_distance_100         fps=30  same names/timeouts/end times/check counts
+timing bad_distance_100         fps=60  same names/timeouts/end times/check counts
+timing bad_distance_100         fps=144 same names/timeouts/end times/check counts
+timing walker_misses_spot       fps=30  same names/timeouts/end times/check counts
+timing walker_misses_spot       fps=60  same names/timeouts/end times/check counts
+timing walker_misses_spot       fps=144 same names/timeouts/end times/check counts
+timing stander_not_over_body    fps=30  same names/timeouts/end times/check counts
+timing stander_not_over_body    fps=60  same names/timeouts/end times/check counts
+timing stander_not_over_body    fps=144 same names/timeouts/end times/check counts
+mutant H1_no_null_deathcam_guard: KILLED (9 scenario/fps diffs; first: null_deathcam_controller_view@30:PPP!=FFF, null_deathcam_controller_view@60:PPP!=FFF, null_deathcam_controller_view@144:PPP!=FFF) expected killed -> ok
+mutant H2_any_camera_identity: KILLED (39 scenario/fps diffs; first: foreign_same_class@30:PPP!=FFF, foreign_same_class@60:PPP!=FFF, foreign_same_class@144:PPP!=FFF) expected killed -> ok
+mutant H3_no_dead_in_helper: survived (0 scenario/fps diffs; first: -) expected EQUIVALENT: every caller also requires A && !A->IsAlive() (outside, walker reference and both verdicts) -> ok
+mutant S1_outside_no_identity: KILLED (24 scenario/fps diffs; first: foreign_same_class@30:PFF!=FFF, foreign_same_class@60:PFF!=FFF, foreign_same_class@144:PFF!=FFF) expected killed -> ok
+mutant S2_walker_reference_no_identity: KILLED (3 scenario/fps diffs; first: sub1_walk_reference_frame@30:PPP!=PFP, sub1_walk_reference_frame@60:PPP!=PFP, sub1_walk_reference_frame@144:PPP!=PFP) expected killed -> ok
+mutant S3_walker_no_miss_count: KILLED (12 scenario/fps diffs; first: sub1_walk_mid@30:PPP!=PFP, sub1_walk_mid@60:PPP!=PFP, sub1_walk_mid@144:PPP!=PFP) expected killed -> ok
+mutant S4_walker_verdict_no_miss_term: KILLED (12 scenario/fps diffs; first: sub1_walk_mid@30:PPP!=PFP, sub1_walk_mid@60:PPP!=PFP, sub1_walk_mid@144:PPP!=PFP) expected killed -> ok
+mutant S5_stander_no_miss_count: KILLED (42 scenario/fps diffs; first: foreign_same_class@30:FFP!=FFF, foreign_same_class@60:FFP!=FFF, foreign_same_class@144:FFP!=FFF) expected killed -> ok
+mutant S6_stander_verdict_no_miss_term: KILLED (42 scenario/fps diffs; first: foreign_same_class@30:FFP!=FFF, foreign_same_class@60:FFP!=FFF, foreign_same_class@144:FFP!=FFF) expected killed -> ok
+mutant S7_walker_begin_no_reset: KILLED (3 scenario/fps diffs; first: repeat_sub1_stand_then_clean@30:PPFPFP!=PPFPPP, repeat_sub1_stand_then_clean@60:PPFPFP!=PPFPPP, repeat_sub1_stand_then_clean@144:PPFPFP!=PPFPPP) expected killed -> ok
+mutant S8_stander_begin_no_reset: KILLED (12 scenario/fps diffs; first: sub1_walk_mid@30:PFF!=PFP, sub1_walk_mid@60:PFF!=PFP, sub1_walk_mid@144:PFF!=PFP) expected killed -> ok
+mutant S9_walker_sample_any_view: survived (0 scenario/fps diffs; first: -) expected EQUIVALENT: a frame with !bOwnView already counts a miss that fails the verdict -> ok
+mutant S10_stander_sample_any_view: survived (0 scenario/fps diffs; first: -) expected EQUIVALENT: a frame with !bOwnView already counts a miss that fails the verdict -> ok
+RESULT red=ok green=ok timing=ok mutants=ok

@@ -80,6 +80,16 @@ namespace ShieldbreakSelfTestPrivate
 	{
 		return FString::Printf(TEXT("%.2f"), Value);
 	}
+
+	// The view is exactly this dead soldier's own death camera, read from the camera manager every death-camera check
+	// measures from (PC->GetViewTarget() is the same target, or the controller when the manager has none). Another
+	// camera (even of the same class), a missing controller or manager, or a null death camera against a null view all
+	// fail: the death-camera checks must not score a substitute view.
+	bool IsOwnDeathView(const AShieldbreakCharacter* Subject, const APlayerController* PC)
+	{
+		const ACameraActor* DeathCamera = IsValid(Subject) && !Subject->IsAlive() ? Subject->GetDeathCamera() : nullptr;
+		return IsValid(DeathCamera) && PC && PC->PlayerCameraManager && PC->PlayerCameraManager->GetViewTarget() == DeathCamera;
+	}
 }
 
 AShieldbreakSelfTest::AShieldbreakSelfTest()
@@ -1138,9 +1148,9 @@ void AShieldbreakSelfTest::BuildSteps()
 				const FVector Pelvis = Body && Body->GetBoneIndex(TEXT("pelvis")) != INDEX_NONE ? Body->GetBoneLocation(TEXT("pelvis")) : (A ? A->GetActorLocation() : FVector::ZeroVector);
 				const float Distance = PC && PC->PlayerCameraManager ? static_cast<float>(FVector::Dist(PC->PlayerCameraManager->GetCameraLocation(), Pelvis)) : -1.f;
 				// Task (9): the view had fallen back to the controller (the engine drops a view on a pawn whose PlayerState
-				// is gone), which this test's overview camera then took. The body's own death camera must hold it.
-				const AActor* View = PC ? PC->GetViewTarget() : nullptr;
-				const bool bDeathView = View && View->IsA<ACameraActor>() && View != OverviewCamera && View != ChaseCamera;
+				// is gone), which this test's overview camera then took. The body's own death camera must hold it: exactly
+				// that camera, not merely some camera that is neither the overview nor the chase camera.
+				const bool bDeathView = ShieldbreakSelfTestPrivate::IsOwnDeathView(A, PC);
 				Check(TEXT("The death camera watches the body from outside it"), A && !A->IsAlive() && bDeathView && Distance > 150.f,
 					FString::Printf(TEXT("camera %s cm from the pelvis, view target %s, death camera %s, overview %s, alive %d"), *ShieldbreakSelfTestPrivate::Num(Distance),
 						PC ? *GetNameSafe(PC->GetViewTarget()) : TEXT("none"), A ? *GetNameSafe(A->GetDeathCamera()) : TEXT("none"),
@@ -1158,16 +1168,19 @@ void AShieldbreakSelfTest::BuildSteps()
 		TSharedRef<TWeakObjectPtr<AShieldbreakCharacter>> Walker = MakeShared<TWeakObjectPtr<AShieldbreakCharacter>>();
 		TSharedRef<FVector> Spot = MakeShared<FVector>(FVector::ZeroVector);
 		TSharedRef<int32> InsideFrames = MakeShared<int32>(0);
+		// Scored frames whose view was not exactly the body's own death camera (each such frame fails the check).
+		TSharedRef<int32> ViewMisses = MakeShared<int32>(0);
 		Steps.Add({ TEXT("The death camera stays out of a soldier who walks into it"),
-			[this, Walker, InsideFrames]()
+			[this, Walker, InsideFrames, ViewMisses]()
 			{
 				ClearDummies();
 				Walker->Reset();
 				*InsideFrames = 0;
+				*ViewMisses = 0;
 				A = PossessLocalDummy(FTransform(ShieldbreakSelfTestPrivate::RangeA));
 				B = SpawnDummy(ShieldbreakSelfTestPrivate::RangeA + FVector(300.f, 0.f, 0.f), 180.f, false);
 			},
-			[this, Walker, Spot, InsideFrames](float Elapsed)
+			[this, Walker, Spot, InsideFrames, ViewMisses](float Elapsed)
 			{
 				using namespace ShieldbreakSelfTestPrivate;
 				const APlayerController* PC = GetWorld()->GetFirstPlayerController();
@@ -1180,8 +1193,9 @@ void AShieldbreakSelfTest::BuildSteps()
 				}
 				else if (Phase == 1 && Now() - Mark > 1.2f)
 				{
-					// The camera has settled behind the body: send a soldier across that spot at a walk.
-					if (!PC || !PC->PlayerCameraManager || !A || A->IsAlive() || !B)
+					// The camera has settled behind the body: send a soldier across that spot at a walk. The spot is only
+					// a reference if the view is the body's own death camera.
+					if (!PC || !PC->PlayerCameraManager || !A || A->IsAlive() || !B || !IsOwnDeathView(A, PC))
 					{
 						Check(TEXT("The death camera stays out of a soldier who walks into it"), false, TEXT("no death view to test"));
 						ClearDummies();
@@ -1196,12 +1210,22 @@ void AShieldbreakSelfTest::BuildSteps()
 				else if (Phase == 2)
 				{
 					AShieldbreakCharacter* W = Walker->Get();
+					// Every frame through the verdict must view the body's own death camera; any other frame is a miss
+					// (never skipped, never measured from a stand-in eye).
+					const bool bOwnView = IsOwnDeathView(A, PC);
+					if (!bOwnView)
+					{
+						++*ViewMisses;
+					}
 					if (W)
 					{
 						W->AddMovementInput(FVector(0.f, 1.f, 0.f), 1.f);
 						Value0 = FMath::Min(Value0, static_cast<float>(FVector2D(W->GetActorLocation() - *Spot).Size()));
+					}
+					if (W && bOwnView)
+					{
 						// The same test as the every-frame view check: the eye inside the capsule plus a hand's width.
-						const FVector Eye = PC && PC->PlayerCameraManager ? PC->PlayerCameraManager->GetCameraLocation() : FVector::ZeroVector;
+						const FVector Eye = PC->PlayerCameraManager->GetCameraLocation();
 						const UCapsuleComponent* Capsule = W->GetCapsuleComponent();
 						const FVector Local = Capsule->GetComponentTransform().InverseTransformPosition(Eye);
 						const float Radius = Capsule->GetUnscaledCapsuleRadius() + 10.f;
@@ -1215,9 +1239,10 @@ void AShieldbreakSelfTest::BuildSteps()
 					if (Now() - Mark > 2.7f)
 					{
 						const bool bWalkedThrough = Value0 < 30.f;
-						Check(TEXT("The death camera stays out of a soldier who walks into it"), W && bWalkedThrough && *InsideFrames == 0 && A && !A->IsAlive(),
-							FString::Printf(TEXT("%d frames inside, walker passed %s cm from the settled camera spot (needs < 30), sb.DeathCamClearSoldiers %d"),
-								*InsideFrames, *Num(Value0), IConsoleManager::Get().FindConsoleVariable(TEXT("sb.DeathCamClearSoldiers"))
+						Check(TEXT("The death camera stays out of a soldier who walks into it"),
+							W && bWalkedThrough && *InsideFrames == 0 && *ViewMisses == 0 && A && !A->IsAlive(),
+							FString::Printf(TEXT("%d frames inside, %d frames not on the body's own death camera, walker passed %s cm from the settled camera spot (needs < 30), sb.DeathCamClearSoldiers %d"),
+								*InsideFrames, *ViewMisses, *Num(Value0), IConsoleManager::Get().FindConsoleVariable(TEXT("sb.DeathCamClearSoldiers"))
 									? IConsoleManager::Get().FindConsoleVariable(TEXT("sb.DeathCamClearSoldiers"))->GetInt() : -1));
 						ClearDummies();
 						return true;
@@ -1229,14 +1254,15 @@ void AShieldbreakSelfTest::BuildSteps()
 		// Someone standing over the body (the killer walking onto it): every sweep used to start inside them and stop
 		// at the pivot, so the camera sat inside them for as long as they stood there.
 		Steps.Add({ TEXT("The death camera stays out of a soldier standing over the body"),
-			[this, InsideFrames]()
+			[this, InsideFrames, ViewMisses]()
 			{
 				ClearDummies();
 				*InsideFrames = 0;
+				*ViewMisses = 0;
 				A = PossessLocalDummy(FTransform(ShieldbreakSelfTestPrivate::RangeA));
 				B = SpawnDummy(ShieldbreakSelfTestPrivate::RangeA + FVector(300.f, 0.f, 0.f), 180.f, false);
 			},
-			[this, InsideFrames](float Elapsed)
+			[this, InsideFrames, ViewMisses](float Elapsed)
 			{
 				using namespace ShieldbreakSelfTestPrivate;
 				const APlayerController* PC = GetWorld()->GetFirstPlayerController();
@@ -1262,8 +1288,15 @@ void AShieldbreakSelfTest::BuildSteps()
 				}
 				if (Phase == 2)
 				{
+					// As in the walk-through: every frame through the verdict must view the body's own death camera, so
+					// the zero eye above is never scored.
+					const bool bOwnView = IsOwnDeathView(A, PC);
+					if (!bOwnView)
+					{
+						++*ViewMisses;
+					}
 					const UCapsuleComponent* Capsule = B ? B->GetCapsuleComponent() : nullptr;
-					if (Capsule)
+					if (Capsule && bOwnView)
 					{
 						const FVector Local = Capsule->GetComponentTransform().InverseTransformPosition(Eye);
 						const float Radius = Capsule->GetUnscaledCapsuleRadius() + 10.f;
@@ -1278,9 +1311,9 @@ void AShieldbreakSelfTest::BuildSteps()
 						const float Distance = static_cast<float>(FVector::Dist(Eye, Pelvis));
 						const float StanderGap = B ? static_cast<float>(FVector2D(B->GetActorLocation() - Pelvis).Size()) : -1.f;
 						Check(TEXT("The death camera stays out of a soldier standing over the body"),
-							B && StanderGap >= 0.f && StanderGap < 30.f && *InsideFrames == 0 && Distance > 150.f && A && !A->IsAlive(),
-							FString::Printf(TEXT("%d frames inside, camera %s cm from the pelvis (needs > 150), soldier %s cm from the pelvis"),
-								*InsideFrames, *Num(Distance), *Num(StanderGap)));
+							B && StanderGap >= 0.f && StanderGap < 30.f && *InsideFrames == 0 && *ViewMisses == 0 && Distance > 150.f && A && !A->IsAlive(),
+							FString::Printf(TEXT("%d frames inside, %d frames not on the body's own death camera, camera %s cm from the pelvis (needs > 150), soldier %s cm from the pelvis"),
+								*InsideFrames, *ViewMisses, *Num(Distance), *Num(StanderGap)));
 						ClearDummies();
 						return true;
 					}

@@ -1,0 +1,3 @@
+source /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/dv_run1/cand/ShieldbreakSelfTest.cpp sha256 34774db1b89ada89b8c5fed2892c3b6a0446a4c2f35dfbd5f2a13bbd5d2f0650
+steps lines 1120-1324 sha256 93c01dd2a283ea8a471ddc5ade4db8d576740423a6bc0ddf9c2ada43ec2c605b
+helper lines 88-92 sha256 54eb8b0d8801a05430f14e0602aa9c285d601eba8cea576571658660795f73db
