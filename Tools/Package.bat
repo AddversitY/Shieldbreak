@@ -25,6 +25,8 @@ set "LOG=%ROOT%\Saved\Logs\Package-%CONFIG%.log"
 set "ERRS=%ROOT%\Saved\Logs\PackageErrors-%CONFIG%.txt"
 if not exist "%ROOT%\Saved\Logs" mkdir "%ROOT%\Saved\Logs"
 if exist "%OUT%" rmdir /s /q "%OUT%"
+rem Fail closed: never archive on top of a previous package that cleanup could not remove (locked or in use).
+if exist "%OUT%" goto :out_not_removed
 echo Packaging %CONFIG% to %OUT% (log %LOG%)
 call "%UE%\Engine\Build\BatchFiles\RunUAT.bat" BuildCookRun -project="%PROJ%" -noP4 -unattended -utf8output ^
   -platform=Win64 -clientconfig=%CONFIG% -build -cook -stage -pak -archive -crashreporter -prereqs ^
@@ -37,3 +39,6 @@ rem compile. Every error line is kept in PackageErrors-{Config}.txt; anything ou
 findstr /c:"Error:" "%LOG%" > "%ERRS%"
 echo Package %CONFIG% finished with code %CODE%. See %LOG% and %ERRS%
 endlocal & exit /b %CODE%
+:out_not_removed
+echo ERROR: could not remove the previous %CONFIG% output %OUT% - close anything using it and retry. Nothing was packaged.
+endlocal & exit /b 3
