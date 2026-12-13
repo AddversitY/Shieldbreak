@@ -26,7 +26,10 @@ Each check is a child process with its own log and exit file in OUTDIR:
                       with docs/playtests/selftest_scope/evidence/result_red_base.log)
   result_new_helper   selftest_result_controls.py with the CURRENT helper: expected exit 1, failing exactly
                       the earlier synthetic minimal passes and the historical 218/0 positives
-Then inputs.txt and SHA256SUMS, written after every log is closed. OUTDIR must not exist.
+Then inputs.txt and SHA256SUMS, written after every log is closed. OUTDIR must not exist, unless
+--resume is given: then stages whose .exit file exists are kept and the rest are (re)run.
+--gate CMD  run CMD (split on spaces) before each stage; if it exits nonzero, stop with exit 3 and
+            no summary (used to yield the machine to other scheduled work between stages).
 """
 import argparse
 import hashlib
@@ -82,14 +85,19 @@ def main():
     ap.add_argument("--scope", required=True)
     ap.add_argument("--qa", required=True)
     ap.add_argument("--red56")
+    ap.add_argument("--resume", action="store_true")
+    ap.add_argument("--gate")
     a = ap.parse_args()
     head = git("rev-parse", "HEAD").decode().strip()
     cand = git("rev-parse", a.candidate + "^{commit}").decode().strip()
     status = git("status", "--porcelain", "--untracked-files=all").decode()
+    if a.resume:  # this run's own earlier output is the only thing allowed to be there
+        own = "?? " + os.path.relpath(os.path.abspath(a.outdir), REPO).replace(os.sep, "/") + "/"
+        status = "".join(ln + "\n" for ln in status.splitlines() if not ln.startswith(own))
     if head != cand or status:
         print("refused: HEAD %s, candidate %s, status %r" % (head, cand, status[:200]))
         return 2
-    os.makedirs(a.outdir)
+    os.makedirs(a.outdir, exist_ok=a.resume)
     pin = tempfile.mkdtemp(prefix="recharge-step pinned ")
 
     def show(rev, path, name):
@@ -113,23 +121,37 @@ def main():
     real = ["--reports", a.reports, "--scope", a.scope, "--qa", a.qa]
     pinned = ["--old-validator", old_validator, "--base-bat", base_bat, "--prev-validator", prev_validator]
 
-    if a.red56:
+    if a.red56 and not os.path.isdir(os.path.join(a.outdir, "red56")):
         os.makedirs(os.path.join(a.outdir, "red56", "run"))
         for n in ("run.log", "run.exit", os.path.join("run", "slice.cpp")):
             shutil.copyfile(os.path.join(a.red56, n), os.path.join(a.outdir, "red56", n))
 
-    codes = {
-        "fixture": run(a.outdir, "fixture", [FIXTURE, os.path.join(a.outdir, "fixture"), "--candidate", cand], 900),
-        "derive": run(a.outdir, "derive", [DERIVE, SOURCE, passed], 60),
-        "derive_base_source": run(a.outdir, "derive_base_source", [DERIVE, base_source, passed, "--validator=" + VALIDATOR], 60),
-        "derive_no_restored": run(a.outdir, "derive_no_restored", [no_restored, SOURCE, passed, "--validator=" + VALIDATOR], 60),
-        "scope": run(a.outdir, "scope", [SCOPE, "--mutants"] + real + pinned, 1500),
-        "scope_synthetic": run(a.outdir, "scope_synthetic", [SCOPE, "--mutants", "--old-validator", old_validator,
-                                                             "--base-bat", base_bat], 1500),
-        "result_pinned": run(a.outdir, "result_pinned", [RESULT, "--validator", old_validator, "--reports", a.reports, "--mutants"], 900),
-        "result_red_base": run(a.outdir, "result_red_base", [RESULT, "--bat", result_base_bat, "--expect-red", "--reports", a.reports], 600),
-        "result_new_helper": run(a.outdir, "result_new_helper", [RESULT, "--reports", a.reports], 600),
-    }
+    fixture_dir = os.path.join(a.outdir, "fixture")
+    stages = [
+        ("fixture", [FIXTURE, fixture_dir, "--candidate", cand], 900),
+        ("derive", [DERIVE, SOURCE, passed], 60),
+        ("derive_base_source", [DERIVE, base_source, passed, "--validator=" + VALIDATOR], 60),
+        ("derive_no_restored", [no_restored, SOURCE, passed, "--validator=" + VALIDATOR], 60),
+        ("scope", [SCOPE, "--mutants"] + real + pinned, 1500),
+        ("scope_synthetic", [SCOPE, "--mutants", "--old-validator", old_validator, "--base-bat", base_bat], 1500),
+        ("result_pinned", [RESULT, "--validator", old_validator, "--reports", a.reports, "--mutants"], 900),
+        ("result_red_base", [RESULT, "--bat", result_base_bat, "--expect-red", "--reports", a.reports], 600),
+        ("result_new_helper", [RESULT, "--reports", a.reports], 600),
+    ]
+    codes = {}
+    for name, argv, limit in stages:
+        done = os.path.join(a.outdir, name + ".exit")
+        if os.path.exists(done):
+            with open(done) as f:
+                codes[name] = int(f.read())
+            print(name, "kept from an earlier pass, exit", codes[name], flush=True)
+            continue
+        if a.gate and subprocess.run(a.gate.split(), capture_output=True, timeout=60).returncode != 0:
+            print("gate busy before stage", name, "- stopping; rerun with --resume", flush=True)
+            return 3
+        if name == "fixture" and os.path.isdir(fixture_dir):
+            os.rename(fixture_dir, os.path.join(tempfile.mkdtemp(prefix="recharge-step stale fixture "), "fixture"))
+        codes[name] = run(a.outdir, name, argv, limit)
     expect = {"derive_base_source": 1, "derive_no_restored": 1, "result_new_helper": 1}
     checks = {k: v == expect.get(k, 0) for k, v in codes.items()}
 
