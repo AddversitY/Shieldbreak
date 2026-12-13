@@ -33,10 +33,38 @@ def log(text):
 
 
 def write_report(text=None):
+    """With text (the start marker): overwrite the report in place, so a report that can't be written stops the run
+    before any work. Without: publish the lines so far as a whole report (see publish), so a write that fails part
+    way leaves the report as it was (the start marker) instead of empty or cut short."""
     out = os.path.join(PROJECT, "Saved", "Logs", "MapArtImport.txt")
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    with open(out, "w") as f:
-        f.write("\n".join(lines) + "\n" if text is None else text)
+    if text is not None:
+        with open(out, "w") as f:
+            f.write(text)
+        return
+    publish(out, "\n".join(lines) + "\n")
+
+
+def publish(out, text):
+    """Writes text to a new temporary file of this run's own in the report's folder (exclusive create, unique name),
+    flushes and closes it, and only then renames it over the report. On any failure the report is not touched, only
+    that temporary file is removed (never a file this call did not create), and the error is raised."""
+    folder, name = os.path.split(out)
+    temp = os.path.join(folder, ".%d-%s.%s" % (os.getpid(), os.urandom(8).hex(), name))
+    f = open(temp, "x")
+    try:
+        try:
+            f.write(text)
+            f.flush()
+        finally:
+            f.close()
+        os.replace(temp, out)
+    except BaseException:
+        try:
+            os.remove(temp)
+        except OSError:
+            pass
+        raise
 
 
 def saved(save, path):

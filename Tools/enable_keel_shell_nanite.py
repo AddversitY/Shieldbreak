@@ -14,8 +14,36 @@ out = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.proje
 
 
 def write_report(text=None):
-    with open(out, "w") as f:
-        f.write("\n".join(lines) + "\n" if text is None else text)
+    """With text (the start marker): overwrite the report in place, so a report that can't be written stops the run
+    before any mesh is touched. Without: publish the lines so far as a whole report (see publish), so a write that
+    fails part way leaves the report as it was (the start marker) instead of empty or cut short."""
+    if text is not None:
+        with open(out, "w") as f:
+            f.write(text)
+        return
+    publish("\n".join(lines) + "\n")
+
+
+def publish(text):
+    """Writes text to a new temporary file of this run's own in the report's folder (exclusive create, unique name),
+    flushes and closes it, and only then renames it over the report. On any failure the report is not touched, only
+    that temporary file is removed (never a file this call did not create), and the error is raised."""
+    folder, name = os.path.split(out)
+    temp = os.path.join(folder, ".%d-%s.%s" % (os.getpid(), os.urandom(8).hex(), name))
+    f = open(temp, "x")
+    try:
+        try:
+            f.write(text)
+            f.flush()
+        finally:
+            f.close()
+        os.replace(temp, out)
+    except BaseException:
+        try:
+            os.remove(temp)
+        except OSError:
+            pass
+        raise
 
 
 def fail(name, why):
