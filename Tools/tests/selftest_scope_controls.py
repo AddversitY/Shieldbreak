@@ -262,6 +262,7 @@ def block(lines, section):
 RESTORED_SECTION = "Recharge delay and refill"
 RESTORED = "No recharge before the delay"
 RESTORED_ROW = "PASS  " + RESTORED + "  -- shield 0.00 at 4.13s"
+RESTORED_SYNTH_ROW = "PASS  " + RESTORED + "  -- synthetic\n"
 
 
 def restore_row(lines, row=RESTORED_ROW):
@@ -405,6 +406,8 @@ def validator_cases(V, a):
         ("camera_guard_failed", recount(edit_once(S, CAMERA, CAMERA.replace("PASS  ", "FAIL  ").replace("checked every frame", "20 frames, first: x"))).encode(), False),
     ]
     assert S.endswith("RESULT 219 passed, 0 failed\n"), "full synthetic report changed size; update the RESULT edits"
+    # The restored check (t_b9b6de5d) dropped from a made-up full report, recounted.
+    cases.append(("synth_restored_row_removed_recounted", recount(edit_once(S, RESTORED_SYNTH_ROW, "")).encode(), False))
     cases += [(n, t.encode(), False) for n, t in mutations(L, "synth") + structure_mutations(L, "synth")]
     cases += [(n, t.encode(), True) for n, t in positives(L, "synth")]
 
@@ -517,6 +520,7 @@ EXPECT_REASON = {
     "qa315_failure-row-removed": "REPORT=FAIL mandatory check missing from section 'Hands never pass through guns': Hands never pass through guns (first person, reload, third person)",
     # Built from the historical 218/0, which lacks the restored check (an earlier section than the bots).
     "a52_omit-bots": "REPORT=FAIL mandatory check missing from section 'Recharge delay and refill': No recharge before the delay",
+    "synth_restored_row_removed_recounted": "REPORT=FAIL mandatory check missing from section 'Recharge delay and refill': No recharge before the delay",
     "modeled_omit_bots_recounted": "REPORT=FAIL mandatory section missing: Bot match sanity (75 s)",
     "real_218_0": "REPORT=FAIL mandatory check missing from section 'Recharge delay and refill': No recharge before the delay",
     "real_218_0_crlf": "REPORT=FAIL mandatory check missing from section 'Recharge delay and refill': No recharge before the delay",
