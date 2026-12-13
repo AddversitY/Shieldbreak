@@ -1,0 +1,92 @@
+PASS anchor base: death-sight seven cases byte-identical to 0354b5b evidence/run1/base (11802 lines)
+PASS anchor head: death-sight seven cases byte-identical to 0354b5b evidence/run1/cand (11802 lines)
+PASS reversal: deleting the || line reproduces base byte for byte
+PASS reversal: sensitivity identical to base
+PASS RED #41 base on=0 late exact sight [4, 8, 16] == 4/8/16
+PASS RED #41 base on=1 late exact sight [4, 8, 16] == 4/8/16
+PASS RED #41 head on=0 late exact sight [4, 8, 16] == 4/8/16
+PASS RED #41 head on=1 late exact sight [4, 8, 16] == 4/8/16
+PASS RED #41 rev on=0 late exact sight [4, 8, 16] == 4/8/16
+PASS RED #41 rev on=1 late exact sight [4, 8, 16] == 4/8/16
+PASS RED #42 base sp123 on turn step ['37.99', '18.95', '9.47'] == ['37.99', '18.95', '9.47']
+PASS RED #42 rev sp123 on turn step ['37.99', '18.95', '9.47'] == ['37.99', '18.95', '9.47']
+PASS RED #42 head sp123 on turn step ['227.92', '227.40', '227.16'] == ['227.92', '227.40', '227.16']
+PASS #42 base sp123 off eases ['37.99', '18.95', '9.47']
+PASS #42 head sp123 off eases ['37.99', '18.95', '9.47']
+PASS #42 base sp400 (tall) real sight loss [0, 1, 2] == 0/1/2
+PASS #42 base sp90 no turn
+PASS #42 head sp90 no turn
+MATRIX head late41_sight0=0 sp123_eases_like_base=0 sp400_sight0=1 sp90_like_base=1 near_disp_offgrid_0=1 clear_cases_ease_like_base=1 both_shifted_like_head=1 off_rows_like_base=1 no_eye_r20_view_any_on=1 own_retake=1 steady_settle_like_base=1 all_bool_gates=False extra_turn_queries_max=1
+  SENS head single runs=3024 base_blocked=924 fixed=924 missed=0 worse=0 clear=2100 clear_cut=72 step230=114 max_step=528.26 max_turn_frame=8
+  SENS head low runs=9072 base_blocked=1968 fixed=1968 missed=0 worse=0 clear=7104 clear_cut=862 step230=366 max_step=528.26 max_turn_frame=8
+  SENS head late runs=648 base_blocked=573 fixed=410 missed=163 worse=0 clear=75 clear_cut=0 step230=24 max_step=284.54 max_turn_frame=6
+  ROW head hz=30 late_sight=4/4 sp123_turn_step=227.92 sp400_sight=0 sp400_turn_step=227.92 near_turn_step=222.84 clear_turn_step=34.39 turn_sweeps(late,sp123,near)=5,5,5
+  ROW head hz=60 late_sight=8/8 sp123_turn_step=227.40 sp400_sight=0 sp400_turn_step=227.40 near_turn_step=222.41 clear_turn_step=17.21 turn_sweeps(late,sp123,near)=5,5,5
+  ROW head hz=120 late_sight=16/16 sp123_turn_step=227.16 sp400_sight=0 sp400_turn_step=227.16 near_turn_step=222.19 clear_turn_step=8.61 turn_sweeps(late,sp123,near)=5,5,5
+MATRIX tree late41_sight0=0 sp123_eases_like_base=0 sp400_sight0=1 sp90_like_base=1 near_disp_offgrid_0=1 clear_cases_ease_like_base=1 both_shifted_like_head=1 off_rows_like_base=1 no_eye_r20_view_any_on=1 own_retake=1 steady_settle_like_base=1 all_bool_gates=False extra_turn_queries_max=1
+  SENS tree single runs=3024 base_blocked=924 fixed=924 missed=0 worse=0 clear=2100 clear_cut=72 step230=114 max_step=528.26 max_turn_frame=8
+  SENS tree low runs=9072 base_blocked=1968 fixed=1968 missed=0 worse=0 clear=7104 clear_cut=862 step230=366 max_step=528.26 max_turn_frame=8
+  SENS tree late runs=648 base_blocked=573 fixed=410 missed=163 worse=0 clear=75 clear_cut=0 step230=24 max_step=284.54 max_turn_frame=6
+  ROW tree hz=30 late_sight=4/4 sp123_turn_step=227.92 sp400_sight=0 sp400_turn_step=227.92 near_turn_step=222.84 clear_turn_step=34.39 turn_sweeps(late,sp123,near)=5,5,5
+  ROW tree hz=60 late_sight=8/8 sp123_turn_step=227.40 sp400_sight=0 sp400_turn_step=227.40 near_turn_step=222.41 clear_turn_step=17.21 turn_sweeps(late,sp123,near)=5,5,5
+  ROW tree hz=120 late_sight=16/16 sp123_turn_step=227.16 sp400_sight=0 sp400_turn_step=227.16 near_turn_step=222.19 clear_turn_step=8.61 turn_sweeps(late,sp123,near)=5,5,5
+MATRIX line25 late41_sight0=0 sp123_eases_like_base=1 sp400_sight0=1 sp90_like_base=1 near_disp_offgrid_0=1 clear_cases_ease_like_base=1 both_shifted_like_head=1 off_rows_like_base=1 no_eye_r20_view_any_on=1 own_retake=1 steady_settle_like_base=1 all_bool_gates=False extra_turn_queries_max=1
+  SENS line25 single runs=3024 base_blocked=924 fixed=724 missed=200 worse=0 clear=2100 clear_cut=28 step230=32 max_step=477.68 max_turn_frame=8
+  SENS line25 low runs=9072 base_blocked=1968 fixed=1326 missed=642 worse=0 clear=7104 clear_cut=56 step230=96 max_step=477.68 max_turn_frame=8
+  SENS line25 late runs=648 base_blocked=573 fixed=276 missed=297 worse=0 clear=75 clear_cut=0 step230=0 max_step=225.83 max_turn_frame=6
+  ROW line25 hz=30 late_sight=4/4 sp123_turn_step=37.99 sp400_sight=0 sp400_turn_step=227.92 near_turn_step=222.84 clear_turn_step=34.39 turn_sweeps(late,sp123,near)=5,5,5
+  ROW line25 hz=60 late_sight=8/8 sp123_turn_step=18.95 sp400_sight=0 sp400_turn_step=227.40 near_turn_step=222.41 clear_turn_step=17.21 turn_sweeps(late,sp123,near)=5,5,5
+  ROW line25 hz=120 late_sight=16/16 sp123_turn_step=9.47 sp400_sight=0 sp400_turn_step=227.16 near_turn_step=222.19 clear_turn_step=8.61 turn_sweeps(late,sp123,near)=5,5,5
+MATRIX r20_50 late41_sight0=1 sp123_eases_like_base=1 sp400_sight0=0 sp90_like_base=1 near_disp_offgrid_0=1 clear_cases_ease_like_base=1 both_shifted_like_head=1 off_rows_like_base=1 no_eye_r20_view_any_on=1 own_retake=1 steady_settle_like_base=1 all_bool_gates=False extra_turn_queries_max=1
+  SENS r20_50 single runs=3024 base_blocked=924 fixed=730 missed=194 worse=0 clear=2100 clear_cut=4 step230=80 max_step=528.26 max_turn_frame=8
+  SENS r20_50 low runs=9072 base_blocked=1968 fixed=1696 missed=272 worse=0 clear=7104 clear_cut=392 step230=244 max_step=521.59 max_turn_frame=8
+  SENS r20_50 late runs=648 base_blocked=573 fixed=551 missed=22 worse=0 clear=75 clear_cut=0 step230=45 max_step=403.31 max_turn_frame=6
+  ROW r20_50 hz=30 late_sight=0/0 sp123_turn_step=37.99 sp400_sight=0 sp400_turn_step=37.99 near_turn_step=222.84 clear_turn_step=34.39 turn_sweeps(late,sp123,near)=5,5,5
+  ROW r20_50 hz=60 late_sight=0/0 sp123_turn_step=18.95 sp400_sight=1 sp400_turn_step=18.95 near_turn_step=222.41 clear_turn_step=17.21 turn_sweeps(late,sp123,near)=5,5,5
+  ROW r20_50 hz=120 late_sight=0/0 sp123_turn_step=9.47 sp400_sight=2 sp400_turn_step=9.47 near_turn_step=222.19 clear_turn_step=8.61 turn_sweeps(late,sp123,near)=5,5,5
+MATRIX r20_fan3 late41_sight0=1 sp123_eases_like_base=0 sp400_sight0=1 sp90_like_base=1 near_disp_offgrid_0=1 clear_cases_ease_like_base=1 both_shifted_like_head=1 off_rows_like_base=1 no_eye_r20_view_any_on=1 own_retake=1 steady_settle_like_base=1 all_bool_gates=False extra_turn_queries_max=3
+  SENS r20_fan3 single runs=3024 base_blocked=924 fixed=924 missed=0 worse=0 clear=2100 clear_cut=72 step230=114 max_step=528.26 max_turn_frame=10
+  SENS r20_fan3 low runs=9072 base_blocked=1968 fixed=1968 missed=0 worse=0 clear=7104 clear_cut=862 step230=366 max_step=528.26 max_turn_frame=10
+  SENS r20_fan3 late runs=648 base_blocked=573 fixed=573 missed=0 worse=0 clear=75 clear_cut=0 step230=45 max_step=403.31 max_turn_frame=7
+  ROW r20_fan3 hz=30 late_sight=0/0 sp123_turn_step=227.92 sp400_sight=0 sp400_turn_step=227.92 near_turn_step=222.84 clear_turn_step=34.39 turn_sweeps(late,sp123,near)=6,5,5
+  ROW r20_fan3 hz=60 late_sight=0/0 sp123_turn_step=227.40 sp400_sight=0 sp400_turn_step=227.40 near_turn_step=222.41 clear_turn_step=17.21 turn_sweeps(late,sp123,near)=6,5,5
+  ROW r20_fan3 hz=120 late_sight=0/0 sp123_turn_step=227.16 sp400_sight=0 sp400_turn_step=227.16 near_turn_step=222.19 clear_turn_step=8.61 turn_sweeps(late,sp123,near)=6,5,5
+MATRIX line_fan3 late41_sight0=0 sp123_eases_like_base=1 sp400_sight0=1 sp90_like_base=1 near_disp_offgrid_0=1 clear_cases_ease_like_base=1 both_shifted_like_head=1 off_rows_like_base=1 no_eye_r20_view_any_on=1 own_retake=1 steady_settle_like_base=1 all_bool_gates=False extra_turn_queries_max=3
+  SENS line_fan3 single runs=3024 base_blocked=924 fixed=813 missed=111 worse=0 clear=2100 clear_cut=28 step230=59 max_step=521.59 max_turn_frame=10
+  SENS line_fan3 low runs=9072 base_blocked=1968 fixed=1627 missed=341 worse=0 clear=7104 clear_cut=56 step230=177 max_step=521.59 max_turn_frame=10
+  SENS line_fan3 late runs=648 base_blocked=573 fixed=475 missed=98 worse=4 clear=75 clear_cut=0 step230=36 max_step=403.31 max_turn_frame=8
+  ROW line_fan3 hz=30 late_sight=4/4 sp123_turn_step=37.99 sp400_sight=0 sp400_turn_step=227.92 near_turn_step=222.84 clear_turn_step=34.39 turn_sweeps(late,sp123,near)=7,7,5
+  ROW line_fan3 hz=60 late_sight=8/8 sp123_turn_step=18.95 sp400_sight=0 sp400_turn_step=227.40 near_turn_step=222.41 clear_turn_step=17.21 turn_sweeps(late,sp123,near)=7,7,5
+  ROW line_fan3 hz=120 late_sight=16/16 sp123_turn_step=9.47 sp400_sight=0 sp400_turn_step=227.16 near_turn_step=222.19 clear_turn_step=8.61 turn_sweeps(late,sp123,near)=7,7,5
+MATRIX line_fan7 late41_sight0=1 sp123_eases_like_base=1 sp400_sight0=1 sp90_like_base=1 near_disp_offgrid_0=1 clear_cases_ease_like_base=1 both_shifted_like_head=1 off_rows_like_base=1 no_eye_r20_view_any_on=1 own_retake=1 steady_settle_like_base=1 all_bool_gates=True extra_turn_queries_max=7
+  SENS line_fan7 single runs=3024 base_blocked=924 fixed=860 missed=64 worse=0 clear=2100 clear_cut=28 step230=72 max_step=521.59 max_turn_frame=14
+  SENS line_fan7 low runs=9072 base_blocked=1968 fixed=1806 missed=162 worse=0 clear=7104 clear_cut=56 step230=216 max_step=521.59 max_turn_frame=14
+  SENS line_fan7 late runs=648 base_blocked=573 fixed=573 missed=0 worse=0 clear=75 clear_cut=0 step230=45 max_step=403.31 max_turn_frame=10
+  ROW line_fan7 hz=30 late_sight=0/0 sp123_turn_step=37.99 sp400_sight=0 sp400_turn_step=227.92 near_turn_step=222.84 clear_turn_step=34.39 turn_sweeps(late,sp123,near)=9,11,6
+  ROW line_fan7 hz=60 late_sight=0/0 sp123_turn_step=18.95 sp400_sight=0 sp400_turn_step=227.40 near_turn_step=222.41 clear_turn_step=17.21 turn_sweeps(late,sp123,near)=9,11,6
+  ROW line_fan7 hz=120 late_sight=0/0 sp123_turn_step=9.47 sp400_sight=0 sp400_turn_step=227.16 near_turn_step=222.19 clear_turn_step=8.61 turn_sweeps(late,sp123,near)=9,11,6
+MATRIX cross50 late41_sight0=0 sp123_eases_like_base=1 sp400_sight0=0 sp90_like_base=1 near_disp_offgrid_0=1 clear_cases_ease_like_base=1 both_shifted_like_head=1 off_rows_like_base=1 no_eye_r20_view_any_on=1 own_retake=1 steady_settle_like_base=1 all_bool_gates=False extra_turn_queries_max=1
+  SENS cross50 single runs=3024 base_blocked=924 fixed=562 missed=362 worse=0 clear=2100 clear_cut=20 step230=48 max_step=521.59 max_turn_frame=8
+  SENS cross50 low runs=9072 base_blocked=1968 fixed=1304 missed=664 worse=0 clear=7104 clear_cut=448 step230=156 max_step=521.59 max_turn_frame=8
+  SENS cross50 late runs=648 base_blocked=573 fixed=336 missed=237 worse=0 clear=75 clear_cut=0 step230=45 max_step=399.98 max_turn_frame=6
+  ROW cross50 hz=30 late_sight=4/4 sp123_turn_step=37.99 sp400_sight=0 sp400_turn_step=37.99 near_turn_step=222.84 clear_turn_step=34.39 turn_sweeps(late,sp123,near)=5,5,5
+  ROW cross50 hz=60 late_sight=8/8 sp123_turn_step=18.95 sp400_sight=1 sp400_turn_step=18.95 near_turn_step=222.41 clear_turn_step=17.21 turn_sweeps(late,sp123,near)=5,5,5
+  ROW cross50 hz=120 late_sight=16/16 sp123_turn_step=9.47 sp400_sight=2 sp400_turn_step=9.47 near_turn_step=222.19 clear_turn_step=8.61 turn_sweeps(late,sp123,near)=5,5,5
+MATRIX line_d40 late41_sight0=1 sp123_eases_like_base=1 sp400_sight0=0 sp90_like_base=1 near_disp_offgrid_0=1 clear_cases_ease_like_base=1 both_shifted_like_head=1 off_rows_like_base=1 no_eye_r20_view_any_on=1 own_retake=1 steady_settle_like_base=1 all_bool_gates=False extra_turn_queries_max=5
+  SENS line_d40 single runs=3024 base_blocked=924 fixed=834 missed=90 worse=0 clear=2100 clear_cut=4 step230=72 max_step=521.59 max_turn_frame=15
+  SENS line_d40 low runs=9072 base_blocked=1968 fixed=1734 missed=234 worse=0 clear=7104 clear_cut=8 step230=216 max_step=521.59 max_turn_frame=15
+  SENS line_d40 late runs=648 base_blocked=573 fixed=562 missed=11 worse=0 clear=75 clear_cut=0 step230=45 max_step=403.31 max_turn_frame=9
+  ROW line_d40 hz=30 late_sight=0/0 sp123_turn_step=37.99 sp400_sight=0 sp400_turn_step=37.99 near_turn_step=222.84 clear_turn_step=34.39 turn_sweeps(late,sp123,near)=8,9,6
+  ROW line_d40 hz=60 late_sight=0/0 sp123_turn_step=18.95 sp400_sight=1 sp400_turn_step=18.95 near_turn_step=222.41 clear_turn_step=17.21 turn_sweeps(late,sp123,near)=8,9,6
+  ROW line_d40 hz=120 late_sight=0/0 sp123_turn_step=9.47 sp400_sight=2 sp400_turn_step=9.47 near_turn_step=222.19 clear_turn_step=8.61 turn_sweeps(late,sp123,near)=8,9,6
+MATRIX oracle late41_sight0=1 sp123_eases_like_base=1 sp400_sight0=1 sp90_like_base=1 near_disp_offgrid_0=1 clear_cases_ease_like_base=1 both_shifted_like_head=1 off_rows_like_base=1 no_eye_r20_view_any_on=1 own_retake=1 steady_settle_like_base=1 all_bool_gates=True extra_turn_queries_max=0
+  SENS oracle single runs=3024 base_blocked=924 fixed=912 missed=12 worse=0 clear=2100 clear_cut=30 step230=72 max_step=521.59 max_turn_frame=7
+  SENS oracle low runs=9072 base_blocked=1968 fixed=1932 missed=36 worse=0 clear=7104 clear_cut=58 step230=216 max_step=521.59 max_turn_frame=7
+  SENS oracle late runs=648 base_blocked=573 fixed=573 missed=0 worse=0 clear=75 clear_cut=0 step230=45 max_step=403.31 max_turn_frame=5
+  ROW oracle hz=30 late_sight=0/0 sp123_turn_step=37.99 sp400_sight=0 sp400_turn_step=227.92 near_turn_step=222.84 clear_turn_step=34.39 turn_sweeps(late,sp123,near)=4,4,4
+  ROW oracle hz=60 late_sight=0/0 sp123_turn_step=18.95 sp400_sight=0 sp400_turn_step=227.40 near_turn_step=222.41 clear_turn_step=17.21 turn_sweeps(late,sp123,near)=4,4,4
+  ROW oracle hz=120 late_sight=0/0 sp123_turn_step=9.47 sp400_sight=0 sp400_turn_step=227.16 near_turn_step=222.19 clear_turn_step=8.61 turn_sweeps(late,sp123,near)=4,4,4
+CANDIDATES_PASSING_ALL_GATES none
+tree_equals_head True
+git HEAD 1d47ac0390c99ec19ebf7e2c09b3944929973ede, porcelain ""
+RED/ANCHOR CHECKS 18/18 OK

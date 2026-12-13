@@ -1,0 +1,58 @@
+body SHA e7a9d0c1b8b8173a4783d12a0fdd741dd268978b55b2627c656031b341ca31a3
+2026-12-13T06:35:16.547369+00:00 git --git-dir=/home/addversity/projects/Shieldbreak-fps-precision/offline.git show 0354b5b62b2770e8b5481c7a7da7aaf3f17e1e87:docs/playtests/death-sight/model.cpp
+exit 0
+2026-12-13T06:35:16.570900+00:00 git --git-dir=/home/addversity/projects/Shieldbreak-fps-precision/offline.git show 0354b5b62b2770e8b5481c7a7da7aaf3f17e1e87:docs/playtests/2026-12-10_deathcam_soldiers/harness/stubs.h
+exit 0
+2026-12-13T06:35:16.598991+00:00 git --git-dir=/home/addversity/projects/Shieldbreak-fps-precision/offline.git show 40af613d8f960ec68790ff2d70ea15ef248a5f6f:Source/Shieldbreak/Player/ShieldbreakCharacter.cpp
+exit 0
+base 0065c18f02db9445ace3a303df21782096d5e9bd6da958c6b99fad318b219f2d
+2026-12-13T06:35:16.621599+00:00 g++ -std=c++20 -O1 -fsanitize=undefined -fno-sanitize-recover=undefined probe.cpp -o probe
+exit 0
+2026-12-13T06:35:17.592899+00:00 ./probe
+exit 0
+QA30 byte match rows 83
+base 400 30 1 blocked [] turn [(2, 37.987, 4)] queries(hitIndex,lineHit) [(630, False), (630, False), (-1, False), (-1, False)] minEyeDist 64.4364
+base 400 30 0 blocked [] turn [(2, 37.987, 3)] queries(hitIndex,lineHit) [(630, False), (630, False), (-1, False)] minEyeDist 64.4364
+base 400 60 1 blocked [6] turn [(4, 18.9501, 4)] queries(hitIndex,lineHit) [(630, False), (630, False), (-1, False), (-1, False)] minEyeDist 64.6763
+base 400 60 0 blocked [6] turn [(4, 18.9501, 3)] queries(hitIndex,lineHit) [(630, False), (630, False), (-1, False)] minEyeDist 64.6763
+base 400 120 1 blocked [12, 13] turn [(8, 9.4651, 4)] queries(hitIndex,lineHit) [(630, False), (630, False), (-1, False), (-1, False)] minEyeDist 64.8111
+base 400 120 0 blocked [12, 13] turn [(8, 9.4651, 3)] queries(hitIndex,lineHit) [(630, False), (630, False), (-1, False)] minEyeDist 64.8111
+base 123 30 1 blocked [] turn [(2, 37.987, 4)] queries(hitIndex,lineHit) [(630, False), (630, False), (-1, False), (-1, False)] minEyeDist 74.3038
+base 123 30 0 blocked [] turn [(2, 37.987, 3)] queries(hitIndex,lineHit) [(630, False), (630, False), (-1, False)] minEyeDist 74.3038
+base 123 60 1 blocked [] turn [(4, 18.9501, 4)] queries(hitIndex,lineHit) [(630, False), (630, False), (-1, False), (-1, False)] minEyeDist 74.5119
+base 123 60 0 blocked [] turn [(4, 18.9501, 3)] queries(hitIndex,lineHit) [(630, False), (630, False), (-1, False)] minEyeDist 74.5119
+base 123 120 1 blocked [] turn [(8, 9.4651, 4)] queries(hitIndex,lineHit) [(630, False), (630, False), (-1, False), (-1, False)] minEyeDist 74.6289
+base 123 120 0 blocked [] turn [(8, 9.4651, 3)] queries(hitIndex,lineHit) [(630, False), (630, False), (-1, False)] minEyeDist 74.6289
+base 90 30 1 blocked [] turn [] queries(hitIndex,lineHit) [] minEyeDist 110.5671
+base 90 30 0 blocked [] turn [] queries(hitIndex,lineHit) [] minEyeDist 110.5671
+base 90 60 1 blocked [] turn [] queries(hitIndex,lineHit) [] minEyeDist 110.5674
+base 90 60 0 blocked [] turn [] queries(hitIndex,lineHit) [] minEyeDist 110.5674
+base 90 120 1 blocked [] turn [] queries(hitIndex,lineHit) [] minEyeDist 110.5675
+base 90 120 0 blocked [] turn [] queries(hitIndex,lineHit) [] minEyeDist 110.5675
+2026-12-13T06:35:17.673828+00:00 git --git-dir=/home/addversity/projects/Shieldbreak-fps-precision/offline.git show 0354b5b62b2770e8b5481c7a7da7aaf3f17e1e87:Source/Shieldbreak/Player/ShieldbreakCharacter.cpp
+exit 0
+head 4b4202aa84b8d73776518392d103c3125c3c5ba02b1ad788e3dd46e6efd649bd
+2026-12-13T06:35:17.699743+00:00 g++ -std=c++20 -O1 -fsanitize=undefined -fno-sanitize-recover=undefined probe.cpp -o probe
+exit 0
+2026-12-13T06:35:18.669506+00:00 ./probe
+exit 0
+QA30 byte match rows 84
+head 400 30 1 blocked [] turn [(2, 227.9221, 5)] queries(hitIndex,lineHit) [(630, False), (630, False), (-1, False), (-1, False), (636, True)] minEyeDist 91.061
+head 400 30 0 blocked [] turn [(2, 37.987, 3)] queries(hitIndex,lineHit) [(630, False), (630, False), (-1, False)] minEyeDist 64.4364
+head 400 60 1 blocked [] turn [(4, 227.4017, 5)] queries(hitIndex,lineHit) [(630, False), (630, False), (-1, False), (-1, False), (636, True)] minEyeDist 90.8624
+head 400 60 0 blocked [6] turn [(4, 18.9501, 3)] queries(hitIndex,lineHit) [(630, False), (630, False), (-1, False)] minEyeDist 64.6763
+head 400 120 1 blocked [] turn [(8, 227.1615, 5)] queries(hitIndex,lineHit) [(630, False), (630, False), (-1, False), (-1, False), (636, True)] minEyeDist 90.7717
+head 400 120 0 blocked [12, 13] turn [(8, 9.4651, 3)] queries(hitIndex,lineHit) [(630, False), (630, False), (-1, False)] minEyeDist 64.8111
+head 123 30 1 blocked [] turn [(2, 227.9221, 5)] queries(hitIndex,lineHit) [(630, False), (630, False), (-1, False), (-1, False), (636, False)] minEyeDist 98.291
+head 123 30 0 blocked [] turn [(2, 37.987, 3)] queries(hitIndex,lineHit) [(630, False), (630, False), (-1, False)] minEyeDist 74.3038
+head 123 60 1 blocked [] turn [(4, 227.4017, 5)] queries(hitIndex,lineHit) [(630, False), (630, False), (-1, False), (-1, False), (636, False)] minEyeDist 98.107
+head 123 60 0 blocked [] turn [(4, 18.9501, 3)] queries(hitIndex,lineHit) [(630, False), (630, False), (-1, False)] minEyeDist 74.5119
+head 123 120 1 blocked [] turn [(8, 227.1615, 5)] queries(hitIndex,lineHit) [(630, False), (630, False), (-1, False), (-1, False), (636, False)] minEyeDist 98.023
+head 123 120 0 blocked [] turn [(8, 9.4651, 3)] queries(hitIndex,lineHit) [(630, False), (630, False), (-1, False)] minEyeDist 74.6289
+head 90 30 1 blocked [] turn [] queries(hitIndex,lineHit) [] minEyeDist 110.5671
+head 90 30 0 blocked [] turn [] queries(hitIndex,lineHit) [] minEyeDist 110.5671
+head 90 60 1 blocked [] turn [] queries(hitIndex,lineHit) [] minEyeDist 110.5674
+head 90 60 0 blocked [] turn [] queries(hitIndex,lineHit) [] minEyeDist 110.5674
+head 90 120 1 blocked [] turn [] queries(hitIndex,lineHit) [] minEyeDist 110.5675
+head 90 120 0 blocked [] turn [] queries(hitIndex,lineHit) [] minEyeDist 110.5675
+OK. For top 123: x <= -185 needs t >=185/280 along pivot-eye; z >= 126.07142857142857 even within linear blends. No simulated body extent or UE/FPS.

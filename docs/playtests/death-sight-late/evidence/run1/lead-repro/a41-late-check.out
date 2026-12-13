@@ -1,0 +1,31 @@
+2026-12-13T01:35:08.563423-05:00 run git --no-optional-locks -C /home/addversity/projects/Shieldbreak-fps-precision/offline.git show 0354b5b62b2770e8b5481c7a7da7aaf3f17e1e87:Source/Shieldbreak/Player/ShieldbreakCharacter.cpp 0 
+2026-12-13T01:35:08.592335-05:00 run git --no-optional-locks -C /home/addversity/projects/Shieldbreak-fps-precision/offline.git show 85a43e7b9436efaf922db6737f8b58fd90f04980:Source/Shieldbreak/Player/ShieldbreakCharacter.cpp 0 
+2026-12-13T01:35:08.627988-05:00 run git --no-optional-locks -C /home/addversity/projects/Shieldbreak-fps-precision/offline.git show 0354b5b62b2770e8b5481c7a7da7aaf3f17e1e87:docs/playtests/2026-12-10_deathcam_soldiers/harness/stubs.h 0 
+2026-12-13T01:35:08.655134-05:00 run git --no-optional-locks -C /home/addversity/projects/Shieldbreak-fps-precision/offline.git show 0354b5b62b2770e8b5481c7a7da7aaf3f17e1e87:docs/playtests/death-sight/model.cpp 0 
+2026-12-13T01:35:08.678564-05:00 run git --no-optional-locks -C /home/addversity/projects/Shieldbreak-fps-precision/offline.git show 85a43e7b9436efaf922db6737f8b58fd90f04980:docs/playtests/death-sight/model.cpp 0 
+head 0354b5b62b2770e8b5481c7a7da7aaf3f17e1e87 product 4b4202aa84b8d73776518392d103c3125c3c5ba02b1ad788e3dd46e6efd649bd stubs 6414b0cc5789ce51d9f2e574d74bb0186145cdcc96b848fba738e1e445bc9c61 model 6ac8bc31621b8b27c14fcd06211af4f7bcfbf4f7ea8168c68d50392313aefd9e
+2026-12-13T01:35:08.703883-05:00 run git --no-optional-locks -C /home/addversity/projects/Shieldbreak-fps-precision/offline.git show 40af613d8f960ec68790ff2d70ea15ef248a5f6f:Source/Shieldbreak/Player/ShieldbreakCharacter.cpp 0 
+base source 0065c18f02db9445ace3a303df21782096d5e9bd6da958c6b99fad318b219f2d solve 0d6e14de3024e1ebfbcaf1e20e29f48557541b098d3ac14c065d579df4be055b decl 8c2580ceb99735538c82f231e05df47b14165ff6c58f9b05233ac0c6e61e2410
+2026-12-13T01:35:09.887812-05:00 base g++ -std=c++17 -O1 -Wall -Wextra -Wshadow -Werror -fsanitize=undefined -fno-sanitize-recover=all model.cpp -o probe 0 
+2026-12-13T01:35:10.538057-05:00 base ./probe 0 
+2026-12-13T01:35:10.570929-05:00 run git --no-optional-locks -C /home/addversity/projects/Shieldbreak-fps-precision/offline.git show 0354b5b62b2770e8b5481c7a7da7aaf3f17e1e87:docs/playtests/death-sight/evidence/run1/base/sight.txt 0 
+base unchanged original rows 11802 871bf4cb37dd479c1a8b8d205ed3681c0071d1e96c2336ffd0c61dbae96eec96
+base 30 0 change 7 turnSweeps 3 blocked [11, 12, 13, 14] sampled 4 maxStep 34.39 path 5e91714ec7396586
+base 30 1 change 7 turnSweeps 4 blocked [11, 12, 13, 14] sampled 4 maxStep 34.39 path 5e91714ec7396586
+base 60 0 change 14 turnSweeps 3 blocked [23, 24, 25, 26, 27, 28, 29, 30] sampled 8 maxStep 17.21 path c85f65fb8ee293e7
+base 60 1 change 14 turnSweeps 4 blocked [23, 24, 25, 26, 27, 28, 29, 30] sampled 8 maxStep 17.21 path c85f65fb8ee293e7
+base 120 0 change 28 turnSweeps 3 blocked [48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63] sampled 16 maxStep 8.61 path 4f5a346423f1a6d5
+base 120 1 change 28 turnSweeps 4 blocked [48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63] sampled 16 maxStep 8.61 path 4f5a346423f1a6d5
+2026-12-13T01:35:10.646468-05:00 run git --no-optional-locks -C /home/addversity/projects/Shieldbreak-fps-precision/offline.git show 0354b5b62b2770e8b5481c7a7da7aaf3f17e1e87:Source/Shieldbreak/Player/ShieldbreakCharacter.cpp 0 
+cand source 4b4202aa84b8d73776518392d103c3125c3c5ba02b1ad788e3dd46e6efd649bd solve d23cbdd2ef70cd1262c596c55b6e500f30cb88bfea9ae26683e87c8f41f20da1 decl 8c2580ceb99735538c82f231e05df47b14165ff6c58f9b05233ac0c6e61e2410
+2026-12-13T01:35:11.667757-05:00 cand g++ -std=c++17 -O1 -Wall -Wextra -Wshadow -Werror -fsanitize=undefined -fno-sanitize-recover=all model.cpp -o probe 0 
+2026-12-13T01:35:12.313358-05:00 cand ./probe 0 
+2026-12-13T01:35:12.343213-05:00 run git --no-optional-locks -C /home/addversity/projects/Shieldbreak-fps-precision/offline.git show 0354b5b62b2770e8b5481c7a7da7aaf3f17e1e87:docs/playtests/death-sight/evidence/run1/cand/sight.txt 0 
+cand unchanged original rows 11802 85d8f6066c0372a6ecca5b0474a34e537d4e86c2380df18b03033bab135a7430
+cand 30 0 change 7 turnSweeps 3 blocked [11, 12, 13, 14] sampled 4 maxStep 34.39 path 5e91714ec7396586
+cand 30 1 change 7 turnSweeps 5 blocked [11, 12, 13, 14] sampled 4 maxStep 34.39 path 5e91714ec7396586
+cand 60 0 change 14 turnSweeps 3 blocked [23, 24, 25, 26, 27, 28, 29, 30] sampled 8 maxStep 17.21 path c85f65fb8ee293e7
+cand 60 1 change 14 turnSweeps 5 blocked [23, 24, 25, 26, 27, 28, 29, 30] sampled 8 maxStep 17.21 path c85f65fb8ee293e7
+cand 120 0 change 28 turnSweeps 3 blocked [48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63] sampled 16 maxStep 8.61 path 4f5a346423f1a6d5
+cand 120 1 change 28 turnSweeps 5 blocked [48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63] sampled 16 maxStep 8.61 path 4f5a346423f1a6d5
+Reproduced pre-existing late sight loss despite clear eye and sphere; not a new regression or a live test.

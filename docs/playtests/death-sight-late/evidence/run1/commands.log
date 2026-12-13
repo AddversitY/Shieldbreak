@@ -1,0 +1,110 @@
+runner start 2026-12-13T07:04:48.011608Z, cwd /home/addversity/projects/Shieldbreak-fps-precision/death-sight-late
+[2026-12-13T07:04:48.011628Z .. 2026-12-13T07:04:48.013188Z] $ git rev-parse HEAD
+exit=0
+[2026-12-13T07:04:48.013216Z .. 2026-12-13T07:04:48.035860Z] $ git status --porcelain
+exit=0
+[2026-12-13T07:04:48.035897Z .. 2026-12-13T07:04:48.052337Z] $ git show 40af613d8f960ec68790ff2d70ea15ef248a5f6f:Source/Shieldbreak/Player/ShieldbreakCharacter.cpp
+exit=0
+[2026-12-13T07:04:48.052403Z .. 2026-12-13T07:04:48.072946Z] $ git show 0354b5b62b2770e8b5481c7a7da7aaf3f17e1e87:Source/Shieldbreak/Player/ShieldbreakCharacter.cpp
+exit=0
+[2026-12-13T07:04:48.073791Z .. 2026-12-13T07:04:48.100101Z] $ git show 0354b5b62b2770e8b5481c7a7da7aaf3f17e1e87:docs/playtests/death-sight/evidence/run1/base/sight.txt
+exit=0
+[2026-12-13T07:04:48.100598Z .. 2026-12-13T07:04:48.124196Z] $ git show 0354b5b62b2770e8b5481c7a7da7aaf3f17e1e87:docs/playtests/death-sight/evidence/run1/cand/sight.txt
+exit=0
+[2026-12-13T07:04:48.126067Z .. 2026-12-13T07:04:49.527440Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O1 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/base/model.cpp -o /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/base/model
+exit=0
+[2026-12-13T07:04:49.527525Z .. 2026-12-13T07:04:50.379172Z] $ nice -n 19 timeout -k 2 240 /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/base/model
+exit=0
+[2026-12-13T07:04:50.382270Z .. 2026-12-13T07:04:51.659980Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O2 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/base/sensitivity.cpp -o /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/base/sensitivity
+exit=0
+[2026-12-13T07:04:51.660119Z .. 2026-12-13T07:05:21.452955Z] $ nice -n 19 timeout -k 2 240 /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/base/sensitivity
+exit=0
+[2026-12-13T07:05:21.455109Z .. 2026-12-13T07:05:22.725983Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O1 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/head/model.cpp -o /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/head/model
+exit=0
+[2026-12-13T07:05:22.726069Z .. 2026-12-13T07:05:23.542265Z] $ nice -n 19 timeout -k 2 240 /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/head/model
+exit=0
+[2026-12-13T07:05:23.544417Z .. 2026-12-13T07:05:24.753601Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O2 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/head/sensitivity.cpp -o /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/head/sensitivity
+exit=0
+[2026-12-13T07:05:24.753782Z .. 2026-12-13T07:05:54.857944Z] $ nice -n 19 timeout -k 2 240 /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/head/sensitivity
+exit=0
+[2026-12-13T07:05:54.860050Z .. 2026-12-13T07:05:56.169819Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O1 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/rev/model.cpp -o /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/rev/model
+exit=0
+[2026-12-13T07:05:56.169903Z .. 2026-12-13T07:05:56.995346Z] $ nice -n 19 timeout -k 2 240 /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/rev/model
+exit=0
+[2026-12-13T07:05:56.997922Z .. 2026-12-13T07:05:58.228536Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O2 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/rev/sensitivity.cpp -o /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/rev/sensitivity
+exit=0
+[2026-12-13T07:05:58.228624Z .. 2026-12-13T07:06:29.863657Z] $ nice -n 19 timeout -k 2 240 /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/rev/sensitivity
+exit=0
+[2026-12-13T07:06:29.865386Z .. 2026-12-13T07:06:31.531336Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O1 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/tree/model.cpp -o /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/tree/model
+exit=0
+[2026-12-13T07:06:31.531420Z .. 2026-12-13T07:06:32.367134Z] $ nice -n 19 timeout -k 2 240 /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/tree/model
+exit=0
+[2026-12-13T07:06:32.369622Z .. 2026-12-13T07:06:33.817706Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O2 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/tree/sensitivity.cpp -o /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/tree/sensitivity
+exit=0
+[2026-12-13T07:06:33.817797Z .. 2026-12-13T07:07:04.365282Z] $ nice -n 19 timeout -k 2 240 /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/tree/sensitivity
+exit=0
+[2026-12-13T07:07:04.367211Z .. 2026-12-13T07:07:05.862792Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O1 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/line25/model.cpp -o /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/line25/model
+exit=0
+[2026-12-13T07:07:05.862890Z .. 2026-12-13T07:07:06.707326Z] $ nice -n 19 timeout -k 2 240 /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/line25/model
+exit=0
+[2026-12-13T07:07:06.709908Z .. 2026-12-13T07:07:08.309914Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O2 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/line25/sensitivity.cpp -o /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/line25/sensitivity
+exit=0
+[2026-12-13T07:07:08.310066Z .. 2026-12-13T07:07:51.214336Z] $ nice -n 19 timeout -k 2 240 /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/line25/sensitivity
+exit=0
+[2026-12-13T07:07:51.216257Z .. 2026-12-13T07:07:52.942210Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O1 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/r20_50/model.cpp -o /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/r20_50/model
+exit=0
+[2026-12-13T07:07:52.942309Z .. 2026-12-13T07:07:53.848292Z] $ nice -n 19 timeout -k 2 240 /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/r20_50/model
+exit=0
+[2026-12-13T07:07:53.849794Z .. 2026-12-13T07:07:55.375469Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O2 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/r20_50/sensitivity.cpp -o /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/r20_50/sensitivity
+exit=0
+[2026-12-13T07:07:55.375561Z .. 2026-12-13T07:08:35.829054Z] $ nice -n 19 timeout -k 2 240 /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/r20_50/sensitivity
+exit=0
+[2026-12-13T07:08:35.831497Z .. 2026-12-13T07:08:37.683042Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O1 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/r20_fan3/model.cpp -o /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/r20_fan3/model
+exit=0
+[2026-12-13T07:08:37.683136Z .. 2026-12-13T07:08:38.619683Z] $ nice -n 19 timeout -k 2 240 /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/r20_fan3/model
+exit=0
+[2026-12-13T07:08:38.623125Z .. 2026-12-13T07:08:40.133991Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O2 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/r20_fan3/sensitivity.cpp -o /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/r20_fan3/sensitivity
+exit=0
+[2026-12-13T07:08:40.134092Z .. 2026-12-13T07:09:13.598954Z] $ nice -n 19 timeout -k 2 240 /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/r20_fan3/sensitivity
+exit=0
+[2026-12-13T07:09:13.602344Z .. 2026-12-13T07:09:15.176736Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O1 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/line_fan3/model.cpp -o /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/line_fan3/model
+exit=0
+[2026-12-13T07:09:15.176844Z .. 2026-12-13T07:09:16.052617Z] $ nice -n 19 timeout -k 2 240 /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/line_fan3/model
+exit=0
+[2026-12-13T07:09:16.055461Z .. 2026-12-13T07:09:17.532189Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O2 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/line_fan3/sensitivity.cpp -o /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/line_fan3/sensitivity
+exit=0
+[2026-12-13T07:09:17.532277Z .. 2026-12-13T07:09:51.377358Z] $ nice -n 19 timeout -k 2 240 /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/line_fan3/sensitivity
+exit=0
+[2026-12-13T07:09:51.380591Z .. 2026-12-13T07:09:53.336177Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O1 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/line_fan7/model.cpp -o /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/line_fan7/model
+exit=0
+[2026-12-13T07:09:53.336287Z .. 2026-12-13T07:09:54.308522Z] $ nice -n 19 timeout -k 2 240 /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/line_fan7/model
+exit=0
+[2026-12-13T07:09:54.312517Z .. 2026-12-13T07:09:55.816658Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O2 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/line_fan7/sensitivity.cpp -o /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/line_fan7/sensitivity
+exit=0
+[2026-12-13T07:09:55.816764Z .. 2026-12-13T07:10:26.301273Z] $ nice -n 19 timeout -k 2 240 /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/line_fan7/sensitivity
+exit=0
+[2026-12-13T07:10:26.303974Z .. 2026-12-13T07:10:27.781328Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O1 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/cross50/model.cpp -o /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/cross50/model
+exit=0
+[2026-12-13T07:10:27.781414Z .. 2026-12-13T07:10:28.664472Z] $ nice -n 19 timeout -k 2 240 /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/cross50/model
+exit=0
+[2026-12-13T07:10:28.666699Z .. 2026-12-13T07:10:30.216151Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O2 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/cross50/sensitivity.cpp -o /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/cross50/sensitivity
+exit=0
+[2026-12-13T07:10:30.216292Z .. 2026-12-13T07:10:59.757264Z] $ nice -n 19 timeout -k 2 240 /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/cross50/sensitivity
+exit=0
+[2026-12-13T07:10:59.760397Z .. 2026-12-13T07:11:01.275364Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O1 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/line_d40/model.cpp -o /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/line_d40/model
+exit=0
+[2026-12-13T07:11:01.275449Z .. 2026-12-13T07:11:02.106471Z] $ nice -n 19 timeout -k 2 240 /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/line_d40/model
+exit=0
+[2026-12-13T07:11:02.109827Z .. 2026-12-13T07:11:03.387081Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O2 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/line_d40/sensitivity.cpp -o /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/line_d40/sensitivity
+exit=0
+[2026-12-13T07:11:03.387293Z .. 2026-12-13T07:11:32.781778Z] $ nice -n 19 timeout -k 2 240 /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/line_d40/sensitivity
+exit=0
+[2026-12-13T07:11:32.783875Z .. 2026-12-13T07:11:34.227266Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O1 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/oracle/model.cpp -o /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/oracle/model
+exit=0
+[2026-12-13T07:11:34.227392Z .. 2026-12-13T07:11:35.074185Z] $ nice -n 19 timeout -k 2 240 /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/oracle/model
+exit=0
+[2026-12-13T07:11:35.075890Z .. 2026-12-13T07:11:36.456184Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O2 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/oracle/sensitivity.cpp -o /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/oracle/sensitivity
+exit=0
+[2026-12-13T07:11:36.456290Z .. 2026-12-13T07:12:09.212351Z] $ nice -n 19 timeout -k 2 240 /home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/t3d9/run1/oracle/sensitivity
+exit=0
+runner end 2026-12-13T07:12:09.212895Z
