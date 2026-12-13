@@ -32,16 +32,27 @@ def log(text):
     unreal.log("ImportMapArt: " + text)
 
 
-def write_report():
+def write_report(text=None):
     out = os.path.join(PROJECT, "Saved", "Logs", "MapArtImport.txt")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w") as f:
-        f.write("\n".join(lines) + "\n")
+        f.write("\n".join(lines) + "\n" if text is None else text)
 
 
-def saved(ok, path):
-    """Stops the import when Unreal refuses a save (returns False). The refusal is written over any earlier report so
-    an old RESULT OK can't read as this run's, and nothing after the refused asset is imported, logged or cached."""
+def saved(save, path):
+    """Runs one save (a no-argument call) and stops the import when Unreal refuses it (returns False) or it raises.
+    Either way the failure is written over the report so an old RESULT OK can't read as this run's, and nothing after
+    the failed asset is imported, logged or cached. A raised save keeps its own exception and traceback, even if the
+    report can't be written (main() already replaced the old report before anything was changed)."""
+    try:
+        ok = save()
+    except BaseException as error:
+        try:
+            log("RESULT FAILED: saving %s raised %s: %s" % (path, type(error).__name__, error))
+            write_report()
+        except Exception:
+            pass
+        raise
     if not ok:
         log("RESULT FAILED: could not save " + path)
         write_report()
@@ -57,7 +68,7 @@ def instanced_usage():
         if not mel.has_material_usage(material, usage):
             mel.set_base_material_usage(material, usage, True)
             mel.recompile_material(material)
-            saved(eal.save_loaded_asset(material), "%s/%s" % (MATERIALS, name))
+            saved(lambda: eal.save_loaded_asset(material), "%s/%s" % (MATERIALS, name))
 
 
 _REFRESHED_PALETTE = set()
@@ -83,7 +94,7 @@ def palette_instance(slot, palette, master):
     mel.set_material_instance_scalar_parameter_value(mi, "Roughness", roughness)
     mel.set_material_instance_vector_parameter_value(mi, "EmissiveColor", unreal.LinearColor(rgb[0], rgb[1], rgb[2], 1))
     mel.set_material_instance_scalar_parameter_value(mi, "EmissiveStrength", emissive)
-    saved(eal.save_asset(path), path)
+    saved(lambda: eal.save_asset(path), path)
     _REFRESHED_PALETTE.add(key)
     log(("updated " if existed else "created ") + path)
     return mi
@@ -158,6 +169,9 @@ def _import_fbx(fbx):
 
 
 def main():
+    # Replace any earlier report before changing anything, so an old RESULT OK can't outlive a run that stops early.
+    # If it can't be replaced, this raises and nothing is imported or saved.
+    write_report("RESULT FAILED: import started but did not finish\n")
     unreal.SystemLibrary.execute_console_command(None, "Interchange.FeatureFlags.Import.FBX 0")
     instanced_usage()
     master = unreal.load_asset(MATERIALS + "/M_SB_Surface")
@@ -191,7 +205,7 @@ def main():
             if mi:
                 mesh.set_material(index, mi)
             slots.append(slot_name + ("" if mi else " (unmatched)"))
-        saved(eal.save_asset("%s/%s" % (DEST, name)), "%s/%s" % (DEST, name))
+        saved(lambda: eal.save_asset("%s/%s" % (DEST, name)), "%s/%s" % (DEST, name))
         box = mesh.get_bounding_box()
         size = (box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z)
         log("%s: tris %d, bounds (%.1f, %.1f, %.1f) .. (%.1f, %.1f, %.1f), slots %s" % (
