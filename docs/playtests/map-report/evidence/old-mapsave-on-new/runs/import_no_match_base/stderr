@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-save/import_child.py", line 115, in <module>
+    exec(compile(source, "Tools/import_map_art.py", "exec"), env)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/import_map_art.py", line 199, in <module>
+    def main():
+    ^^^^^^
+  File "Tools/import_map_art.py", line 164, in main
+    log("%s: slots %s changed to %s, importing fresh" % (name, have, sorted(want_slots)))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: No FBX/report entries matched SM_SB_Nope

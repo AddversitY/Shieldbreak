@@ -1,0 +1,10 @@
+[
+ "-I",
+ "-B",
+ "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py",
+ "{}",
+ "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/import_child.py",
+ "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/evidence/pre-base/src/base/import_map_art.py",
+ "/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_report_projects_1lue8ypn/061-i-base-success-none",
+ "{}"
+]

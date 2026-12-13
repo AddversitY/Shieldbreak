@@ -1,0 +1,36 @@
+{
+ "calls": [],
+ "cause": "None",
+ "context": "None",
+ "error": "OSError: [Errno 28] injected: no space left after a partial write",
+ "events": [
+  [
+   "report",
+   1,
+   "ok"
+  ]
+ ],
+ "frames": [
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/nanite_child.py",
+   "<module>"
+  ],
+  [
+   "Tools/enable_keel_shell_nanite.py",
+   "<module>"
+  ],
+  [
+   "Tools/enable_keel_shell_nanite.py",
+   "write_report"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py",
+   "write"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py",
+   "fire"
+  ]
+ ],
+ "is_injected": false
+}

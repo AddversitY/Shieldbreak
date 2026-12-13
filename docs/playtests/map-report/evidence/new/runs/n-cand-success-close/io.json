@@ -1,0 +1,113 @@
+{
+ "efbig": [],
+ "ended_by_fault": true,
+ "ending": "OSError: [Errno 5] injected: error reported at close",
+ "ending_errno": 5,
+ "fired": [
+  {
+   "at": 2,
+   "name": ".429675-d92f4017c86d7008.KeelShellNanite.txt",
+   "op": "close",
+   "path_kind": "temp",
+   "report_now": {
+    "sha256": "cddcacab0604d6e419acc4a281352089f05c79319a21611e4899c66178dfef71",
+    "size": 54
+   }
+  }
+ ],
+ "frames": [
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py",
+   "<module>"
+  ],
+  [
+   "<frozen runpy>",
+   "run_path"
+  ],
+  [
+   "<frozen runpy>",
+   "_run_module_code"
+  ],
+  [
+   "<frozen runpy>",
+   "_run_code"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/nanite_child.py",
+   "<module>"
+  ],
+  [
+   "Tools/enable_keel_shell_nanite.py",
+   "<module>"
+  ],
+  [
+   "Tools/enable_keel_shell_nanite.py",
+   "write_report"
+  ],
+  [
+   "Tools/enable_keel_shell_nanite.py",
+   "publish"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py",
+   "close"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py",
+   "fire"
+  ]
+ ],
+ "log": [
+  [
+   "open",
+   1,
+   "report",
+   "w",
+   "KeelShellNanite.txt",
+   true
+  ],
+  [
+   "write",
+   1,
+   54
+  ],
+  [
+   "close",
+   1
+  ],
+  [
+   "open",
+   2,
+   "temp",
+   "x",
+   ".429675-d92f4017c86d7008.KeelShellNanite.txt",
+   false
+  ],
+  [
+   "write",
+   2,
+   1098
+  ],
+  [
+   "flush",
+   2
+  ],
+  [
+   "close",
+   2
+  ],
+  [
+   "FAULT",
+   "close",
+   2,
+   "temp"
+  ],
+  [
+   "remove",
+   2,
+   "temp",
+   true
+  ]
+ ],
+ "opens": 2
+}

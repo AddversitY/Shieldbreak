@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/import_child.py", line 160, in <module>
+    exec(compile(source, "Tools/import_map_art.py", "exec"), env)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/import_map_art.py", line 212, in <module>
+    # Optional narrow import for new hero work. Default behavior remains the complete kit import.
+  File "Tools/import_map_art.py", line 162, in main
+    have = sorted(str(s.material_slot_name) for s in mesh.get_editor_property("static_materials"))
+    ^^^^^^^^^^^^^
+  File "Tools/import_map_art.py", line 60, in instanced_usage
+    f.close()
+    ~~~~~~~^^
+  File "Tools/import_map_art.py", line 48, in saved
+    def publish(out, text):
+            ^^^^^^^^^^^^^^^
+RuntimeError: Could not save /Game/Shieldbreak/Art/Materials/M_SB_World

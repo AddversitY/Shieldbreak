@@ -1,0 +1,91 @@
+{
+ "cached": [],
+ "calls": [
+  [
+   "save_loaded_asset",
+   "M_SB_Surface"
+  ],
+  [
+   "save_loaded_asset",
+   "M_SB_World"
+  ]
+ ],
+ "cause": "None",
+ "context": "None",
+ "error": "Fault: boundary save exception M_SB_World",
+ "events": [
+  [
+   "report",
+   1,
+   "ok"
+  ],
+  [
+   "console",
+   "NoneType",
+   "Interchange.FeatureFlags.Import.FBX 0"
+  ],
+  [
+   "set_usage",
+   "/Game/Shieldbreak/Art/Materials/M_SB_Surface",
+   1
+  ],
+  [
+   "recompile",
+   "/Game/Shieldbreak/Art/Materials/M_SB_Surface"
+  ],
+  [
+   "save",
+   "M_SB_Surface"
+  ],
+  [
+   "set_usage",
+   "/Game/Shieldbreak/Art/Materials/M_SB_World",
+   1
+  ],
+  [
+   "recompile",
+   "/Game/Shieldbreak/Art/Materials/M_SB_World"
+  ],
+  [
+   "save",
+   "M_SB_World"
+  ],
+  [
+   "report",
+   2,
+   "ok"
+  ]
+ ],
+ "frames": [
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/import_child.py",
+   "<module>"
+  ],
+  [
+   "Tools/import_map_art.py",
+   "<module>"
+  ],
+  [
+   "Tools/import_map_art.py",
+   "main"
+  ],
+  [
+   "Tools/import_map_art.py",
+   "instanced_usage"
+  ],
+  [
+   "Tools/import_map_art.py",
+   "saved"
+  ],
+  [
+   "Tools/import_map_art.py",
+   "<lambda>"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/import_child.py",
+   "go"
+  ]
+ ],
+ "is_injected": true,
+ "repeat_screen_saves": null
+}

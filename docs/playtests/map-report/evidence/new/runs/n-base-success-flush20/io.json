@@ -1,0 +1,107 @@
+{
+ "efbig": [],
+ "ended_by_fault": true,
+ "ending": "OSError: [Errno 28] injected: no space left at flush",
+ "ending_errno": 28,
+ "fired": [
+  {
+   "at": 2,
+   "name": "KeelShellNanite.txt",
+   "op": "flush",
+   "path_kind": "report",
+   "report_now": {
+    "sha256": "51df663d11a1cc56670c71301b63517afcf9f0f7de10b998436e5954337fb265",
+    "size": 20
+   }
+  }
+ ],
+ "frames": [
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py",
+   "<module>"
+  ],
+  [
+   "<frozen runpy>",
+   "run_path"
+  ],
+  [
+   "<frozen runpy>",
+   "_run_module_code"
+  ],
+  [
+   "<frozen runpy>",
+   "_run_code"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/nanite_child.py",
+   "<module>"
+  ],
+  [
+   "Tools/enable_keel_shell_nanite.py",
+   "<module>"
+  ],
+  [
+   "Tools/enable_keel_shell_nanite.py",
+   "write_report"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py",
+   "__exit__"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py",
+   "close"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py",
+   "_flush_held"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py",
+   "fire"
+  ]
+ ],
+ "log": [
+  [
+   "open",
+   1,
+   "report",
+   "w",
+   "KeelShellNanite.txt",
+   true
+  ],
+  [
+   "write",
+   1,
+   54
+  ],
+  [
+   "close",
+   1
+  ],
+  [
+   "open",
+   2,
+   "report",
+   "w",
+   "KeelShellNanite.txt",
+   true
+  ],
+  [
+   "write",
+   2,
+   1098
+  ],
+  [
+   "close",
+   2
+  ],
+  [
+   "FAULT",
+   "flush",
+   2,
+   "report"
+  ]
+ ],
+ "opens": 2
+}

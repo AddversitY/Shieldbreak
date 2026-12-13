@@ -1,0 +1,365 @@
+source base Tools/import_map_art.py sha256 636474a36cb72ead3605186792c57e2847684452e9a17b321e73d2a688f98790
+source cand Tools/import_map_art.py sha256 f08cd7745d2bd98f6257b7d3a60025fb5b82359044d84af9514c51cb9ec8d9f2
+source base Tools/enable_keel_shell_nanite.py sha256 97eca4570844e48e0363c7bdbbd52da753a49c65e6f1e944844854c778cc54a5
+source cand Tools/enable_keel_shell_nanite.py sha256 26067c963867c67977c5053e62d55eb649ebeec454dad7ad1ab91479dd37cca5
+base commit 9dfd945de4995379e8b342e8338ab7bd3657fa90; candidate = working tree of 13afc6e858e81f3fc385a5a9a23f93ce67fbdc70 (clean)
+i-cand-success-lines: exit 0, work events 229, saves 35, report d16267c2bfff088f 'RESULT OK, 25 meshes', stderr ''
+
+== Stage 1 thrown saves and report refusal: base 9dfd945 vs candidate ==
+i-base-throw-master-surface-seeded-cand: exit 1, work events 4, saves 1, report d16267c2bfff088f 'RESULT OK, 25 meshes', stderr 'Fault: boundary save exception M_SB_Surface'
+i-cand-throw-master-surface-seeded: exit 1, work events 4, saves 1, report 59631e375611cce1 'RESULT FAILED: saving /Game/Shieldbreak/Art/Materials/M_SB_Surface raised Fault: boundary save exception M_SB_Surface', stderr 'Fault: boundary save exception M_SB_Surface'
+i-base-throw-master-surface-absent-cand: exit 1, work events 4, saves 1, report absent None, stderr 'Fault: boundary save exception M_SB_Surface'
+i-cand-throw-master-surface-absent: exit 1, work events 4, saves 1, report 59631e375611cce1 'RESULT FAILED: saving /Game/Shieldbreak/Art/Materials/M_SB_Surface raised Fault: boundary save exception M_SB_Surface', stderr 'Fault: boundary save exception M_SB_Surface'
+i-base-throw-master-world-seeded-cand: exit 1, work events 7, saves 2, report d16267c2bfff088f 'RESULT OK, 25 meshes', stderr 'Fault: boundary save exception M_SB_World'
+i-cand-throw-master-world-seeded: exit 1, work events 7, saves 2, report 0e9da4b83f3fdc7b 'RESULT FAILED: saving /Game/Shieldbreak/Art/Materials/M_SB_World raised Fault: boundary save exception M_SB_World', stderr 'Fault: boundary save exception M_SB_World'
+i-base-throw-master-world-absent-cand: exit 1, work events 7, saves 2, report absent None, stderr 'Fault: boundary save exception M_SB_World'
+i-cand-throw-master-world-absent: exit 1, work events 7, saves 2, report 0e9da4b83f3fdc7b 'RESULT FAILED: saving /Game/Shieldbreak/Art/Materials/M_SB_World raised Fault: boundary save exception M_SB_World', stderr 'Fault: boundary save exception M_SB_World'
+i-base-throw-palette-refreshed-seeded-cand: exit 1, work events 25, saves 4, report d16267c2bfff088f 'RESULT OK, 25 meshes', stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-cand-throw-palette-refreshed-seeded: exit 1, work events 25, saves 4, report 16df7a8c0267fbc4 'RESULT FAILED: saving /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen raised Fault: boundary save exception MI_SB_ShellScreen', stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-base-throw-palette-refreshed-absent-cand: exit 1, work events 25, saves 4, report absent None, stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-cand-throw-palette-refreshed-absent: exit 1, work events 25, saves 4, report 16df7a8c0267fbc4 'RESULT FAILED: saving /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen raised Fault: boundary save exception MI_SB_ShellScreen', stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-base-throw-palette-created-seeded-cand: exit 1, work events 27, saves 4, report d16267c2bfff088f 'RESULT OK, 25 meshes', stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-cand-throw-palette-created-seeded: exit 1, work events 27, saves 4, report 16df7a8c0267fbc4 'RESULT FAILED: saving /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen raised Fault: boundary save exception MI_SB_ShellScreen', stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-base-throw-palette-created-absent-cand: exit 1, work events 27, saves 4, report absent None, stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-cand-throw-palette-created-absent: exit 1, work events 27, saves 4, report 16df7a8c0267fbc4 'RESULT FAILED: saving /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen raised Fault: boundary save exception MI_SB_ShellScreen', stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-base-throw-mesh-first-seeded-cand: exit 1, work events 34, saves 6, report d16267c2bfff088f 'RESULT OK, 25 meshes', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+i-cand-throw-mesh-first-seeded: exit 1, work events 34, saves 6, report b8933ad46cc1e100 'RESULT FAILED: saving /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole raised Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+i-base-throw-mesh-first-absent-cand: exit 1, work events 34, saves 6, report absent None, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+i-cand-throw-mesh-first-absent: exit 1, work events 34, saves 6, report b8933ad46cc1e100 'RESULT FAILED: saving /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole raised Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+i-base-throw-mesh-last-seeded-cand: exit 1, work events 229, saves 35, report d16267c2bfff088f 'RESULT OK, 25 meshes', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+i-cand-throw-mesh-last-seeded: exit 1, work events 229, saves 35, report ae3c9121625c7e8d 'RESULT FAILED: saving /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow raised Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+i-base-throw-mesh-last-absent-cand: exit 1, work events 229, saves 35, report absent None, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+i-cand-throw-mesh-last-absent: exit 1, work events 229, saves 35, report ae3c9121625c7e8d 'RESULT FAILED: saving /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow raised Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+i-base-secondary-MI_SB_ShellScreen-cand: exit 1, work events 25, saves 4, report d16267c2bfff088f 'RESULT OK, 25 meshes', stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-cand-secondary-MI_SB_ShellScreen: exit 1, work events 25, saves 4, report bdcd23ebb1dc26f4 'RESULT FAILED: import started but did not finish', stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-base-secondary-SM_SB_Kit_KeelShell_WallBayWindow-cand: exit 1, work events 229, saves 35, report d16267c2bfff088f 'RESULT OK, 25 meshes', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+i-cand-secondary-SM_SB_Kit_KeelShell_WallBayWindow: exit 1, work events 229, saves 35, report bdcd23ebb1dc26f4 'RESULT FAILED: import started but did not finish', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+i-base-refusal-simulated-cand: exit 1, work events 229, saves 35, report d16267c2bfff088f 'RESULT OK, 25 meshes', stderr "PermissionError: [Errno 13] simulated read-only report: '/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_throw_projects_aaoltbgw/i-base-refusal-simulated-cand/Saved/Logs/MapArtImport.txt'"
+i-cand-refusal-simulated: exit 1, work events 0, saves 0, report d16267c2bfff088f 'RESULT OK, 25 meshes', stderr "PermissionError: [Errno 13] simulated read-only report: '/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_throw_projects_aaoltbgw/i-cand-refusal-simulated/Saved/Logs/MapArtImport.txt'"
+i-base-refusal-chmod-cand: exit 1, work events 229, saves 35, report d16267c2bfff088f 'RESULT OK, 25 meshes', stderr "PermissionError: [Errno 13] Permission denied: '/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_throw_projects_aaoltbgw/i-base-refusal-chmod-cand/Saved/Logs/MapArtImport.txt'"
+i-cand-refusal-chmod: exit 1, work events 0, saves 0, report d16267c2bfff088f 'RESULT OK, 25 meshes', stderr "PermissionError: [Errno 13] Permission denied: '/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_throw_projects_aaoltbgw/i-cand-refusal-chmod/Saved/Logs/MapArtImport.txt'"
+  PASS RED base: exit 1 but report is the prior success, byte for byte
+  PASS candidate exit 1 with the same last stderr line as base
+  PASS candidate re-raises the injected Fault itself, unchained, frames end at the injection; stderr says so
+  PASS report replaced: last line names /Game/Shieldbreak/Art/Materials/M_SB_Surface and the raise; no RESULT OK
+  PASS report lines before the failure equal the success report's prefix
+  PASS old report replaced before any work; same work as base; nothing after the raising save but its report
+  PASS no tris row, created or updated line, or cache key for the failed asset
+  PASS RED base: exit 1 but report is still absent
+  PASS candidate exit 1 with the same last stderr line as base
+  PASS candidate re-raises the injected Fault itself, unchained, frames end at the injection; stderr says so
+  PASS report replaced: last line names /Game/Shieldbreak/Art/Materials/M_SB_Surface and the raise; no RESULT OK
+  PASS report lines before the failure equal the success report's prefix
+  PASS old report replaced before any work; same work as base; nothing after the raising save but its report
+  PASS no tris row, created or updated line, or cache key for the failed asset
+  PASS RED base: exit 1 but report is the prior success, byte for byte
+  PASS candidate exit 1 with the same last stderr line as base
+  PASS candidate re-raises the injected Fault itself, unchained, frames end at the injection; stderr says so
+  PASS report replaced: last line names /Game/Shieldbreak/Art/Materials/M_SB_World and the raise; no RESULT OK
+  PASS report lines before the failure equal the success report's prefix
+  PASS old report replaced before any work; same work as base; nothing after the raising save but its report
+  PASS no tris row, created or updated line, or cache key for the failed asset
+  PASS RED base: exit 1 but report is still absent
+  PASS candidate exit 1 with the same last stderr line as base
+  PASS candidate re-raises the injected Fault itself, unchained, frames end at the injection; stderr says so
+  PASS report replaced: last line names /Game/Shieldbreak/Art/Materials/M_SB_World and the raise; no RESULT OK
+  PASS report lines before the failure equal the success report's prefix
+  PASS old report replaced before any work; same work as base; nothing after the raising save but its report
+  PASS no tris row, created or updated line, or cache key for the failed asset
+  PASS RED base: exit 1 but report is the prior success, byte for byte
+  PASS candidate exit 1 with the same last stderr line as base
+  PASS candidate re-raises the injected Fault itself, unchained, frames end at the injection; stderr says so
+  PASS report replaced: last line names /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen and the raise; no RESULT OK
+  PASS report lines before the failure equal the success report's prefix
+  PASS old report replaced before any work; same work as base; nothing after the raising save but its report
+  PASS no tris row, created or updated line, or cache key for the failed asset
+  PASS RED base: exit 1 but report is still absent
+  PASS candidate exit 1 with the same last stderr line as base
+  PASS candidate re-raises the injected Fault itself, unchained, frames end at the injection; stderr says so
+  PASS report replaced: last line names /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen and the raise; no RESULT OK
+  PASS report lines before the failure equal the success report's prefix
+  PASS old report replaced before any work; same work as base; nothing after the raising save but its report
+  PASS no tris row, created or updated line, or cache key for the failed asset
+  PASS RED base: exit 1 but report is the prior success, byte for byte
+  PASS candidate exit 1 with the same last stderr line as base
+  PASS candidate re-raises the injected Fault itself, unchained, frames end at the injection; stderr says so
+  PASS report replaced: last line names /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen and the raise; no RESULT OK
+  PASS report lines before the failure equal the success report's prefix
+  PASS old report replaced before any work; same work as base; nothing after the raising save but its report
+  PASS no tris row, created or updated line, or cache key for the failed asset
+  PASS RED base: exit 1 but report is still absent
+  PASS candidate exit 1 with the same last stderr line as base
+  PASS candidate re-raises the injected Fault itself, unchained, frames end at the injection; stderr says so
+  PASS report replaced: last line names /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen and the raise; no RESULT OK
+  PASS report lines before the failure equal the success report's prefix
+  PASS old report replaced before any work; same work as base; nothing after the raising save but its report
+  PASS no tris row, created or updated line, or cache key for the failed asset
+  PASS RED base: exit 1 but report is the prior success, byte for byte
+  PASS candidate exit 1 with the same last stderr line as base
+  PASS candidate re-raises the injected Fault itself, unchained, frames end at the injection; stderr says so
+  PASS report replaced: last line names /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole and the raise; no RESULT OK
+  PASS report lines before the failure equal the success report's prefix
+  PASS old report replaced before any work; same work as base; nothing after the raising save but its report
+  PASS no tris row, created or updated line, or cache key for the failed asset
+  PASS RED base: exit 1 but report is still absent
+  PASS candidate exit 1 with the same last stderr line as base
+  PASS candidate re-raises the injected Fault itself, unchained, frames end at the injection; stderr says so
+  PASS report replaced: last line names /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole and the raise; no RESULT OK
+  PASS report lines before the failure equal the success report's prefix
+  PASS old report replaced before any work; same work as base; nothing after the raising save but its report
+  PASS no tris row, created or updated line, or cache key for the failed asset
+  PASS RED base: exit 1 but report is the prior success, byte for byte
+  PASS candidate exit 1 with the same last stderr line as base
+  PASS candidate re-raises the injected Fault itself, unchained, frames end at the injection; stderr says so
+  PASS report replaced: last line names /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow and the raise; no RESULT OK
+  PASS report lines before the failure equal the success report's prefix
+  PASS old report replaced before any work; same work as base; nothing after the raising save but its report
+  PASS no tris row, created or updated line, or cache key for the failed asset
+  PASS RED base: exit 1 but report is still absent
+  PASS candidate exit 1 with the same last stderr line as base
+  PASS candidate re-raises the injected Fault itself, unchained, frames end at the injection; stderr says so
+  PASS report replaced: last line names /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow and the raise; no RESULT OK
+  PASS report lines before the failure equal the success report's prefix
+  PASS old report replaced before any work; same work as base; nothing after the raising save but its report
+  PASS no tris row, created or updated line, or cache key for the failed asset
+  PASS RED base: exit 1 with the prior success report kept
+  PASS candidate re-raises the injected Fault itself, unchained, frames end at the injection; stderr says so
+  PASS failure report write refused: report is the start marker, not the prior success
+  PASS RED base: exit 1 with the prior success report kept
+  PASS candidate re-raises the injected Fault itself, unchained, frames end at the injection; stderr says so
+  PASS failure report write refused: report is the start marker, not the prior success
+  PASS report not writable before the run (simulated)
+  PASS contrast base: 35 saves first, then exit 1 on the report write
+  PASS candidate: exit 1 PermissionError, zero work (no console, import, create, edit, delete or save)
+  PASS unwritable report left as it was
+  PASS report not writable before the run (chmod)
+  PASS contrast base: 35 saves first, then exit 1 on the report write
+  PASS candidate: exit 1 PermissionError, zero work (no console, import, create, edit, delete or save)
+  PASS unwritable report left as it was
+
+== Stage 1 controls unchanged from base ==
+i-base-success-prior-cand: exit 0, work events 229, saves 35, report d16267c2bfff088f 'RESULT OK, 25 meshes', stderr ''
+i-cand-success-prior: exit 0, work events 229, saves 35, report d16267c2bfff088f 'RESULT OK, 25 meshes', stderr ''
+i-base-success-absent-cand: exit 0, work events 229, saves 35, report d16267c2bfff088f 'RESULT OK, 25 meshes', stderr ''
+i-cand-success-absent: exit 0, work events 229, saves 35, report d16267c2bfff088f 'RESULT OK, 25 meshes', stderr ''
+i-base-created-seeded-cand: exit 0, work events 239, saves 36, report 759752642c4714e8 'RESULT OK, 25 meshes', stderr ''
+i-cand-created-seeded: exit 0, work events 239, saves 36, report 759752642c4714e8 'RESULT OK, 25 meshes', stderr ''
+i-base-refuse-surface-seeded-cand: exit 1, work events 4, saves 1, report 41df05761b5f036d 'RESULT FAILED: could not save /Game/Shieldbreak/Art/Materials/M_SB_Surface', stderr 'RuntimeError: Could not save /Game/Shieldbreak/Art/Materials/M_SB_Surface'
+i-cand-refuse-surface-seeded: exit 1, work events 4, saves 1, report 41df05761b5f036d 'RESULT FAILED: could not save /Game/Shieldbreak/Art/Materials/M_SB_Surface', stderr 'RuntimeError: Could not save /Game/Shieldbreak/Art/Materials/M_SB_Surface'
+i-base-refuse-world-seeded-cand: exit 1, work events 7, saves 2, report 5f5d184baedcc381 'RESULT FAILED: could not save /Game/Shieldbreak/Art/Materials/M_SB_World', stderr 'RuntimeError: Could not save /Game/Shieldbreak/Art/Materials/M_SB_World'
+i-cand-refuse-world-seeded: exit 1, work events 7, saves 2, report 5f5d184baedcc381 'RESULT FAILED: could not save /Game/Shieldbreak/Art/Materials/M_SB_World', stderr 'RuntimeError: Could not save /Game/Shieldbreak/Art/Materials/M_SB_World'
+i-base-refuse-screen-seeded-cand: exit 1, work events 25, saves 4, report a6e5b936e3d3e9fc 'RESULT FAILED: could not save /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen', stderr 'RuntimeError: Could not save /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen'
+i-cand-refuse-screen-seeded: exit 1, work events 25, saves 4, report a6e5b936e3d3e9fc 'RESULT FAILED: could not save /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen', stderr 'RuntimeError: Could not save /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen'
+i-base-refuse-screen-created-seeded-cand: exit 1, work events 27, saves 4, report a6e5b936e3d3e9fc 'RESULT FAILED: could not save /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen', stderr 'RuntimeError: Could not save /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen'
+i-cand-refuse-screen-created-seeded: exit 1, work events 27, saves 4, report a6e5b936e3d3e9fc 'RESULT FAILED: could not save /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen', stderr 'RuntimeError: Could not save /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen'
+i-base-refuse-mesh-first-seeded-cand: exit 1, work events 34, saves 6, report 1a43c106306020c6 'RESULT FAILED: could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole', stderr 'RuntimeError: Could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole'
+i-cand-refuse-mesh-first-seeded: exit 1, work events 34, saves 6, report 1a43c106306020c6 'RESULT FAILED: could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole', stderr 'RuntimeError: Could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole'
+i-base-refuse-mesh-last-seeded-cand: exit 1, work events 229, saves 35, report 5278e1c5374b76be 'RESULT FAILED: could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow', stderr 'RuntimeError: Could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow'
+i-cand-refuse-mesh-last-seeded: exit 1, work events 229, saves 35, report 5278e1c5374b76be 'RESULT FAILED: could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow', stderr 'RuntimeError: Could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow'
+i-base-size-seeded-cand: exit 1, work events 229, saves 35, report e5b6fd3a156ec4ea 'RESULT FAILED: SM_SB_Kit_KeelShell_BridgeConsole: size (272.0, 322.0, 159.0), expected (222.0, 322.0, 159.0) (axes or scale)', stderr 'RuntimeError: SM_SB_Kit_KeelShell_BridgeConsole: size (272.0, 322.0, 159.0), expected (222.0, 322.0, 159.0) (axes or scale)'
+i-cand-size-seeded: exit 1, work events 229, saves 35, report e5b6fd3a156ec4ea 'RESULT FAILED: SM_SB_Kit_KeelShell_BridgeConsole: size (272.0, 322.0, 159.0), expected (222.0, 322.0, 159.0) (axes or scale)', stderr 'RuntimeError: SM_SB_Kit_KeelShell_BridgeConsole: size (272.0, 322.0, 159.0), expected (222.0, 322.0, 159.0) (axes or scale)'
+i-base-slot-seeded-cand: exit 0, work events 231, saves 35, report cb7e1590164c191b 'RESULT OK, 25 meshes', stderr ''
+i-cand-slot-seeded: exit 0, work events 231, saves 35, report cb7e1590164c191b 'RESULT OK, 25 meshes', stderr ''
+i-base-bad-prefix-seeded-cand: exit 1, work events 4, saves 1, report d16267c2bfff088f 'RESULT OK, 25 meshes', stderr 'RuntimeError: Invalid -SBMapArtPrefix (use a plain mesh-name prefix)'
+i-cand-bad-prefix-seeded: exit 1, work events 4, saves 1, report bdcd23ebb1dc26f4 'RESULT FAILED: import started but did not finish', stderr 'RuntimeError: Invalid -SBMapArtPrefix (use a plain mesh-name prefix)'
+i-base-no-match-seeded-cand: exit 1, work events 4, saves 1, report d16267c2bfff088f 'RESULT OK, 25 meshes', stderr 'RuntimeError: No FBX/report entries matched SM_SB_Nope'
+i-cand-no-match-seeded: exit 1, work events 4, saves 1, report bdcd23ebb1dc26f4 'RESULT FAILED: import started but did not finish', stderr 'RuntimeError: No FBX/report entries matched SM_SB_Nope'
+  PASS exit 0, report byte-identical to base and to the real prior success
+  PASS same 35 saves and work as base; ShellScreen cached; repeat palette request saves 0
+  PASS start marker written first
+  PASS exit 0, report byte-identical to base and to the real prior success
+  PASS same 35 saves and work as base; ShellScreen cached; repeat palette request saves 0
+  PASS start marker written first
+  PASS unchanged vs base: exit 0, stderr, report bytes, calls, work
+  PASS unchanged vs base: exit 1, stderr, report bytes, calls, work
+  PASS unchanged vs base: exit 1, stderr, report bytes, calls, work
+  PASS unchanged vs base: exit 1, stderr, report bytes, calls, work
+  PASS unchanged vs base: exit 1, stderr, report bytes, calls, work
+  PASS unchanged vs base: exit 1, stderr, report bytes, calls, work
+  PASS unchanged vs base: exit 1, stderr, report bytes, calls, work
+  PASS unchanged vs base: exit 1, stderr, report bytes, calls, work
+  PASS unchanged vs base: exit 0, stderr, report bytes, calls, work
+  PASS exit 1, stderr, calls and work unchanged vs base
+  PASS RED base keeps the prior success; candidate leaves the start marker
+  PASS exit 1, stderr, calls and work unchanged vs base
+  PASS RED base keeps the prior success; candidate leaves the start marker
+
+== Stage 2 thrown saves and report refusal: base 9dfd945 vs candidate ==
+n-base-throw-alias-0-seeded-cand: exit 1, work events 2, saves 1, report 7dad229491f88983 'RESULT 25 meshes', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-cand-throw-alias-0-seeded: exit 1, work events 2, saves 1, report 9c8cc2c5762af6b9 'RESULT FAILED: SM_SB_Kit_KeelShell_BridgeConsole saving /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole.SM_SB_Kit_KeelShell_BridgeConsole raised Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-base-throw-alias-24-seeded-cand: exit 1, work events 50, saves 25, report 7dad229491f88983 'RESULT 25 meshes', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-cand-throw-alias-24-seeded: exit 1, work events 50, saves 25, report f13565b82f7f72aa 'RESULT FAILED: SM_SB_Kit_KeelShell_WallBayWindow saving /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow raised Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-base-throw-detached-0-seeded-cand: exit 1, work events 2, saves 1, report 7dad229491f88983 'RESULT 25 meshes', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-cand-throw-detached-0-seeded: exit 1, work events 2, saves 1, report 9c8cc2c5762af6b9 'RESULT FAILED: SM_SB_Kit_KeelShell_BridgeConsole saving /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole.SM_SB_Kit_KeelShell_BridgeConsole raised Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-base-throw-detached-24-seeded-cand: exit 1, work events 50, saves 25, report 7dad229491f88983 'RESULT 25 meshes', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-cand-throw-detached-24-seeded: exit 1, work events 50, saves 25, report f13565b82f7f72aa 'RESULT FAILED: SM_SB_Kit_KeelShell_WallBayWindow saving /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow raised Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-base-throw-clean-0-seeded-cand: exit 1, work events 2, saves 1, report 7dad229491f88983 'RESULT 25 meshes', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-cand-throw-clean-0-seeded: exit 1, work events 2, saves 1, report 9c8cc2c5762af6b9 'RESULT FAILED: SM_SB_Kit_KeelShell_BridgeConsole saving /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole.SM_SB_Kit_KeelShell_BridgeConsole raised Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-base-throw-clean-24-seeded-cand: exit 1, work events 50, saves 25, report 7dad229491f88983 'RESULT 25 meshes', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-cand-throw-clean-24-seeded: exit 1, work events 50, saves 25, report f13565b82f7f72aa 'RESULT FAILED: SM_SB_Kit_KeelShell_WallBayWindow saving /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow raised Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-base-throw-alias-0-absent-cand: exit 1, work events 2, saves 1, report absent None, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-cand-throw-alias-0-absent: exit 1, work events 2, saves 1, report 9c8cc2c5762af6b9 'RESULT FAILED: SM_SB_Kit_KeelShell_BridgeConsole saving /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole.SM_SB_Kit_KeelShell_BridgeConsole raised Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-base-throw-alias-24-absent-cand: exit 1, work events 50, saves 25, report absent None, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-cand-throw-alias-24-absent: exit 1, work events 50, saves 25, report f13565b82f7f72aa 'RESULT FAILED: SM_SB_Kit_KeelShell_WallBayWindow saving /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow raised Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-base-secondary-0-cand: exit 1, work events 2, saves 1, report 7dad229491f88983 'RESULT 25 meshes', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-cand-secondary-0: exit 1, work events 2, saves 1, report cddcacab0604d6e4 'RESULT FAILED: Nanite pass started but did not finish', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-base-secondary-24-cand: exit 1, work events 50, saves 25, report 7dad229491f88983 'RESULT 25 meshes', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-cand-secondary-24: exit 1, work events 50, saves 25, report cddcacab0604d6e4 'RESULT FAILED: Nanite pass started but did not finish', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-base-refusal-simulated-cand: exit 1, work events 50, saves 25, report 7dad229491f88983 'RESULT 25 meshes', stderr "PermissionError: [Errno 13] simulated read-only report: '/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_throw_projects_aaoltbgw/n-base-refusal-simulated-cand/Saved/Logs/KeelShellNanite.txt'"
+n-cand-refusal-simulated: exit 1, work events 0, saves 0, report 7dad229491f88983 'RESULT 25 meshes', stderr "PermissionError: [Errno 13] simulated read-only report: '/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_throw_projects_aaoltbgw/n-cand-refusal-simulated/Saved/Logs/KeelShellNanite.txt'"
+n-base-refusal-chmod-cand: exit 1, work events 50, saves 25, report 7dad229491f88983 'RESULT 25 meshes', stderr "PermissionError: [Errno 13] Permission denied: '/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_throw_projects_aaoltbgw/n-base-refusal-chmod-cand/Saved/Logs/KeelShellNanite.txt'"
+n-cand-refusal-chmod: exit 1, work events 0, saves 0, report 7dad229491f88983 'RESULT 25 meshes', stderr "PermissionError: [Errno 13] Permission denied: '/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_throw_projects_aaoltbgw/n-cand-refusal-chmod/Saved/Logs/KeelShellNanite.txt'"
+  PASS RED base: exit 1, report is the prior success, 0/25 on disk
+  PASS candidate exit 1 with the same last stderr line as base
+  PASS candidate re-raises the injected Fault itself, unchained, frames end at the injection; stderr says so
+  PASS report: earlier meshes 'nanite on', then FAILED naming SM_SB_Kit_KeelShell_BridgeConsole and the raise
+  PASS store reopened: 0/25 on, same bytes as base, other settings/assets/inventory preserved
+  PASS old report replaced first; same work as base; nothing after the raising save but its report
+  PASS RED base: exit 1, report is the prior success, 24/25 on disk
+  PASS candidate exit 1 with the same last stderr line as base
+  PASS candidate re-raises the injected Fault itself, unchained, frames end at the injection; stderr says so
+  PASS report: earlier meshes 'nanite on', then FAILED naming SM_SB_Kit_KeelShell_WallBayWindow and the raise
+  PASS store reopened: 24/25 on, same bytes as base, other settings/assets/inventory preserved
+  PASS old report replaced first; same work as base; nothing after the raising save but its report
+  PASS RED base: exit 1, report is the prior success, 0/25 on disk
+  PASS candidate exit 1 with the same last stderr line as base
+  PASS candidate re-raises the injected Fault itself, unchained, frames end at the injection; stderr says so
+  PASS report: earlier meshes 'nanite on', then FAILED naming SM_SB_Kit_KeelShell_BridgeConsole and the raise
+  PASS store reopened: 0/25 on, same bytes as base, other settings/assets/inventory preserved
+  PASS old report replaced first; same work as base; nothing after the raising save but its report
+  PASS RED base: exit 1, report is the prior success, 24/25 on disk
+  PASS candidate exit 1 with the same last stderr line as base
+  PASS candidate re-raises the injected Fault itself, unchained, frames end at the injection; stderr says so
+  PASS report: earlier meshes 'nanite on', then FAILED naming SM_SB_Kit_KeelShell_WallBayWindow and the raise
+  PASS store reopened: 24/25 on, same bytes as base, other settings/assets/inventory preserved
+  PASS old report replaced first; same work as base; nothing after the raising save but its report
+  PASS RED base: exit 1, report is the prior success, 0/25 on disk
+  PASS candidate exit 1 with the same last stderr line as base
+  PASS candidate re-raises the injected Fault itself, unchained, frames end at the injection; stderr says so
+  PASS report: earlier meshes 'nanite on', then FAILED naming SM_SB_Kit_KeelShell_BridgeConsole and the raise
+  PASS store reopened: 0/25 on, same bytes as base, other settings/assets/inventory preserved
+  PASS old report replaced first; same work as base; nothing after the raising save but its report
+  PASS RED base: exit 1, report is the prior success, 24/25 on disk
+  PASS candidate exit 1 with the same last stderr line as base
+  PASS candidate re-raises the injected Fault itself, unchained, frames end at the injection; stderr says so
+  PASS report: earlier meshes 'nanite on', then FAILED naming SM_SB_Kit_KeelShell_WallBayWindow and the raise
+  PASS store reopened: 24/25 on, same bytes as base, other settings/assets/inventory preserved
+  PASS old report replaced first; same work as base; nothing after the raising save but its report
+  PASS RED base: exit 1, report absent, 0/25 on disk
+  PASS candidate exit 1 with the same last stderr line as base
+  PASS candidate re-raises the injected Fault itself, unchained, frames end at the injection; stderr says so
+  PASS report: earlier meshes 'nanite on', then FAILED naming SM_SB_Kit_KeelShell_BridgeConsole and the raise
+  PASS store reopened: 0/25 on, same bytes as base, other settings/assets/inventory preserved
+  PASS old report replaced first; same work as base; nothing after the raising save but its report
+  PASS RED base: exit 1, report absent, 24/25 on disk
+  PASS candidate exit 1 with the same last stderr line as base
+  PASS candidate re-raises the injected Fault itself, unchained, frames end at the injection; stderr says so
+  PASS report: earlier meshes 'nanite on', then FAILED naming SM_SB_Kit_KeelShell_WallBayWindow and the raise
+  PASS store reopened: 24/25 on, same bytes as base, other settings/assets/inventory preserved
+  PASS old report replaced first; same work as base; nothing after the raising save but its report
+  PASS RED base: exit 1 with the prior success report kept
+  PASS candidate re-raises the injected Fault itself, unchained, frames end at the injection; stderr says so
+  PASS failure report write refused: report is the start marker, not the prior success; 0/25 on
+  PASS RED base: exit 1 with the prior success report kept
+  PASS candidate re-raises the injected Fault itself, unchained, frames end at the injection; stderr says so
+  PASS failure report write refused: report is the start marker, not the prior success; 24/25 on
+  PASS report not writable before the run (simulated)
+  PASS contrast base: 25 written to the store, then exit 1 on the report write
+  PASS candidate: exit 1 PermissionError, no setter or save, store bytes unchanged
+  PASS unwritable report left as it was
+  PASS report not writable before the run (chmod)
+  PASS contrast base: 25 written to the store, then exit 1 on the report write
+  PASS candidate: exit 1 PermissionError, no setter or save, store bytes unchanged
+  PASS unwritable report left as it was
+
+== Stage 2 controls unchanged from base ==
+n-base-success-alias-cand: exit 0, work events 50, saves 25, report 7dad229491f88983 'RESULT 25 meshes', stderr ''
+n-cand-success-alias: exit 0, work events 50, saves 25, report 7dad229491f88983 'RESULT 25 meshes', stderr ''
+n-cand-repeat: exit 0, work events 0, saves 0, report 525a7ed4ef461b68 'RESULT 25 meshes', stderr ''
+n-base-success-detached-cand: exit 0, work events 50, saves 25, report 7dad229491f88983 'RESULT 25 meshes', stderr ''
+n-cand-success-detached: exit 0, work events 50, saves 25, report 7dad229491f88983 'RESULT 25 meshes', stderr ''
+n-base-success-clean-cand: exit 0, work events 50, saves 25, report 7dad229491f88983 'RESULT 25 meshes', stderr ''
+n-cand-success-clean: exit 0, work events 50, saves 25, report 7dad229491f88983 'RESULT 25 meshes', stderr ''
+n-base-success-absent-cand: exit 0, work events 50, saves 25, report 7dad229491f88983 'RESULT 25 meshes', stderr ''
+n-cand-success-absent: exit 0, work events 50, saves 25, report 7dad229491f88983 'RESULT 25 meshes', stderr ''
+n-base-refuse-alias-0-cand: exit 1, work events 2, saves 1, report 3590e793ac4257c9 'RESULT FAILED: SM_SB_Kit_KeelShell_BridgeConsole could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole.SM_SB_Kit_KeelShell_BridgeConsole', stderr 'RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_BridgeConsole could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole.SM_SB_Kit_KeelShell_BridgeConsole'
+n-cand-refuse-alias-0: exit 1, work events 2, saves 1, report 3590e793ac4257c9 'RESULT FAILED: SM_SB_Kit_KeelShell_BridgeConsole could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole.SM_SB_Kit_KeelShell_BridgeConsole', stderr 'RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_BridgeConsole could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole.SM_SB_Kit_KeelShell_BridgeConsole'
+n-base-refuse-alias-24-cand: exit 1, work events 50, saves 25, report 8f26250cc18905ca 'RESULT FAILED: SM_SB_Kit_KeelShell_WallBayWindow could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow', stderr 'RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_WallBayWindow could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow'
+n-cand-refuse-alias-24: exit 1, work events 50, saves 25, report 8f26250cc18905ca 'RESULT FAILED: SM_SB_Kit_KeelShell_WallBayWindow could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow', stderr 'RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_WallBayWindow could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow'
+n-base-refuse-detached-0-cand: exit 1, work events 2, saves 1, report 3590e793ac4257c9 'RESULT FAILED: SM_SB_Kit_KeelShell_BridgeConsole could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole.SM_SB_Kit_KeelShell_BridgeConsole', stderr 'RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_BridgeConsole could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole.SM_SB_Kit_KeelShell_BridgeConsole'
+n-cand-refuse-detached-0: exit 1, work events 2, saves 1, report 3590e793ac4257c9 'RESULT FAILED: SM_SB_Kit_KeelShell_BridgeConsole could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole.SM_SB_Kit_KeelShell_BridgeConsole', stderr 'RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_BridgeConsole could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole.SM_SB_Kit_KeelShell_BridgeConsole'
+n-base-refuse-detached-24-cand: exit 1, work events 50, saves 25, report 8f26250cc18905ca 'RESULT FAILED: SM_SB_Kit_KeelShell_WallBayWindow could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow', stderr 'RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_WallBayWindow could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow'
+n-cand-refuse-detached-24: exit 1, work events 50, saves 25, report 8f26250cc18905ca 'RESULT FAILED: SM_SB_Kit_KeelShell_WallBayWindow could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow', stderr 'RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_WallBayWindow could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow'
+n-base-ignored-cand: exit 1, work events 1, saves 0, report ebdbca814c112f4a 'RESULT FAILED: SM_SB_Kit_KeelShell_BridgeConsole nanite setting did not apply', stderr 'RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_BridgeConsole nanite setting did not apply'
+n-cand-ignored: exit 1, work events 1, saves 0, report ebdbca814c112f4a 'RESULT FAILED: SM_SB_Kit_KeelShell_BridgeConsole nanite setting did not apply', stderr 'RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_BridgeConsole nanite setting did not apply'
+n-base-already-on-cand: exit 0, work events 0, saves 0, report 525a7ed4ef461b68 'RESULT 25 meshes', stderr ''
+n-cand-already-on: exit 0, work events 0, saves 0, report 525a7ed4ef461b68 'RESULT 25 meshes', stderr ''
+n-base-mixed-cand: exit 0, work events 40, saves 20, report 19228cf64b6db660 'RESULT 25 meshes', stderr ''
+n-cand-mixed: exit 0, work events 40, saves 20, report 19228cf64b6db660 'RESULT 25 meshes', stderr ''
+  PASS unchanged vs base: exit 0, stderr, report bytes, store after, calls
+  PASS exit 0, report = real prior success bytes; 25/25 reopened on, 25 forced writes, store preserved
+  PASS start marker written first
+  PASS second run on the saved store: all already on, no setter or save, store bytes same
+  PASS unchanged vs base: exit 0, stderr, report bytes, store after, calls
+  PASS exit 0, report = real prior success bytes; 25/25 reopened on, 25 forced writes, store preserved
+  PASS start marker written first
+  PASS unchanged vs base: exit 0, stderr, report bytes, store after, calls
+  PASS exit 0, report = real prior success bytes; 25/25 reopened on, 25 forced writes, store preserved
+  PASS start marker written first
+  PASS unchanged vs base: exit 0, stderr, report bytes, store after, calls
+  PASS report = real prior success bytes
+  PASS unchanged vs base: exit 1, stderr, report bytes, store after, calls
+  PASS exit 1 naming the mesh, 0/25 on
+  PASS unchanged vs base: exit 1, stderr, report bytes, store after, calls
+  PASS exit 1 naming the mesh, 24/25 on
+  PASS unchanged vs base: exit 1, stderr, report bytes, store after, calls
+  PASS exit 1 naming the mesh, 0/25 on
+  PASS unchanged vs base: exit 1, stderr, report bytes, store after, calls
+  PASS exit 1 naming the mesh, 24/25 on
+  PASS unchanged vs base: exit 1, stderr, report bytes, store after, calls
+  PASS exit 1, nothing saved
+  PASS unchanged vs base: exit 0, stderr, report bytes, store after, calls
+  PASS no save, store unchanged
+  PASS unchanged vs base: exit 0, stderr, report bytes, store after, calls
+  PASS writes only the 20 off meshes
+
+== Guard reversals (candidate source with one guard reverted; each must fail at least one check) ==
+i-base-secondary-MI_SB_ShellScreen-mut-no-invalidate: exit 1, work events 25, saves 4, report d16267c2bfff088f 'RESULT OK, 25 meshes', stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-mut-no-invalidate-secondary-MI_SB_ShellScreen: exit 1, work events 25, saves 4, report 16df7a8c0267fbc4 'RESULT FAILED: saving /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen raised Fault: boundary save exception MI_SB_ShellScreen', stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-base-refusal-simulated-mut-no-invalidate: exit 1, work events 229, saves 35, report d16267c2bfff088f 'RESULT OK, 25 meshes', stderr "PermissionError: [Errno 13] simulated read-only report: '/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_throw_projects_aaoltbgw/i-base-refusal-simulated-mut-no-invalidate/Saved/Logs/MapArtImport.txt'"
+i-mut-no-invalidate-refusal-simulated: exit 1, work events 229, saves 35, report d16267c2bfff088f 'RESULT OK, 25 meshes', stderr "PermissionError: [Errno 13] simulated read-only report: '/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_throw_projects_aaoltbgw/i-mut-no-invalidate-refusal-simulated/Saved/Logs/.432148-83119e58dfdb4550.MapArtImport.txt'"
+  PASS mut-no-invalidate in import_map_art.py turns RED (2 of 7 checks fail: failure report write refused: report is the start marker, not the prior success; candidate: exit 1 PermissionError, zero work (no console, import, create, edit, delete or save))
+i-base-throw-palette-refreshed-seeded-mut-no-named: exit 1, work events 25, saves 4, report d16267c2bfff088f 'RESULT OK, 25 meshes', stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-mut-no-named-throw-palette-refreshed-seeded: exit 1, work events 25, saves 4, report bdcd23ebb1dc26f4 'RESULT FAILED: import started but did not finish', stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+  PASS mut-no-named in import_map_art.py turns RED (1 of 7 checks fail: report replaced: last line names /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen and the raise; no RESULT OK)
+i-base-throw-mesh-first-seeded-mut-swallow: exit 1, work events 34, saves 6, report d16267c2bfff088f 'RESULT OK, 25 meshes', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+i-mut-swallow-throw-mesh-first-seeded: exit 0, work events 229, saves 35, report 5dd032d19739f8bb 'RESULT OK, 25 meshes', stderr ''
+  PASS mut-swallow in import_map_art.py turns RED (6 of 7 checks fail: candidate exit 1 with the same last stderr line as base; candidate re-raises the injected Fault itself, unchained, frames end at the injection; stderr says so; report replaced: last line names /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole and the raise; no RESULT OK; report lines before the failure equal the success report's prefix; old report replaced before any work; same work as base; nothing after the raising save but its report; no tris row, created or updated line, or cache key for the failed asset)
+i-base-secondary-SM_SB_Kit_KeelShell_WallBayWindow-mut-secondary-escapes: exit 1, work events 229, saves 35, report d16267c2bfff088f 'RESULT OK, 25 meshes', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+i-mut-secondary-escapes-secondary-SM_SB_Kit_KeelShell_WallBayWindow: exit 1, work events 229, saves 35, report bdcd23ebb1dc26f4 'RESULT FAILED: import started but did not finish', stderr "PermissionError: [Errno 13] simulated read-only report: '/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_throw_projects_aaoltbgw/i-mut-secondary-escapes-secondary-SM_SB_Kit_KeelShell_WallBayWindow/Saved/Logs/.432583-d17a0984da01d6c3.MapArtImport.txt'"
+  PASS mut-secondary-escapes in import_map_art.py turns RED (1 of 3 checks fail: candidate re-raises the injected Fault itself, unchained, frames end at the injection; stderr says so)
+i-base-refuse-screen-seeded-mut-false-unchecked: exit 1, work events 25, saves 4, report a6e5b936e3d3e9fc 'RESULT FAILED: could not save /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen', stderr 'RuntimeError: Could not save /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen'
+i-mut-false-unchecked-refuse-screen-seeded: exit 0, work events 229, saves 35, report d16267c2bfff088f 'RESULT OK, 25 meshes', stderr ''
+  PASS mut-false-unchecked in import_map_art.py turns RED (1 of 1 checks fail: unchanged vs base: exit 0, stderr, report bytes, calls, work)
+n-base-secondary-24-mut-no-invalidate: exit 1, work events 50, saves 25, report 7dad229491f88983 'RESULT 25 meshes', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-mut-no-invalidate-secondary-24: exit 1, work events 50, saves 25, report f13565b82f7f72aa 'RESULT FAILED: SM_SB_Kit_KeelShell_WallBayWindow saving /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow raised Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-base-refusal-simulated-mut-no-invalidate: exit 1, work events 50, saves 25, report 7dad229491f88983 'RESULT 25 meshes', stderr "PermissionError: [Errno 13] simulated read-only report: '/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_throw_projects_aaoltbgw/n-base-refusal-simulated-mut-no-invalidate/Saved/Logs/KeelShellNanite.txt'"
+n-mut-no-invalidate-refusal-simulated: exit 1, work events 50, saves 25, report 7dad229491f88983 'RESULT 25 meshes', stderr "PermissionError: [Errno 13] simulated read-only report: '/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_throw_projects_aaoltbgw/n-mut-no-invalidate-refusal-simulated/Saved/Logs/.432690-f6285058a484755b.KeelShellNanite.txt'"
+  PASS mut-no-invalidate in enable_keel_shell_nanite.py turns RED (2 of 7 checks fail: failure report write refused: report is the start marker, not the prior success; 24/25 on; candidate: exit 1 PermissionError, no setter or save, store bytes unchanged)
+n-base-throw-alias-0-seeded-mut-no-named: exit 1, work events 2, saves 1, report 7dad229491f88983 'RESULT 25 meshes', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-mut-no-named-throw-alias-0-seeded: exit 1, work events 2, saves 1, report cddcacab0604d6e4 'RESULT FAILED: Nanite pass started but did not finish', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+  PASS mut-no-named in enable_keel_shell_nanite.py turns RED (1 of 6 checks fail: report: earlier meshes 'nanite on', then FAILED naming SM_SB_Kit_KeelShell_BridgeConsole and the raise)
+n-base-throw-alias-24-seeded-mut-swallow: exit 1, work events 50, saves 25, report 7dad229491f88983 'RESULT 25 meshes', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-mut-swallow-throw-alias-24-seeded: exit 0, work events 50, saves 25, report 2ad9ca61c6789e3c 'RESULT 26 meshes', stderr ''
+  PASS mut-swallow in enable_keel_shell_nanite.py turns RED (3 of 6 checks fail: candidate exit 1 with the same last stderr line as base; candidate re-raises the injected Fault itself, unchained, frames end at the injection; stderr says so; report: earlier meshes 'nanite on', then FAILED naming SM_SB_Kit_KeelShell_WallBayWindow and the raise)
+n-base-secondary-0-mut-secondary-escapes: exit 1, work events 2, saves 1, report 7dad229491f88983 'RESULT 25 meshes', stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-mut-secondary-escapes-secondary-0: exit 1, work events 2, saves 1, report cddcacab0604d6e4 'RESULT FAILED: Nanite pass started but did not finish', stderr "PermissionError: [Errno 13] simulated read-only report: '/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_throw_projects_aaoltbgw/n-mut-secondary-escapes-secondary-0/Saved/Logs/.432707-1c7cb9bb68e60e1e.KeelShellNanite.txt'"
+  PASS mut-secondary-escapes in enable_keel_shell_nanite.py turns RED (1 of 3 checks fail: candidate re-raises the injected Fault itself, unchained, frames end at the injection; stderr says so)
+n-base-refuse-alias-24-mut-false-unchecked: exit 1, work events 50, saves 25, report 8f26250cc18905ca 'RESULT FAILED: SM_SB_Kit_KeelShell_WallBayWindow could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow', stderr 'RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_WallBayWindow could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow'
+n-mut-false-unchecked-refuse-alias-24: exit 0, work events 50, saves 25, report 7dad229491f88983 'RESULT 25 meshes', stderr ''
+  PASS mut-false-unchecked in enable_keel_shell_nanite.py turns RED (1 of 1 checks fail: unchanged vs base: exit 0, stderr, report bytes, store after, calls)
+n-base-success-alias-mut-dirty-only: exit 0, work events 50, saves 25, report 7dad229491f88983 'RESULT 25 meshes', stderr ''
+n-mut-dirty-only-success-alias: exit 0, work events 50, saves 25, report 7dad229491f88983 'RESULT 25 meshes', stderr ''
+  PASS mut-dirty-only in enable_keel_shell_nanite.py turns RED (1 of 1 checks fail: unchanged vs base: exit 0, stderr, report bytes, store after, calls)
+
+RESULT PASS: 216 individual checks, 216 passed, 0 failed

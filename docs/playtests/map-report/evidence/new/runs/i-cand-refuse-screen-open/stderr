@@ -1,0 +1,35 @@
+Traceback (most recent call last):
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py", line 209, in <module>
+    runpy.run_path(inner, run_name="__main__")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 294, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/import_child.py", line 160, in <module>
+    exec(compile(source, "Tools/import_map_art.py", "exec"), env)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/import_map_art.py", line 254, in <module>
+    main()
+    ~~~~^^
+  File "Tools/import_map_art.py", line 232, in main
+    mi = palette_instance(slot_name, palette, master)
+  File "Tools/import_map_art.py", line 125, in palette_instance
+    saved(lambda: eal.save_asset(path), path)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/import_map_art.py", line 86, in saved
+    write_report()
+    ~~~~~~~~~~~~^^
+  File "Tools/import_map_art.py", line 45, in write_report
+    publish(out, "\n".join(lines) + "\n")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/import_map_art.py", line 54, in publish
+    f = open(temp, "x")
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/import_child.py", line 112, in guarded_open
+    return builtins.open(file, mode, *args, **kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py", line 176, in open_hook
+    fire("open", file, n, PermissionError(errno.EACCES, "injected: open refused", str(file)))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py", line 73, in fire
+    raise exc
+PermissionError: [Errno 13] injected: open refused: '/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_report_projects_7ipa7hxx/044-i-cand-refuse-screen-open/Saved/Logs/.428297-92ae0100a2045026.MapArtImport.txt'

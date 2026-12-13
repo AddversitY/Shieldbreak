@@ -1,0 +1,84 @@
+{
+ "efbig": [],
+ "ended_by_fault": false,
+ "ending": "Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow",
+ "ending_errno": null,
+ "fired": [],
+ "frames": [
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py",
+   "<module>"
+  ],
+  [
+   "<frozen runpy>",
+   "run_path"
+  ],
+  [
+   "<frozen runpy>",
+   "_run_module_code"
+  ],
+  [
+   "<frozen runpy>",
+   "_run_code"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/nanite_child.py",
+   "<module>"
+  ],
+  [
+   "Tools/enable_keel_shell_nanite.py",
+   "<module>"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/nanite_child.py",
+   "save_loaded_asset"
+  ]
+ ],
+ "log": [
+  [
+   "open",
+   1,
+   "report",
+   "w",
+   "KeelShellNanite.txt",
+   true
+  ],
+  [
+   "write",
+   1,
+   54
+  ],
+  [
+   "close",
+   1
+  ],
+  [
+   "open",
+   2,
+   "temp",
+   "x",
+   ".429625-eb3892cbe6fc7929.KeelShellNanite.txt",
+   false
+  ],
+  [
+   "write",
+   2,
+   1261
+  ],
+  [
+   "flush",
+   2
+  ],
+  [
+   "close",
+   2
+  ],
+  [
+   "replace",
+   2,
+   "temp",
+   "report"
+  ]
+ ],
+ "opens": 2
+}

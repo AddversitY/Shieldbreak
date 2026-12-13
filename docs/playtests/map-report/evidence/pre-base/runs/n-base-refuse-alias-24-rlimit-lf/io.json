@@ -1,0 +1,106 @@
+{
+ "efbig": [
+  {
+   "at": 2,
+   "during": "close",
+   "name": "KeelShellNanite.txt",
+   "on_disk": 1196,
+   "op": "rlimit",
+   "path_kind": "report",
+   "report_now": {
+    "sha256": "240bc7da204ff21b96ef99ae60c8624143241ea8c94869e2cdaa30bf331963e6",
+    "size": 1196
+   }
+  }
+ ],
+ "ended_by_fault": false,
+ "ending": "OSError: [Errno 27] File too large",
+ "ending_errno": 27,
+ "fired": [],
+ "frames": [
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py",
+   "<module>"
+  ],
+  [
+   "<frozen runpy>",
+   "run_path"
+  ],
+  [
+   "<frozen runpy>",
+   "_run_module_code"
+  ],
+  [
+   "<frozen runpy>",
+   "_run_code"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/nanite_child.py",
+   "<module>"
+  ],
+  [
+   "Tools/enable_keel_shell_nanite.py",
+   "<module>"
+  ],
+  [
+   "Tools/enable_keel_shell_nanite.py",
+   "fail"
+  ],
+  [
+   "Tools/enable_keel_shell_nanite.py",
+   "write_report"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py",
+   "__exit__"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py",
+   "close"
+  ]
+ ],
+ "log": [
+  [
+   "open",
+   1,
+   "report",
+   "w",
+   "KeelShellNanite.txt",
+   true
+  ],
+  [
+   "write",
+   1,
+   54
+  ],
+  [
+   "close",
+   1
+  ],
+  [
+   "open",
+   2,
+   "report",
+   "w",
+   "KeelShellNanite.txt",
+   true
+  ],
+  [
+   "write",
+   2,
+   1197
+  ],
+  [
+   "close",
+   2
+  ],
+  [
+   "EFBIG",
+   "close",
+   2,
+   "report",
+   1196
+  ]
+ ],
+ "opens": 2
+}

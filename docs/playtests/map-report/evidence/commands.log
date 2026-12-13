@@ -1,0 +1,63 @@
+# t_f9a9f4c2, shieldbreak-engine, WSL only (Python 3.14.9), branch engine/map-report (local only, not pushed).
+# Serial, nice -n 19, bounded by timeout. No Windows, UE, Blender, GPU, network, push or merge.
+# Worktree: /home/addversity/projects/Shieldbreak-fps-precision/map-report (sparse). Base fdceca7aafb6ad85c77283d7be291b5bf4c01e5d.
+# Q = ~/.hermes/profiles/shieldbreak-engine/cache/scratch/f9a9/a55 (fresh, mode 700). Slot gate before each run:
+# a read-only board query that refuses to start while Grip t_812d5d25 or Keel t_97bce31f is running.
+
+# 0. Inputs (03:48-03:50 EST). Lead t_19856d67 confirmed the defect (RETURN-offline at fdceca7).
+sha256sum .../attachments/t_1403dcec/t_1403dcec-QA-RETURN.tar.gz
+#   ab6fb887d07a19be9b54563cacbb841829936906a20c73eb0b966cd00ddc9f23 (matches the card)
+nice -n 19 tar -xzf t_1403dcec-QA-RETURN.tar.gz -C $Q ; (cd $Q && sha256sum --strict -c SHA256SUMS)   # exit 0, 9653 OK, 0 not OK
+# VERDICT.md read. Keel t_97bce31f run 328 was active 03:45:31-03:50:30; no test ran in that window.
+# Process note: a first draft of the two scripts was written before step 1, then copied out to scratch and reverted
+# (`git checkout -- Tools/import_map_art.py`); steps 1-2 ran on a clean tree (`git status --porcelain -uall` empty,
+# HEAD fdceca7). The fix was committed only after step 2.
+
+# 1. Original RED (#55 harness unmodified, clean fdceca7, untracked files moved out first):
+timeout -k 2 35s nice -n 19 python3 -I -B "$Q/independent.py" "$Q/replay-matrix"          # 03:53:35-03:53:41
+#   exit 1, MATRIX 98 / 100. The FAILs are exactly 'i existing' and 'n alias-0: documented start marker survives
+#   write failure after truncation'. PASS/FAIL lines are identical to the archived matrix2.stdout (diff empty).
+#   replay-matrix/{i-existing,n-alias-0,n-clean-24}-secondary-write-1: exit 1, report 0 bytes;
+#   {i-existing,n-alias-0}-secondary-open-1: 49 / 54 bytes (the start markers).   -> red55-matrix.*
+timeout -k 2 35s nice -n 19 python3 -I -B "$Q/independent.py" legacy "$Q/replay-legacy"   # 03:53:48-03:53:54
+#   exit 0, MODEL CHECKS 35/35; PASS/FAIL lines identical to archived legacy2.stdout.         -> red55-legacy.*
+
+# 2. New suite with candidate = base (development runs, scratch): first run exposed a harness bug (per-run project
+#    path in stderr); after normalising: 274/454 at base, every RED-base and start-path row passing.
+
+# 3. Fix: commit 13afc6e858e81f3fc385a5a9a23f93ce67fbdc70 (Tools/import_map_art.py, Tools/enable_keel_shell_nanite.py,
+#    +60/-4). Development runs try1 (450/454: open-error path naming, harness) and try2 (462/462) in scratch.
+#    try2 (about 04:00-04:02) started just as Grip t_812d5d25 turned running: the check before it only printed
+#    the status and did not stop the run. It ran 86 s at nice 19 (memory not measured). Every later run was
+#    gated (the gate exits 1 while either card is running).
+
+# 4. Evidence (harness = this commit's docs/playtests/map-report/{run.py,child.py}, last modified 04:03:51 and
+#    04:01:25, before these runs; sha256 run.py 294122c366761250dabc26827e140598e7059da4437a118284d1c350e64b3d2d,
+#    child.py 88bc274132e47942314729da43a329a1c09b2477bf82fbd8447962a839e238d1):
+timeout -k 2 300s nice -n 19 python3 -I -B docs/playtests/map-report/run.py docs/playtests/map-report/evidence/pre-base \
+    fdceca7aafb6ad85c77283d7be291b5bf4c01e5d fdceca7aafb6ad85c77283d7be291b5bf4c01e5d          # gate 04:04:14 free
+#   exit 1, 74.3 s. RESULT FAIL: 462 checks, 262 passed, 200 failed. All 64 base-side rows pass (RED-on-base and base
+#   controls); the 200 failures are all candidate rows (the candidate is the base), 14 of them inapplicable mutants.
+timeout -k 2 300s nice -n 19 python3 -I -B docs/playtests/map-report/run.py docs/playtests/map-report/evidence/new \
+    fdceca7aafb6ad85c77283d7be291b5bf4c01e5d 13afc6e858e81f3fc385a5a9a23f93ce67fbdc70          # gate 04:05:40 free
+#   exit 0, 87.4 s. RESULT PASS: 462 individual checks, 462 passed, 0 failed.
+(cd docs/playtests/map-report/evidence/new && sha256sum --strict -c SHA256SUMS --quiet)       # exit 0, 1713 entries
+
+# 5. Historical suites, unmodified, against the new scripts (working tree == 13afc6e for Tools and both suites):
+timeout -k 2 300s nice -n 19 python3 -I -B docs/playtests/map-throw/run.py docs/playtests/map-report/evidence/old-mapthrow-on-new
+#   gate 04:07:13 free; exit 0, 58.4 s. RESULT PASS: 216/216. PASS/FAIL lines identical to
+#   docs/playtests/map-throw/evidence/new.stdout (880eea3); stdout otherwise differs only in scratch paths.
+#   Its secondary rows now hit the temporary file: its guarded open matches names ending in the report name.
+timeout -k 2 180s nice -n 19 python3 -I -B docs/playtests/map-save/run.py docs/playtests/map-report/evidence/old-mapsave-on-new
+#   gate 04:08:27 free; exit 1, 19.8 s. 79 PASS, 3 FAIL: the same 3 rows as at fdceca7 (import_exception,
+#   import_bad_prefix, import_no_match: they pinned the old stale report). PASS/FAIL lines identical to
+#   map-throw/evidence/old-mapsave-on-new.stdout; every state.json and report file byte-identical; stderr differs
+#   only in traceback line numbers and the checkout path (last lines equal after path normalisation, 45/45).
+
+# 6. #43/#44 repo-only replays (fresh copies of $Q/old/a43, a44; offline.git):
+(cd a43 && sha256sum --strict -c SHA256SUMS && timeout -k 2 15s nice -n 19 python3 -I -B probe.py offline.git)
+#   gate 04:09:11 free; sums 0, exit 0, cmp replay.txt 0, cmp archived $Q/old/a43.stdout 0, stderr 0 bytes
+(cd a44 && sha256sum --strict -c SHA256SUMS && timeout -k 2 15s nice -n 19 python3 -I -B check.py offline.git)
+#   sums 0, exit 0, cmp $Q/old/a44.expected 0, cmp archived $Q/old/a44.stdout 0, stderr 0 bytes
+# Not rerun on the new head: #55 independent.py (asserts HEAD == fdceca7 and its hook matches only the exact report
+# path, so it cannot reach the new temporary file; used for the original RED only) and #49 qa.py (pinned to 9dfd945).

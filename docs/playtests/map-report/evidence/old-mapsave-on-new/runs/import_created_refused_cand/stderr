@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-save/import_child.py", line 115, in <module>
+    exec(compile(source, "Tools/import_map_art.py", "exec"), env)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/import_map_art.py", line 254, in <module>
+    main()
+    ~~~~^^
+  File "Tools/import_map_art.py", line 232, in main
+    mi = palette_instance(slot_name, palette, master)
+  File "Tools/import_map_art.py", line 125, in palette_instance
+    saved(lambda: eal.save_asset(path), path)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/import_map_art.py", line 87, in saved
+    raise RuntimeError("Could not save " + path)
+RuntimeError: Could not save /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen

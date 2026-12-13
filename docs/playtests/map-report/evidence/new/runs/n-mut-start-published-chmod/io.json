@@ -1,0 +1,65 @@
+{
+ "efbig": [],
+ "ended_by_fault": false,
+ "ending": null,
+ "ending_errno": null,
+ "fired": [],
+ "frames": [],
+ "log": [
+  [
+   "open",
+   1,
+   "temp",
+   "x",
+   ".430340-eab543ccd4fd87fc.KeelShellNanite.txt",
+   false
+  ],
+  [
+   "write",
+   1,
+   54
+  ],
+  [
+   "flush",
+   1
+  ],
+  [
+   "close",
+   1
+  ],
+  [
+   "replace",
+   1,
+   "temp",
+   "report"
+  ],
+  [
+   "open",
+   2,
+   "temp",
+   "x",
+   ".430340-66f383022af760d0.KeelShellNanite.txt",
+   false
+  ],
+  [
+   "write",
+   2,
+   1098
+  ],
+  [
+   "flush",
+   2
+  ],
+  [
+   "close",
+   2
+  ],
+  [
+   "replace",
+   2,
+   "temp",
+   "report"
+  ]
+ ],
+ "opens": 2
+}

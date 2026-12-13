@@ -1,0 +1,46 @@
+{
+ "cached": [],
+ "calls": [],
+ "cause": "None",
+ "context": "None",
+ "error": "PermissionError: [Errno 13] injected: open refused: '/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_report_projects_7ipa7hxx/086-i-cand-start-open-absent/Saved/Logs/MapArtImport.txt'",
+ "events": [
+  [
+   "report",
+   1,
+   "ok"
+  ]
+ ],
+ "frames": [
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/import_child.py",
+   "<module>"
+  ],
+  [
+   "Tools/import_map_art.py",
+   "<module>"
+  ],
+  [
+   "Tools/import_map_art.py",
+   "main"
+  ],
+  [
+   "Tools/import_map_art.py",
+   "write_report"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/import_child.py",
+   "guarded_open"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py",
+   "open_hook"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py",
+   "fire"
+  ]
+ ],
+ "is_injected": false,
+ "repeat_screen_saves": null
+}

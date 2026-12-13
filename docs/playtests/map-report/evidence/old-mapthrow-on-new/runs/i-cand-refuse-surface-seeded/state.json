@@ -1,0 +1,66 @@
+{
+ "cached": [],
+ "calls": [
+  [
+   "save_loaded_asset",
+   "M_SB_Surface"
+  ]
+ ],
+ "cause": "None",
+ "context": "None",
+ "error": "RuntimeError: Could not save /Game/Shieldbreak/Art/Materials/M_SB_Surface",
+ "events": [
+  [
+   "report",
+   1,
+   "ok"
+  ],
+  [
+   "console",
+   "NoneType",
+   "Interchange.FeatureFlags.Import.FBX 0"
+  ],
+  [
+   "set_usage",
+   "/Game/Shieldbreak/Art/Materials/M_SB_Surface",
+   1
+  ],
+  [
+   "recompile",
+   "/Game/Shieldbreak/Art/Materials/M_SB_Surface"
+  ],
+  [
+   "save",
+   "M_SB_Surface"
+  ],
+  [
+   "report",
+   2,
+   "ok"
+  ]
+ ],
+ "frames": [
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/import_child.py",
+   "<module>"
+  ],
+  [
+   "Tools/import_map_art.py",
+   "<module>"
+  ],
+  [
+   "Tools/import_map_art.py",
+   "main"
+  ],
+  [
+   "Tools/import_map_art.py",
+   "instanced_usage"
+  ],
+  [
+   "Tools/import_map_art.py",
+   "saved"
+  ]
+ ],
+ "is_injected": false,
+ "repeat_screen_saves": null
+}

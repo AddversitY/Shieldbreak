@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py", line 209, in <module>
+    runpy.run_path(inner, run_name="__main__")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 294, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/nanite_child.py", line 122, in <module>
+    exec(compile(source, "Tools/enable_keel_shell_nanite.py", "exec"), {"__name__": "__main__", "open": guarded_open})
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/enable_keel_shell_nanite.py", line 58, in <module>
+    write_report("RESULT FAILED: Nanite pass started but did not finish\n")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/enable_keel_shell_nanite.py", line 25, in fail
+RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_WallBayWindow could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow

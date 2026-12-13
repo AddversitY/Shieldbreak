@@ -1,0 +1,25 @@
+Traceback (most recent call last):
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py", line 209, in <module>
+    runpy.run_path(inner, run_name="__main__")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 294, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/nanite_child.py", line 122, in <module>
+    exec(compile(source, "Tools/enable_keel_shell_nanite.py", "exec"), {"__name__": "__main__", "open": guarded_open})
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/enable_keel_shell_nanite.py", line 63, in <module>
+    mesh = unreal.load_asset(path)
+    ^^^^^^^^^^
+  File "Tools/enable_keel_shell_nanite.py", line 17, in write_report
+    """With text (the start marker): overwrite the report in place, so a report that can't be written stops the run
+         ^^^^^^^^^^^^^^
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/nanite_child.py", line 106, in guarded_open
+    return builtins.open(file, mode, *args, **kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py", line 176, in open_hook
+    fire("open", file, n, PermissionError(errno.EACCES, "injected: open refused", str(file)))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py", line 73, in fire
+    raise exc
+PermissionError: [Errno 13] injected: open refused: '/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_report_projects_1lue8ypn/153-n-cand-success-open/Saved/Logs/KeelShellNanite.txt'

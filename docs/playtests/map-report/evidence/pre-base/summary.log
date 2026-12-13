@@ -1,0 +1,873 @@
+source base Tools/import_map_art.py sha256 3ce8d71106790c67cf570f11ba2b16370f38d78be08d2ef860162cb1256dd040
+source cand Tools/import_map_art.py sha256 3ce8d71106790c67cf570f11ba2b16370f38d78be08d2ef860162cb1256dd040
+source base Tools/enable_keel_shell_nanite.py sha256 1fb3d5f9537f6146cfe2cb64270687b850835a6c3cba889447f6af8f11981a7f
+source cand Tools/enable_keel_shell_nanite.py sha256 1fb3d5f9537f6146cfe2cb64270687b850835a6c3cba889447f6af8f11981a7f
+mutant direct Tools/import_map_art.py: not applicable to this candidate
+mutant start-published Tools/import_map_art.py: not applicable to this candidate
+mutant no-cleanup Tools/import_map_art.py: not applicable to this candidate
+mutant unowned-cleanup Tools/import_map_art.py: not applicable to this candidate
+mutant non-exclusive Tools/import_map_art.py: not applicable to this candidate
+mutant replace-before-close Tools/import_map_art.py: not applicable to this candidate
+mutant no-flush Tools/import_map_art.py: not applicable to this candidate
+mutant direct Tools/enable_keel_shell_nanite.py: not applicable to this candidate
+mutant start-published Tools/enable_keel_shell_nanite.py: not applicable to this candidate
+mutant no-cleanup Tools/enable_keel_shell_nanite.py: not applicable to this candidate
+mutant unowned-cleanup Tools/enable_keel_shell_nanite.py: not applicable to this candidate
+mutant non-exclusive Tools/enable_keel_shell_nanite.py: not applicable to this candidate
+mutant replace-before-close Tools/enable_keel_shell_nanite.py: not applicable to this candidate
+mutant no-flush Tools/enable_keel_shell_nanite.py: not applicable to this candidate
+base fdceca7aafb6ad85c77283d7be291b5bf4c01e5d; candidate = commit fdceca7aafb6ad85c77283d7be291b5bf4c01e5d
+
+== Tools/import_map_art.py: base fdceca7 vs candidate, faults on the report publication ==
+i-base-throw-screen-none: exit 1, saves 4, report 16df7a8c0267 276 bytes, fault -, stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-cand-throw-screen-none: exit 1, saves 4, report 16df7a8c0267 276 bytes, fault -, stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-base-throw-screen-open: exit 1, saves 4, report bdcd23ebb1dc 49 bytes, fault open@2/report, stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-cand-throw-screen-open: exit 1, saves 4, report bdcd23ebb1dc 49 bytes, fault open@2/report, stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-base-throw-screen-write0: exit 1, saves 4, report e3b0c44298fc 0 bytes, fault write@2/report, stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-cand-throw-screen-write0: exit 1, saves 4, report e3b0c44298fc 0 bytes, fault write@2/report, stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-base-throw-screen-write20: exit 1, saves 4, report 105ddb108f71 20 bytes, fault write@2/report, stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-cand-throw-screen-write20: exit 1, saves 4, report 105ddb108f71 20 bytes, fault write@2/report, stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-base-throw-screen-flush20: exit 1, saves 4, report 105ddb108f71 20 bytes, fault flush@2/report, stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-cand-throw-screen-flush20: exit 1, saves 4, report 105ddb108f71 20 bytes, fault flush@2/report, stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-base-throw-screen-close: exit 1, saves 4, report 16df7a8c0267 276 bytes, fault close@2/report, stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-cand-throw-screen-close: exit 1, saves 4, report 16df7a8c0267 276 bytes, fault close@2/report, stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-base-throw-screen-replace: exit 1, saves 4, report 16df7a8c0267 276 bytes, fault -, stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-cand-throw-screen-replace: exit 1, saves 4, report 16df7a8c0267 276 bytes, fault -, stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-base-throw-screen-rlimit20: exit 1, saves 4, report 105ddb108f71 20 bytes, fault -, stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-cand-throw-screen-rlimit20: exit 1, saves 4, report 105ddb108f71 20 bytes, fault -, stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-base-throw-screen-rlimit-full: exit 1, saves 4, report 16df7a8c0267 276 bytes, fault -, stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-cand-throw-screen-rlimit-full: exit 1, saves 4, report 16df7a8c0267 276 bytes, fault -, stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-base-throw-screen-rlimit-lf: exit 1, saves 4, report 4ba274a1d2a4 275 bytes, fault -, stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-cand-throw-screen-rlimit-lf: exit 1, saves 4, report 4ba274a1d2a4 275 bytes, fault -, stderr 'Fault: boundary save exception MI_SB_ShellScreen'
+i-base-throw-last-none: exit 1, saves 35, report ae3c9121625c 4923 bytes, fault -, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+i-cand-throw-last-none: exit 1, saves 35, report ae3c9121625c 4923 bytes, fault -, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+i-base-throw-last-open: exit 1, saves 35, report bdcd23ebb1dc 49 bytes, fault open@2/report, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+i-cand-throw-last-open: exit 1, saves 35, report bdcd23ebb1dc 49 bytes, fault open@2/report, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+i-base-throw-last-write0: exit 1, saves 35, report e3b0c44298fc 0 bytes, fault write@2/report, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+i-cand-throw-last-write0: exit 1, saves 35, report e3b0c44298fc 0 bytes, fault write@2/report, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+i-base-throw-last-write20: exit 1, saves 35, report 105ddb108f71 20 bytes, fault write@2/report, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+i-cand-throw-last-write20: exit 1, saves 35, report 105ddb108f71 20 bytes, fault write@2/report, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+i-base-throw-last-flush20: exit 1, saves 35, report 105ddb108f71 20 bytes, fault flush@2/report, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+i-cand-throw-last-flush20: exit 1, saves 35, report 105ddb108f71 20 bytes, fault flush@2/report, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+i-base-throw-last-close: exit 1, saves 35, report ae3c9121625c 4923 bytes, fault close@2/report, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+i-cand-throw-last-close: exit 1, saves 35, report ae3c9121625c 4923 bytes, fault close@2/report, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+i-base-throw-last-replace: exit 1, saves 35, report ae3c9121625c 4923 bytes, fault -, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+i-cand-throw-last-replace: exit 1, saves 35, report ae3c9121625c 4923 bytes, fault -, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+i-base-throw-last-rlimit20: exit 1, saves 35, report 105ddb108f71 20 bytes, fault -, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+i-cand-throw-last-rlimit20: exit 1, saves 35, report 105ddb108f71 20 bytes, fault -, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+i-base-throw-last-rlimit-full: exit 1, saves 35, report ae3c9121625c 4923 bytes, fault -, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+i-cand-throw-last-rlimit-full: exit 1, saves 35, report ae3c9121625c 4923 bytes, fault -, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+i-base-throw-last-rlimit-lf: exit 1, saves 35, report d67de38703c5 4922 bytes, fault -, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+i-cand-throw-last-rlimit-lf: exit 1, saves 35, report d67de38703c5 4922 bytes, fault -, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+i-base-refuse-screen-none: exit 1, saves 4, report a6e5b936e3d3 228 bytes, fault -, stderr 'RuntimeError: Could not save /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen'
+i-cand-refuse-screen-none: exit 1, saves 4, report a6e5b936e3d3 228 bytes, fault -, stderr 'RuntimeError: Could not save /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen'
+i-base-refuse-screen-open: exit 1, saves 4, report bdcd23ebb1dc 49 bytes, fault open@2/report, stderr "PermissionError: [Errno 13] injected: open refused: 'PROJECT/Saved/Logs/MapArtImport.txt'"
+i-cand-refuse-screen-open: exit 1, saves 4, report bdcd23ebb1dc 49 bytes, fault open@2/report, stderr "PermissionError: [Errno 13] injected: open refused: 'PROJECT/Saved/Logs/MapArtImport.txt'"
+i-base-refuse-screen-write0: exit 1, saves 4, report e3b0c44298fc 0 bytes, fault write@2/report, stderr 'OSError: [Errno 28] injected: no space left after a partial write'
+i-cand-refuse-screen-write0: exit 1, saves 4, report e3b0c44298fc 0 bytes, fault write@2/report, stderr 'OSError: [Errno 28] injected: no space left after a partial write'
+i-base-refuse-screen-write20: exit 1, saves 4, report 105ddb108f71 20 bytes, fault write@2/report, stderr 'OSError: [Errno 28] injected: no space left after a partial write'
+i-cand-refuse-screen-write20: exit 1, saves 4, report 105ddb108f71 20 bytes, fault write@2/report, stderr 'OSError: [Errno 28] injected: no space left after a partial write'
+i-base-refuse-screen-flush20: exit 1, saves 4, report 105ddb108f71 20 bytes, fault flush@2/report, stderr 'OSError: [Errno 28] injected: no space left at flush'
+i-cand-refuse-screen-flush20: exit 1, saves 4, report 105ddb108f71 20 bytes, fault flush@2/report, stderr 'OSError: [Errno 28] injected: no space left at flush'
+i-base-refuse-screen-close: exit 1, saves 4, report a6e5b936e3d3 228 bytes, fault close@2/report, stderr 'OSError: [Errno 5] injected: error reported at close'
+i-cand-refuse-screen-close: exit 1, saves 4, report a6e5b936e3d3 228 bytes, fault close@2/report, stderr 'OSError: [Errno 5] injected: error reported at close'
+i-base-refuse-screen-replace: exit 1, saves 4, report a6e5b936e3d3 228 bytes, fault -, stderr 'RuntimeError: Could not save /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen'
+i-cand-refuse-screen-replace: exit 1, saves 4, report a6e5b936e3d3 228 bytes, fault -, stderr 'RuntimeError: Could not save /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen'
+i-base-refuse-screen-rlimit20: exit 1, saves 4, report 105ddb108f71 20 bytes, fault -, stderr 'OSError: [Errno 27] File too large'
+i-cand-refuse-screen-rlimit20: exit 1, saves 4, report 105ddb108f71 20 bytes, fault -, stderr 'OSError: [Errno 27] File too large'
+i-base-refuse-screen-rlimit-full: exit 1, saves 4, report a6e5b936e3d3 228 bytes, fault -, stderr 'RuntimeError: Could not save /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen'
+i-cand-refuse-screen-rlimit-full: exit 1, saves 4, report a6e5b936e3d3 228 bytes, fault -, stderr 'RuntimeError: Could not save /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen'
+i-base-refuse-screen-rlimit-lf: exit 1, saves 4, report 5cd6d3b9bedb 227 bytes, fault -, stderr 'OSError: [Errno 27] File too large'
+i-cand-refuse-screen-rlimit-lf: exit 1, saves 4, report 5cd6d3b9bedb 227 bytes, fault -, stderr 'OSError: [Errno 27] File too large'
+i-base-success-none: exit 0, saves 35, report d16267c2bfff 4969 bytes, fault -, stderr ''
+i-cand-success-none: exit 0, saves 35, report d16267c2bfff 4969 bytes, fault -, stderr ''
+i-base-success-open: exit 1, saves 35, report bdcd23ebb1dc 49 bytes, fault open@2/report, stderr "PermissionError: [Errno 13] injected: open refused: 'PROJECT/Saved/Logs/MapArtImport.txt'"
+i-cand-success-open: exit 1, saves 35, report bdcd23ebb1dc 49 bytes, fault open@2/report, stderr "PermissionError: [Errno 13] injected: open refused: 'PROJECT/Saved/Logs/MapArtImport.txt'"
+i-base-success-write0: exit 1, saves 35, report e3b0c44298fc 0 bytes, fault write@2/report, stderr 'OSError: [Errno 28] injected: no space left after a partial write'
+i-cand-success-write0: exit 1, saves 35, report e3b0c44298fc 0 bytes, fault write@2/report, stderr 'OSError: [Errno 28] injected: no space left after a partial write'
+i-base-success-write20: exit 1, saves 35, report 105ddb108f71 20 bytes, fault write@2/report, stderr 'OSError: [Errno 28] injected: no space left after a partial write'
+i-cand-success-write20: exit 1, saves 35, report 105ddb108f71 20 bytes, fault write@2/report, stderr 'OSError: [Errno 28] injected: no space left after a partial write'
+i-base-success-flush20: exit 1, saves 35, report 105ddb108f71 20 bytes, fault flush@2/report, stderr 'OSError: [Errno 28] injected: no space left at flush'
+i-cand-success-flush20: exit 1, saves 35, report 105ddb108f71 20 bytes, fault flush@2/report, stderr 'OSError: [Errno 28] injected: no space left at flush'
+i-base-success-close: exit 1, saves 35, report d16267c2bfff 4969 bytes, fault close@2/report, stderr 'OSError: [Errno 5] injected: error reported at close'
+i-cand-success-close: exit 1, saves 35, report d16267c2bfff 4969 bytes, fault close@2/report, stderr 'OSError: [Errno 5] injected: error reported at close'
+i-base-success-replace: exit 0, saves 35, report d16267c2bfff 4969 bytes, fault -, stderr ''
+i-cand-success-replace: exit 0, saves 35, report d16267c2bfff 4969 bytes, fault -, stderr ''
+i-base-success-rlimit20: exit 1, saves 35, report 105ddb108f71 20 bytes, fault -, stderr 'OSError: [Errno 27] File too large'
+i-cand-success-rlimit20: exit 1, saves 35, report 105ddb108f71 20 bytes, fault -, stderr 'OSError: [Errno 27] File too large'
+i-base-success-rlimit-full: exit 0, saves 35, report d16267c2bfff 4969 bytes, fault -, stderr ''
+i-cand-success-rlimit-full: exit 0, saves 35, report d16267c2bfff 4969 bytes, fault -, stderr ''
+i-base-success-rlimit-lf: exit 1, saves 35, report 7fd24794441d 4968 bytes, fault -, stderr 'OSError: [Errno 27] File too large'
+i-cand-success-rlimit-lf: exit 1, saves 35, report 7fd24794441d 4968 bytes, fault -, stderr 'OSError: [Errno 27] File too large'
+i-base-start-open: exit 1, saves 0, report d16267c2bfff 4969 bytes, fault open@1/report, stderr "PermissionError: [Errno 13] injected: open refused: 'PROJECT/Saved/Logs/MapArtImport.txt'"
+i-cand-start-open: exit 1, saves 0, report d16267c2bfff 4969 bytes, fault open@1/report, stderr "PermissionError: [Errno 13] injected: open refused: 'PROJECT/Saved/Logs/MapArtImport.txt'"
+i-base-start-write0: exit 1, saves 0, report e3b0c44298fc 0 bytes, fault write@1/report, stderr 'OSError: [Errno 28] injected: no space left after a partial write'
+i-cand-start-write0: exit 1, saves 0, report e3b0c44298fc 0 bytes, fault write@1/report, stderr 'OSError: [Errno 28] injected: no space left after a partial write'
+i-base-start-open-absent: exit 1, saves 0, report absent 0 bytes, fault open@1/report, stderr "PermissionError: [Errno 13] injected: open refused: 'PROJECT/Saved/Logs/MapArtImport.txt'"
+i-cand-start-open-absent: exit 1, saves 0, report absent 0 bytes, fault open@1/report, stderr "PermissionError: [Errno 13] injected: open refused: 'PROJECT/Saved/Logs/MapArtImport.txt'"
+i-base-start-chmod: exit 1, saves 0, report d16267c2bfff 4969 bytes, fault -, stderr "PermissionError: [Errno 13] Permission denied: 'PROJECT/Saved/Logs/MapArtImport.txt'"
+i-cand-start-chmod: exit 1, saves 0, report d16267c2bfff 4969 bytes, fault -, stderr "PermissionError: [Errno 13] Permission denied: 'PROJECT/Saved/Logs/MapArtImport.txt'"
+i-cand-success-collision: exit 0, saves 35, report d16267c2bfff 4969 bytes, fault -, stderr ''
+  PASS exit 1, report bytes, events, stderr and store identical to base
+  PASS named failure report published, not the start marker or the prior success
+  FAIL published through one owned temporary file (opened 'x', same folder, renamed over the report), no remove, unrelated files untouched, no leftovers
+  PASS start marker written first, in place
+  PASS thrown save: original Fault, unchained
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  PASS candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault
+  PASS thrown save's own Fault and traceback end the run
+  PASS only the owned temporary file removed (none created); unrelated files intact, no leftovers
+  PASS base control: open refused before truncation keeps the start marker too
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault
+  PASS thrown save's own Fault and traceback end the run
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS RED base: fault after truncation leaves 0 bytes, start marker lost
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault
+  PASS thrown save's own Fault and traceback end the run
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS RED base: fault after truncation leaves 20 bytes, start marker lost
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault
+  PASS thrown save's own Fault and traceback end the run
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS RED base: fault after truncation leaves 20 bytes, start marker lost
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault
+  PASS thrown save's own Fault and traceback end the run
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS base: whole named failure report written in place, then exit 1
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault
+  PASS thrown save's own Fault and traceback end the run
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS base never renames: fault not reachable there, base publishes directly
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault
+  PASS thrown save's own Fault and traceback end the run
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS RED base: fault after truncation leaves 20 bytes, start marker lost
+  PASS candidate and base: no EFBIG; same exit, report bytes and events as with no limit
+  FAIL kernel EFBIG at 275 bytes reached the candidate's temporary file and the base's report
+  PASS RED base: exit 1 with the report minus its last LF left in place
+  FAIL candidate: exit 1, start marker exactly, same events, owned temp removed, folder clean
+  PASS exit 1, report bytes, events, stderr and store identical to base
+  PASS named failure report published, not the start marker or the prior success
+  FAIL published through one owned temporary file (opened 'x', same folder, renamed over the report), no remove, unrelated files untouched, no leftovers
+  PASS start marker written first, in place
+  PASS thrown save: original Fault, unchained
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  PASS candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault
+  PASS thrown save's own Fault and traceback end the run
+  PASS only the owned temporary file removed (none created); unrelated files intact, no leftovers
+  PASS base control: open refused before truncation keeps the start marker too
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault
+  PASS thrown save's own Fault and traceback end the run
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS RED base: fault after truncation leaves 0 bytes, start marker lost
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault
+  PASS thrown save's own Fault and traceback end the run
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS RED base: fault after truncation leaves 20 bytes, start marker lost
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault
+  PASS thrown save's own Fault and traceback end the run
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS RED base: fault after truncation leaves 20 bytes, start marker lost
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault
+  PASS thrown save's own Fault and traceback end the run
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS base: whole named failure report written in place, then exit 1
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault
+  PASS thrown save's own Fault and traceback end the run
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS base never renames: fault not reachable there, base publishes directly
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault
+  PASS thrown save's own Fault and traceback end the run
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS RED base: fault after truncation leaves 20 bytes, start marker lost
+  PASS candidate and base: no EFBIG; same exit, report bytes and events as with no limit
+  FAIL kernel EFBIG at 4922 bytes reached the candidate's temporary file and the base's report
+  PASS RED base: exit 1 with the report minus its last LF left in place
+  FAIL candidate: exit 1, start marker exactly, same events, owned temp removed, folder clean
+  PASS exit 1, report bytes, events, stderr and store identical to base
+  PASS named failure report published, not the start marker or the prior success
+  FAIL published through one owned temporary file (opened 'x', same folder, renamed over the report), no remove, unrelated files untouched, no leftovers
+  PASS start marker written first, in place
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  PASS candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault
+  PASS the publication error ends the run (fail closed)
+  PASS only the owned temporary file removed (none created); unrelated files intact, no leftovers
+  FAIL same last stderr line as base (same error type and text; the path is the candidate's temporary file)
+  PASS base control: open refused before truncation keeps the start marker too
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault
+  PASS the publication error ends the run (fail closed)
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS same last stderr line as base (same error type and text)
+  PASS RED base: fault after truncation leaves 0 bytes, start marker lost
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault
+  PASS the publication error ends the run (fail closed)
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS same last stderr line as base (same error type and text)
+  PASS RED base: fault after truncation leaves 20 bytes, start marker lost
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault
+  PASS the publication error ends the run (fail closed)
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS same last stderr line as base (same error type and text)
+  PASS RED base: fault after truncation leaves 20 bytes, start marker lost
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault
+  PASS the publication error ends the run (fail closed)
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS same last stderr line as base (same error type and text)
+  PASS base: whole named failure report written in place, then exit 1
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault
+  FAIL the publication error ends the run (fail closed)
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS base never renames: fault not reachable there, base publishes directly
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault
+  PASS the publication error ends the run (fail closed)
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS same last stderr line as base (same error type and text)
+  PASS RED base: fault after truncation leaves 20 bytes, start marker lost
+  PASS candidate and base: no EFBIG; same exit, report bytes and events as with no limit
+  FAIL kernel EFBIG at 227 bytes reached the candidate's temporary file and the base's report
+  PASS RED base: exit 1 with the report minus its last LF left in place
+  FAIL candidate: exit 1, start marker exactly, same events, owned temp removed, folder clean
+  PASS exit 0, report bytes, events, stderr and store identical to base
+  PASS success bytes equal the real #49 prior report
+  FAIL published through one owned temporary file (opened 'x', same folder, renamed over the report), no remove, unrelated files untouched, no leftovers
+  PASS start marker written first, in place
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  PASS candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault
+  PASS the publication error ends the run (fail closed)
+  PASS only the owned temporary file removed (none created); unrelated files intact, no leftovers
+  FAIL same last stderr line as base (same error type and text; the path is the candidate's temporary file)
+  PASS base control: open refused before truncation keeps the start marker too
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault
+  PASS the publication error ends the run (fail closed)
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS same last stderr line as base (same error type and text)
+  PASS RED base: fault after truncation leaves 0 bytes, start marker lost
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault
+  PASS the publication error ends the run (fail closed)
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS same last stderr line as base (same error type and text)
+  PASS RED base: fault after truncation leaves 20 bytes, start marker lost
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault
+  PASS the publication error ends the run (fail closed)
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS same last stderr line as base (same error type and text)
+  PASS RED base: fault after truncation leaves 20 bytes, start marker lost
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault
+  PASS the publication error ends the run (fail closed)
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS same last stderr line as base (same error type and text)
+  PASS RED base: whole success report (RESULT OK / RESULT 25) written in place, then exit 1
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault
+  FAIL the publication error ends the run (fail closed)
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS base never renames: fault not reachable there, base publishes directly
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault
+  PASS the publication error ends the run (fail closed)
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS same last stderr line as base (same error type and text)
+  PASS RED base: fault after truncation leaves 20 bytes, start marker lost
+  PASS candidate and base: no EFBIG; same exit, report bytes and events as with no limit
+  FAIL kernel EFBIG at 4968 bytes reached the candidate's temporary file and the base's report
+  PASS RED base: exit 1 with the report minus its last LF left in place (success-looking footer)
+  FAIL candidate: exit 1, start marker exactly, same events, owned temp removed, folder clean
+  PASS fault injected on the start write
+  PASS candidate exit 1, zero work, no temporary file, same as base (exit, stderr, report bytes)
+  PASS fault injected on the start write
+  PASS candidate exit 1, zero work, no temporary file, same as base (exit, stderr, report bytes)
+  PASS fault injected on the start write
+  PASS candidate exit 1, zero work, no temporary file, same as base (exit, stderr, report bytes)
+  PASS report not writable before the run
+  PASS candidate exit 1, zero work, no temporary file, same as base (exit, stderr, report bytes)
+  FAIL exclusive create refuses: exit 1 FileExistsError, start marker kept, the other file untouched, no remove
+
+== Tools/enable_keel_shell_nanite.py: base fdceca7 vs candidate, faults on the report publication ==
+n-base-throw-alias-0-none: exit 1, saves 1, report 9c8cc2c5762a 225 bytes, fault -, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-cand-throw-alias-0-none: exit 1, saves 1, report 9c8cc2c5762a 225 bytes, fault -, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-base-throw-alias-0-open: exit 1, saves 1, report cddcacab0604 54 bytes, fault open@2/report, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-cand-throw-alias-0-open: exit 1, saves 1, report cddcacab0604 54 bytes, fault open@2/report, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-base-throw-alias-0-write0: exit 1, saves 1, report e3b0c44298fc 0 bytes, fault write@2/report, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-cand-throw-alias-0-write0: exit 1, saves 1, report e3b0c44298fc 0 bytes, fault write@2/report, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-base-throw-alias-0-write20: exit 1, saves 1, report 80d094265b3b 20 bytes, fault write@2/report, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-cand-throw-alias-0-write20: exit 1, saves 1, report 80d094265b3b 20 bytes, fault write@2/report, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-base-throw-alias-0-flush20: exit 1, saves 1, report 80d094265b3b 20 bytes, fault flush@2/report, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-cand-throw-alias-0-flush20: exit 1, saves 1, report 80d094265b3b 20 bytes, fault flush@2/report, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-base-throw-alias-0-close: exit 1, saves 1, report 9c8cc2c5762a 225 bytes, fault close@2/report, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-cand-throw-alias-0-close: exit 1, saves 1, report 9c8cc2c5762a 225 bytes, fault close@2/report, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-base-throw-alias-0-replace: exit 1, saves 1, report 9c8cc2c5762a 225 bytes, fault -, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-cand-throw-alias-0-replace: exit 1, saves 1, report 9c8cc2c5762a 225 bytes, fault -, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-base-throw-alias-0-rlimit20: exit 1, saves 1, report 80d094265b3b 20 bytes, fault -, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-cand-throw-alias-0-rlimit20: exit 1, saves 1, report 80d094265b3b 20 bytes, fault -, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-base-throw-alias-0-rlimit-full: exit 1, saves 1, report 9c8cc2c5762a 225 bytes, fault -, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-cand-throw-alias-0-rlimit-full: exit 1, saves 1, report 9c8cc2c5762a 225 bytes, fault -, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-base-throw-alias-0-rlimit-lf: exit 1, saves 1, report 26dacf054fb9 224 bytes, fault -, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-cand-throw-alias-0-rlimit-lf: exit 1, saves 1, report 26dacf054fb9 224 bytes, fault -, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole'
+n-base-throw-clean-24-none: exit 1, saves 25, report f13565b82f7f 1261 bytes, fault -, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-cand-throw-clean-24-none: exit 1, saves 25, report f13565b82f7f 1261 bytes, fault -, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-base-throw-clean-24-open: exit 1, saves 25, report cddcacab0604 54 bytes, fault open@2/report, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-cand-throw-clean-24-open: exit 1, saves 25, report cddcacab0604 54 bytes, fault open@2/report, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-base-throw-clean-24-write0: exit 1, saves 25, report e3b0c44298fc 0 bytes, fault write@2/report, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-cand-throw-clean-24-write0: exit 1, saves 25, report e3b0c44298fc 0 bytes, fault write@2/report, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-base-throw-clean-24-write20: exit 1, saves 25, report 51df663d11a1 20 bytes, fault write@2/report, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-cand-throw-clean-24-write20: exit 1, saves 25, report 51df663d11a1 20 bytes, fault write@2/report, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-base-throw-clean-24-flush20: exit 1, saves 25, report 51df663d11a1 20 bytes, fault flush@2/report, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-cand-throw-clean-24-flush20: exit 1, saves 25, report 51df663d11a1 20 bytes, fault flush@2/report, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-base-throw-clean-24-close: exit 1, saves 25, report f13565b82f7f 1261 bytes, fault close@2/report, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-cand-throw-clean-24-close: exit 1, saves 25, report f13565b82f7f 1261 bytes, fault close@2/report, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-base-throw-clean-24-replace: exit 1, saves 25, report f13565b82f7f 1261 bytes, fault -, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-cand-throw-clean-24-replace: exit 1, saves 25, report f13565b82f7f 1261 bytes, fault -, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-base-throw-clean-24-rlimit20: exit 1, saves 25, report 51df663d11a1 20 bytes, fault -, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-cand-throw-clean-24-rlimit20: exit 1, saves 25, report 51df663d11a1 20 bytes, fault -, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-base-throw-clean-24-rlimit-full: exit 1, saves 25, report f13565b82f7f 1261 bytes, fault -, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-cand-throw-clean-24-rlimit-full: exit 1, saves 25, report f13565b82f7f 1261 bytes, fault -, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-base-throw-clean-24-rlimit-lf: exit 1, saves 25, report be4f33d8f7f9 1260 bytes, fault -, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-cand-throw-clean-24-rlimit-lf: exit 1, saves 25, report be4f33d8f7f9 1260 bytes, fault -, stderr 'Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow'
+n-base-refuse-alias-24-none: exit 1, saves 25, report 8f26250cc189 1197 bytes, fault -, stderr 'RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_WallBayWindow could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow'
+n-cand-refuse-alias-24-none: exit 1, saves 25, report 8f26250cc189 1197 bytes, fault -, stderr 'RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_WallBayWindow could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow'
+n-base-refuse-alias-24-open: exit 1, saves 25, report cddcacab0604 54 bytes, fault open@2/report, stderr "PermissionError: [Errno 13] injected: open refused: 'PROJECT/Saved/Logs/KeelShellNanite.txt'"
+n-cand-refuse-alias-24-open: exit 1, saves 25, report cddcacab0604 54 bytes, fault open@2/report, stderr "PermissionError: [Errno 13] injected: open refused: 'PROJECT/Saved/Logs/KeelShellNanite.txt'"
+n-base-refuse-alias-24-write0: exit 1, saves 25, report e3b0c44298fc 0 bytes, fault write@2/report, stderr 'OSError: [Errno 28] injected: no space left after a partial write'
+n-cand-refuse-alias-24-write0: exit 1, saves 25, report e3b0c44298fc 0 bytes, fault write@2/report, stderr 'OSError: [Errno 28] injected: no space left after a partial write'
+n-base-refuse-alias-24-write20: exit 1, saves 25, report 51df663d11a1 20 bytes, fault write@2/report, stderr 'OSError: [Errno 28] injected: no space left after a partial write'
+n-cand-refuse-alias-24-write20: exit 1, saves 25, report 51df663d11a1 20 bytes, fault write@2/report, stderr 'OSError: [Errno 28] injected: no space left after a partial write'
+n-base-refuse-alias-24-flush20: exit 1, saves 25, report 51df663d11a1 20 bytes, fault flush@2/report, stderr 'OSError: [Errno 28] injected: no space left at flush'
+n-cand-refuse-alias-24-flush20: exit 1, saves 25, report 51df663d11a1 20 bytes, fault flush@2/report, stderr 'OSError: [Errno 28] injected: no space left at flush'
+n-base-refuse-alias-24-close: exit 1, saves 25, report 8f26250cc189 1197 bytes, fault close@2/report, stderr 'OSError: [Errno 5] injected: error reported at close'
+n-cand-refuse-alias-24-close: exit 1, saves 25, report 8f26250cc189 1197 bytes, fault close@2/report, stderr 'OSError: [Errno 5] injected: error reported at close'
+n-base-refuse-alias-24-replace: exit 1, saves 25, report 8f26250cc189 1197 bytes, fault -, stderr 'RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_WallBayWindow could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow'
+n-cand-refuse-alias-24-replace: exit 1, saves 25, report 8f26250cc189 1197 bytes, fault -, stderr 'RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_WallBayWindow could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow'
+n-base-refuse-alias-24-rlimit20: exit 1, saves 25, report 51df663d11a1 20 bytes, fault -, stderr 'OSError: [Errno 27] File too large'
+n-cand-refuse-alias-24-rlimit20: exit 1, saves 25, report 51df663d11a1 20 bytes, fault -, stderr 'OSError: [Errno 27] File too large'
+n-base-refuse-alias-24-rlimit-full: exit 1, saves 25, report 8f26250cc189 1197 bytes, fault -, stderr 'RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_WallBayWindow could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow'
+n-cand-refuse-alias-24-rlimit-full: exit 1, saves 25, report 8f26250cc189 1197 bytes, fault -, stderr 'RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_WallBayWindow could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow'
+n-base-refuse-alias-24-rlimit-lf: exit 1, saves 25, report 240bc7da204f 1196 bytes, fault -, stderr 'OSError: [Errno 27] File too large'
+n-cand-refuse-alias-24-rlimit-lf: exit 1, saves 25, report 240bc7da204f 1196 bytes, fault -, stderr 'OSError: [Errno 27] File too large'
+n-base-success-none: exit 0, saves 25, report 7dad229491f8 1098 bytes, fault -, stderr ''
+n-cand-success-none: exit 0, saves 25, report 7dad229491f8 1098 bytes, fault -, stderr ''
+n-base-success-open: exit 1, saves 25, report cddcacab0604 54 bytes, fault open@2/report, stderr "PermissionError: [Errno 13] injected: open refused: 'PROJECT/Saved/Logs/KeelShellNanite.txt'"
+n-cand-success-open: exit 1, saves 25, report cddcacab0604 54 bytes, fault open@2/report, stderr "PermissionError: [Errno 13] injected: open refused: 'PROJECT/Saved/Logs/KeelShellNanite.txt'"
+n-base-success-write0: exit 1, saves 25, report e3b0c44298fc 0 bytes, fault write@2/report, stderr 'OSError: [Errno 28] injected: no space left after a partial write'
+n-cand-success-write0: exit 1, saves 25, report e3b0c44298fc 0 bytes, fault write@2/report, stderr 'OSError: [Errno 28] injected: no space left after a partial write'
+n-base-success-write20: exit 1, saves 25, report 51df663d11a1 20 bytes, fault write@2/report, stderr 'OSError: [Errno 28] injected: no space left after a partial write'
+n-cand-success-write20: exit 1, saves 25, report 51df663d11a1 20 bytes, fault write@2/report, stderr 'OSError: [Errno 28] injected: no space left after a partial write'
+n-base-success-flush20: exit 1, saves 25, report 51df663d11a1 20 bytes, fault flush@2/report, stderr 'OSError: [Errno 28] injected: no space left at flush'
+n-cand-success-flush20: exit 1, saves 25, report 51df663d11a1 20 bytes, fault flush@2/report, stderr 'OSError: [Errno 28] injected: no space left at flush'
+n-base-success-close: exit 1, saves 25, report 7dad229491f8 1098 bytes, fault close@2/report, stderr 'OSError: [Errno 5] injected: error reported at close'
+n-cand-success-close: exit 1, saves 25, report 7dad229491f8 1098 bytes, fault close@2/report, stderr 'OSError: [Errno 5] injected: error reported at close'
+n-base-success-replace: exit 0, saves 25, report 7dad229491f8 1098 bytes, fault -, stderr ''
+n-cand-success-replace: exit 0, saves 25, report 7dad229491f8 1098 bytes, fault -, stderr ''
+n-base-success-rlimit20: exit 1, saves 25, report 51df663d11a1 20 bytes, fault -, stderr 'OSError: [Errno 27] File too large'
+n-cand-success-rlimit20: exit 1, saves 25, report 51df663d11a1 20 bytes, fault -, stderr 'OSError: [Errno 27] File too large'
+n-base-success-rlimit-full: exit 0, saves 25, report 7dad229491f8 1098 bytes, fault -, stderr ''
+n-cand-success-rlimit-full: exit 0, saves 25, report 7dad229491f8 1098 bytes, fault -, stderr ''
+n-base-success-rlimit-lf: exit 1, saves 25, report 7f539dd15bd2 1097 bytes, fault -, stderr 'OSError: [Errno 27] File too large'
+n-cand-success-rlimit-lf: exit 1, saves 25, report 7f539dd15bd2 1097 bytes, fault -, stderr 'OSError: [Errno 27] File too large'
+n-base-start-open: exit 1, saves 0, report 7dad229491f8 1098 bytes, fault open@1/report, stderr "PermissionError: [Errno 13] injected: open refused: 'PROJECT/Saved/Logs/KeelShellNanite.txt'"
+n-cand-start-open: exit 1, saves 0, report 7dad229491f8 1098 bytes, fault open@1/report, stderr "PermissionError: [Errno 13] injected: open refused: 'PROJECT/Saved/Logs/KeelShellNanite.txt'"
+n-base-start-write0: exit 1, saves 0, report e3b0c44298fc 0 bytes, fault write@1/report, stderr 'OSError: [Errno 28] injected: no space left after a partial write'
+n-cand-start-write0: exit 1, saves 0, report e3b0c44298fc 0 bytes, fault write@1/report, stderr 'OSError: [Errno 28] injected: no space left after a partial write'
+n-base-start-open-absent: exit 1, saves 0, report absent 0 bytes, fault open@1/report, stderr "PermissionError: [Errno 13] injected: open refused: 'PROJECT/Saved/Logs/KeelShellNanite.txt'"
+n-cand-start-open-absent: exit 1, saves 0, report absent 0 bytes, fault open@1/report, stderr "PermissionError: [Errno 13] injected: open refused: 'PROJECT/Saved/Logs/KeelShellNanite.txt'"
+n-base-start-chmod: exit 1, saves 0, report 7dad229491f8 1098 bytes, fault -, stderr "PermissionError: [Errno 13] Permission denied: 'PROJECT/Saved/Logs/KeelShellNanite.txt'"
+n-cand-start-chmod: exit 1, saves 0, report 7dad229491f8 1098 bytes, fault -, stderr "PermissionError: [Errno 13] Permission denied: 'PROJECT/Saved/Logs/KeelShellNanite.txt'"
+n-cand-success-collision: exit 0, saves 25, report 7dad229491f8 1098 bytes, fault -, stderr ''
+  PASS exit 1, report bytes, events, stderr and store identical to base
+  PASS named failure report published, not the start marker or the prior success
+  FAIL published through one owned temporary file (opened 'x', same folder, renamed over the report), no remove, unrelated files untouched, no leftovers
+  PASS start marker written first, in place
+  PASS thrown save: original Fault, unchained
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  PASS candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault; store reopened identical
+  PASS thrown save's own Fault and traceback end the run
+  PASS only the owned temporary file removed (none created); unrelated files intact, no leftovers
+  PASS base control: open refused before truncation keeps the start marker too
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault; store reopened identical
+  PASS thrown save's own Fault and traceback end the run
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS RED base: fault after truncation leaves 0 bytes, start marker lost
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault; store reopened identical
+  PASS thrown save's own Fault and traceback end the run
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS RED base: fault after truncation leaves 20 bytes, start marker lost
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault; store reopened identical
+  PASS thrown save's own Fault and traceback end the run
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS RED base: fault after truncation leaves 20 bytes, start marker lost
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault; store reopened identical
+  PASS thrown save's own Fault and traceback end the run
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS base: whole named failure report written in place, then exit 1
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault; store reopened identical
+  PASS thrown save's own Fault and traceback end the run
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS base never renames: fault not reachable there, base publishes directly
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault; store reopened identical
+  PASS thrown save's own Fault and traceback end the run
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS RED base: fault after truncation leaves 20 bytes, start marker lost
+  PASS candidate and base: no EFBIG; same exit, report bytes and events as with no limit
+  FAIL kernel EFBIG at 224 bytes reached the candidate's temporary file and the base's report
+  PASS RED base: exit 1 with the report minus its last LF left in place
+  FAIL candidate: exit 1, start marker exactly, same events, owned temp removed, folder clean
+  PASS exit 1, report bytes, events, stderr and store identical to base
+  PASS named failure report published, not the start marker or the prior success
+  FAIL published through one owned temporary file (opened 'x', same folder, renamed over the report), no remove, unrelated files untouched, no leftovers
+  PASS start marker written first, in place
+  PASS thrown save: original Fault, unchained
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  PASS candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault; store reopened identical
+  PASS thrown save's own Fault and traceback end the run
+  PASS only the owned temporary file removed (none created); unrelated files intact, no leftovers
+  PASS base control: open refused before truncation keeps the start marker too
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault; store reopened identical
+  PASS thrown save's own Fault and traceback end the run
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS RED base: fault after truncation leaves 0 bytes, start marker lost
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault; store reopened identical
+  PASS thrown save's own Fault and traceback end the run
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS RED base: fault after truncation leaves 20 bytes, start marker lost
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault; store reopened identical
+  PASS thrown save's own Fault and traceback end the run
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS RED base: fault after truncation leaves 20 bytes, start marker lost
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault; store reopened identical
+  PASS thrown save's own Fault and traceback end the run
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS base: whole named failure report written in place, then exit 1
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault; store reopened identical
+  PASS thrown save's own Fault and traceback end the run
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS base never renames: fault not reachable there, base publishes directly
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault; store reopened identical
+  PASS thrown save's own Fault and traceback end the run
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS RED base: fault after truncation leaves 20 bytes, start marker lost
+  PASS candidate and base: no EFBIG; same exit, report bytes and events as with no limit
+  FAIL kernel EFBIG at 1260 bytes reached the candidate's temporary file and the base's report
+  PASS RED base: exit 1 with the report minus its last LF left in place
+  FAIL candidate: exit 1, start marker exactly, same events, owned temp removed, folder clean
+  PASS exit 1, report bytes, events, stderr and store identical to base
+  PASS named failure report published, not the start marker or the prior success
+  FAIL published through one owned temporary file (opened 'x', same folder, renamed over the report), no remove, unrelated files untouched, no leftovers
+  PASS start marker written first, in place
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  PASS candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault; store reopened identical
+  PASS the publication error ends the run (fail closed)
+  PASS only the owned temporary file removed (none created); unrelated files intact, no leftovers
+  FAIL same last stderr line as base (same error type and text; the path is the candidate's temporary file)
+  PASS base control: open refused before truncation keeps the start marker too
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault; store reopened identical
+  PASS the publication error ends the run (fail closed)
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS same last stderr line as base (same error type and text)
+  PASS RED base: fault after truncation leaves 0 bytes, start marker lost
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault; store reopened identical
+  PASS the publication error ends the run (fail closed)
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS same last stderr line as base (same error type and text)
+  PASS RED base: fault after truncation leaves 20 bytes, start marker lost
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault; store reopened identical
+  PASS the publication error ends the run (fail closed)
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS same last stderr line as base (same error type and text)
+  PASS RED base: fault after truncation leaves 20 bytes, start marker lost
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault; store reopened identical
+  PASS the publication error ends the run (fail closed)
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS same last stderr line as base (same error type and text)
+  PASS base: whole named failure report written in place, then exit 1
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault; store reopened identical
+  FAIL the publication error ends the run (fail closed)
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS base never renames: fault not reachable there, base publishes directly
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault; store reopened identical
+  PASS the publication error ends the run (fail closed)
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS same last stderr line as base (same error type and text)
+  PASS RED base: fault after truncation leaves 20 bytes, start marker lost
+  PASS candidate and base: no EFBIG; same exit, report bytes and events as with no limit
+  FAIL kernel EFBIG at 1196 bytes reached the candidate's temporary file and the base's report
+  PASS RED base: exit 1 with the report minus its last LF left in place
+  FAIL candidate: exit 1, start marker exactly, same events, owned temp removed, folder clean
+  PASS exit 0, report bytes, events, stderr and store identical to base
+  PASS success bytes equal the real #49 prior report
+  FAIL published through one owned temporary file (opened 'x', same folder, renamed over the report), no remove, unrelated files untouched, no leftovers
+  PASS start marker written first, in place
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  PASS candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault; store reopened identical
+  PASS the publication error ends the run (fail closed)
+  PASS only the owned temporary file removed (none created); unrelated files intact, no leftovers
+  FAIL same last stderr line as base (same error type and text; the path is the candidate's temporary file)
+  PASS base control: open refused before truncation keeps the start marker too
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault; store reopened identical
+  PASS the publication error ends the run (fail closed)
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS same last stderr line as base (same error type and text)
+  PASS RED base: fault after truncation leaves 0 bytes, start marker lost
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault; store reopened identical
+  PASS the publication error ends the run (fail closed)
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS same last stderr line as base (same error type and text)
+  PASS RED base: fault after truncation leaves 20 bytes, start marker lost
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault; store reopened identical
+  PASS the publication error ends the run (fail closed)
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS same last stderr line as base (same error type and text)
+  PASS RED base: fault after truncation leaves 20 bytes, start marker lost
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault; store reopened identical
+  PASS the publication error ends the run (fail closed)
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS same last stderr line as base (same error type and text)
+  PASS RED base: whole success report (RESULT OK / RESULT 25) written in place, then exit 1
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault; store reopened identical
+  FAIL the publication error ends the run (fail closed)
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS base never renames: fault not reachable there, base publishes directly
+  FAIL fault reached the candidate's publication (its own temporary file, open #2)
+  FAIL candidate exit 1, report is exactly the start marker (no stale or partial success)
+  PASS same saves and events as without the fault; store reopened identical
+  PASS the publication error ends the run (fail closed)
+  FAIL only the owned temporary file removed; unrelated files intact, no leftovers
+  PASS same last stderr line as base (same error type and text)
+  PASS RED base: fault after truncation leaves 20 bytes, start marker lost
+  PASS candidate and base: no EFBIG; same exit, report bytes and events as with no limit
+  FAIL kernel EFBIG at 1097 bytes reached the candidate's temporary file and the base's report
+  PASS RED base: exit 1 with the report minus its last LF left in place (success-looking footer)
+  FAIL candidate: exit 1, start marker exactly, same events, owned temp removed, folder clean
+  PASS fault injected on the start write
+  PASS candidate exit 1, zero work, no temporary file, same as base (exit, stderr, report bytes)
+  PASS fault injected on the start write
+  PASS candidate exit 1, zero work, no temporary file, same as base (exit, stderr, report bytes)
+  PASS fault injected on the start write
+  PASS candidate exit 1, zero work, no temporary file, same as base (exit, stderr, report bytes)
+  PASS report not writable before the run
+  PASS candidate exit 1, zero work, no temporary file, same as base (exit, stderr, report bytes)
+  FAIL exclusive create refuses: exit 1 FileExistsError, start marker kept, the other file untouched, no remove
+
+== Tools/import_map_art.py: guard reversals (each must turn RED unless declared equivalent) ==
+i-mutref-none: exit 0, saves 35, report d16267c2bfff 4969 bytes, fault -, stderr ''
+i-mut-secondary-escapes-write0: exit 1, saves 4, report e3b0c44298fc 0 bytes, fault write@2/report, stderr 'OSError: [Errno 28] injected: no space left after a partial write'
+  FAIL mutant applies to the candidate
+  FAIL mutant applies to the candidate
+  FAIL mutant applies to the candidate
+  FAIL mutant applies to the candidate
+  FAIL mutant applies to the candidate
+  FAIL mutant applies to the candidate
+  PASS turns RED (2 of 3 fail: write fault: start marker kept; write fault: original ending)
+  FAIL mutant applies to the candidate
+
+== Tools/enable_keel_shell_nanite.py: guard reversals (each must turn RED unless declared equivalent) ==
+n-mutref-none: exit 0, saves 25, report 7dad229491f8 1098 bytes, fault -, stderr ''
+n-mut-secondary-escapes-write0: exit 1, saves 1, report e3b0c44298fc 0 bytes, fault write@2/report, stderr 'OSError: [Errno 28] injected: no space left after a partial write'
+  FAIL mutant applies to the candidate
+  FAIL mutant applies to the candidate
+  FAIL mutant applies to the candidate
+  FAIL mutant applies to the candidate
+  FAIL mutant applies to the candidate
+  FAIL mutant applies to the candidate
+  PASS turns RED (2 of 3 fail: write fault: start marker kept; write fault: original ending)
+  FAIL mutant applies to the candidate
+
+RESULT FAIL: 462 individual checks, 262 passed, 200 failed
+  FAILED i throw-screen, no fault (adjacent control): published through one owned temporary file (opened 'x', same folder, renamed over the report), no remove, unrelated files untouched, no leftovers
+  FAILED i throw-screen, open: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED i throw-screen, write0: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED i throw-screen, write0: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED i throw-screen, write0: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED i throw-screen, write20: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED i throw-screen, write20: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED i throw-screen, write20: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED i throw-screen, flush20: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED i throw-screen, flush20: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED i throw-screen, flush20: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED i throw-screen, close: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED i throw-screen, close: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED i throw-screen, close: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED i throw-screen, replace: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED i throw-screen, replace: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED i throw-screen, replace: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED i throw-screen, rlimit20: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED i throw-screen, rlimit20: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED i throw-screen, rlimit20: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED i throw-screen, RLIMIT_FSIZE = 275 (last LF refused by the kernel): kernel EFBIG at 275 bytes reached the candidate's temporary file and the base's report
+  FAILED i throw-screen, RLIMIT_FSIZE = 275 (last LF refused by the kernel): candidate: exit 1, start marker exactly, same events, owned temp removed, folder clean
+  FAILED i throw-last, no fault (adjacent control): published through one owned temporary file (opened 'x', same folder, renamed over the report), no remove, unrelated files untouched, no leftovers
+  FAILED i throw-last, open: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED i throw-last, write0: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED i throw-last, write0: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED i throw-last, write0: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED i throw-last, write20: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED i throw-last, write20: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED i throw-last, write20: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED i throw-last, flush20: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED i throw-last, flush20: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED i throw-last, flush20: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED i throw-last, close: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED i throw-last, close: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED i throw-last, close: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED i throw-last, replace: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED i throw-last, replace: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED i throw-last, replace: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED i throw-last, rlimit20: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED i throw-last, rlimit20: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED i throw-last, rlimit20: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED i throw-last, RLIMIT_FSIZE = 4922 (last LF refused by the kernel): kernel EFBIG at 4922 bytes reached the candidate's temporary file and the base's report
+  FAILED i throw-last, RLIMIT_FSIZE = 4922 (last LF refused by the kernel): candidate: exit 1, start marker exactly, same events, owned temp removed, folder clean
+  FAILED i refuse-screen, no fault (adjacent control): published through one owned temporary file (opened 'x', same folder, renamed over the report), no remove, unrelated files untouched, no leftovers
+  FAILED i refuse-screen, open: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED i refuse-screen, open: same last stderr line as base (same error type and text; the path is the candidate's temporary file)
+  FAILED i refuse-screen, write0: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED i refuse-screen, write0: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED i refuse-screen, write0: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED i refuse-screen, write20: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED i refuse-screen, write20: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED i refuse-screen, write20: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED i refuse-screen, flush20: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED i refuse-screen, flush20: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED i refuse-screen, flush20: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED i refuse-screen, close: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED i refuse-screen, close: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED i refuse-screen, close: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED i refuse-screen, replace: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED i refuse-screen, replace: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED i refuse-screen, replace: the publication error ends the run (fail closed)
+  FAILED i refuse-screen, replace: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED i refuse-screen, rlimit20: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED i refuse-screen, rlimit20: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED i refuse-screen, rlimit20: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED i refuse-screen, RLIMIT_FSIZE = 227 (last LF refused by the kernel): kernel EFBIG at 227 bytes reached the candidate's temporary file and the base's report
+  FAILED i refuse-screen, RLIMIT_FSIZE = 227 (last LF refused by the kernel): candidate: exit 1, start marker exactly, same events, owned temp removed, folder clean
+  FAILED i success, no fault (adjacent control): published through one owned temporary file (opened 'x', same folder, renamed over the report), no remove, unrelated files untouched, no leftovers
+  FAILED i success, open: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED i success, open: same last stderr line as base (same error type and text; the path is the candidate's temporary file)
+  FAILED i success, write0: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED i success, write0: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED i success, write0: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED i success, write20: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED i success, write20: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED i success, write20: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED i success, flush20: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED i success, flush20: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED i success, flush20: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED i success, close: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED i success, close: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED i success, close: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED i success, replace: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED i success, replace: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED i success, replace: the publication error ends the run (fail closed)
+  FAILED i success, replace: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED i success, rlimit20: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED i success, rlimit20: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED i success, rlimit20: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED i success, RLIMIT_FSIZE = 4968 (last LF refused by the kernel): kernel EFBIG at 4968 bytes reached the candidate's temporary file and the base's report
+  FAILED i success, RLIMIT_FSIZE = 4968 (last LF refused by the kernel): candidate: exit 1, start marker exactly, same events, owned temp removed, folder clean
+  FAILED i success, temporary name already taken: exclusive create refuses: exit 1 FileExistsError, start marker kept, the other file untouched, no remove
+  FAILED n throw-alias-0, no fault (adjacent control): published through one owned temporary file (opened 'x', same folder, renamed over the report), no remove, unrelated files untouched, no leftovers
+  FAILED n throw-alias-0, open: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED n throw-alias-0, write0: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED n throw-alias-0, write0: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED n throw-alias-0, write0: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED n throw-alias-0, write20: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED n throw-alias-0, write20: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED n throw-alias-0, write20: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED n throw-alias-0, flush20: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED n throw-alias-0, flush20: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED n throw-alias-0, flush20: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED n throw-alias-0, close: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED n throw-alias-0, close: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED n throw-alias-0, close: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED n throw-alias-0, replace: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED n throw-alias-0, replace: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED n throw-alias-0, replace: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED n throw-alias-0, rlimit20: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED n throw-alias-0, rlimit20: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED n throw-alias-0, rlimit20: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED n throw-alias-0, RLIMIT_FSIZE = 224 (last LF refused by the kernel): kernel EFBIG at 224 bytes reached the candidate's temporary file and the base's report
+  FAILED n throw-alias-0, RLIMIT_FSIZE = 224 (last LF refused by the kernel): candidate: exit 1, start marker exactly, same events, owned temp removed, folder clean
+  FAILED n throw-clean-24, no fault (adjacent control): published through one owned temporary file (opened 'x', same folder, renamed over the report), no remove, unrelated files untouched, no leftovers
+  FAILED n throw-clean-24, open: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED n throw-clean-24, write0: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED n throw-clean-24, write0: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED n throw-clean-24, write0: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED n throw-clean-24, write20: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED n throw-clean-24, write20: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED n throw-clean-24, write20: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED n throw-clean-24, flush20: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED n throw-clean-24, flush20: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED n throw-clean-24, flush20: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED n throw-clean-24, close: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED n throw-clean-24, close: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED n throw-clean-24, close: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED n throw-clean-24, replace: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED n throw-clean-24, replace: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED n throw-clean-24, replace: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED n throw-clean-24, rlimit20: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED n throw-clean-24, rlimit20: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED n throw-clean-24, rlimit20: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED n throw-clean-24, RLIMIT_FSIZE = 1260 (last LF refused by the kernel): kernel EFBIG at 1260 bytes reached the candidate's temporary file and the base's report
+  FAILED n throw-clean-24, RLIMIT_FSIZE = 1260 (last LF refused by the kernel): candidate: exit 1, start marker exactly, same events, owned temp removed, folder clean
+  FAILED n refuse-alias-24, no fault (adjacent control): published through one owned temporary file (opened 'x', same folder, renamed over the report), no remove, unrelated files untouched, no leftovers
+  FAILED n refuse-alias-24, open: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED n refuse-alias-24, open: same last stderr line as base (same error type and text; the path is the candidate's temporary file)
+  FAILED n refuse-alias-24, write0: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED n refuse-alias-24, write0: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED n refuse-alias-24, write0: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED n refuse-alias-24, write20: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED n refuse-alias-24, write20: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED n refuse-alias-24, write20: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED n refuse-alias-24, flush20: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED n refuse-alias-24, flush20: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED n refuse-alias-24, flush20: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED n refuse-alias-24, close: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED n refuse-alias-24, close: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED n refuse-alias-24, close: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED n refuse-alias-24, replace: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED n refuse-alias-24, replace: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED n refuse-alias-24, replace: the publication error ends the run (fail closed)
+  FAILED n refuse-alias-24, replace: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED n refuse-alias-24, rlimit20: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED n refuse-alias-24, rlimit20: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED n refuse-alias-24, rlimit20: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED n refuse-alias-24, RLIMIT_FSIZE = 1196 (last LF refused by the kernel): kernel EFBIG at 1196 bytes reached the candidate's temporary file and the base's report
+  FAILED n refuse-alias-24, RLIMIT_FSIZE = 1196 (last LF refused by the kernel): candidate: exit 1, start marker exactly, same events, owned temp removed, folder clean
+  FAILED n success, no fault (adjacent control): published through one owned temporary file (opened 'x', same folder, renamed over the report), no remove, unrelated files untouched, no leftovers
+  FAILED n success, open: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED n success, open: same last stderr line as base (same error type and text; the path is the candidate's temporary file)
+  FAILED n success, write0: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED n success, write0: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED n success, write0: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED n success, write20: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED n success, write20: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED n success, write20: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED n success, flush20: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED n success, flush20: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED n success, flush20: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED n success, close: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED n success, close: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED n success, close: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED n success, replace: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED n success, replace: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED n success, replace: the publication error ends the run (fail closed)
+  FAILED n success, replace: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED n success, rlimit20: fault reached the candidate's publication (its own temporary file, open #2)
+  FAILED n success, rlimit20: candidate exit 1, report is exactly the start marker (no stale or partial success)
+  FAILED n success, rlimit20: only the owned temporary file removed; unrelated files intact, no leftovers
+  FAILED n success, RLIMIT_FSIZE = 1097 (last LF refused by the kernel): kernel EFBIG at 1097 bytes reached the candidate's temporary file and the base's report
+  FAILED n success, RLIMIT_FSIZE = 1097 (last LF refused by the kernel): candidate: exit 1, start marker exactly, same events, owned temp removed, folder clean
+  FAILED n success, temporary name already taken: exclusive create refuses: exit 1 FileExistsError, start marker kept, the other file untouched, no remove
+  FAILED i mut-direct: mutant applies to the candidate
+  FAILED i mut-no-cleanup: mutant applies to the candidate
+  FAILED i mut-unowned-cleanup: mutant applies to the candidate
+  FAILED i mut-non-exclusive: mutant applies to the candidate
+  FAILED i mut-replace-before-close: mutant applies to the candidate
+  FAILED i mut-start-published: mutant applies to the candidate
+  FAILED i mut-no-flush: mutant applies to the candidate
+  FAILED n mut-direct: mutant applies to the candidate
+  FAILED n mut-no-cleanup: mutant applies to the candidate
+  FAILED n mut-unowned-cleanup: mutant applies to the candidate
+  FAILED n mut-non-exclusive: mutant applies to the candidate
+  FAILED n mut-replace-before-close: mutant applies to the candidate
+  FAILED n mut-start-published: mutant applies to the candidate
+  FAILED n mut-no-flush: mutant applies to the candidate

@@ -1,0 +1,106 @@
+{
+ "efbig": [
+  {
+   "at": 2,
+   "during": "close",
+   "name": "MapArtImport.txt",
+   "on_disk": 4968,
+   "op": "rlimit",
+   "path_kind": "report",
+   "report_now": {
+    "sha256": "7fd24794441dace687daec3974559af45b45a66777848fbe7bbf2e8331efa790",
+    "size": 4968
+   }
+  }
+ ],
+ "ended_by_fault": false,
+ "ending": "OSError: [Errno 27] File too large",
+ "ending_errno": 27,
+ "fired": [],
+ "frames": [
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py",
+   "<module>"
+  ],
+  [
+   "<frozen runpy>",
+   "run_path"
+  ],
+  [
+   "<frozen runpy>",
+   "_run_module_code"
+  ],
+  [
+   "<frozen runpy>",
+   "_run_code"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/import_child.py",
+   "<module>"
+  ],
+  [
+   "Tools/import_map_art.py",
+   "<module>"
+  ],
+  [
+   "Tools/import_map_art.py",
+   "main"
+  ],
+  [
+   "Tools/import_map_art.py",
+   "write_report"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py",
+   "__exit__"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py",
+   "close"
+  ]
+ ],
+ "log": [
+  [
+   "open",
+   1,
+   "report",
+   "w",
+   "MapArtImport.txt",
+   true
+  ],
+  [
+   "write",
+   1,
+   49
+  ],
+  [
+   "close",
+   1
+  ],
+  [
+   "open",
+   2,
+   "report",
+   "w",
+   "MapArtImport.txt",
+   true
+  ],
+  [
+   "write",
+   2,
+   4969
+  ],
+  [
+   "close",
+   2
+  ],
+  [
+   "EFBIG",
+   "close",
+   2,
+   "report",
+   4968
+  ]
+ ],
+ "opens": 2
+}

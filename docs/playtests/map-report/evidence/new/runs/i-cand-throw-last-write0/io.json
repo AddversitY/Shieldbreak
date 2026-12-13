@@ -1,0 +1,109 @@
+{
+ "efbig": [],
+ "ended_by_fault": false,
+ "ending": "Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow",
+ "ending_errno": null,
+ "fired": [
+  {
+   "at": 2,
+   "name": ".427761-4cc52cc39ca1e613.MapArtImport.txt",
+   "op": "write",
+   "path_kind": "temp",
+   "report_now": {
+    "sha256": "bdcd23ebb1dc26f4ee0f85b0091ec35293b41617f3a301756d0dcbd95793720d",
+    "size": 49
+   }
+  }
+ ],
+ "frames": [
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py",
+   "<module>"
+  ],
+  [
+   "<frozen runpy>",
+   "run_path"
+  ],
+  [
+   "<frozen runpy>",
+   "_run_module_code"
+  ],
+  [
+   "<frozen runpy>",
+   "_run_code"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/import_child.py",
+   "<module>"
+  ],
+  [
+   "Tools/import_map_art.py",
+   "<module>"
+  ],
+  [
+   "Tools/import_map_art.py",
+   "main"
+  ],
+  [
+   "Tools/import_map_art.py",
+   "saved"
+  ],
+  [
+   "Tools/import_map_art.py",
+   "<lambda>"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/import_child.py",
+   "go"
+  ]
+ ],
+ "log": [
+  [
+   "open",
+   1,
+   "report",
+   "w",
+   "MapArtImport.txt",
+   true
+  ],
+  [
+   "write",
+   1,
+   49
+  ],
+  [
+   "close",
+   1
+  ],
+  [
+   "open",
+   2,
+   "temp",
+   "x",
+   ".427761-4cc52cc39ca1e613.MapArtImport.txt",
+   false
+  ],
+  [
+   "write",
+   2,
+   4923
+  ],
+  [
+   "FAULT",
+   "write",
+   2,
+   "temp"
+  ],
+  [
+   "close",
+   2
+  ],
+  [
+   "remove",
+   2,
+   "temp",
+   true
+  ]
+ ],
+ "opens": 2
+}

@@ -1,0 +1,11 @@
+[
+ "-I",
+ "-B",
+ "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py",
+ "{\"at\": 2, \"keep\": 20, \"op\": \"flush\"}",
+ "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/nanite_child.py",
+ "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/evidence/new/src/cand/enable_keel_shell_nanite.py",
+ "/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_report_projects_7ipa7hxx/099-n-cand-throw-alias-0-flush20",
+ "/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_report_projects_7ipa7hxx/099-n-cand-throw-alias-0-flush20/store.json",
+ "{\"mode\": \"alias\", \"throw\": \"SM_SB_Kit_KeelShell_BridgeConsole\"}"
+]

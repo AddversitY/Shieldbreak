@@ -1,0 +1,8 @@
+[
+ "-I",
+ "-B",
+ "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/import_child.py",
+ "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/evidence/old-mapthrow-on-new/src/base/import_map_art.py",
+ "/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_throw_projects_aaoltbgw/i-base-secondary-SM_SB_Kit_KeelShell_WallBayWindow-cand",
+ "{\"throw\": \"SM_SB_Kit_KeelShell_WallBayWindow\", \"report_fail_from\": 2}"
+]

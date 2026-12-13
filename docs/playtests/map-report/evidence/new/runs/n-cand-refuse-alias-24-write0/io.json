@@ -1,0 +1,113 @@
+{
+ "efbig": [],
+ "ended_by_fault": true,
+ "ending": "OSError: [Errno 28] injected: no space left after a partial write",
+ "ending_errno": 28,
+ "fired": [
+  {
+   "at": 2,
+   "name": ".429649-22b628e588178bdd.KeelShellNanite.txt",
+   "op": "write",
+   "path_kind": "temp",
+   "report_now": {
+    "sha256": "cddcacab0604d6e419acc4a281352089f05c79319a21611e4899c66178dfef71",
+    "size": 54
+   }
+  }
+ ],
+ "frames": [
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py",
+   "<module>"
+  ],
+  [
+   "<frozen runpy>",
+   "run_path"
+  ],
+  [
+   "<frozen runpy>",
+   "_run_module_code"
+  ],
+  [
+   "<frozen runpy>",
+   "_run_code"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/nanite_child.py",
+   "<module>"
+  ],
+  [
+   "Tools/enable_keel_shell_nanite.py",
+   "<module>"
+  ],
+  [
+   "Tools/enable_keel_shell_nanite.py",
+   "fail"
+  ],
+  [
+   "Tools/enable_keel_shell_nanite.py",
+   "write_report"
+  ],
+  [
+   "Tools/enable_keel_shell_nanite.py",
+   "publish"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py",
+   "write"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py",
+   "fire"
+  ]
+ ],
+ "log": [
+  [
+   "open",
+   1,
+   "report",
+   "w",
+   "KeelShellNanite.txt",
+   true
+  ],
+  [
+   "write",
+   1,
+   54
+  ],
+  [
+   "close",
+   1
+  ],
+  [
+   "open",
+   2,
+   "temp",
+   "x",
+   ".429649-22b628e588178bdd.KeelShellNanite.txt",
+   false
+  ],
+  [
+   "write",
+   2,
+   1197
+  ],
+  [
+   "FAULT",
+   "write",
+   2,
+   "temp"
+  ],
+  [
+   "close",
+   2
+  ],
+  [
+   "remove",
+   2,
+   "temp",
+   true
+  ]
+ ],
+ "opens": 2
+}

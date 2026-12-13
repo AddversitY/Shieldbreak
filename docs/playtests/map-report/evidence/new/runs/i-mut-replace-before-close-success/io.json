@@ -1,0 +1,55 @@
+{
+ "efbig": [],
+ "ended_by_fault": false,
+ "ending": null,
+ "ending_errno": null,
+ "fired": [],
+ "frames": [],
+ "log": [
+  [
+   "open",
+   1,
+   "report",
+   "w",
+   "MapArtImport.txt",
+   true
+  ],
+  [
+   "write",
+   1,
+   49
+  ],
+  [
+   "close",
+   1
+  ],
+  [
+   "open",
+   2,
+   "temp",
+   "x",
+   ".430132-ee5de9e900b764d5.MapArtImport.txt",
+   false
+  ],
+  [
+   "write",
+   2,
+   4969
+  ],
+  [
+   "flush",
+   2
+  ],
+  [
+   "replace",
+   2,
+   "temp",
+   "report"
+  ],
+  [
+   "close",
+   2
+  ]
+ ],
+ "opens": 2
+}

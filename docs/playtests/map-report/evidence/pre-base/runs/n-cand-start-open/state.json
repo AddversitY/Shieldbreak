@@ -1,0 +1,40 @@
+{
+ "calls": [],
+ "cause": "None",
+ "context": "None",
+ "error": "PermissionError: [Errno 13] injected: open refused: '/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_report_projects_1lue8ypn/171-n-cand-start-open/Saved/Logs/KeelShellNanite.txt'",
+ "events": [
+  [
+   "report",
+   1,
+   "ok"
+  ]
+ ],
+ "frames": [
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/nanite_child.py",
+   "<module>"
+  ],
+  [
+   "Tools/enable_keel_shell_nanite.py",
+   "<module>"
+  ],
+  [
+   "Tools/enable_keel_shell_nanite.py",
+   "write_report"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/nanite_child.py",
+   "guarded_open"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py",
+   "open_hook"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py",
+   "fire"
+  ]
+ ],
+ "is_injected": false
+}

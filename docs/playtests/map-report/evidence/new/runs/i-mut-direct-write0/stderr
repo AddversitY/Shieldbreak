@@ -1,0 +1,26 @@
+Traceback (most recent call last):
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py", line 209, in <module>
+    runpy.run_path(inner, run_name="__main__")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 294, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/import_child.py", line 160, in <module>
+    exec(compile(source, "Tools/import_map_art.py", "exec"), env)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/import_map_art.py", line 255, in <module>
+  File "Tools/import_map_art.py", line 233, in main
+    if mi:
+         ^
+  File "Tools/import_map_art.py", line 126, in palette_instance
+    _REFRESHED_PALETTE.add(key)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "Tools/import_map_art.py", line 77, in saved
+    except BaseException as error:
+             ^^^^^^
+  File "Tools/import_map_art.py", line 126, in <lambda>
+    _REFRESHED_PALETTE.add(key)
+                  ~~~~~~~~^^^^^
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/import_child.py", line 92, in go
+    raise injected[-1]
+Fault: boundary save exception MI_SB_ShellScreen

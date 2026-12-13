@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-save/import_child.py", line 115, in <module>
+    exec(compile(source, "Tools/import_map_art.py", "exec"), env)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/import_map_art.py", line 254, in <module>
+    main()
+    ~~~~^^
+  File "Tools/import_map_art.py", line 251, in main
+    raise RuntimeError("; ".join(problems))
+RuntimeError: SM_SB_Kit_KeelShell_BridgeConsole: size (272.0, 322.0, 159.0), expected (222.0, 322.0, 159.0) (axes or scale)

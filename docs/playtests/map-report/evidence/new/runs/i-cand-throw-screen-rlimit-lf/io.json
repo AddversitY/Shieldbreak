@@ -1,0 +1,139 @@
+{
+ "efbig": [
+  {
+   "at": 2,
+   "during": "flush",
+   "name": ".427528-23daaecd7d362c04.MapArtImport.txt",
+   "on_disk": 275,
+   "op": "rlimit",
+   "path_kind": "temp",
+   "report_now": {
+    "sha256": "bdcd23ebb1dc26f4ee0f85b0091ec35293b41617f3a301756d0dcbd95793720d",
+    "size": 49
+   }
+  },
+  {
+   "at": 2,
+   "during": "close",
+   "name": ".427528-23daaecd7d362c04.MapArtImport.txt",
+   "on_disk": 275,
+   "op": "rlimit",
+   "path_kind": "temp",
+   "report_now": {
+    "sha256": "bdcd23ebb1dc26f4ee0f85b0091ec35293b41617f3a301756d0dcbd95793720d",
+    "size": 49
+   }
+  }
+ ],
+ "ended_by_fault": false,
+ "ending": "Fault: boundary save exception MI_SB_ShellScreen",
+ "ending_errno": null,
+ "fired": [],
+ "frames": [
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py",
+   "<module>"
+  ],
+  [
+   "<frozen runpy>",
+   "run_path"
+  ],
+  [
+   "<frozen runpy>",
+   "_run_module_code"
+  ],
+  [
+   "<frozen runpy>",
+   "_run_code"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/import_child.py",
+   "<module>"
+  ],
+  [
+   "Tools/import_map_art.py",
+   "<module>"
+  ],
+  [
+   "Tools/import_map_art.py",
+   "main"
+  ],
+  [
+   "Tools/import_map_art.py",
+   "palette_instance"
+  ],
+  [
+   "Tools/import_map_art.py",
+   "saved"
+  ],
+  [
+   "Tools/import_map_art.py",
+   "<lambda>"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/import_child.py",
+   "go"
+  ]
+ ],
+ "log": [
+  [
+   "open",
+   1,
+   "report",
+   "w",
+   "MapArtImport.txt",
+   true
+  ],
+  [
+   "write",
+   1,
+   49
+  ],
+  [
+   "close",
+   1
+  ],
+  [
+   "open",
+   2,
+   "temp",
+   "x",
+   ".427528-23daaecd7d362c04.MapArtImport.txt",
+   false
+  ],
+  [
+   "write",
+   2,
+   276
+  ],
+  [
+   "flush",
+   2
+  ],
+  [
+   "EFBIG",
+   "flush",
+   2,
+   "temp",
+   275
+  ],
+  [
+   "close",
+   2
+  ],
+  [
+   "EFBIG",
+   "close",
+   2,
+   "temp",
+   275
+  ],
+  [
+   "remove",
+   2,
+   "temp",
+   true
+  ]
+ ],
+ "opens": 2
+}

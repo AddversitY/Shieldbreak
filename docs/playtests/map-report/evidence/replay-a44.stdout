@@ -1,0 +1,7 @@
+Source c91559ef1c7d29367ad0064d3cd1bf9396abd9c8 Tools/enable_keel_shell_nanite.py 263b5c7a5b5efe2383de3a2a671403d3b7e4aa1cf0e59d5094a96e0f329988cd FBX and report names 25
+Model only: clean-write calls 25 skipped 0 enabled persisted 25 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f downstream after refusal -
+Model only: refuse-first calls 25 skipped 0 enabled persisted 24 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f downstream after refusal 24
+Model only: refuse-last calls 25 skipped 0 enabled persisted 24 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f downstream after refusal 0
+Model only: same-value-not-dirty calls 25 skipped 25 enabled persisted 0 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f downstream after refusal -
+Model only: already-enabled calls 0 skipped 0 enabled persisted 25 report 525a7ed4ef461b685824186e209cb61cc6847268adcd778fbd1fcd1efb9f8acf downstream after refusal -
+Pinned defect witness reproduced; exit 0 verifies the mismatch, not a product pass.

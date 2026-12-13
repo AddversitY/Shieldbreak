@@ -1,0 +1,27 @@
+SM_SB_Kit_KeelShell_BridgeConsole: nanite on
+SM_SB_Kit_KeelShell_CableDrape: nanite on
+SM_SB_Kit_KeelShell_CatwalkTruss: nanite on
+SM_SB_Kit_KeelShell_CeilingSpine: nanite on
+SM_SB_Kit_KeelShell_CommandCanopy: nanite on
+SM_SB_Kit_KeelShell_EdgeStrip: nanite on
+SM_SB_Kit_KeelShell_FloorGrate: nanite on
+SM_SB_Kit_KeelShell_FloorPlate: nanite on
+SM_SB_Kit_KeelShell_LouvrePanel: nanite on
+SM_SB_Kit_KeelShell_Pillar: nanite on
+SM_SB_Kit_KeelShell_Portal: nanite on
+SM_SB_Kit_KeelShell_Pylon: nanite on
+SM_SB_Kit_KeelShell_ReactorCell: nanite on
+SM_SB_Kit_KeelShell_ReactorCrown: nanite on
+SM_SB_Kit_KeelShell_Rib: nanite on
+SM_SB_Kit_KeelShell_RibBeam: nanite on
+SM_SB_Kit_KeelShell_TallColumn_300x300x1500: nanite on
+SM_SB_Kit_KeelShell_TallColumn_400x200x1500: nanite on
+SM_SB_Kit_KeelShell_TallColumn_400x300x1500: nanite on
+SM_SB_Kit_KeelShell_TornRib: nanite on
+SM_SB_Kit_KeelShell_VaultTruss: nanite on
+SM_SB_Kit_KeelShell_WallBay: nanite on
+SM_SB_Kit_KeelShell_WallBayMachine: nanite on
+SM_SB_Kit_KeelShell_WallBayVent: nanite on
+RESULT FAILED: SM_SB_Kit_KeelShell_WallBayWindow saving /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow raised Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow
+SM_SB_Kit_KeelShell_WallBayWindow: nanite on
+RESULT 26 meshes

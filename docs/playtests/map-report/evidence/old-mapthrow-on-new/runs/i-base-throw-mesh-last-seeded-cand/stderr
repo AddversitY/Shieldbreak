@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/import_child.py", line 160, in <module>
+    exec(compile(source, "Tools/import_map_art.py", "exec"), env)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/import_map_art.py", line 212, in <module>
+    # Optional narrow import for new hero work. Default behavior remains the complete kit import.
+  File "Tools/import_map_art.py", line 194, in main
+    task.options = ui
+              ^^^^^^^
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/import_child.py", line 92, in go
+    raise injected[-1]
+Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow

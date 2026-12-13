@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/nanite_child.py", line 122, in <module>
+    exec(compile(source, "Tools/enable_keel_shell_nanite.py", "exec"), {"__name__": "__main__", "open": guarded_open})
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/enable_keel_shell_nanite.py", line 90, in <module>
+    lines.append("RESULT %d meshes" % len(lines))
+    ^^^^^^^^^^^^^^
+  File "Tools/enable_keel_shell_nanite.py", line 24, in write_report
+    publish("\n".join(lines) + "\n")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/enable_keel_shell_nanite.py", line 33, in publish
+    f = open(temp, "x")
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/nanite_child.py", line 104, in guarded_open
+    raise PermissionError(13, "simulated read-only report", str(file))
+PermissionError: [Errno 13] simulated read-only report: '/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_throw_projects_aaoltbgw/n-mut-no-invalidate-refusal-simulated/Saved/Logs/.432690-f6285058a484755b.KeelShellNanite.txt'

@@ -1,0 +1,203 @@
+i 3ce8d71106790c67cf570f11ba2b16370f38d78be08d2ef860162cb1256dd040 prior d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4
+n 1fb3d5f9537f6146cfe2cb64270687b850835a6c3cba889447f6af8f11981a7f prior 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f
+i-surface-old exit 1 sha d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4 events 4 last [['save', 'M_SB_Surface']] writes 0 identity True True
+PASS i surface old RED with real previous success
+i-surface-normal-1 exit 1 sha cb22414c9aba4e3b2c98c456698fd5eb8dacd743add0ee9f6f0350069e8df7fe events 4 last [['save', 'M_SB_Surface']] writes 0 identity True True
+PASS i surface normal 1: identity, stop/cache/persistence and bytes
+i-surface-normal-0 exit 1 sha cb22414c9aba4e3b2c98c456698fd5eb8dacd743add0ee9f6f0350069e8df7fe events 4 last [['save', 'M_SB_Surface']] writes 0 identity True True
+PASS i surface normal 0: identity, stop/cache/persistence and bytes
+i-surface-secondary-open-1 exit 1 sha bdcd23ebb1dc26f4ee0f85b0091ec35293b41617f3a301756d0dcbd95793720d events 4 last [['save', 'M_SB_Surface']] writes 0 identity True True
+PASS i surface secondary-open 1: identity, stop/cache/persistence and bytes
+i-surface-secondary-open-0 exit 1 sha bdcd23ebb1dc26f4ee0f85b0091ec35293b41617f3a301756d0dcbd95793720d events 4 last [['save', 'M_SB_Surface']] writes 0 identity True True
+PASS i surface secondary-open 0: identity, stop/cache/persistence and bytes
+i-surface-secondary-write-1 exit 1 sha e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 events 4 last [['save', 'M_SB_Surface']] writes 0 identity True True
+PASS i surface secondary-write 1: identity, stop/cache/persistence and bytes
+i-surface-secondary-write-0 exit 1 sha e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 events 4 last [['save', 'M_SB_Surface']] writes 0 identity True True
+PASS i surface secondary-write 0: identity, stop/cache/persistence and bytes
+i-world-old exit 1 sha d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4 events 4 last [['save', 'M_SB_World']] writes 0 identity True True
+PASS i world old RED with real previous success
+i-world-normal-1 exit 1 sha ffa7261a7f837b64a63eae2c0540b3ba5ca63a798b3dbb2aae9325f5396f7e2f events 4 last [['save', 'M_SB_World']] writes 0 identity True True
+PASS i world normal 1: identity, stop/cache/persistence and bytes
+i-world-normal-0 exit 1 sha ffa7261a7f837b64a63eae2c0540b3ba5ca63a798b3dbb2aae9325f5396f7e2f events 4 last [['save', 'M_SB_World']] writes 0 identity True True
+PASS i world normal 0: identity, stop/cache/persistence and bytes
+i-world-secondary-open-1 exit 1 sha bdcd23ebb1dc26f4ee0f85b0091ec35293b41617f3a301756d0dcbd95793720d events 4 last [['save', 'M_SB_World']] writes 0 identity True True
+PASS i world secondary-open 1: identity, stop/cache/persistence and bytes
+i-world-secondary-open-0 exit 1 sha bdcd23ebb1dc26f4ee0f85b0091ec35293b41617f3a301756d0dcbd95793720d events 4 last [['save', 'M_SB_World']] writes 0 identity True True
+PASS i world secondary-open 0: identity, stop/cache/persistence and bytes
+i-world-secondary-write-1 exit 1 sha e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 events 4 last [['save', 'M_SB_World']] writes 0 identity True True
+PASS i world secondary-write 1: identity, stop/cache/persistence and bytes
+i-world-secondary-write-0 exit 1 sha e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 events 4 last [['save', 'M_SB_World']] writes 0 identity True True
+PASS i world secondary-write 0: identity, stop/cache/persistence and bytes
+i-existing-old exit 1 sha d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4 events 25 last [['save', 'MI_SB_ShellScreen']] writes 0 identity True True
+PASS i existing old RED with real previous success
+i-existing-normal-1 exit 1 sha 77fa819a38dc74d2b7e7e9c3a40b12d87a6bb65698838efed21c4a4e37e784f3 events 25 last [['save', 'MI_SB_ShellScreen']] writes 0 identity True True
+PASS i existing normal 1: identity, stop/cache/persistence and bytes
+i-existing-normal-0 exit 1 sha 77fa819a38dc74d2b7e7e9c3a40b12d87a6bb65698838efed21c4a4e37e784f3 events 25 last [['save', 'MI_SB_ShellScreen']] writes 0 identity True True
+PASS i existing normal 0: identity, stop/cache/persistence and bytes
+i-existing-secondary-open-1 exit 1 sha bdcd23ebb1dc26f4ee0f85b0091ec35293b41617f3a301756d0dcbd95793720d events 25 last [['save', 'MI_SB_ShellScreen']] writes 0 identity True True
+PASS i existing secondary-open 1: identity, stop/cache/persistence and bytes
+i-existing-secondary-open-0 exit 1 sha bdcd23ebb1dc26f4ee0f85b0091ec35293b41617f3a301756d0dcbd95793720d events 25 last [['save', 'MI_SB_ShellScreen']] writes 0 identity True True
+PASS i existing secondary-open 0: identity, stop/cache/persistence and bytes
+i-existing-secondary-write-1 exit 1 sha e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 events 25 last [['save', 'MI_SB_ShellScreen']] writes 0 identity True True
+PASS i existing secondary-write 1: identity, stop/cache/persistence and bytes
+FAIL i existing: documented start marker survives write failure after truncation
+i-existing-secondary-write-0 exit 1 sha e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 events 25 last [['save', 'MI_SB_ShellScreen']] writes 0 identity True True
+PASS i existing secondary-write 0: identity, stop/cache/persistence and bytes
+i-created-old exit 1 sha d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4 events 27 last [['save', 'MI_SB_ShellScreen']] writes 0 identity True True
+PASS i created old RED with real previous success
+i-created-normal-1 exit 1 sha 77fa819a38dc74d2b7e7e9c3a40b12d87a6bb65698838efed21c4a4e37e784f3 events 27 last [['save', 'MI_SB_ShellScreen']] writes 0 identity True True
+PASS i created normal 1: identity, stop/cache/persistence and bytes
+i-created-normal-0 exit 1 sha 77fa819a38dc74d2b7e7e9c3a40b12d87a6bb65698838efed21c4a4e37e784f3 events 27 last [['save', 'MI_SB_ShellScreen']] writes 0 identity True True
+PASS i created normal 0: identity, stop/cache/persistence and bytes
+i-created-secondary-open-1 exit 1 sha bdcd23ebb1dc26f4ee0f85b0091ec35293b41617f3a301756d0dcbd95793720d events 27 last [['save', 'MI_SB_ShellScreen']] writes 0 identity True True
+PASS i created secondary-open 1: identity, stop/cache/persistence and bytes
+i-created-secondary-open-0 exit 1 sha bdcd23ebb1dc26f4ee0f85b0091ec35293b41617f3a301756d0dcbd95793720d events 27 last [['save', 'MI_SB_ShellScreen']] writes 0 identity True True
+PASS i created secondary-open 0: identity, stop/cache/persistence and bytes
+i-created-secondary-write-1 exit 1 sha e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 events 27 last [['save', 'MI_SB_ShellScreen']] writes 0 identity True True
+PASS i created secondary-write 1: identity, stop/cache/persistence and bytes
+i-created-secondary-write-0 exit 1 sha e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 events 27 last [['save', 'MI_SB_ShellScreen']] writes 0 identity True True
+PASS i created secondary-write 0: identity, stop/cache/persistence and bytes
+i-first-old exit 1 sha d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4 events 34 last [['save', 'SM_SB_Kit_KeelShell_BridgeConsole']] writes 0 identity True True
+PASS i first old RED with real previous success
+i-first-normal-1 exit 1 sha 9e8596ec8c594bab61be35ede3d228b64a12d184ddb688b61f540cf081c9aa85 events 34 last [['save', 'SM_SB_Kit_KeelShell_BridgeConsole']] writes 0 identity True True
+PASS i first normal 1: identity, stop/cache/persistence and bytes
+i-first-normal-0 exit 1 sha 9e8596ec8c594bab61be35ede3d228b64a12d184ddb688b61f540cf081c9aa85 events 34 last [['save', 'SM_SB_Kit_KeelShell_BridgeConsole']] writes 0 identity True True
+PASS i first normal 0: identity, stop/cache/persistence and bytes
+i-first-secondary-open-1 exit 1 sha bdcd23ebb1dc26f4ee0f85b0091ec35293b41617f3a301756d0dcbd95793720d events 34 last [['save', 'SM_SB_Kit_KeelShell_BridgeConsole']] writes 0 identity True True
+PASS i first secondary-open 1: identity, stop/cache/persistence and bytes
+i-first-secondary-open-0 exit 1 sha bdcd23ebb1dc26f4ee0f85b0091ec35293b41617f3a301756d0dcbd95793720d events 34 last [['save', 'SM_SB_Kit_KeelShell_BridgeConsole']] writes 0 identity True True
+PASS i first secondary-open 0: identity, stop/cache/persistence and bytes
+i-first-secondary-write-1 exit 1 sha e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 events 34 last [['save', 'SM_SB_Kit_KeelShell_BridgeConsole']] writes 0 identity True True
+PASS i first secondary-write 1: identity, stop/cache/persistence and bytes
+i-first-secondary-write-0 exit 1 sha e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 events 34 last [['save', 'SM_SB_Kit_KeelShell_BridgeConsole']] writes 0 identity True True
+PASS i first secondary-write 0: identity, stop/cache/persistence and bytes
+i-last-old exit 1 sha d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4 events 229 last [['save', 'SM_SB_Kit_KeelShell_WallBayWindow']] writes 0 identity True True
+PASS i last old RED with real previous success
+i-last-normal-1 exit 1 sha 701ebcc7f2c3a77f3869ca985c25ca21986af2538847ea7cee842c07f75a19a4 events 229 last [['save', 'SM_SB_Kit_KeelShell_WallBayWindow']] writes 0 identity True True
+PASS i last normal 1: identity, stop/cache/persistence and bytes
+i-last-normal-0 exit 1 sha 701ebcc7f2c3a77f3869ca985c25ca21986af2538847ea7cee842c07f75a19a4 events 229 last [['save', 'SM_SB_Kit_KeelShell_WallBayWindow']] writes 0 identity True True
+PASS i last normal 0: identity, stop/cache/persistence and bytes
+i-last-secondary-open-1 exit 1 sha bdcd23ebb1dc26f4ee0f85b0091ec35293b41617f3a301756d0dcbd95793720d events 229 last [['save', 'SM_SB_Kit_KeelShell_WallBayWindow']] writes 0 identity True True
+PASS i last secondary-open 1: identity, stop/cache/persistence and bytes
+i-last-secondary-open-0 exit 1 sha bdcd23ebb1dc26f4ee0f85b0091ec35293b41617f3a301756d0dcbd95793720d events 229 last [['save', 'SM_SB_Kit_KeelShell_WallBayWindow']] writes 0 identity True True
+PASS i last secondary-open 0: identity, stop/cache/persistence and bytes
+i-last-secondary-write-1 exit 1 sha e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 events 229 last [['save', 'SM_SB_Kit_KeelShell_WallBayWindow']] writes 0 identity True True
+PASS i last secondary-write 1: identity, stop/cache/persistence and bytes
+i-last-secondary-write-0 exit 1 sha e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 events 229 last [['save', 'SM_SB_Kit_KeelShell_WallBayWindow']] writes 0 identity True True
+PASS i last secondary-write 0: identity, stop/cache/persistence and bytes
+n-alias-0-old exit 1 sha 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f events 4 last [['attempt', 'SM_SB_Kit_KeelShell_BridgeConsole', False, False]] writes 0 identity True True
+PASS n alias-0 old RED with real previous success
+n-alias-0-normal-1 exit 1 sha 6a945bf550a428c74362673efa334d8bc2a48f0c21332a1f56266c5175a18bc6 events 4 last [['attempt', 'SM_SB_Kit_KeelShell_BridgeConsole', False, False]] writes 0 identity True True
+PASS n alias-0 normal 1: identity, stop/cache/persistence and bytes
+n-alias-0-normal-0 exit 1 sha 6a945bf550a428c74362673efa334d8bc2a48f0c21332a1f56266c5175a18bc6 events 4 last [['attempt', 'SM_SB_Kit_KeelShell_BridgeConsole', False, False]] writes 0 identity True True
+PASS n alias-0 normal 0: identity, stop/cache/persistence and bytes
+n-alias-0-secondary-open-1 exit 1 sha cddcacab0604d6e419acc4a281352089f05c79319a21611e4899c66178dfef71 events 4 last [['attempt', 'SM_SB_Kit_KeelShell_BridgeConsole', False, False]] writes 0 identity True True
+PASS n alias-0 secondary-open 1: identity, stop/cache/persistence and bytes
+n-alias-0-secondary-open-0 exit 1 sha cddcacab0604d6e419acc4a281352089f05c79319a21611e4899c66178dfef71 events 4 last [['attempt', 'SM_SB_Kit_KeelShell_BridgeConsole', False, False]] writes 0 identity True True
+PASS n alias-0 secondary-open 0: identity, stop/cache/persistence and bytes
+n-alias-0-secondary-write-1 exit 1 sha e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 events 4 last [['attempt', 'SM_SB_Kit_KeelShell_BridgeConsole', False, False]] writes 0 identity True True
+PASS n alias-0 secondary-write 1: identity, stop/cache/persistence and bytes
+FAIL n alias-0: documented start marker survives write failure after truncation
+n-alias-0-secondary-write-0 exit 1 sha e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 events 4 last [['attempt', 'SM_SB_Kit_KeelShell_BridgeConsole', False, False]] writes 0 identity True True
+PASS n alias-0 secondary-write 0: identity, stop/cache/persistence and bytes
+n-alias-24-old exit 1 sha 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f events 101 last [['attempt', 'SM_SB_Kit_KeelShell_WallBayWindow', False, False]] writes 24 identity True True
+PASS n alias-24 old RED with real previous success
+n-alias-24-normal-1 exit 1 sha 0c1e205a98d5143c00a257d7c2599db0b57dc5698c869cd79661c7f84e8b7e3e events 101 last [['attempt', 'SM_SB_Kit_KeelShell_WallBayWindow', False, False]] writes 24 identity True True
+PASS n alias-24 normal 1: identity, stop/cache/persistence and bytes
+n-alias-24-normal-0 exit 1 sha 0c1e205a98d5143c00a257d7c2599db0b57dc5698c869cd79661c7f84e8b7e3e events 101 last [['attempt', 'SM_SB_Kit_KeelShell_WallBayWindow', False, False]] writes 24 identity True True
+PASS n alias-24 normal 0: identity, stop/cache/persistence and bytes
+n-alias-24-secondary-open-1 exit 1 sha cddcacab0604d6e419acc4a281352089f05c79319a21611e4899c66178dfef71 events 101 last [['attempt', 'SM_SB_Kit_KeelShell_WallBayWindow', False, False]] writes 24 identity True True
+PASS n alias-24 secondary-open 1: identity, stop/cache/persistence and bytes
+n-alias-24-secondary-open-0 exit 1 sha cddcacab0604d6e419acc4a281352089f05c79319a21611e4899c66178dfef71 events 101 last [['attempt', 'SM_SB_Kit_KeelShell_WallBayWindow', False, False]] writes 24 identity True True
+PASS n alias-24 secondary-open 0: identity, stop/cache/persistence and bytes
+n-alias-24-secondary-write-1 exit 1 sha e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 events 101 last [['attempt', 'SM_SB_Kit_KeelShell_WallBayWindow', False, False]] writes 24 identity True True
+PASS n alias-24 secondary-write 1: identity, stop/cache/persistence and bytes
+n-alias-24-secondary-write-0 exit 1 sha e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 events 101 last [['attempt', 'SM_SB_Kit_KeelShell_WallBayWindow', False, False]] writes 24 identity True True
+PASS n alias-24 secondary-write 0: identity, stop/cache/persistence and bytes
+n-clean-0-old exit 1 sha 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f events 4 last [['attempt', 'SM_SB_Kit_KeelShell_BridgeConsole', False, False]] writes 0 identity True True
+PASS n clean-0 old RED with real previous success
+n-clean-0-normal-1 exit 1 sha 6a945bf550a428c74362673efa334d8bc2a48f0c21332a1f56266c5175a18bc6 events 4 last [['attempt', 'SM_SB_Kit_KeelShell_BridgeConsole', False, False]] writes 0 identity True True
+PASS n clean-0 normal 1: identity, stop/cache/persistence and bytes
+n-clean-0-normal-0 exit 1 sha 6a945bf550a428c74362673efa334d8bc2a48f0c21332a1f56266c5175a18bc6 events 4 last [['attempt', 'SM_SB_Kit_KeelShell_BridgeConsole', False, False]] writes 0 identity True True
+PASS n clean-0 normal 0: identity, stop/cache/persistence and bytes
+n-clean-0-secondary-open-1 exit 1 sha cddcacab0604d6e419acc4a281352089f05c79319a21611e4899c66178dfef71 events 4 last [['attempt', 'SM_SB_Kit_KeelShell_BridgeConsole', False, False]] writes 0 identity True True
+PASS n clean-0 secondary-open 1: identity, stop/cache/persistence and bytes
+n-clean-0-secondary-open-0 exit 1 sha cddcacab0604d6e419acc4a281352089f05c79319a21611e4899c66178dfef71 events 4 last [['attempt', 'SM_SB_Kit_KeelShell_BridgeConsole', False, False]] writes 0 identity True True
+PASS n clean-0 secondary-open 0: identity, stop/cache/persistence and bytes
+n-clean-0-secondary-write-1 exit 1 sha e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 events 4 last [['attempt', 'SM_SB_Kit_KeelShell_BridgeConsole', False, False]] writes 0 identity True True
+PASS n clean-0 secondary-write 1: identity, stop/cache/persistence and bytes
+n-clean-0-secondary-write-0 exit 1 sha e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 events 4 last [['attempt', 'SM_SB_Kit_KeelShell_BridgeConsole', False, False]] writes 0 identity True True
+PASS n clean-0 secondary-write 0: identity, stop/cache/persistence and bytes
+n-clean-24-old exit 1 sha 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f events 101 last [['attempt', 'SM_SB_Kit_KeelShell_WallBayWindow', False, False]] writes 24 identity True True
+PASS n clean-24 old RED with real previous success
+n-clean-24-normal-1 exit 1 sha 0c1e205a98d5143c00a257d7c2599db0b57dc5698c869cd79661c7f84e8b7e3e events 101 last [['attempt', 'SM_SB_Kit_KeelShell_WallBayWindow', False, False]] writes 24 identity True True
+PASS n clean-24 normal 1: identity, stop/cache/persistence and bytes
+n-clean-24-normal-0 exit 1 sha 0c1e205a98d5143c00a257d7c2599db0b57dc5698c869cd79661c7f84e8b7e3e events 101 last [['attempt', 'SM_SB_Kit_KeelShell_WallBayWindow', False, False]] writes 24 identity True True
+PASS n clean-24 normal 0: identity, stop/cache/persistence and bytes
+n-clean-24-secondary-open-1 exit 1 sha cddcacab0604d6e419acc4a281352089f05c79319a21611e4899c66178dfef71 events 101 last [['attempt', 'SM_SB_Kit_KeelShell_WallBayWindow', False, False]] writes 24 identity True True
+PASS n clean-24 secondary-open 1: identity, stop/cache/persistence and bytes
+n-clean-24-secondary-open-0 exit 1 sha cddcacab0604d6e419acc4a281352089f05c79319a21611e4899c66178dfef71 events 101 last [['attempt', 'SM_SB_Kit_KeelShell_WallBayWindow', False, False]] writes 24 identity True True
+PASS n clean-24 secondary-open 0: identity, stop/cache/persistence and bytes
+n-clean-24-secondary-write-1 exit 1 sha e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 events 101 last [['attempt', 'SM_SB_Kit_KeelShell_WallBayWindow', False, False]] writes 24 identity True True
+PASS n clean-24 secondary-write 1: identity, stop/cache/persistence and bytes
+n-clean-24-secondary-write-0 exit 1 sha e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 events 101 last [['attempt', 'SM_SB_Kit_KeelShell_WallBayWindow', False, False]] writes 24 identity True True
+PASS n clean-24 secondary-write 0: identity, stop/cache/persistence and bytes
+n-dirty-0-old exit 1 sha 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f events 4 last [['attempt', 'SM_SB_Kit_KeelShell_BridgeConsole', False, True]] writes 0 identity True True
+PASS n dirty-0 old RED with real previous success
+n-dirty-0-normal-1 exit 1 sha 6a945bf550a428c74362673efa334d8bc2a48f0c21332a1f56266c5175a18bc6 events 4 last [['attempt', 'SM_SB_Kit_KeelShell_BridgeConsole', False, True]] writes 0 identity True True
+PASS n dirty-0 normal 1: identity, stop/cache/persistence and bytes
+n-dirty-0-normal-0 exit 1 sha 6a945bf550a428c74362673efa334d8bc2a48f0c21332a1f56266c5175a18bc6 events 4 last [['attempt', 'SM_SB_Kit_KeelShell_BridgeConsole', False, True]] writes 0 identity True True
+PASS n dirty-0 normal 0: identity, stop/cache/persistence and bytes
+n-dirty-0-secondary-open-1 exit 1 sha cddcacab0604d6e419acc4a281352089f05c79319a21611e4899c66178dfef71 events 4 last [['attempt', 'SM_SB_Kit_KeelShell_BridgeConsole', False, True]] writes 0 identity True True
+PASS n dirty-0 secondary-open 1: identity, stop/cache/persistence and bytes
+n-dirty-0-secondary-open-0 exit 1 sha cddcacab0604d6e419acc4a281352089f05c79319a21611e4899c66178dfef71 events 4 last [['attempt', 'SM_SB_Kit_KeelShell_BridgeConsole', False, True]] writes 0 identity True True
+PASS n dirty-0 secondary-open 0: identity, stop/cache/persistence and bytes
+n-dirty-0-secondary-write-1 exit 1 sha e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 events 4 last [['attempt', 'SM_SB_Kit_KeelShell_BridgeConsole', False, True]] writes 0 identity True True
+PASS n dirty-0 secondary-write 1: identity, stop/cache/persistence and bytes
+n-dirty-0-secondary-write-0 exit 1 sha e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 events 4 last [['attempt', 'SM_SB_Kit_KeelShell_BridgeConsole', False, True]] writes 0 identity True True
+PASS n dirty-0 secondary-write 0: identity, stop/cache/persistence and bytes
+n-dirty-24-old exit 1 sha 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f events 101 last [['attempt', 'SM_SB_Kit_KeelShell_WallBayWindow', False, True]] writes 24 identity True True
+PASS n dirty-24 old RED with real previous success
+n-dirty-24-normal-1 exit 1 sha 0c1e205a98d5143c00a257d7c2599db0b57dc5698c869cd79661c7f84e8b7e3e events 101 last [['attempt', 'SM_SB_Kit_KeelShell_WallBayWindow', False, True]] writes 24 identity True True
+PASS n dirty-24 normal 1: identity, stop/cache/persistence and bytes
+n-dirty-24-normal-0 exit 1 sha 0c1e205a98d5143c00a257d7c2599db0b57dc5698c869cd79661c7f84e8b7e3e events 101 last [['attempt', 'SM_SB_Kit_KeelShell_WallBayWindow', False, True]] writes 24 identity True True
+PASS n dirty-24 normal 0: identity, stop/cache/persistence and bytes
+n-dirty-24-secondary-open-1 exit 1 sha cddcacab0604d6e419acc4a281352089f05c79319a21611e4899c66178dfef71 events 101 last [['attempt', 'SM_SB_Kit_KeelShell_WallBayWindow', False, True]] writes 24 identity True True
+PASS n dirty-24 secondary-open 1: identity, stop/cache/persistence and bytes
+n-dirty-24-secondary-open-0 exit 1 sha cddcacab0604d6e419acc4a281352089f05c79319a21611e4899c66178dfef71 events 101 last [['attempt', 'SM_SB_Kit_KeelShell_WallBayWindow', False, True]] writes 24 identity True True
+PASS n dirty-24 secondary-open 0: identity, stop/cache/persistence and bytes
+n-dirty-24-secondary-write-1 exit 1 sha e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 events 101 last [['attempt', 'SM_SB_Kit_KeelShell_WallBayWindow', False, True]] writes 24 identity True True
+PASS n dirty-24 secondary-write 1: identity, stop/cache/persistence and bytes
+n-dirty-24-secondary-write-0 exit 1 sha e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 events 101 last [['attempt', 'SM_SB_Kit_KeelShell_WallBayWindow', False, True]] writes 24 identity True True
+PASS n dirty-24 secondary-write 0: identity, stop/cache/persistence and bytes
+i-start-ro-1 exit 1 sha d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4 events 0 last [] writes 0 identity False False
+PASS i true chmod refusal True
+i-start-ro-0 exit 1 sha absent events 0 last [] writes 0 identity False False
+PASS i true chmod refusal False
+i-success exit 0 sha d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4 events 229 last [['save', 'SM_SB_Kit_KeelShell_WallBayWindow']] writes 0 identity None None
+PASS i success bytes equal real #49 report
+n-start-ro-1 exit 1 sha 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f events 0 last [] writes 0 identity False False
+PASS n true chmod refusal True
+n-start-ro-0 exit 1 sha absent events 0 last [] writes 0 identity False False
+PASS n true chmod refusal False
+n-success exit 0 sha 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f events 102 last [['written', 'SM_SB_Kit_KeelShell_WallBayWindow']] writes 25 identity None None
+PASS n success bytes equal real #49 report
+i-guard-reference exit 1 sha 77fa819a38dc74d2b7e7e9c3a40b12d87a6bb65698838efed21c4a4e37e784f3 events 25 last [['save', 'MI_SB_ShellScreen']] writes 0 identity True True
+i-rev-start exit 1 sha 77fa819a38dc74d2b7e7e9c3a40b12d87a6bb65698838efed21c4a4e37e784f3 events 25 last [['save', 'MI_SB_ShellScreen']] writes 0 identity True True
+PASS i reversal/start: actual first save sees old success
+i-rev-named exit 1 sha bdcd23ebb1dc26f4ee0f85b0091ec35293b41617f3a301756d0dcbd95793720d events 25 last [['save', 'MI_SB_ShellScreen']] writes 0 identity True True
+PASS i reversal/named: only marker
+i-rev-secondary exit 1 sha bdcd23ebb1dc26f4ee0f85b0091ec35293b41617f3a301756d0dcbd95793720d events 25 last [['save', 'MI_SB_ShellScreen']] writes 0 identity False False
+PASS i reversal/secondary: replacement PermissionError escapes
+i-rev-swallow exit 0 sha ccf72dfc92636aeb1c8c7c02bf0766a615fdcb8f4b2e43aa10157aa5dd14a331 events 229 last [['save', 'SM_SB_Kit_KeelShell_WallBayWindow']] writes 0 identity None None
+PASS i reversal/re-raise: continues after failed save
+n-guard-reference exit 1 sha 6a945bf550a428c74362673efa334d8bc2a48f0c21332a1f56266c5175a18bc6 events 4 last [['attempt', 'SM_SB_Kit_KeelShell_BridgeConsole', False, False]] writes 0 identity True True
+n-rev-start exit 1 sha 6a945bf550a428c74362673efa334d8bc2a48f0c21332a1f56266c5175a18bc6 events 4 last [['attempt', 'SM_SB_Kit_KeelShell_BridgeConsole', False, False]] writes 0 identity True True
+PASS n reversal/start: actual first save sees old success
+n-rev-named exit 1 sha cddcacab0604d6e419acc4a281352089f05c79319a21611e4899c66178dfef71 events 4 last [['attempt', 'SM_SB_Kit_KeelShell_BridgeConsole', False, False]] writes 0 identity True True
+PASS n reversal/named: only marker
+n-rev-secondary exit 1 sha cddcacab0604d6e419acc4a281352089f05c79319a21611e4899c66178dfef71 events 4 last [['attempt', 'SM_SB_Kit_KeelShell_BridgeConsole', False, False]] writes 0 identity False False
+PASS n reversal/secondary: replacement PermissionError escapes
+n-rev-swallow exit 0 sha 0d6a73e93dc3be8a9980b28b8d2d7e142489570463d4c3a65bcfa411c9adfffd events 101 last [['written', 'SM_SB_Kit_KeelShell_WallBayWindow']] writes 24 identity None None
+PASS n reversal/re-raise: continues after failed save
+MATRIX 98 / 100 FAILED ['i existing: documented start marker survives write failure after truncation', 'n alias-0: documented start marker survives write failure after truncation']

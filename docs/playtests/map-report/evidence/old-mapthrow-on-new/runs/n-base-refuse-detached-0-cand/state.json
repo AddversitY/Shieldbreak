@@ -1,0 +1,42 @@
+{
+ "calls": [
+  [
+   "SM_SB_Kit_KeelShell_BridgeConsole",
+   false,
+   "refused"
+  ]
+ ],
+ "cause": "None",
+ "context": "None",
+ "error": "RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_BridgeConsole could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole.SM_SB_Kit_KeelShell_BridgeConsole",
+ "events": [
+  [
+   "set",
+   "SM_SB_Kit_KeelShell_BridgeConsole"
+  ],
+  [
+   "save",
+   "SM_SB_Kit_KeelShell_BridgeConsole"
+  ],
+  [
+   "report",
+   1,
+   "ok"
+  ]
+ ],
+ "frames": [
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/nanite_child.py",
+   "<module>"
+  ],
+  [
+   "Tools/enable_keel_shell_nanite.py",
+   "<module>"
+  ],
+  [
+   "Tools/enable_keel_shell_nanite.py",
+   "fail"
+  ]
+ ],
+ "is_injected": false
+}

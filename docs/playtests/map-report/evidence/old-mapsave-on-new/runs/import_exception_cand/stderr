@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-save/import_child.py", line 115, in <module>
+    exec(compile(source, "Tools/import_map_art.py", "exec"), env)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/import_map_art.py", line 254, in <module>
+    main()
+    ~~~~^^
+  File "Tools/import_map_art.py", line 236, in main
+    saved(lambda: eal.save_asset("%s/%s" % (DEST, name)), "%s/%s" % (DEST, name))
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/import_map_art.py", line 76, in saved
+    ok = save()
+  File "Tools/import_map_art.py", line 236, in <lambda>
+    saved(lambda: eal.save_asset("%s/%s" % (DEST, name)), "%s/%s" % (DEST, name))
+                  ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-save/import_child.py", line 74, in go
+    raise RuntimeError("injected save exception " + name)
+RuntimeError: injected save exception SM_SB_Kit_KeelShell_BridgeConsole

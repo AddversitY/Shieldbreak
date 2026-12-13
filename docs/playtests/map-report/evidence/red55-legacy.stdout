@@ -1,0 +1,141 @@
+SOURCE base c91559ef1c7d29367ad0064d3cd1bf9396abd9c8 Tools/import_map_art.py bc4bee3d672fdf659c84b892dd9d6e98cb509b94ed2e6eeb5c596c9f4bcba4e2
+SOURCE base c91559ef1c7d29367ad0064d3cd1bf9396abd9c8 Tools/enable_keel_shell_nanite.py 263b5c7a5b5efe2383de3a2a671403d3b7e4aa1cf0e59d5094a96e0f329988cd
+SOURCE head fdceca7aafb6ad85c77283d7be291b5bf4c01e5d Tools/import_map_art.py 3ce8d71106790c67cf570f11ba2b16370f38d78be08d2ef860162cb1256dd040
+SOURCE head fdceca7aafb6ad85c77283d7be291b5bf4c01e5d Tools/enable_keel_shell_nanite.py 1fb3d5f9537f6146cfe2cb64270687b850835a6c3cba889447f6af8f11981a7f
+MUTANT i no-master 'saved(lambda: eal.save_loaded_asset(material), "%s/%s" % (MATERIALS, name))' -> 'eal.save_loaded_asset(material)' d94064fd06b9f71b512721eb4e471f266998de89a15043ec2ec648478641124a
+MUTANT i no-palette 'saved(lambda: eal.save_asset(path), path)' -> 'eal.save_asset(path)' dfba85e45d27a7a193e8f38f1c866226d4ca6a1dbdc144e7fa49b078ad547644
+MUTANT i no-mesh 'saved(lambda: eal.save_asset("%s/%s" % (DEST, name)), "%s/%s" % (DEST, name))' -> 'eal.save_asset("%s/%s" % (DEST, name))' d43652b5fe8c34bf1350da0c2ea3c9d714864cbc2b188f36ba74bb01fe94c6b1
+MUTANT i no-filter 'fbxs = [path for path in fbxs if os.path.splitext(os.path.basename(path))[0].startswith(prefix)]' -> 'fbxs = list(fbxs)' 2cc8c287424a2d9ba718ac2f4708e24c856cf9a24a8fd76dcd8c8bf21c8d636f
+MUTANT i no-invalid "if '-SBMapArtPrefix=' in command_line and not prefix_match:" -> 'if False:' d56a6b1bfac69d4b1d00bd5d06ab808e58bcda8f6f7573ba7b6c4bfc3242b032
+MUTANT i no-match 'if not fbxs or not sizes:' -> 'if False:' f3997b297ca1a6bd5af2a3e3ebcd1cfa5c48e400a1f8daf1f2f0aed2bc950360
+MUTANT i no-slot 'if have != sorted(want_slots):' -> 'if False:' bb5c5d1966fc96dfcd16b4ee243683bdf8486fea0fe8d478bc811cf610c9f1f5
+MUTANT i no-size 'if want and any(abs(a - b) > 2.0 for a, b in zip(size, want[:3])):' -> 'if False:' 4cf774d492b84fe3ee823e3bf2805ccc7584ed4b986b82d9c5234ed8271388cc
+MUTANT i no-pivot 'if want and abs(box.min.z - want[3]) > 2.0:' -> 'if False:' 3f519b0466588c45fd24d7cceb3f74670471f72d04b74620293d8feea117d131
+MUTANT i no-count 'if len(fbxs) != len(sizes):' -> 'if False:' 04d1944f3792a6a1e2bf9b5f2fc22bfde3e650847ea95baebbcadd66769e5333
+MUTANT n bool-only 'eal.save_loaded_asset(mesh, only_if_is_dirty=False)' -> 'eal.save_loaded_asset(mesh)' e049de0cdaf678ad7429579c8d95dab8d0626e6e416c1d86320e7da8c3583a07
+MUTANT n no-save-check 'if not ok:' -> 'if False:' c9c6d93b81df230d46b8a82819cdc56288fbcc2ac74158f061e2203da135d477
+MUTANT n no-readback 'if not mesh.get_editor_property("nanite_settings").enabled:' -> 'if False:' 5195c06b1545336ed3dfe985bbb2c31e67d12bd1cba00a0cc76d9584b7118c80
+CASE i-base-success exit 0 report d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4 last 'RESULT OK, 25 meshes' imports/saves 25 35 enabled/writes 0 0 error None
+CASE i-head-success exit 0 report d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4 last 'RESULT OK, 25 meshes' imports/saves 25 35 enabled/writes 0 0 error None
+PASS import exact 25 with outsider excluded; report/events/cache byte-equivalent
+PASS two extra ShellScreen requests are true no-ops, exactly one refresh
+CASE i-base-create-ok exit 0 report 759752642c4714e8495f8193621e08519a1e4372c4459441612fad28c1f0e299 last 'RESULT OK, 25 meshes' imports/saves 25 35 enabled/writes 0 0 error None
+CASE i-head-create-ok exit 0 report 759752642c4714e8495f8193621e08519a1e4372c4459441612fad28c1f0e299 last 'RESULT OK, 25 meshes' imports/saves 25 35 enabled/writes 0 0 error None
+PASS created ShellScreen successful and reused; parent set on create
+CASE i-base-master exit 0 report d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4 last 'RESULT OK, 25 meshes' imports/saves 25 35 enabled/writes 0 0 error None
+CASE i-head-master exit 1 report 41df05761b5f036d0cdaeb0fc451236e9c2f398cb556659b95d651bb65456dfc last 'RESULT FAILED: could not save /Game/Shieldbreak/Art/Materials/M_SB_Surface' imports/saves 0 1 enabled/writes 0 0 error RuntimeError: Could not save /Game/Shieldbreak/Art/Materials/M_SB_Surface
+CASE i-no-master-master exit 0 report d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4 last 'RESULT OK, 25 meshes' imports/saves 25 35 enabled/writes 0 0 error None
+PASS import guard master
+CASE i-base-world exit 0 report d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4 last 'RESULT OK, 25 meshes' imports/saves 25 35 enabled/writes 0 0 error None
+CASE i-head-world exit 1 report 5f5d184baedcc381f0337bf3116a8a0087ac5df6436f2f7a0ccf8243ac30eb11 last 'RESULT FAILED: could not save /Game/Shieldbreak/Art/Materials/M_SB_World' imports/saves 0 1 enabled/writes 0 0 error RuntimeError: Could not save /Game/Shieldbreak/Art/Materials/M_SB_World
+CASE i-no-master-world exit 0 report d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4 last 'RESULT OK, 25 meshes' imports/saves 25 35 enabled/writes 0 0 error None
+PASS import guard world
+CASE i-base-existing exit 0 report d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4 last 'RESULT OK, 25 meshes' imports/saves 25 35 enabled/writes 0 0 error None
+CASE i-head-existing exit 1 report a6e5b936e3d3e9fcbcbd315f00d1d5a6b8a6302234a4a04d916659bc1aebe578 last 'RESULT FAILED: could not save /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen' imports/saves 1 4 enabled/writes 0 0 error RuntimeError: Could not save /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen
+CASE i-no-palette-existing exit 0 report d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4 last 'RESULT OK, 25 meshes' imports/saves 25 35 enabled/writes 0 0 error None
+PASS import guard existing
+CASE i-base-created exit 0 report 759752642c4714e8495f8193621e08519a1e4372c4459441612fad28c1f0e299 last 'RESULT OK, 25 meshes' imports/saves 25 35 enabled/writes 0 0 error None
+CASE i-head-created exit 1 report a6e5b936e3d3e9fcbcbd315f00d1d5a6b8a6302234a4a04d916659bc1aebe578 last 'RESULT FAILED: could not save /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen' imports/saves 1 4 enabled/writes 0 0 error RuntimeError: Could not save /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen
+CASE i-no-palette-created exit 0 report 759752642c4714e8495f8193621e08519a1e4372c4459441612fad28c1f0e299 last 'RESULT OK, 25 meshes' imports/saves 25 35 enabled/writes 0 0 error None
+PASS import guard created
+CASE i-base-first exit 0 report d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4 last 'RESULT OK, 25 meshes' imports/saves 25 35 enabled/writes 0 0 error None
+CASE i-head-first exit 1 report 1a43c106306020c6b38c4c7ef5530945b15fadfb4f2b21651caef5c396c174cb last 'RESULT FAILED: could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole' imports/saves 1 6 enabled/writes 0 0 error RuntimeError: Could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole
+CASE i-no-mesh-first exit 0 report d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4 last 'RESULT OK, 25 meshes' imports/saves 25 35 enabled/writes 0 0 error None
+PASS import guard first
+CASE i-base-last exit 0 report d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4 last 'RESULT OK, 25 meshes' imports/saves 25 35 enabled/writes 0 0 error None
+CASE i-head-last exit 1 report 5278e1c5374b76beab4bb6dcb057e2a5ac0439185eb95fdf796b949a333687c3 last 'RESULT FAILED: could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow' imports/saves 25 35 enabled/writes 0 0 error RuntimeError: Could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow
+CASE i-no-mesh-last exit 0 report d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4 last 'RESULT OK, 25 meshes' imports/saves 25 35 enabled/writes 0 0 error None
+PASS import guard last
+CASE i-base-throws-M_SB_Surface exit 1 report d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4 last 'RESULT OK, 25 meshes' imports/saves 0 1 enabled/writes 0 0 error Fault: boundary save exception: M_SB_Surface
+CASE i-head-throws-M_SB_Surface exit 1 report cb22414c9aba4e3b2c98c456698fd5eb8dacd743add0ee9f6f0350069e8df7fe last 'RESULT FAILED: saving /Game/Shieldbreak/Art/Materials/M_SB_Surface raised Fault: boundary save exception: M_SB_Surface' imports/saves 0 1 enabled/writes 0 0 error Fault: boundary save exception: M_SB_Surface
+PASS import exception M_SB_Surface
+CASE i-base-throws-MI_SB_ShellScreen exit 1 report d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4 last 'RESULT OK, 25 meshes' imports/saves 1 4 enabled/writes 0 0 error Fault: boundary save exception: MI_SB_ShellScreen
+CASE i-head-throws-MI_SB_ShellScreen exit 1 report 77fa819a38dc74d2b7e7e9c3a40b12d87a6bb65698838efed21c4a4e37e784f3 last 'RESULT FAILED: saving /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen raised Fault: boundary save exception: MI_SB_ShellScreen' imports/saves 1 4 enabled/writes 0 0 error Fault: boundary save exception: MI_SB_ShellScreen
+PASS import exception MI_SB_ShellScreen
+CASE i-base-throws-SM_SB_Kit_KeelShell_WallBayWindow exit 1 report d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4 last 'RESULT OK, 25 meshes' imports/saves 25 35 enabled/writes 0 0 error Fault: boundary save exception: SM_SB_Kit_KeelShell_WallBayWindow
+CASE i-head-throws-SM_SB_Kit_KeelShell_WallBayWindow exit 1 report 701ebcc7f2c3a77f3869ca985c25ca21986af2538847ea7cee842c07f75a19a4 last 'RESULT FAILED: saving /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow raised Fault: boundary save exception: SM_SB_Kit_KeelShell_WallBayWindow' imports/saves 25 35 enabled/writes 0 0 error Fault: boundary save exception: SM_SB_Kit_KeelShell_WallBayWindow
+PASS import exception SM_SB_Kit_KeelShell_WallBayWindow
+CASE i-base-filter exit 0 report d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4 last 'RESULT OK, 25 meshes' imports/saves 25 35 enabled/writes 0 0 error None
+CASE i-head-filter exit 0 report d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4 last 'RESULT OK, 25 meshes' imports/saves 25 35 enabled/writes 0 0 error None
+CASE i-no-filter-filter exit 1 report 537394feb47f4e6cb78acaac844b69d7acfbfacbdd421a4872695a292b9fd74d last 'RESULT FAILED: 26 FBX files but 25 in the kit reports' imports/saves 26 36 enabled/writes 0 0 error RuntimeError: 26 FBX files but 25 in the kit reports
+PASS legacy guard filter
+CASE i-base-bad-prefix exit 1 report 6381cabd2e30557281d292b49b0ecbf0c93faa0788d24cf4865b1a79691a6968 last 'RESULT OK, 25 meshes' imports/saves 0 1 enabled/writes 0 0 error RuntimeError: Invalid -SBMapArtPrefix (use a plain mesh-name prefix)
+CASE i-head-bad-prefix exit 1 report bdcd23ebb1dc26f4ee0f85b0091ec35293b41617f3a301756d0dcbd95793720d last 'RESULT FAILED: import started but did not finish' imports/saves 0 1 enabled/writes 0 0 error RuntimeError: Invalid -SBMapArtPrefix (use a plain mesh-name prefix)
+CASE i-no-invalid-bad-prefix exit 1 report 8b4eed7da6fde3fbf186744ca697f54d5720fbd8d786ed15f1348a55d8437069 last 'RESULT FAILED: 26 FBX files but 137 in the kit reports' imports/saves 26 36 enabled/writes 0 0 error RuntimeError: 26 FBX files but 137 in the kit reports
+PASS legacy guard bad-prefix
+CASE i-base-nomatch exit 1 report 6381cabd2e30557281d292b49b0ecbf0c93faa0788d24cf4865b1a79691a6968 last 'RESULT OK, 25 meshes' imports/saves 0 1 enabled/writes 0 0 error RuntimeError: No FBX/report entries matched Nonexistent
+CASE i-head-nomatch exit 1 report bdcd23ebb1dc26f4ee0f85b0091ec35293b41617f3a301756d0dcbd95793720d last 'RESULT FAILED: import started but did not finish' imports/saves 0 1 enabled/writes 0 0 error RuntimeError: No FBX/report entries matched Nonexistent
+CASE i-no-match-nomatch exit 0 report 5991425d293447189f089825fa491c71fb6de424df2312066c00c72db333a6f5 last 'RESULT OK, 0 meshes' imports/saves 0 1 enabled/writes 0 0 error None
+PASS legacy guard nomatch
+CASE i-base-slot exit 0 report c9bd635a2a8ea3d5b8f8bc809e9029cb59d475b6948d67542ca0f1bc8091b242 last 'RESULT OK, 25 meshes' imports/saves 26 35 enabled/writes 0 0 error None
+CASE i-head-slot exit 0 report c9bd635a2a8ea3d5b8f8bc809e9029cb59d475b6948d67542ca0f1bc8091b242 last 'RESULT OK, 25 meshes' imports/saves 26 35 enabled/writes 0 0 error None
+CASE i-no-slot-slot exit 0 report 33cfbcbb4b013896a7f37e5ba44a89b1d0b6c47e3b9b8f41020b22b26b223e79 last 'RESULT OK, 25 meshes' imports/saves 25 34 enabled/writes 0 0 error None
+PASS legacy guard slot
+CASE i-base-size exit 1 report 789f61e8beda90bae62e13c95178c8c719beed3b658fa727df7523aea7c989f2 last 'RESULT FAILED: SM_SB_Kit_KeelShell_BridgeConsole: size (224.1, 322.0, 159.0), expected (222.0, 322.0, 159.0) (axes or scale)' imports/saves 25 35 enabled/writes 0 0 error RuntimeError: SM_SB_Kit_KeelShell_BridgeConsole: size (224.1, 322.0, 159.0), expected (222.0, 322.0, 159.0) (axes or scale)
+CASE i-head-size exit 1 report 789f61e8beda90bae62e13c95178c8c719beed3b658fa727df7523aea7c989f2 last 'RESULT FAILED: SM_SB_Kit_KeelShell_BridgeConsole: size (224.1, 322.0, 159.0), expected (222.0, 322.0, 159.0) (axes or scale)' imports/saves 25 35 enabled/writes 0 0 error RuntimeError: SM_SB_Kit_KeelShell_BridgeConsole: size (224.1, 322.0, 159.0), expected (222.0, 322.0, 159.0) (axes or scale)
+CASE i-no-size-size exit 0 report 50fe46912ff25013ec9fe68203961a15bf36377b505c56f4b7cfed049f602676 last 'RESULT OK, 25 meshes' imports/saves 25 35 enabled/writes 0 0 error None
+PASS legacy guard size
+CASE i-base-pivot exit 1 report 695507f1219d03c1b96abee934682d7f80257dd8aba808254ec8ff41c851be5d last 'RESULT FAILED: SM_SB_Kit_KeelShell_BridgeConsole: base at z 2.1, expected 0.0' imports/saves 25 35 enabled/writes 0 0 error RuntimeError: SM_SB_Kit_KeelShell_BridgeConsole: base at z 2.1, expected 0.0
+CASE i-head-pivot exit 1 report 695507f1219d03c1b96abee934682d7f80257dd8aba808254ec8ff41c851be5d last 'RESULT FAILED: SM_SB_Kit_KeelShell_BridgeConsole: base at z 2.1, expected 0.0' imports/saves 25 35 enabled/writes 0 0 error RuntimeError: SM_SB_Kit_KeelShell_BridgeConsole: base at z 2.1, expected 0.0
+CASE i-no-pivot-pivot exit 0 report 37c1602c9384701d6ed8feb0e97eb2a00df584b50ebb13c93783d5a477ce23c2 last 'RESULT OK, 25 meshes' imports/saves 25 35 enabled/writes 0 0 error None
+PASS legacy guard pivot
+CASE i-base-count exit 1 report fa37393319705381c16262da559775c8e19ce71ddf42e7942497634e73d17ce1 last 'RESULT FAILED: 24 FBX files but 25 in the kit reports' imports/saves 24 34 enabled/writes 0 0 error RuntimeError: 24 FBX files but 25 in the kit reports
+CASE i-head-count exit 1 report fa37393319705381c16262da559775c8e19ce71ddf42e7942497634e73d17ce1 last 'RESULT FAILED: 24 FBX files but 25 in the kit reports' imports/saves 24 34 enabled/writes 0 0 error RuntimeError: 24 FBX files but 25 in the kit reports
+CASE i-no-count-count exit 0 report ba3cb99ae0e36c3035fd115b58a9aba7b2bc43934cae4cb4f4a745370f4a5c3c last 'RESULT OK, 24 meshes' imports/saves 24 34 enabled/writes 0 0 error None
+PASS legacy guard count
+CASE n-base-alias exit 0 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f last 'RESULT 25 meshes' imports/saves 0 0 enabled/writes 0 0 error None
+CASE n-head-alias exit 0 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f last 'RESULT 25 meshes' imports/saves 0 0 enabled/writes 25 25 error None
+CASE n-bool-only-alias exit 0 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f last 'RESULT 25 meshes' imports/saves 0 0 enabled/writes 0 0 error None
+PASS Nanite fresh reload alias
+CASE n-head-repeat exit 0 report 525a7ed4ef461b685824186e209cb61cc6847268adcd778fbd1fcd1efb9f8acf last 'RESULT 25 meshes' imports/saves 0 0 enabled/writes 25 0 error None
+PASS fresh reload repeat true no write
+CASE n-base-dirty exit 0 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f last 'RESULT 25 meshes' imports/saves 0 0 enabled/writes 25 25 error None
+CASE n-head-dirty exit 0 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f last 'RESULT 25 meshes' imports/saves 0 0 enabled/writes 25 25 error None
+CASE n-bool-only-dirty exit 0 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f last 'RESULT 25 meshes' imports/saves 0 0 enabled/writes 25 25 error None
+PASS Nanite fresh reload dirty
+CASE n-base-clean exit 0 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f last 'RESULT 25 meshes' imports/saves 0 0 enabled/writes 0 0 error None
+CASE n-head-clean exit 0 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f last 'RESULT 25 meshes' imports/saves 0 0 enabled/writes 25 25 error None
+CASE n-bool-only-clean exit 0 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f last 'RESULT 25 meshes' imports/saves 0 0 enabled/writes 0 0 error None
+PASS Nanite fresh reload clean
+CASE n-base-refused-alias-0 exit 0 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f last 'RESULT 25 meshes' imports/saves 0 0 enabled/writes 0 0 error None
+CASE n-head-refused-alias-0 exit 1 report 3590e793ac4257c9285b08c6bb0e6eb621fcb0570bbd728367b432f1d13d171b last 'RESULT FAILED: SM_SB_Kit_KeelShell_BridgeConsole could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole.SM_SB_Kit_KeelShell_BridgeConsole' imports/saves 0 0 enabled/writes 0 0 error RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_BridgeConsole could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole.SM_SB_Kit_KeelShell_BridgeConsole
+CASE n-no-save-check-refused-alias-0 exit 0 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f last 'RESULT 25 meshes' imports/saves 0 0 enabled/writes 24 24 error None
+PASS Nanite refusal alias 0
+CASE n-base-refused-alias-24 exit 0 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f last 'RESULT 25 meshes' imports/saves 0 0 enabled/writes 0 0 error None
+CASE n-head-refused-alias-24 exit 1 report 8f26250cc18905ca9302c2e6086e1b05e182d2a58aa69bf9d63a9b796cdbec62 last 'RESULT FAILED: SM_SB_Kit_KeelShell_WallBayWindow could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow' imports/saves 0 0 enabled/writes 24 24 error RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_WallBayWindow could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow
+CASE n-no-save-check-refused-alias-24 exit 0 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f last 'RESULT 25 meshes' imports/saves 0 0 enabled/writes 24 24 error None
+PASS Nanite refusal alias 24
+CASE n-base-refused-dirty-0 exit 0 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f last 'RESULT 25 meshes' imports/saves 0 0 enabled/writes 24 24 error None
+CASE n-head-refused-dirty-0 exit 1 report 3590e793ac4257c9285b08c6bb0e6eb621fcb0570bbd728367b432f1d13d171b last 'RESULT FAILED: SM_SB_Kit_KeelShell_BridgeConsole could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole.SM_SB_Kit_KeelShell_BridgeConsole' imports/saves 0 0 enabled/writes 0 0 error RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_BridgeConsole could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole.SM_SB_Kit_KeelShell_BridgeConsole
+CASE n-no-save-check-refused-dirty-0 exit 0 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f last 'RESULT 25 meshes' imports/saves 0 0 enabled/writes 24 24 error None
+PASS Nanite refusal dirty 0
+CASE n-base-refused-dirty-24 exit 0 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f last 'RESULT 25 meshes' imports/saves 0 0 enabled/writes 24 24 error None
+CASE n-head-refused-dirty-24 exit 1 report 8f26250cc18905ca9302c2e6086e1b05e182d2a58aa69bf9d63a9b796cdbec62 last 'RESULT FAILED: SM_SB_Kit_KeelShell_WallBayWindow could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow' imports/saves 0 0 enabled/writes 24 24 error RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_WallBayWindow could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow
+CASE n-no-save-check-refused-dirty-24 exit 0 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f last 'RESULT 25 meshes' imports/saves 0 0 enabled/writes 24 24 error None
+PASS Nanite refusal dirty 24
+CASE n-base-refused-clean-0 exit 0 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f last 'RESULT 25 meshes' imports/saves 0 0 enabled/writes 0 0 error None
+CASE n-head-refused-clean-0 exit 1 report 3590e793ac4257c9285b08c6bb0e6eb621fcb0570bbd728367b432f1d13d171b last 'RESULT FAILED: SM_SB_Kit_KeelShell_BridgeConsole could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole.SM_SB_Kit_KeelShell_BridgeConsole' imports/saves 0 0 enabled/writes 0 0 error RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_BridgeConsole could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole.SM_SB_Kit_KeelShell_BridgeConsole
+CASE n-no-save-check-refused-clean-0 exit 0 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f last 'RESULT 25 meshes' imports/saves 0 0 enabled/writes 24 24 error None
+PASS Nanite refusal clean 0
+CASE n-base-refused-clean-24 exit 0 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f last 'RESULT 25 meshes' imports/saves 0 0 enabled/writes 0 0 error None
+CASE n-head-refused-clean-24 exit 1 report 8f26250cc18905ca9302c2e6086e1b05e182d2a58aa69bf9d63a9b796cdbec62 last 'RESULT FAILED: SM_SB_Kit_KeelShell_WallBayWindow could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow' imports/saves 0 0 enabled/writes 24 24 error RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_WallBayWindow could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow
+CASE n-no-save-check-refused-clean-24 exit 0 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f last 'RESULT 25 meshes' imports/saves 0 0 enabled/writes 24 24 error None
+PASS Nanite refusal clean 24
+CASE n-base-ignored exit 0 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f last 'RESULT 25 meshes' imports/saves 0 0 enabled/writes 0 0 error None
+CASE n-head-ignored exit 1 report ebdbca814c112f4ac16c02681a8fa30f7f6bdd8c3c2ae58d78a3a5323f6e5f49 last 'RESULT FAILED: SM_SB_Kit_KeelShell_BridgeConsole nanite setting did not apply' imports/saves 0 0 enabled/writes 0 0 error RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_BridgeConsole nanite setting did not apply
+CASE n-no-readback-ignored exit 0 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f last 'RESULT 25 meshes' imports/saves 0 0 enabled/writes 0 25 error None
+PASS Nanite ignored setter true no-write on candidate; readback reversal falsely reports on
+CASE n-base-throws-0 exit 1 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f last 'RESULT 25 meshes' imports/saves 0 0 enabled/writes 0 0 error Fault: boundary save exception: SM_SB_Kit_KeelShell_BridgeConsole
+CASE n-head-throws-0 exit 1 report 6a945bf550a428c74362673efa334d8bc2a48f0c21332a1f56266c5175a18bc6 last 'RESULT FAILED: SM_SB_Kit_KeelShell_BridgeConsole saving /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole.SM_SB_Kit_KeelShell_BridgeConsole raised Fault: boundary save exception: SM_SB_Kit_KeelShell_BridgeConsole' imports/saves 0 0 enabled/writes 0 0 error Fault: boundary save exception: SM_SB_Kit_KeelShell_BridgeConsole
+PASS Nanite exception 0
+CASE n-base-throws-24 exit 1 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f last 'RESULT 25 meshes' imports/saves 0 0 enabled/writes 24 24 error Fault: boundary save exception: SM_SB_Kit_KeelShell_WallBayWindow
+CASE n-head-throws-24 exit 1 report 0c1e205a98d5143c00a257d7c2599db0b57dc5698c869cd79661c7f84e8b7e3e last 'RESULT FAILED: SM_SB_Kit_KeelShell_WallBayWindow saving /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow raised Fault: boundary save exception: SM_SB_Kit_KeelShell_WallBayWindow' imports/saves 0 0 enabled/writes 24 24 error Fault: boundary save exception: SM_SB_Kit_KeelShell_WallBayWindow
+PASS Nanite exception 24
+CASE n-base-mixed exit 0 report ea3ac99d9996427cffd992468c893ee569e8808d9ace1a71e4fcbc7779336f47 last 'RESULT 25 meshes' imports/saves 0 0 enabled/writes 7 0 error None
+CASE n-head-mixed exit 0 report ea3ac99d9996427cffd992468c893ee569e8808d9ace1a71e4fcbc7779336f47 last 'RESULT 25 meshes' imports/saves 0 0 enabled/writes 25 18 error None
+PASS Nanite mixed: only initially-off assets modified, class/prefix sentinels untouched
+CASE n-base-true-noop exit 0 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f last 'RESULT 25 meshes' imports/saves 0 0 enabled/writes 0 0 error None
+PASS fault model boundary: base true without writing is not persistence evidence
+CASE n-head-true-noop exit 0 report 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f last 'RESULT 25 meshes' imports/saves 0 0 enabled/writes 0 0 error None
+PASS fault model boundary: head true without writing is not persistence evidence
+MODEL CHECKS 35/35; candidate legacy controls and inverted stale-report checks.

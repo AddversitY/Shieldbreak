@@ -1,0 +1,45 @@
+{
+ "efbig": [],
+ "ended_by_fault": false,
+ "ending": null,
+ "ending_errno": null,
+ "fired": [],
+ "frames": [],
+ "log": [
+  [
+   "open",
+   1,
+   "report",
+   "w",
+   "KeelShellNanite.txt",
+   true
+  ],
+  [
+   "write",
+   1,
+   54
+  ],
+  [
+   "close",
+   1
+  ],
+  [
+   "open",
+   2,
+   "report",
+   "w",
+   "KeelShellNanite.txt",
+   true
+  ],
+  [
+   "write",
+   2,
+   1098
+  ],
+  [
+   "close",
+   2
+  ]
+ ],
+ "opens": 2
+}

@@ -1,0 +1,31 @@
+Traceback (most recent call last):
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py", line 209, in <module>
+    runpy.run_path(inner, run_name="__main__")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 294, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/import_child.py", line 160, in <module>
+    exec(compile(source, "Tools/import_map_art.py", "exec"), env)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/import_map_art.py", line 226, in <module>
+    if not isinstance(mesh, unreal.StaticMesh):
+    
+  File "Tools/import_map_art.py", line 204, in main
+    instanced_usage()
+                 ~~^^
+  File "Tools/import_map_art.py", line 97, in palette_instance
+    mel.set_base_material_usage(material, usage, True)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/import_map_art.py", line 58, in saved
+    f.flush()
+    ~~~~~~~^^
+  File "Tools/import_map_art.py", line 39, in write_report
+    out = os.path.join(PROJECT, "Saved", "Logs", "MapArtImport.txt")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py", line 120, in write
+    fire("write", self.path, self.n, OSError(errno.ENOSPC, "injected: no space left after a partial write"))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-report/child.py", line 73, in fire
+    raise exc
+OSError: [Errno 28] injected: no space left after a partial write

@@ -1,0 +1,55 @@
+{
+ "calls": [
+  [
+   "SM_SB_Kit_KeelShell_BridgeConsole",
+   false,
+   "raised"
+  ]
+ ],
+ "cause": "None",
+ "context": "Fault('boundary save exception SM_SB_Kit_KeelShell_BridgeConsole')",
+ "error": "PermissionError: [Errno 13] simulated read-only report: '/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_throw_projects_aaoltbgw/n-mut-secondary-escapes-secondary-0/Saved/Logs/.432707-1c7cb9bb68e60e1e.KeelShellNanite.txt'",
+ "events": [
+  [
+   "report",
+   1,
+   "ok"
+  ],
+  [
+   "set",
+   "SM_SB_Kit_KeelShell_BridgeConsole"
+  ],
+  [
+   "save",
+   "SM_SB_Kit_KeelShell_BridgeConsole"
+  ],
+  [
+   "report",
+   2,
+   "refused"
+  ]
+ ],
+ "frames": [
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/nanite_child.py",
+   "<module>"
+  ],
+  [
+   "Tools/enable_keel_shell_nanite.py",
+   "<module>"
+  ],
+  [
+   "Tools/enable_keel_shell_nanite.py",
+   "write_report"
+  ],
+  [
+   "Tools/enable_keel_shell_nanite.py",
+   "publish"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-report/docs/playtests/map-throw/nanite_child.py",
+   "guarded_open"
+  ]
+ ],
+ "is_injected": false
+}

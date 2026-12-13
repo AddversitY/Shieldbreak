@@ -1,0 +1,20 @@
+{
+ "calls": [
+  [
+   "SM_SB_Kit_KeelShell_BridgeConsole",
+   false,
+   "written"
+  ],
+  [
+   "SM_SB_Kit_KeelShell_CableDrape",
+   false,
+   "written"
+  ],
+  [
+   "SM_SB_Kit_KeelShell_CatwalkTruss",
+   false,
+   "raised"
+  ]
+ ],
+ "error": "RuntimeError: injected save exception SM_SB_Kit_KeelShell_CatwalkTruss"
+}
