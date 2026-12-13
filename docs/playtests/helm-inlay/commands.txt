@@ -1,0 +1,40 @@
+# Exact Serial Offline Commands, Timeouts, Limits & Exit Statuses (t_f66c1526)
+# Workspace: /home/addversity/projects/Shieldbreak-fps-precision/helm-inlay
+# Branch:    visuals/helm-inlay
+# Base SHA:  c91559ef1c7d29367ad0064d3cd1bf9396abd9c8 (unchanged; docs-only commit)
+# Policy:    serial nice -n 19, explicit timeout -k 2s, pure Python 3 stdlib, no Windows/UE/Blender/GPU/network/fetch/push.
+
+1. Workspace cleanliness & exact base SHA check (limit: 10s, exit: 0):
+   nice -n 19 timeout -k 2s 10s git -C /home/addversity/projects/Shieldbreak-fps-precision/helm-inlay status --short --branch
+   nice -n 19 timeout -k 2s 10s git -C /home/addversity/projects/Shieldbreak-fps-precision/helm-inlay rev-parse HEAD
+   -> ## visuals/helm-inlay ; c91559ef1c7d29367ad0064d3cd1bf9396abd9c8
+
+2. Verify upstream #51 helm-lead-return.tar.gz SHA256, 31/31 #51 manifest, 4/4 #45 manifest, and 0f5c05dd object (limit: 15s each, exit: 0 -> manifest_51_check.log):
+   nice -n 19 timeout -k 2s 15s sha256sum /home/addversity/.hermes/profiles/shieldbreak-lead/cache/scratch/helm-lead.R6m5SN/helm-lead-return.tar.gz > docs/playtests/helm-inlay/manifest_51_check.log
+   (cd "$TMPDIR/ref51_45_v1/a51" && nice -n 19 timeout -k 2s 15s sha256sum -c SHA256SUMS) >> docs/playtests/helm-inlay/manifest_51_check.log
+   (cd "$TMPDIR/ref51_45_v1/a45" && nice -n 19 timeout -k 2s 15s sha256sum -c SHA256SUMS) >> docs/playtests/helm-inlay/manifest_51_check.log
+   nice -n 19 timeout -k 2s 10s git cat-file -t 0f5c05dd5e6c59bfa3fec318919a7bcf67491a32 >> docs/playtests/helm-inlay/manifest_51_check.log
+   -> 3be6c6e495f44f6ab6682612dd432d556477a34552b0d9b85a0b312ebb060a72 (exact match); #51 31/31 OK; #45 4/4 OK; 0f5c05dd commit present.
+
+3. Primary deterministic offline verification & artifact generation (limit: 30s, exit: 0 -> inlay_verification.log, inlay_verification.json, face_colour_assignment.json, inlay_plan_dimensioned.svg, inlay_projections_1280x720.svg):
+   nice -n 19 timeout -k 2s 30s python3 docs/playtests/helm-inlay/verify_helm_inlay.py --repo /home/addversity/projects/Shieldbreak-fps-precision/helm-inlay --out-dir docs/playtests/helm-inlay > docs/playtests/helm-inlay/inlay_verification.log
+   -> exit 0; VERDICT: RETURN_offline_concept_feasibility.
+
+4. Reproducibility / determinism replay + SVG XML well-formedness check (limit: 30s + 10s + 10s, exit: 0):
+   nice -n 19 timeout -k 2s 30s python3 docs/playtests/helm-inlay/verify_helm_inlay.py --repo /home/addversity/projects/Shieldbreak-fps-precision/helm-inlay --out-dir "$TMPDIR/helm_inlay_replay" > "$TMPDIR/helm_inlay_replay.log"
+   nice -n 19 timeout -k 2s 10s diff -u docs/playtests/helm-inlay/inlay_verification.log "$TMPDIR/helm_inlay_replay.log"
+   nice -n 19 timeout -k 2s 10s python3 "$TMPDIR/check_svg_and_det.py"
+   -> 0-byte diff across log, JSONs, and SVGs; both SVGs pass XML ElementTree parsing.
+
+5. Closed-log SHA256SUMS generation & self-verification (limit: 10s each, exit: 0):
+   (cd docs/playtests/helm-inlay && nice -n 19 timeout -k 2s 10s sha256sum README.md commands.txt face_colour_assignment.json inlay_plan_dimensioned.svg inlay_projections_1280x720.svg inlay_verification.json inlay_verification.log manifest_51_check.log verify_helm_inlay.py > SHA256SUMS)
+   (cd docs/playtests/helm-inlay && nice -n 19 timeout -k 2s 10s sha256sum -c SHA256SUMS)
+   -> 9/9 OK.
+
+6. Diff hygiene & local docs-only commit (limit: 10s each, exit: 0):
+   nice -n 19 timeout -k 2s 10s git diff --check
+   nice -n 19 timeout -k 2s 10s git status --short
+   -> Only docs/playtests/helm-inlay/* and docs/COORDINATION.md changed; 0 product/source/asset edits.
+
+# Independent QA replay command (from any clean detached worktree at the final delivered SHA):
+#   nice -n 19 timeout -k 2s 30s python3 docs/playtests/helm-inlay/verify_helm_inlay.py --repo "$(pwd)" --out-dir /tmp/qa_helm_inlay_out

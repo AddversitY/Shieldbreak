@@ -1,0 +1,97 @@
+=== KEEL FLUSH TOP-FACE BRIDGE INSTRUMENT INLAY VERIFICATION (t_f66c1526) ===
+Base SHA expected: c91559ef1c7d29367ad0064d3cd1bf9396abd9c8
+SM_H_FloorMetal.fbx SHA256: 1451c388e4f5f8f30b7ae6fd4422a159571a19272ae0f6eb86f39a49b3523683 (matches_pinned=True)
+  verts=104 tris=188 slots=['M_HullFrame', 'M_HullDeck'] mat_counts={'M_HullFrame': 12, 'M_HullDeck': 176} uv_layers=0 raw_uv_tag=False
+  flat_top_tris=8 (quads={'q0': [50, 51], 'q1': [94, 95], 'q2': [138, 139], 'q3': [182, 183]}) bevel_tris=48 backing_top=2
+SM_H_BandAccent.fbx SHA256: 1c0579887763c4eba7e02f81258d401799a27d2ceed47ae7772caabb1f5f4dce verts=64 tris=112
+
+--- KEEL FLOORMETAL GLOBAL CENSUS ---
+Keel blocks=109 ramps=22 HalfExtent=(5200.0, 3600.0)
+FloorMetal blocks=48 (styles={'metal': 42, 'cover': 6}) total_instances=225
+  Bridge cover #78-#81: 4 instances (1.78%)
+  Other 44 blocks:      221 instances (98.22% global blast radius)
+
+--- SOURCE ROUTES & APPLYKITSURFACES ---
+  pack_def_line: line 1411
+  pack_early_return_line: line 1446
+  build_cladding_def_line: line 2858
+  build_cladding_no_clad_line: line 2861
+  build_cladding_pack_gate_line: line 2867
+  build_cladding_forerunner_line: line 2888
+  build_cladding_mesh_null_skip_line: line 2892
+  build_cladding_apply_kit_surfaces_line: line 2962
+  build_cladding_trim_skip_forerunner_line: line 2965
+  apply_kit_surfaces_def_line: line 712
+  apply_kit_surfaces_keel_scan_line: line 732
+  apply_kit_surfaces_mauve_dark_line: line 749
+  apply_kit_surfaces_alien_violet_line: line 776
+  keel_cladkit_h_line: line 527
+  spire_cladkit_f_line: line 602
+  clad_recipe_fallback_line: line 247
+  clad_top_def_line: line 330
+  clad_top_lift_line: line 334
+  slot M_HullDeck     -> MI_SB_KeelMauveDark (survives_authored=False)
+  slot M_HullFrame    -> MI_SB_KeelMauveDark (survives_authored=False)
+  slot M_HullPlate    -> MI_SB_KeelMauve (survives_authored=False)
+  slot M_HullLight    -> MI_SB_AlienViolet (survives_authored=False)
+  slot M_HullAmber    -> MI_SB_AlienViolet (survives_authored=False)
+  slot M_ShellSteel   -> Authored(M_ShellSteel) (survives_authored=True)
+  slot M_ShellScreen  -> Authored(M_ShellScreen) (survives_authored=True)
+  slot M_ShellHull    -> Authored(M_ShellHull) (survives_authored=True)
+
+--- PROJECTIONS AT 1280x720 (CANONICAL VIEW 21, MIRRORED VIEW 21, MIRRORED STANDING APPROACH) ---
+  [Canonical View 21]
+    v21_78_site78         : dist=2407.9cm graz= 3.79deg bbox=  86.3x  7.7px area=  450.3px2 ( 0.049%) vis=400/400 seamX=1.31px minQuadH=3.41px occl={}
+    v21_78_site79         : dist=8820.3cm graz= 1.03deg bbox=   0.0x  0.0px area=    0.0px2 ( 0.000%) vis=  0/  0 seamX=0.00px minQuadH=0.00px occl={}
+    v21_78_site80         : dist= 998.9cm graz= 9.16deg bbox= 292.8x 51.5px area= 7835.8px2 ( 0.850%) vis=399/400 seamX=3.05px minQuadH=20.14px occl={'ramp_2:ramp:ramp': 1}
+    v21_78_site81         : dist=8543.9cm graz= 1.07deg bbox=   0.0x  0.0px area=    0.0px2 ( 0.000%) vis=  0/  0 seamX=0.00px minQuadH=0.00px occl={}
+    v21_90_site78         : dist=2407.9cm graz= 3.79deg bbox=  69.9x  6.2px area=  295.3px2 ( 0.032%) vis=400/400 seamX=1.06px minQuadH=2.76px occl={}
+    v21_90_site79         : dist=8820.3cm graz= 1.03deg bbox=   0.0x  0.0px area=    0.0px2 ( 0.000%) vis=  0/  0 seamX=0.00px minQuadH=0.00px occl={}
+    v21_90_site80         : dist= 998.9cm graz= 9.16deg bbox= 237.1x 41.7px area= 5138.3px2 ( 0.557%) vis=399/400 seamX=2.47px minQuadH=16.31px occl={'ramp_2:ramp:ramp': 1}
+    v21_90_site81         : dist=8543.9cm graz= 1.07deg bbox=   0.0x  0.0px area=    0.0px2 ( 0.000%) vis=  0/  0 seamX=0.00px minQuadH=0.00px occl={}
+  [Mirrored View 21 (near target)]
+    mv21_78_site80        : dist= 998.9cm graz= 9.16deg bbox= 292.8x 51.5px area= 7835.8px2 ( 0.850%) vis=399/400 seamX=3.05px minQuadH=20.14px occl={'ramp_2:ramp:ramp': 1}
+    mv21_78_site78        : dist= 998.9cm graz= 9.16deg bbox= 292.8x 51.5px area= 7835.8px2 ( 0.850%) vis=399/400 seamX=3.05px minQuadH=20.14px occl={'ramp_0:ramp:ramp': 1}
+    mv21_78_site81        : dist= 998.9cm graz= 9.16deg bbox= 292.8x 51.5px area= 7835.8px2 ( 0.850%) vis=399/400 seamX=3.05px minQuadH=20.14px occl={'ramp_3:ramp:ramp': 1}
+    mv21_78_site79        : dist= 998.9cm graz= 9.16deg bbox= 292.8x 51.5px area= 7835.8px2 ( 0.850%) vis=399/400 seamX=3.05px minQuadH=20.14px occl={'ramp_1:ramp:ramp': 1}
+    mv21_90_site80        : dist= 998.9cm graz= 9.16deg bbox= 237.1x 41.7px area= 5138.3px2 ( 0.557%) vis=399/400 seamX=2.47px minQuadH=16.31px occl={'ramp_2:ramp:ramp': 1}
+    mv21_90_site78        : dist= 998.9cm graz= 9.16deg bbox= 237.1x 41.7px area= 5138.3px2 ( 0.557%) vis=399/400 seamX=2.47px minQuadH=16.31px occl={'ramp_0:ramp:ramp': 1}
+    mv21_90_site81        : dist= 998.9cm graz= 9.16deg bbox= 237.1x 41.7px area= 5138.3px2 ( 0.557%) vis=399/400 seamX=2.47px minQuadH=16.31px occl={'ramp_3:ramp:ramp': 1}
+    mv21_90_site79        : dist= 998.9cm graz= 9.16deg bbox= 237.1x 41.7px area= 5138.3px2 ( 0.557%) vis=399/400 seamX=2.47px minQuadH=16.31px occl={'ramp_1:ramp:ramp': 1}
+  [Mirrored Standing Approach (1200.8 cm)]
+    app_78_site78         : dist=1200.8cm graz= 2.15deg bbox= 215.4x  5.0px area=  987.6px2 ( 0.107%) vis=400/400 seamX=0.10px minQuadH=2.18px occl={}
+    app_78_site79         : dist=1200.8cm graz= 2.15deg bbox= 215.4x  5.0px area=  987.6px2 ( 0.107%) vis=400/400 seamX=0.10px minQuadH=2.18px occl={}
+    app_78_site80         : dist=1200.8cm graz= 2.15deg bbox= 215.4x  5.0px area=  987.6px2 ( 0.107%) vis=400/400 seamX=0.10px minQuadH=2.18px occl={}
+    app_78_site81         : dist=1200.8cm graz= 2.15deg bbox= 215.4x  5.0px area=  987.6px2 ( 0.107%) vis=400/400 seamX=0.10px minQuadH=2.18px occl={}
+    app_90_site78         : dist=1200.8cm graz= 2.15deg bbox= 174.4x  4.0px area=  647.6px2 ( 0.070%) vis=400/400 seamX=0.08px minQuadH=1.77px occl={}
+    app_90_site79         : dist=1200.8cm graz= 2.15deg bbox= 174.4x  4.0px area=  647.6px2 ( 0.070%) vis=400/400 seamX=0.08px minQuadH=1.77px occl={}
+    app_90_site80         : dist=1200.8cm graz= 2.15deg bbox= 174.4x  4.0px area=  647.6px2 ( 0.070%) vis=400/400 seamX=0.08px minQuadH=1.77px occl={}
+    app_90_site81         : dist=1200.8cm graz= 2.15deg bbox= 174.4x  4.0px area=  647.6px2 ( 0.070%) vis=400/400 seamX=0.08px minQuadH=1.77px occl={}
+  [Close Approaches on #80]
+    close_502cm_78        : dist= 502.0cm graz= 5.14deg bbox= 589.2x 29.4px area=14444.4px2 ( 1.567%) vis=400/400 seamX=0.56px minQuadH=11.28px occl={}
+    close_502cm_90        : dist= 502.0cm graz= 5.14deg bbox= 477.1x 23.8px area= 9471.9px2 ( 1.028%) vis=400/400 seamX=0.46px minQuadH=9.13px occl={}
+    adjacent_303cm_78     : dist= 303.4cm graz= 8.53deg bbox=1159.6x 86.5px area=75634.3px2 ( 8.207%) vis=400/400 seamX=1.55px minQuadH=27.86px occl={}
+    adjacent_303cm_90     : dist= 303.4cm graz= 8.53deg bbox= 939.0x 70.0px area=49597.2px2 ( 5.382%) vis=400/400 seamX=1.25px minQuadH=22.56px occl={}
+
+--- CLEARANCES & #51 SIGHTLINES (ZERO GEOMETRY DELTA) ---
+  All 8 solid corridors >= 200 cm: True
+    #78 (Red +Y): wall_gap=200.000 cm, ramp_gap=200.000 cm
+    #79 (Blue +Y): wall_gap=200.000 cm, ramp_gap=200.000 cm
+    #80 (Red -Y): wall_gap=200.000 cm, ramp_gap=200.000 cm
+    #81 (Blue -Y): wall_gap=200.000 cm, ramp_gap=200.000 cm
+  All 4 Z=506 eye lines clear: True (vs 0/28 in #51)
+  All 4 74-height peek sweeps clear: True
+  Flag lines: 12/16 clear; already-obstructed baseline=4 (['flag_to_side_door', 'flag_to_side_door', 'flag_to_side_door', 'flag_to_side_door'])
+
+--- NEGATIVE CONTROLS ---
+  NC1_no_assignment: discriminates=True
+  NC2_wrong_tile_and_site: discriminates=True
+  NC3_occluder_baffle: discriminates=True
+  NC4_missing_asset_and_routes: discriminates=True
+
+--- FINAL VERDICT ---
+  VERDICT: RETURN_offline_concept_feasibility
+  - INCONSPICUOUS_AT_STANDING_APPROACH: At 1280x720 mirrored standing approach (1200.8 cm, 2.15° grazing), the entire 200x300 cm top face projects to 215.4x5.0 px (0.107% frame) at 78° HFOV and 174.4x4.0 px (0.070%) at 90° HFOV, with 1.77-2.18 px minimum quadrant height and 0.08-0.10 px sub-pixel depth seam.
+  - ZERO_UV_AND_4_QUAD_TOPOLOGY: Real SM_H_FloorMetal.fbx has 0 UV channels (LayerElementUV absent) and only 8 flat top triangles (4 quads) sharing M_HullDeck with 168 bevel/side/bottom tris. An actual instrument motif cannot be expressed without extra geometry or UV/texture authoring.
+  - UNINTENDED_GLOBAL_CHANGE_WITHOUT_SPLIT: Keel spawns 225 SM_H_FloorMetal instances across 48 blocks in one shared ISMC (4 on #78-#81 = 1.78%; 221 across 44 other blocks = 98.22% global blast radius).
+  - APPLY_KIT_SURFACES_AND_NON_MIRRORED_YAW: Default Keel ApplyKitSurfaces overwrites both M_HullDeck and M_HullFrame to MI_SB_KeelMauveDark and skips TeamTint/CladTint on H-kit (bForerunner=true); CladTop emits identical Yaw=+90° on Red and Blue (non-mirrored).

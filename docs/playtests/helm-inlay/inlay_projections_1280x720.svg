@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1040" viewBox="0 0 1480 1040" font-family="DejaVu Sans, Arial, sans-serif">
+<rect width="1480" height="1040" fill="#0f1117"/>
+<text x="32" y="34" fill="#f3f5fa" font-size="18.5" font-weight="700">Keel Flush Top-Face Inlay — Exact 1280×720 Geometric Projections (Plain vs Prototype, 78° &amp; 90° HFOV)</text>
+<text x="32" y="54" fill="#a8b3c7" font-size="11.5">Exact perspective projection of real SM_H_FloorMetal.fbx vertices under CladTop on #80 (and mirrored equivalents) — 1:1 aspect ratio crops, NOT an invented game still.</text>
+<rect x="24" y="76.0" width="1432" height="180.0" rx="6" fill="#151923" stroke="#2a3345" stroke-width="1.1"/>
+<text x="38" y="98.0" fill="#e8edf7" font-size="13" font-weight="700">View 21 — Near #80 (78° HFOV)</text>
+<text x="38" y="114.0" fill="#9fb0cc" font-size="10.5">dist=998.9 cm | grazing=9.16° | top=292.8×51.5 px (7835.8 px², 0.850% of 720p) | ray vis=399/400 | occl={'ramp_2:ramp:ramp': 1}</text>
+<rect x="38.0" y="124.0" width="224.0" height="126.0" fill="#121620" stroke="#414e66" stroke-width="1.1"/>
+<line x1="150.0" y1="124.0" x2="150.0" y2="250.0" stroke="#283142" stroke-width="0.7"/>
+<line x1="38.0" y1="187.0" x2="262.0" y2="187.0" stroke="#283142" stroke-width="0.7"/>
+<polygon points="188.0,230.2 167.5,222.2 191.0,221.2 218.7,228.4" fill="#4c8bf5" fill-opacity="0.75" stroke="#9cc2ff" stroke-width="1.0"/>
+<rect x="161.5" y="215.2" width="63.2" height="21.0" fill="none" stroke="#ffd28a" stroke-width="1.0" stroke-dasharray="2,2"/>
+<text x="44.0" y="137.0" fill="#8a96ad" font-size="9">1280x720 locator (0.850%)</text>
+<rect x="280.0" y="124.0" width="390.0" height="126.0" fill="#141822" stroke="#3c485e" stroke-width="1.1"/>
+<polygon points="439.3,222.8 294.0,166.1 460.4,159.2 656.0,209.9" fill="#221928" stroke="#6c5b7b" stroke-width="1.0"/>
+<polygon points="552.1,215.4 456.3,185.7 544.5,181.4 652.5,209.5" fill="#382b42" stroke="#9588a6" stroke-width="0.7"/>
+<polygon points="452.0,184.4 382.2,162.8 460.3,159.5 539.7,180.2" fill="#382b42" stroke="#9588a6" stroke-width="0.7"/>
+<polygon points="439.5,222.1 358.3,190.5 451.5,186.0 546.7,215.8" fill="#382b42" stroke="#9588a6" stroke-width="0.7"/>
+<polygon points="354.8,189.2 296.1,166.3 378.0,162.9 447.4,184.7" fill="#382b42" stroke="#9588a6" stroke-width="0.7"/>
+<text x="288.0" y="138.0" fill="#c6d0e3" font-size="9.5" font-weight="600">PLAIN (MI_SB_KeelMauveDark)</text>
+<text x="662.0" y="244.0" text-anchor="end" fill="#8b97ad" font-size="9">1:1 aspect zoom (1.24x): 292.8 x 51.5 px</text>
+<rect x="688.0" y="124.0" width="390.0" height="126.0" fill="#141822" stroke="#3c485e" stroke-width="1.1"/>
+<polygon points="847.3,222.8 702.0,166.1 868.4,159.2 1064.0,209.9" fill="#221928" stroke="#6c5b7b" stroke-width="1.0"/>
+<polygon points="960.1,215.4 864.3,185.7 952.5,181.4 1060.5,209.5" fill="#33283d" stroke="#9588a6" stroke-width="0.7"/>
+<polygon points="860.0,184.4 790.2,162.8 868.3,159.5 947.7,180.2" fill="#33283d" stroke="#9588a6" stroke-width="0.7"/>
+<polygon points="847.5,222.1 766.3,190.5 859.5,186.0 954.7,215.8" fill="#275391" stroke="#9588a6" stroke-width="0.7"/>
+<polygon points="762.8,189.2 704.1,166.3 786.0,162.9 855.4,184.7" fill="#275391" stroke="#9588a6" stroke-width="0.7"/>
+<text x="696.0" y="138.0" fill="#c6d0e3" font-size="9.5" font-weight="600">PROTOTYPE (q0/q1 ShellScreen 0.06, q2/q3 ShellSteel)</text>
+<text x="1070.0" y="244.0" text-anchor="end" fill="#8b97ad" font-size="9">1:1 aspect zoom (1.24x): 292.8 x 51.5 px</text>
+<rect x="1096" y="124.0" width="346" height="126" rx="4" fill="#11151e" stroke="#2c374c" stroke-width="1"/>
+<text x="1108" y="144.0" fill="#ffd28a" font-size="11" font-weight="600">Measured Feature Sizes &amp; Occlusion</text>
+<text x="1108" y="162.0" fill="#c6d0e3" font-size="10.2">• Flat quads visible area: 7198.2 px² (0.781%)</text>
+<text x="1108" y="178.0" fill="#c6d0e3" font-size="10.2">• Min quadrant height: 20.14 px</text>
+<text x="1108" y="194.0" fill="#c6d0e3" font-size="10.2">• Center X-seam (4 cm): 3.05 px | Y-seam (6 cm): 2.84 px</text>
+<text x="1108" y="210.0" fill="#c6d0e3" font-size="10.2">• Bevel (0.5 cm): 0.38 px | 12 cm bar depth: 9.15 px</text>
+<text x="1108" y="234.0" fill="#ffd28a" font-size="10.5" font-weight="700">BARELY VISIBLE (elevated hero only)</text>
+<rect x="24" y="268.0" width="1432" height="180.0" rx="6" fill="#151923" stroke="#2a3345" stroke-width="1.1"/>
+<text x="38" y="290.0" fill="#e8edf7" font-size="13" font-weight="700">View 21 — Near #80 (90° HFOV)</text>
+<text x="38" y="306.0" fill="#9fb0cc" font-size="10.5">dist=998.9 cm | grazing=9.16° | top=237.1×41.7 px (5138.3 px², 0.557% of 720p) | ray vis=399/400 | occl={'ramp_2:ramp:ramp': 1}</text>
+<rect x="38.0" y="316.0" width="224.0" height="126.0" fill="#121620" stroke="#414e66" stroke-width="1.1"/>
+<line x1="150.0" y1="316.0" x2="150.0" y2="442.0" stroke="#283142" stroke-width="0.7"/>
+<line x1="38.0" y1="379.0" x2="262.0" y2="379.0" stroke="#283142" stroke-width="0.7"/>
+<polygon points="180.8,414.0 164.2,407.5 183.2,406.7 205.6,412.5" fill="#4c8bf5" fill-opacity="0.75" stroke="#9cc2ff" stroke-width="1.0"/>
+<rect x="158.2" y="400.7" width="53.5" height="19.3" fill="none" stroke="#ffd28a" stroke-width="1.0" stroke-dasharray="2,2"/>
+<text x="44.0" y="329.0" fill="#8a96ad" font-size="9">1280x720 locator (0.557%)</text>
+<rect x="280.0" y="316.0" width="390.0" height="126.0" fill="#141822" stroke="#3c485e" stroke-width="1.1"/>
+<polygon points="439.3,414.8 294.0,358.1 460.4,351.2 656.0,401.9" fill="#221928" stroke="#6c5b7b" stroke-width="1.0"/>
+<polygon points="552.1,407.4 456.3,377.7 544.5,373.4 652.5,401.5" fill="#382b42" stroke="#9588a6" stroke-width="0.7"/>
+<polygon points="452.1,376.4 382.2,354.8 460.3,351.5 539.7,372.2" fill="#382b42" stroke="#9588a6" stroke-width="0.7"/>
+<polygon points="439.5,414.1 358.3,382.5 451.6,378.0 546.7,407.8" fill="#382b42" stroke="#9588a6" stroke-width="0.7"/>
+<polygon points="354.8,381.1 296.1,358.3 378.0,354.9 447.4,376.7" fill="#382b42" stroke="#9588a6" stroke-width="0.7"/>
+<text x="288.0" y="330.0" fill="#c6d0e3" font-size="9.5" font-weight="600">PLAIN (MI_SB_KeelMauveDark)</text>
+<text x="662.0" y="436.0" text-anchor="end" fill="#8b97ad" font-size="9">1:1 aspect zoom (1.53x): 237.1 x 41.7 px</text>
+<rect x="688.0" y="316.0" width="390.0" height="126.0" fill="#141822" stroke="#3c485e" stroke-width="1.1"/>
+<polygon points="847.3,414.8 702.0,358.1 868.4,351.2 1064.0,401.9" fill="#221928" stroke="#6c5b7b" stroke-width="1.0"/>
+<polygon points="960.1,407.4 864.3,377.7 952.5,373.4 1060.5,401.5" fill="#33283d" stroke="#9588a6" stroke-width="0.7"/>
+<polygon points="860.1,376.4 790.2,354.8 868.3,351.5 947.7,372.2" fill="#33283d" stroke="#9588a6" stroke-width="0.7"/>
+<polygon points="847.5,414.1 766.3,382.5 859.6,378.0 954.7,407.8" fill="#275391" stroke="#9588a6" stroke-width="0.7"/>
+<polygon points="762.8,381.1 704.1,358.3 786.0,354.9 855.4,376.7" fill="#275391" stroke="#9588a6" stroke-width="0.7"/>
+<text x="696.0" y="330.0" fill="#c6d0e3" font-size="9.5" font-weight="600">PROTOTYPE (q0/q1 ShellScreen 0.06, q2/q3 ShellSteel)</text>
+<text x="1070.0" y="436.0" text-anchor="end" fill="#8b97ad" font-size="9">1:1 aspect zoom (1.53x): 237.1 x 41.7 px</text>
+<rect x="1096" y="316.0" width="346" height="126" rx="4" fill="#11151e" stroke="#2c374c" stroke-width="1"/>
+<text x="1108" y="336.0" fill="#ffd28a" font-size="11" font-weight="600">Measured Feature Sizes &amp; Occlusion</text>
+<text x="1108" y="354.0" fill="#c6d0e3" font-size="10.2">• Flat quads visible area: 4720.2 px² (0.512%)</text>
+<text x="1108" y="370.0" fill="#c6d0e3" font-size="10.2">• Min quadrant height: 16.31 px</text>
+<text x="1108" y="386.0" fill="#c6d0e3" font-size="10.2">• Center X-seam (4 cm): 2.47 px | Y-seam (6 cm): 2.30 px</text>
+<text x="1108" y="402.0" fill="#c6d0e3" font-size="10.2">• Bevel (0.5 cm): 0.31 px | 12 cm bar depth: 7.41 px</text>
+<text x="1108" y="426.0" fill="#ffd28a" font-size="10.5" font-weight="700">BARELY VISIBLE (elevated hero only)</text>
+<rect x="24" y="460.0" width="1432" height="180.0" rx="6" fill="#151923" stroke="#2a3345" stroke-width="1.1"/>
+<text x="38" y="482.0" fill="#e8edf7" font-size="13" font-weight="700">Standing Approach — #80 &amp; Mirrors (78° HFOV)</text>
+<text x="38" y="498.0" fill="#9fb0cc" font-size="10.5">dist=1200.8 cm | grazing=2.15° | top=215.4×5.0 px (987.6 px², 0.107% of 720p) | ray vis=400/400 | occl={}</text>
+<rect x="38.0" y="508.0" width="224.0" height="126.0" fill="#121620" stroke="#414e66" stroke-width="1.1"/>
+<line x1="150.0" y1="508.0" x2="150.0" y2="634.0" stroke="#283142" stroke-width="0.7"/>
+<line x1="38.0" y1="571.0" x2="262.0" y2="571.0" stroke="#283142" stroke-width="0.7"/>
+<polygon points="168.8,571.4 131.2,571.4 134.1,570.5 165.9,570.5" fill="#4c8bf5" fill-opacity="0.75" stroke="#9cc2ff" stroke-width="1.0"/>
+<rect x="125.2" y="564.5" width="49.7" height="12.9" fill="none" stroke="#ffd28a" stroke-width="1.0" stroke-dasharray="2,2"/>
+<text x="44.0" y="521.0" fill="#8a96ad" font-size="9">1280x720 locator (0.107%)</text>
+<rect x="280.0" y="508.0" width="390.0" height="126.0" fill="#141822" stroke="#3c485e" stroke-width="1.1"/>
+<polygon points="656.0,579.2 294.0,579.2 321.8,570.8 628.2,570.8" fill="#221928" stroke="#6c5b7b" stroke-width="1.0"/>
+<polygon points="638.1,574.5 479.1,574.5 478.8,570.9 626.1,570.9" fill="#382b42" stroke="#9588a6" stroke-width="0.7"/>
+<polygon points="470.9,574.5 311.9,574.5 323.9,570.9 471.2,570.9" fill="#382b42" stroke="#9588a6" stroke-width="0.7"/>
+<polygon points="653.0,579.1 479.5,579.1 479.2,574.7 638.8,574.7" fill="#382b42" stroke="#9588a6" stroke-width="0.7"/>
+<polygon points="470.5,579.1 297.0,579.1 311.2,574.7 470.8,574.7" fill="#382b42" stroke="#9588a6" stroke-width="0.7"/>
+<text x="288.0" y="522.0" fill="#c6d0e3" font-size="9.5" font-weight="600">PLAIN (MI_SB_KeelMauveDark)</text>
+<text x="662.0" y="628.0" text-anchor="end" fill="#8b97ad" font-size="9">1:1 aspect zoom (1.68x): 215.4 x 5.0 px</text>
+<rect x="688.0" y="508.0" width="390.0" height="126.0" fill="#141822" stroke="#3c485e" stroke-width="1.1"/>
+<polygon points="1064.0,579.2 702.0,579.2 729.8,570.8 1036.2,570.8" fill="#221928" stroke="#6c5b7b" stroke-width="1.0"/>
+<polygon points="1046.1,574.5 887.1,574.5 886.8,570.9 1034.1,570.9" fill="#33283d" stroke="#9588a6" stroke-width="0.7"/>
+<polygon points="878.9,574.5 719.9,574.5 731.9,570.9 879.2,570.9" fill="#33283d" stroke="#9588a6" stroke-width="0.7"/>
+<polygon points="1061.0,579.1 887.5,579.1 887.2,574.7 1046.8,574.7" fill="#275391" stroke="#9588a6" stroke-width="0.7"/>
+<polygon points="878.5,579.1 705.0,579.1 719.2,574.7 878.8,574.7" fill="#275391" stroke="#9588a6" stroke-width="0.7"/>
+<text x="696.0" y="522.0" fill="#c6d0e3" font-size="9.5" font-weight="600">PROTOTYPE (q0/q1 ShellScreen 0.06, q2/q3 ShellSteel)</text>
+<text x="1070.0" y="628.0" text-anchor="end" fill="#8b97ad" font-size="9">1:1 aspect zoom (1.68x): 215.4 x 5.0 px</text>
+<rect x="1096" y="508.0" width="346" height="126" rx="4" fill="#11151e" stroke="#2c374c" stroke-width="1"/>
+<text x="1108" y="528.0" fill="#ffd28a" font-size="11" font-weight="600">Measured Feature Sizes &amp; Occlusion</text>
+<text x="1108" y="546.0" fill="#c6d0e3" font-size="10.2">• Flat quads visible area: 910.1 px² (0.099%)</text>
+<text x="1108" y="562.0" fill="#c6d0e3" font-size="10.2">• Min quadrant height: 2.18 px</text>
+<text x="1108" y="578.0" fill="#c6d0e3" font-size="10.2">• Center X-seam (4 cm): 0.10 px | Y-seam (6 cm): 3.95 px</text>
+<text x="1108" y="594.0" fill="#c6d0e3" font-size="10.2">• Bevel (0.5 cm): 0.01 px | 12 cm bar depth: 0.30 px</text>
+<text x="1108" y="618.0" fill="#ff8a80" font-size="10.5" font-weight="700">INCONSPICUOUS (4-5 px hairline; sub-px seam)</text>
+<rect x="24" y="652.0" width="1432" height="180.0" rx="6" fill="#151923" stroke="#2a3345" stroke-width="1.1"/>
+<text x="38" y="674.0" fill="#e8edf7" font-size="13" font-weight="700">Standing Approach — #80 &amp; Mirrors (90° HFOV)</text>
+<text x="38" y="690.0" fill="#9fb0cc" font-size="10.5">dist=1200.8 cm | grazing=2.15° | top=174.4×4.0 px (647.6 px², 0.070% of 720p) | ray vis=400/400 | occl={}</text>
+<rect x="38.0" y="700.0" width="224.0" height="126.0" fill="#121620" stroke="#414e66" stroke-width="1.1"/>
+<line x1="150.0" y1="700.0" x2="150.0" y2="826.0" stroke="#283142" stroke-width="0.7"/>
+<line x1="38.0" y1="763.0" x2="262.0" y2="763.0" stroke="#283142" stroke-width="0.7"/>
+<polygon points="165.3,763.3 134.7,763.3 137.1,762.6 162.9,762.6" fill="#4c8bf5" fill-opacity="0.75" stroke="#9cc2ff" stroke-width="1.0"/>
+<rect x="128.7" y="756.6" width="42.5" height="12.7" fill="none" stroke="#ffd28a" stroke-width="1.0" stroke-dasharray="2,2"/>
+<text x="44.0" y="713.0" fill="#8a96ad" font-size="9">1280x720 locator (0.070%)</text>
+<rect x="280.0" y="700.0" width="390.0" height="126.0" fill="#141822" stroke="#3c485e" stroke-width="1.1"/>
+<polygon points="656.0,771.2 294.0,771.2 321.8,762.8 628.2,762.8" fill="#221928" stroke="#6c5b7b" stroke-width="1.0"/>
+<polygon points="638.1,766.6 479.1,766.6 478.8,762.9 626.1,762.9" fill="#382b42" stroke="#9588a6" stroke-width="0.7"/>
+<polygon points="470.9,766.6 311.9,766.6 323.9,762.9 471.2,762.9" fill="#382b42" stroke="#9588a6" stroke-width="0.7"/>
+<polygon points="653.1,771.1 479.5,771.1 479.2,766.8 638.8,766.8" fill="#382b42" stroke="#9588a6" stroke-width="0.7"/>
+<polygon points="470.5,771.1 296.9,771.1 311.2,766.8 470.8,766.8" fill="#382b42" stroke="#9588a6" stroke-width="0.7"/>
+<text x="288.0" y="714.0" fill="#c6d0e3" font-size="9.5" font-weight="600">PLAIN (MI_SB_KeelMauveDark)</text>
+<text x="662.0" y="820.0" text-anchor="end" fill="#8b97ad" font-size="9">1:1 aspect zoom (2.08x): 174.4 x 4.0 px</text>
+<rect x="688.0" y="700.0" width="390.0" height="126.0" fill="#141822" stroke="#3c485e" stroke-width="1.1"/>
+<polygon points="1064.0,771.2 702.0,771.2 729.8,762.8 1036.2,762.8" fill="#221928" stroke="#6c5b7b" stroke-width="1.0"/>
+<polygon points="1046.1,766.6 887.1,766.6 886.8,762.9 1034.1,762.9" fill="#33283d" stroke="#9588a6" stroke-width="0.7"/>
+<polygon points="878.9,766.6 719.9,766.6 731.9,762.9 879.2,762.9" fill="#33283d" stroke="#9588a6" stroke-width="0.7"/>
+<polygon points="1061.1,771.1 887.5,771.1 887.2,766.8 1046.8,766.8" fill="#275391" stroke="#9588a6" stroke-width="0.7"/>
+<polygon points="878.5,771.1 704.9,771.1 719.2,766.8 878.8,766.8" fill="#275391" stroke="#9588a6" stroke-width="0.7"/>
+<text x="696.0" y="714.0" fill="#c6d0e3" font-size="9.5" font-weight="600">PROTOTYPE (q0/q1 ShellScreen 0.06, q2/q3 ShellSteel)</text>
+<text x="1070.0" y="820.0" text-anchor="end" fill="#8b97ad" font-size="9">1:1 aspect zoom (2.08x): 174.4 x 4.0 px</text>
+<rect x="1096" y="700.0" width="346" height="126" rx="4" fill="#11151e" stroke="#2c374c" stroke-width="1"/>
+<text x="1108" y="720.0" fill="#ffd28a" font-size="11" font-weight="600">Measured Feature Sizes &amp; Occlusion</text>
+<text x="1108" y="738.0" fill="#c6d0e3" font-size="10.2">• Flat quads visible area: 596.8 px² (0.065%)</text>
+<text x="1108" y="754.0" fill="#c6d0e3" font-size="10.2">• Min quadrant height: 1.77 px</text>
+<text x="1108" y="770.0" fill="#c6d0e3" font-size="10.2">• Center X-seam (4 cm): 0.08 px | Y-seam (6 cm): 3.20 px</text>
+<text x="1108" y="786.0" fill="#c6d0e3" font-size="10.2">• Bevel (0.5 cm): 0.01 px | 12 cm bar depth: 0.24 px</text>
+<text x="1108" y="810.0" fill="#ff8a80" font-size="10.5" font-weight="700">INCONSPICUOUS (4-5 px hairline; sub-px seam)</text>
+<rect x="24" y="850.0" width="1432" height="170" rx="6" fill="#141821" stroke="#2c3547" stroke-width="1.2"/>
+<text x="40" y="874.0" fill="#e8edf7" font-size="13" font-weight="700">Per-Site Summary &amp; Negative Controls (Discriminating Pass/Fail)</text>
+<text x="40" y="896.0" fill="#b7c6de" font-size="10.8">• Canonical View 21 across all 4 sites: #80 near (998.9 cm, 9.16°, 292.8×51.5 px @78° / 237.1×41.7 px @90°, 399/400 clear, ramp_2 clips 1); #78 opp-Y (2407.9 cm, 3.79°, 86.3×7.7 / 69.9×6.2 px, 400/400); #79 &amp; #81 far (0/400 out of frame).</text>
+<text x="40" y="916.0" fill="#b7c6de" font-size="10.8">• All 4 Mirrored Standing Approaches (±3300, ±750, 506 -&gt; ±4500, ±750, 460): identical 1200.8 cm, 2.15° grazing -&gt; 215.4×5.0 px @78° (0.107%) / 174.4×4.0 px @90° (0.070%), 400/400 clear, 4 cm seam = 0.08–0.10 px.</text>
+<text x="40" y="940.0" fill="#8ae6a2" font-size="10.8">• NC1 (No Assignment): View 21 assigned vis=0/400 (0.0 px²), Approach=0/400 -&gt; DISCRIMINATES=True</text>
+<text x="40" y="960.0" fill="#8ae6a2" font-size="10.8">• NC2 (Wrong Tile/Site): non-bridge FloorMetal block #8 (on_cover=False); site #79 in Canon View 21 vis=0/400 -&gt; DISCRIMINATES=True</text>
+<text x="40" y="980.0" fill="#8ae6a2" font-size="10.8">• NC3 (Occluder Baffle): View 21 399-&gt;0 (restored +5000 Y -&gt; 399); Approach 400-&gt;0 (restored -&gt; 400) -&gt; DISCRIMINATES=True</text>
+<text x="40" y="1000.0" fill="#8ae6a2" font-size="10.8">• NC4 (Missing Asset / Route): Default H=225 inst; Missing Mesh=0; Pack Walls+Floors=0; -SBNoCladding=0; -SBQuaterniusClad=0 H-kit -&gt; DISCRIMINATES=True</text>
+</svg>

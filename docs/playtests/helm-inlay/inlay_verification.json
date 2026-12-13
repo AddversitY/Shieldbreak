@@ -1,0 +1,5232 @@
+{
+  "base_sha": "c91559ef1c7d29367ad0064d3cd1bf9396abd9c8",
+  "inputs": {
+    "SM_H_FloorMetal": {
+      "relpath": "Art/Export/MapKit/SM_H_FloorMetal.fbx",
+      "sha256": "1451c388e4f5f8f30b7ae6fd4422a159571a19272ae0f6eb86f39a49b3523683",
+      "size_bytes": 17916,
+      "verts": 104,
+      "tris": 188,
+      "materials": [
+        "M_HullFrame",
+        "M_HullDeck"
+      ],
+      "mat_tri_counts": {
+        "M_HullFrame": 12,
+        "M_HullDeck": 176
+      },
+      "uv_layer_count": 0,
+      "has_raw_uv_tag": false,
+      "bounds": [
+        [
+          -200.0,
+          -200.0,
+          -6.0
+        ],
+        [
+          200.0,
+          200.0,
+          0.0
+        ]
+      ]
+    },
+    "SM_H_BandAccent": {
+      "relpath": "Art/Export/MapKit/SM_H_BandAccent.fbx",
+      "sha256": "1c0579887763c4eba7e02f81258d401799a27d2ceed47ae7772caabb1f5f4dce",
+      "size_bytes": 18620,
+      "verts": 64,
+      "tris": 112
+    }
+  },
+  "topology_counts": {
+    "total_verts": 104,
+    "total_tris": 188,
+    "flat_top_tris": 8,
+    "top_bevel_tris": 48,
+    "backing_top_tris": 2,
+    "other_tris": 130,
+    "vertex_delta": 0,
+    "triangle_delta": 0,
+    "seam_delta": 0,
+    "side_cladding_delta": 0,
+    "collision_delta": 0,
+    "light_delta": 0,
+    "uv_channels": 0
+  },
+  "flat_top_quad_tris": {
+    "q0": [
+      50,
+      51
+    ],
+    "q1": [
+      94,
+      95
+    ],
+    "q2": [
+      138,
+      139
+    ],
+    "q3": [
+      182,
+      183
+    ]
+  },
+  "keel_floormetal_census": {
+    "total_keel_blocks": 109,
+    "total_keel_ramps": 22,
+    "floormetal_block_count": 48,
+    "floormetal_style_breakdown": {
+      "metal": 42,
+      "cover": 6
+    },
+    "total_instances": 225,
+    "bridge_cover_instances": 4,
+    "other_blocks": 44,
+    "other_instances": 221,
+    "global_blast_pct": 98.22
+  },
+  "source_routes": {
+    "pack_def_line": 1411,
+    "pack_early_return_line": 1446,
+    "build_cladding_def_line": 2858,
+    "build_cladding_no_clad_line": 2861,
+    "build_cladding_pack_gate_line": 2867,
+    "build_cladding_forerunner_line": 2888,
+    "build_cladding_mesh_null_skip_line": 2892,
+    "build_cladding_apply_kit_surfaces_line": 2962,
+    "build_cladding_trim_skip_forerunner_line": 2965,
+    "apply_kit_surfaces_def_line": 712,
+    "apply_kit_surfaces_keel_scan_line": 732,
+    "apply_kit_surfaces_mauve_dark_line": 749,
+    "apply_kit_surfaces_alien_violet_line": 776,
+    "keel_cladkit_h_line": 527,
+    "spire_cladkit_f_line": 602,
+    "clad_recipe_fallback_line": 247,
+    "clad_top_def_line": 330,
+    "clad_top_lift_line": 334
+  },
+  "apply_kit_surfaces_audit": {
+    "M_HullDeck": {
+      "overwritten": true,
+      "runtime_material": "MI_SB_KeelMauveDark",
+      "survives_authored": false
+    },
+    "M_HullFrame": {
+      "overwritten": true,
+      "runtime_material": "MI_SB_KeelMauveDark",
+      "survives_authored": false
+    },
+    "M_HullPlate": {
+      "overwritten": true,
+      "runtime_material": "MI_SB_KeelMauve",
+      "survives_authored": false
+    },
+    "M_HullLight": {
+      "overwritten": true,
+      "runtime_material": "MI_SB_AlienViolet",
+      "survives_authored": false
+    },
+    "M_HullAmber": {
+      "overwritten": true,
+      "runtime_material": "MI_SB_AlienViolet",
+      "survives_authored": false
+    },
+    "M_ShellSteel": {
+      "overwritten": false,
+      "runtime_material": "Authored(M_ShellSteel)",
+      "survives_authored": true
+    },
+    "M_ShellScreen": {
+      "overwritten": false,
+      "runtime_material": "Authored(M_ShellScreen)",
+      "survives_authored": true
+    },
+    "M_ShellHull": {
+      "overwritten": false,
+      "runtime_material": "Authored(M_ShellHull)",
+      "survives_authored": true
+    }
+  },
+  "canonical_view21": {
+    "v21_78_site78": {
+      "site_index": 78,
+      "site_label": "Red +Y",
+      "camera": "CanonView21@78",
+      "hfov_deg": 78.0,
+      "dist_cm": 2407.86,
+      "grazing_deg": 3.79,
+      "full_top": {
+        "area_px2": 450.26,
+        "frame_pct": 0.0489,
+        "w_px": 86.29,
+        "h_px": 7.66,
+        "in_frame": true,
+        "pts_px": [
+          [
+            577.88,
+            497.82
+          ],
+          [
+            560.85,
+            491.17
+          ],
+          [
+            622.59,
+            490.16
+          ],
+          [
+            647.14,
+            496.53
+          ]
+        ]
+      },
+      "flat_quads_vis_area_px2": 414.94,
+      "flat_quads_vis_frame_pct": 0.045,
+      "assigned_inlay_vis_area_px2": 210.84,
+      "raycast_vis": 400,
+      "raycast_in_frame": 400,
+      "assigned_raycast_vis": 200,
+      "occluders": {},
+      "min_features_px": {
+        "seam_4cm_world_x_px": 1.31,
+        "seam_6cm_world_y_px": 0.44,
+        "bevel_0p5cm_world_x_px": 0.16,
+        "motif_bar_12cm_world_x_px": 3.92,
+        "motif_bar_40cm_world_y_px": 2.91,
+        "min_quad_height_px": 3.41
+      },
+      "quads": {
+        "q0": {
+          "proj": {
+            "area_px2": 115.18081096853712,
+            "w_px": 42.30822704003651,
+            "h_px": 3.942016258903209,
+            "x_min": 569.5564236729894,
+            "x_max": 611.8646507130259,
+            "y_min": 493.8136143058802,
+            "y_max": 497.7556305647834,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              578.27,
+              497.76
+            ],
+            [
+              569.56,
+              494.37
+            ],
+            [
+              601.28,
+              493.81
+            ],
+            [
+              611.86,
+              497.13
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 115.18
+        },
+        "q1": {
+          "proj": {
+            "area_px2": 95.66294252220541,
+            "w_px": 39.3204378308601,
+            "h_px": 3.483056042498106,
+            "x_min": 561.437875213128,
+            "x_max": 600.7583130439881,
+            "y_min": 490.7185912765686,
+            "y_max": 494.2016473190667,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              569.13,
+              494.2
+            ],
+            [
+              561.44,
+              491.21
+            ],
+            [
+              591.4,
+              490.72
+            ],
+            [
+              600.76,
+              493.65
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 95.66
+        },
+        "q2": {
+          "proj": {
+            "area_px2": 111.39536699693417,
+            "w_px": 43.51855355277746,
+            "h_px": 3.855165342652299,
+            "x_min": 602.9101748274815,
+            "x_max": 646.4287283802589,
+            "y_min": 493.24335395111626,
+            "y_max": 497.09851929376856,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              613.59,
+              497.1
+            ],
+            [
+              602.91,
+              493.79
+            ],
+            [
+              633.95,
+              493.24
+            ],
+            [
+              646.43,
+              496.49
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 111.4
+        },
+        "q3": {
+          "proj": {
+            "area_px2": 92.70393244919251,
+            "w_px": 40.4009825152192,
+            "h_px": 3.410855767347016,
+            "x_min": 592.9405555448199,
+            "x_max": 633.341538060039,
+            "y_min": 490.2122521106917,
+            "y_max": 493.6231078780387,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              602.39,
+              493.62
+            ],
+            [
+              592.94,
+              490.69
+            ],
+            [
+              622.3,
+              490.21
+            ],
+            [
+              633.34,
+              493.08
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 92.7
+        }
+      }
+    },
+    "v21_78_site79": {
+      "site_index": 79,
+      "site_label": "Blue +Y",
+      "camera": "CanonView21@78",
+      "hfov_deg": 78.0,
+      "dist_cm": 8820.31,
+      "grazing_deg": 1.03,
+      "full_top": {
+        "area_px2": 0.0,
+        "frame_pct": 0.0,
+        "w_px": 0.0,
+        "h_px": 0.0,
+        "in_frame": false,
+        "pts_px": []
+      },
+      "flat_quads_vis_area_px2": 0.0,
+      "flat_quads_vis_frame_pct": 0.0,
+      "assigned_inlay_vis_area_px2": 0.0,
+      "raycast_vis": 0,
+      "raycast_in_frame": 0,
+      "assigned_raycast_vis": 0,
+      "occluders": {},
+      "min_features_px": {
+        "seam_4cm_world_x_px": 0.0,
+        "seam_6cm_world_y_px": 0.0,
+        "bevel_0p5cm_world_x_px": 0.0,
+        "motif_bar_12cm_world_x_px": 0.0,
+        "motif_bar_40cm_world_y_px": 0.0,
+        "min_quad_height_px": 0.0
+      },
+      "quads": {
+        "q0": {
+          "proj": null,
+          "pts_px": [],
+          "vis_samples": 0,
+          "in_frame_samples": 0,
+          "vis_area_px2": 0.0
+        },
+        "q1": {
+          "proj": {
+            "area_px2": 623746.8743243515,
+            "w_px": 68742.37875966134,
+            "h_px": 1229.0478491493382,
+            "x_min": -97984.61528851037,
+            "x_max": -29242.23652884903,
+            "y_min": 979.5954600461778,
+            "y_max": 2208.643309195516,
+            "in_frame": false
+          },
+          "pts_px": [
+            [
+              -97984.62,
+              2208.64
+            ],
+            [
+              -33050.64,
+              1042.0
+            ],
+            [
+              -29242.24,
+              979.6
+            ],
+            [
+              -72180.66,
+              1759.76
+            ]
+          ],
+          "vis_samples": 0,
+          "in_frame_samples": 0,
+          "vis_area_px2": 0.0
+        },
+        "q2": {
+          "proj": null,
+          "pts_px": [],
+          "vis_samples": 0,
+          "in_frame_samples": 0,
+          "vis_area_px2": 0.0
+        },
+        "q3": {
+          "proj": {
+            "area_px2": 340088.6903850548,
+            "w_px": 45186.42716271836,
+            "h_px": 816.0007510499698,
+            "x_min": -71190.97308266976,
+            "x_max": -26004.5459199514,
+            "y_min": 926.5401695102786,
+            "y_max": 1742.5409205602484,
+            "in_frame": false
+          },
+          "pts_px": [
+            [
+              -71190.97,
+              1742.54
+            ],
+            [
+              -29065.42,
+              976.7
+            ],
+            [
+              -26004.55,
+              926.54
+            ],
+            [
+              -56194.46,
+              1481.66
+            ]
+          ],
+          "vis_samples": 0,
+          "in_frame_samples": 0,
+          "vis_area_px2": 0.0
+        }
+      }
+    },
+    "v21_78_site80": {
+      "site_index": 80,
+      "site_label": "Red -Y",
+      "camera": "CanonView21@78",
+      "hfov_deg": 78.0,
+      "dist_cm": 998.89,
+      "grazing_deg": 9.16,
+      "full_top": {
+        "area_px2": 7835.81,
+        "frame_pct": 0.8502,
+        "w_px": 292.82,
+        "h_px": 51.45,
+        "in_frame": true,
+        "pts_px": [
+          [
+            857.4,
+            606.95
+          ],
+          [
+            739.87,
+            561.06
+          ],
+          [
+            874.49,
+            555.5
+          ],
+          [
+            1032.69,
+            596.53
+          ]
+        ]
+      },
+      "flat_quads_vis_area_px2": 7198.22,
+      "flat_quads_vis_frame_pct": 0.7811,
+      "assigned_inlay_vis_area_px2": 3763.75,
+      "raycast_vis": 399,
+      "raycast_in_frame": 400,
+      "assigned_raycast_vis": 200,
+      "occluders": {
+        "ramp_2:ramp:ramp": 1
+      },
+      "min_features_px": {
+        "seam_4cm_world_x_px": 3.05,
+        "seam_6cm_world_y_px": 2.84,
+        "bevel_0p5cm_world_x_px": 0.38,
+        "motif_bar_12cm_world_x_px": 9.15,
+        "motif_bar_40cm_world_y_px": 18.97,
+        "min_quad_height_px": 20.14
+      },
+      "quads": {
+        "q0": {
+          "proj": {
+            "area_px2": 2327.2576819382957,
+            "w_px": 152.3742363451671,
+            "h_px": 29.2448684205242,
+            "x_min": 791.8910789045805,
+            "x_max": 944.2653152497476,
+            "y_min": 577.1504725234764,
+            "y_max": 606.3953409440006,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              857.59,
+              606.4
+            ],
+            [
+              791.89,
+              580.84
+            ],
+            [
+              867.3,
+              577.15
+            ],
+            [
+              944.27,
+              601.26
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 2327.26
+        },
+        "q1": {
+          "proj": {
+            "area_px2": 1436.4935677994508,
+            "w_px": 122.3517414320354,
+            "h_px": 21.200613004361117,
+            "x_min": 741.5688453034652,
+            "x_max": 863.9205867355006,
+            "y_min": 558.5256920674553,
+            "y_max": 579.7263050718165,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              789.02,
+              579.73
+            ],
+            [
+              741.57,
+              561.27
+            ],
+            [
+              807.85,
+              558.53
+            ],
+            [
+              863.92,
+              576.09
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 1436.49
+        },
+        "q2": {
+          "proj": {
+            "area_px2": 2125.8795986800687,
+            "w_px": 158.72946221699863,
+            "h_px": 27.532407366028792,
+            "x_min": 871.1207912050686,
+            "x_max": 1029.8502534220672,
+            "y_min": 573.4694162527693,
+            "y_max": 601.0018236187981,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              948.63,
+              601.0
+            ],
+            [
+              871.12,
+              576.96
+            ],
+            [
+              942.47,
+              573.47
+            ],
+            [
+              1029.85,
+              596.19
+            ]
+          ],
+          "vis_samples": 99,
+          "in_frame_samples": 100,
+          "vis_area_px2": 2104.62
+        },
+        "q3": {
+          "proj": {
+            "area_px2": 1329.851656901621,
+            "w_px": 127.39734110684196,
+            "h_px": 20.137883215680745,
+            "x_min": 811.217790107723,
+            "x_max": 938.6151312145649,
+            "y_min": 555.7692690143806,
+            "y_max": 575.9071522300613,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              867.71,
+              575.91
+            ],
+            [
+              811.22,
+              558.39
+            ],
+            [
+              874.4,
+              555.77
+            ],
+            [
+              938.62,
+              572.47
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 1329.85
+        }
+      }
+    },
+    "v21_78_site81": {
+      "site_index": 81,
+      "site_label": "Blue -Y",
+      "camera": "CanonView21@78",
+      "hfov_deg": 78.0,
+      "dist_cm": 8543.87,
+      "grazing_deg": 1.07,
+      "full_top": {
+        "area_px2": 0.0,
+        "frame_pct": 0.0,
+        "w_px": 0.0,
+        "h_px": 0.0,
+        "in_frame": false,
+        "pts_px": []
+      },
+      "flat_quads_vis_area_px2": 0.0,
+      "flat_quads_vis_frame_pct": 0.0,
+      "assigned_inlay_vis_area_px2": 0.0,
+      "raycast_vis": 0,
+      "raycast_in_frame": 0,
+      "assigned_raycast_vis": 0,
+      "occluders": {},
+      "min_features_px": {
+        "seam_4cm_world_x_px": 0.0,
+        "seam_6cm_world_y_px": 0.0,
+        "bevel_0p5cm_world_x_px": 0.0,
+        "motif_bar_12cm_world_x_px": 0.0,
+        "motif_bar_40cm_world_y_px": 0.0,
+        "min_quad_height_px": 0.0
+      },
+      "quads": {
+        "q0": {
+          "proj": null,
+          "pts_px": [],
+          "vis_samples": 0,
+          "in_frame_samples": 0,
+          "vis_area_px2": 0.0
+        },
+        "q1": {
+          "proj": null,
+          "pts_px": [],
+          "vis_samples": 0,
+          "in_frame_samples": 0,
+          "vis_area_px2": 0.0
+        },
+        "q2": {
+          "proj": null,
+          "pts_px": [],
+          "vis_samples": 0,
+          "in_frame_samples": 0,
+          "vis_area_px2": 0.0
+        },
+        "q3": {
+          "proj": null,
+          "pts_px": [],
+          "vis_samples": 0,
+          "in_frame_samples": 0,
+          "vis_area_px2": 0.0
+        }
+      }
+    },
+    "v21_90_site78": {
+      "site_index": 78,
+      "site_label": "Red +Y",
+      "camera": "CanonView21@90",
+      "hfov_deg": 90.0,
+      "dist_cm": 2407.86,
+      "grazing_deg": 3.79,
+      "full_top": {
+        "area_px2": 295.26,
+        "frame_pct": 0.032,
+        "w_px": 69.88,
+        "h_px": 6.2,
+        "in_frame": true,
+        "pts_px": [
+          [
+            589.7,
+            471.61
+          ],
+          [
+            575.91,
+            466.22
+          ],
+          [
+            625.9,
+            465.4
+          ],
+          [
+            645.78,
+            470.56
+          ]
+        ]
+      },
+      "flat_quads_vis_area_px2": 272.1,
+      "flat_quads_vis_frame_pct": 0.0295,
+      "assigned_inlay_vis_area_px2": 138.26,
+      "raycast_vis": 400,
+      "raycast_in_frame": 400,
+      "assigned_raycast_vis": 200,
+      "occluders": {},
+      "min_features_px": {
+        "seam_4cm_world_x_px": 1.06,
+        "seam_6cm_world_y_px": 0.35,
+        "bevel_0p5cm_world_x_px": 0.13,
+        "motif_bar_12cm_world_x_px": 3.17,
+        "motif_bar_40cm_world_y_px": 2.35,
+        "min_quad_height_px": 2.76
+      },
+      "quads": {
+        "q0": {
+          "proj": {
+            "area_px2": 75.52983757326729,
+            "w_px": 34.26052672981086,
+            "h_px": 3.192181825054888,
+            "x_min": 582.955916649233,
+            "x_max": 617.2164433790439,
+            "y_min": 468.3601282890168,
+            "y_max": 471.5523101140717,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              590.01,
+              471.55
+            ],
+            [
+              582.96,
+              468.81
+            ],
+            [
+              608.64,
+              468.36
+            ],
+            [
+              617.22,
+              471.05
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 75.53
+        },
+        "q1": {
+          "proj": {
+            "area_px2": 62.730991818156326,
+            "w_px": 31.8410627336674,
+            "h_px": 2.820523169938383,
+            "x_min": 576.3816457337174,
+            "x_max": 608.2227084673848,
+            "y_min": 465.85382805750936,
+            "y_max": 468.67435122744774,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              582.61,
+              468.67
+            ],
+            [
+              576.38,
+              466.25
+            ],
+            [
+              600.64,
+              465.85
+            ],
+            [
+              608.22,
+              468.23
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 62.73
+        },
+        "q2": {
+          "proj": {
+            "area_px2": 73.04753200590494,
+            "w_px": 35.24062981478107,
+            "h_px": 3.1218513398065397,
+            "x_min": 609.9652517813003,
+            "x_max": 645.2058815960813,
+            "y_min": 467.8983405589648,
+            "y_max": 471.0201918987713,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              618.62,
+              471.02
+            ],
+            [
+              609.97,
+              468.34
+            ],
+            [
+              635.1,
+              467.9
+            ],
+            [
+              645.21,
+              470.53
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 73.05
+        },
+        "q3": {
+          "proj": {
+            "area_px2": 60.79062042897567,
+            "w_px": 32.716070566215194,
+            "h_px": 2.7620565399287784,
+            "x_min": 601.8920132691678,
+            "x_max": 634.608083835383,
+            "y_min": 465.44380268560093,
+            "y_max": 468.2058592255297,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              609.54,
+              468.21
+            ],
+            [
+              601.89,
+              465.83
+            ],
+            [
+              625.66,
+              465.44
+            ],
+            [
+              634.61,
+              467.77
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 60.79
+        }
+      }
+    },
+    "v21_90_site79": {
+      "site_index": 79,
+      "site_label": "Blue +Y",
+      "camera": "CanonView21@90",
+      "hfov_deg": 90.0,
+      "dist_cm": 8820.31,
+      "grazing_deg": 1.03,
+      "full_top": {
+        "area_px2": 0.0,
+        "frame_pct": 0.0,
+        "w_px": 0.0,
+        "h_px": 0.0,
+        "in_frame": false,
+        "pts_px": []
+      },
+      "flat_quads_vis_area_px2": 0.0,
+      "flat_quads_vis_frame_pct": 0.0,
+      "assigned_inlay_vis_area_px2": 0.0,
+      "raycast_vis": 0,
+      "raycast_in_frame": 0,
+      "assigned_raycast_vis": 0,
+      "occluders": {},
+      "min_features_px": {
+        "seam_4cm_world_x_px": 0.0,
+        "seam_6cm_world_y_px": 0.0,
+        "bevel_0p5cm_world_x_px": 0.0,
+        "motif_bar_12cm_world_x_px": 0.0,
+        "motif_bar_40cm_world_y_px": 0.0,
+        "min_quad_height_px": 0.0
+      },
+      "quads": {
+        "q0": {
+          "proj": null,
+          "pts_px": [],
+          "vis_samples": 0,
+          "in_frame_samples": 0,
+          "vis_area_px2": 0.0
+        },
+        "q1": {
+          "proj": {
+            "area_px2": 409022.1253730953,
+            "w_px": 55666.48072341735,
+            "h_px": 995.2633242737994,
+            "x_min": -79224.63874063588,
+            "x_max": -23558.15801721854,
+            "y_min": 861.7385105855097,
+            "y_max": 1857.0018348593092,
+            "in_frame": false
+          },
+          "pts_px": [
+            [
+              -79224.64,
+              1857.0
+            ],
+            [
+              -26642.14,
+              912.28
+            ],
+            [
+              -23558.16,
+              861.74
+            ],
+            [
+              -58329.0,
+              1493.5
+            ]
+          ],
+          "vis_samples": 0,
+          "in_frame_samples": 0,
+          "vis_area_px2": 0.0
+        },
+        "q2": {
+          "proj": null,
+          "pts_px": [],
+          "vis_samples": 0,
+          "in_frame_samples": 0,
+          "vis_area_px2": 0.0
+        },
+        "q3": {
+          "proj": {
+            "area_px2": 223013.22007796355,
+            "w_px": 36591.24723349849,
+            "h_px": 660.7843792753995,
+            "x_min": -57527.575091206316,
+            "x_max": -20936.32785770782,
+            "y_min": 818.7751834330163,
+            "y_max": 1479.5595627084158,
+            "in_frame": false
+          },
+          "pts_px": [
+            [
+              -57527.58,
+              1479.56
+            ],
+            [
+              -23414.97,
+              859.39
+            ],
+            [
+              -20936.33,
+              818.78
+            ],
+            [
+              -45383.64,
+              1268.3
+            ]
+          ],
+          "vis_samples": 0,
+          "in_frame_samples": 0,
+          "vis_area_px2": 0.0
+        }
+      }
+    },
+    "v21_90_site80": {
+      "site_index": 80,
+      "site_label": "Red -Y",
+      "camera": "CanonView21@90",
+      "hfov_deg": 90.0,
+      "dist_cm": 998.89,
+      "grazing_deg": 9.16,
+      "full_top": {
+        "area_px2": 5138.33,
+        "frame_pct": 0.5575,
+        "w_px": 237.12,
+        "h_px": 41.66,
+        "in_frame": true,
+        "pts_px": [
+          [
+            816.05,
+            559.98
+          ],
+          [
+            720.87,
+            522.82
+          ],
+          [
+            829.89,
+            518.31
+          ],
+          [
+            957.99,
+            551.54
+          ]
+        ]
+      },
+      "flat_quads_vis_area_px2": 4720.24,
+      "flat_quads_vis_frame_pct": 0.5122,
+      "assigned_inlay_vis_area_px2": 2468.08,
+      "raycast_vis": 399,
+      "raycast_in_frame": 400,
+      "assigned_raycast_vis": 200,
+      "occluders": {
+        "ramp_2:ramp:ramp": 1
+      },
+      "min_features_px": {
+        "seam_4cm_world_x_px": 2.47,
+        "seam_6cm_world_y_px": 2.3,
+        "bevel_0p5cm_world_x_px": 0.31,
+        "motif_bar_12cm_world_x_px": 7.41,
+        "motif_bar_40cm_world_y_px": 15.36,
+        "min_quad_height_px": 16.31
+      },
+      "quads": {
+        "q0": {
+          "proj": {
+            "area_px2": 1526.0996448092046,
+            "w_px": 123.39022366259883,
+            "h_px": 23.68202749982936,
+            "x_min": 762.9989704816921,
+            "x_max": 886.389194144291,
+            "y_min": 535.8449854502624,
+            "y_max": 559.5270129500917,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              816.2,
+              559.53
+            ],
+            [
+              763.0,
+              538.84
+            ],
+            [
+              824.07,
+              535.84
+            ],
+            [
+              886.39,
+              555.37
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 1526.1
+        },
+        "q1": {
+          "proj": {
+            "area_px2": 941.9809162531747,
+            "w_px": 99.07848664526625,
+            "h_px": 17.167917904878095,
+            "x_min": 722.2488291967999,
+            "x_max": 821.3273158420661,
+            "y_min": 520.762935615214,
+            "y_max": 537.9308535200921,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              760.67,
+              537.93
+            ],
+            [
+              722.25,
+              522.99
+            ],
+            [
+              775.92,
+              520.76
+            ],
+            [
+              821.33,
+              534.99
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 941.98
+        },
+        "q2": {
+          "proj": {
+            "area_px2": 1394.0459303804382,
+            "w_px": 128.53658410095557,
+            "h_px": 22.29530388043065,
+            "x_min": 827.1579264572617,
+            "x_max": 955.6945105582173,
+            "y_min": 532.8641248569513,
+            "y_max": 555.159428737382,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              889.93,
+              555.16
+            ],
+            [
+              827.16,
+              535.69
+            ],
+            [
+              884.94,
+              532.86
+            ],
+            [
+              955.69,
+              551.26
+            ]
+          ],
+          "vis_samples": 99,
+          "in_frame_samples": 100,
+          "vis_area_px2": 1380.11
+        },
+        "q3": {
+          "proj": {
+            "area_px2": 872.0504639417923,
+            "w_px": 103.16433269981849,
+            "h_px": 16.307336290404123,
+            "x_min": 778.6494326281681,
+            "x_max": 881.8137653279866,
+            "y_min": 518.5308282381034,
+            "y_max": 534.8381645285075,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              824.4,
+              534.84
+            ],
+            [
+              778.65,
+              520.65
+            ],
+            [
+              829.82,
+              518.53
+            ],
+            [
+              881.81,
+              532.05
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 872.05
+        }
+      }
+    },
+    "v21_90_site81": {
+      "site_index": 81,
+      "site_label": "Blue -Y",
+      "camera": "CanonView21@90",
+      "hfov_deg": 90.0,
+      "dist_cm": 8543.87,
+      "grazing_deg": 1.07,
+      "full_top": {
+        "area_px2": 0.0,
+        "frame_pct": 0.0,
+        "w_px": 0.0,
+        "h_px": 0.0,
+        "in_frame": false,
+        "pts_px": []
+      },
+      "flat_quads_vis_area_px2": 0.0,
+      "flat_quads_vis_frame_pct": 0.0,
+      "assigned_inlay_vis_area_px2": 0.0,
+      "raycast_vis": 0,
+      "raycast_in_frame": 0,
+      "assigned_raycast_vis": 0,
+      "occluders": {},
+      "min_features_px": {
+        "seam_4cm_world_x_px": 0.0,
+        "seam_6cm_world_y_px": 0.0,
+        "bevel_0p5cm_world_x_px": 0.0,
+        "motif_bar_12cm_world_x_px": 0.0,
+        "motif_bar_40cm_world_y_px": 0.0,
+        "min_quad_height_px": 0.0
+      },
+      "quads": {
+        "q0": {
+          "proj": null,
+          "pts_px": [],
+          "vis_samples": 0,
+          "in_frame_samples": 0,
+          "vis_area_px2": 0.0
+        },
+        "q1": {
+          "proj": null,
+          "pts_px": [],
+          "vis_samples": 0,
+          "in_frame_samples": 0,
+          "vis_area_px2": 0.0
+        },
+        "q2": {
+          "proj": null,
+          "pts_px": [],
+          "vis_samples": 0,
+          "in_frame_samples": 0,
+          "vis_area_px2": 0.0
+        },
+        "q3": {
+          "proj": null,
+          "pts_px": [],
+          "vis_samples": 0,
+          "in_frame_samples": 0,
+          "vis_area_px2": 0.0
+        }
+      }
+    }
+  },
+  "mirrored_view21": {
+    "mv21_78_site80": {
+      "site_index": 80,
+      "site_label": "Red -Y",
+      "camera": "MirrorView21_site80@78",
+      "hfov_deg": 78.0,
+      "dist_cm": 998.89,
+      "grazing_deg": 9.16,
+      "full_top": {
+        "area_px2": 7835.81,
+        "frame_pct": 0.8502,
+        "w_px": 292.82,
+        "h_px": 51.45,
+        "in_frame": true,
+        "pts_px": [
+          [
+            857.4,
+            606.95
+          ],
+          [
+            739.87,
+            561.06
+          ],
+          [
+            874.49,
+            555.5
+          ],
+          [
+            1032.69,
+            596.53
+          ]
+        ]
+      },
+      "flat_quads_vis_area_px2": 7198.22,
+      "flat_quads_vis_frame_pct": 0.7811,
+      "assigned_inlay_vis_area_px2": 3763.75,
+      "raycast_vis": 399,
+      "raycast_in_frame": 400,
+      "assigned_raycast_vis": 200,
+      "occluders": {
+        "ramp_2:ramp:ramp": 1
+      },
+      "min_features_px": {
+        "seam_4cm_world_x_px": 3.05,
+        "seam_6cm_world_y_px": 2.84,
+        "bevel_0p5cm_world_x_px": 0.38,
+        "motif_bar_12cm_world_x_px": 9.15,
+        "motif_bar_40cm_world_y_px": 18.97,
+        "min_quad_height_px": 20.14
+      },
+      "quads": {
+        "q0": {
+          "proj": {
+            "area_px2": 2327.2576819382957,
+            "w_px": 152.3742363451671,
+            "h_px": 29.2448684205242,
+            "x_min": 791.8910789045805,
+            "x_max": 944.2653152497476,
+            "y_min": 577.1504725234764,
+            "y_max": 606.3953409440006,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              857.59,
+              606.4
+            ],
+            [
+              791.89,
+              580.84
+            ],
+            [
+              867.3,
+              577.15
+            ],
+            [
+              944.27,
+              601.26
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 2327.26
+        },
+        "q1": {
+          "proj": {
+            "area_px2": 1436.4935677994508,
+            "w_px": 122.3517414320354,
+            "h_px": 21.200613004361117,
+            "x_min": 741.5688453034652,
+            "x_max": 863.9205867355006,
+            "y_min": 558.5256920674553,
+            "y_max": 579.7263050718165,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              789.02,
+              579.73
+            ],
+            [
+              741.57,
+              561.27
+            ],
+            [
+              807.85,
+              558.53
+            ],
+            [
+              863.92,
+              576.09
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 1436.49
+        },
+        "q2": {
+          "proj": {
+            "area_px2": 2125.8795986800687,
+            "w_px": 158.72946221699863,
+            "h_px": 27.532407366028792,
+            "x_min": 871.1207912050686,
+            "x_max": 1029.8502534220672,
+            "y_min": 573.4694162527693,
+            "y_max": 601.0018236187981,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              948.63,
+              601.0
+            ],
+            [
+              871.12,
+              576.96
+            ],
+            [
+              942.47,
+              573.47
+            ],
+            [
+              1029.85,
+              596.19
+            ]
+          ],
+          "vis_samples": 99,
+          "in_frame_samples": 100,
+          "vis_area_px2": 2104.62
+        },
+        "q3": {
+          "proj": {
+            "area_px2": 1329.851656901621,
+            "w_px": 127.39734110684196,
+            "h_px": 20.137883215680745,
+            "x_min": 811.217790107723,
+            "x_max": 938.6151312145649,
+            "y_min": 555.7692690143806,
+            "y_max": 575.9071522300613,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              867.71,
+              575.91
+            ],
+            [
+              811.22,
+              558.39
+            ],
+            [
+              874.4,
+              555.77
+            ],
+            [
+              938.62,
+              572.47
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 1329.85
+        }
+      }
+    },
+    "mv21_78_site78": {
+      "site_index": 78,
+      "site_label": "Red +Y",
+      "camera": "MirrorView21_site78@78",
+      "hfov_deg": 78.0,
+      "dist_cm": 998.89,
+      "grazing_deg": 9.16,
+      "full_top": {
+        "area_px2": 7835.81,
+        "frame_pct": 0.8502,
+        "w_px": 292.82,
+        "h_px": 51.45,
+        "in_frame": true,
+        "pts_px": [
+          [
+            540.13,
+            561.06
+          ],
+          [
+            422.6,
+            606.95
+          ],
+          [
+            247.31,
+            596.53
+          ],
+          [
+            405.51,
+            555.5
+          ]
+        ]
+      },
+      "flat_quads_vis_area_px2": 7198.22,
+      "flat_quads_vis_frame_pct": 0.7811,
+      "assigned_inlay_vis_area_px2": 3763.75,
+      "raycast_vis": 399,
+      "raycast_in_frame": 400,
+      "assigned_raycast_vis": 200,
+      "occluders": {
+        "ramp_0:ramp:ramp": 1
+      },
+      "min_features_px": {
+        "seam_4cm_world_x_px": 3.05,
+        "seam_6cm_world_y_px": 2.84,
+        "bevel_0p5cm_world_x_px": 0.38,
+        "motif_bar_12cm_world_x_px": 9.15,
+        "motif_bar_40cm_world_y_px": 18.97,
+        "min_quad_height_px": 20.14
+      },
+      "quads": {
+        "q0": {
+          "proj": {
+            "area_px2": 1436.4935677994508,
+            "w_px": 122.35174143203534,
+            "h_px": 21.200613004361117,
+            "x_min": 416.07941326449946,
+            "x_max": 538.4311546965348,
+            "y_min": 558.5256920674553,
+            "y_max": 579.7263050718165,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              538.43,
+              561.27
+            ],
+            [
+              490.98,
+              579.73
+            ],
+            [
+              416.08,
+              576.09
+            ],
+            [
+              472.15,
+              558.53
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 1436.49
+        },
+        "q1": {
+          "proj": {
+            "area_px2": 2327.2576819382666,
+            "w_px": 152.37423634516722,
+            "h_px": 29.2448684205242,
+            "x_min": 335.73468475025237,
+            "x_max": 488.1089210954196,
+            "y_min": 577.1504725234764,
+            "y_max": 606.3953409440006,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              488.11,
+              580.84
+            ],
+            [
+              422.41,
+              606.4
+            ],
+            [
+              335.73,
+              601.26
+            ],
+            [
+              412.7,
+              577.15
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 2327.26
+        },
+        "q2": {
+          "proj": {
+            "area_px2": 1329.851656901621,
+            "w_px": 127.39734110684196,
+            "h_px": 20.137883215680745,
+            "x_min": 341.38486878543506,
+            "x_max": 468.782209892277,
+            "y_min": 555.7692690143806,
+            "y_max": 575.9071522300613,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              468.78,
+              558.39
+            ],
+            [
+              412.29,
+              575.91
+            ],
+            [
+              341.38,
+              572.47
+            ],
+            [
+              405.6,
+              555.77
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 1329.85
+        },
+        "q3": {
+          "proj": {
+            "area_px2": 2125.879598679996,
+            "w_px": 158.72946221699866,
+            "h_px": 27.532407366028792,
+            "x_min": 250.14974657793275,
+            "x_max": 408.8792087949314,
+            "y_min": 573.4694162527693,
+            "y_max": 601.0018236187981,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              408.88,
+              576.96
+            ],
+            [
+              331.37,
+              601.0
+            ],
+            [
+              250.15,
+              596.19
+            ],
+            [
+              337.53,
+              573.47
+            ]
+          ],
+          "vis_samples": 99,
+          "in_frame_samples": 100,
+          "vis_area_px2": 2104.62
+        }
+      }
+    },
+    "mv21_78_site81": {
+      "site_index": 81,
+      "site_label": "Blue -Y",
+      "camera": "MirrorView21_site81@78",
+      "hfov_deg": 78.0,
+      "dist_cm": 998.89,
+      "grazing_deg": 9.16,
+      "full_top": {
+        "area_px2": 7835.81,
+        "frame_pct": 0.8502,
+        "w_px": 292.82,
+        "h_px": 51.45,
+        "in_frame": true,
+        "pts_px": [
+          [
+            247.31,
+            596.53
+          ],
+          [
+            405.51,
+            555.5
+          ],
+          [
+            540.13,
+            561.06
+          ],
+          [
+            422.6,
+            606.95
+          ]
+        ]
+      },
+      "flat_quads_vis_area_px2": 7198.22,
+      "flat_quads_vis_frame_pct": 0.7811,
+      "assigned_inlay_vis_area_px2": 3434.47,
+      "raycast_vis": 399,
+      "raycast_in_frame": 400,
+      "assigned_raycast_vis": 199,
+      "occluders": {
+        "ramp_3:ramp:ramp": 1
+      },
+      "min_features_px": {
+        "seam_4cm_world_x_px": 3.05,
+        "seam_6cm_world_y_px": 2.84,
+        "bevel_0p5cm_world_x_px": 0.38,
+        "motif_bar_12cm_world_x_px": 9.15,
+        "motif_bar_40cm_world_y_px": 18.97,
+        "min_quad_height_px": 20.14
+      },
+      "quads": {
+        "q0": {
+          "proj": {
+            "area_px2": 2125.879598679996,
+            "w_px": 158.72946221699866,
+            "h_px": 27.532407366028792,
+            "x_min": 250.14974657793275,
+            "x_max": 408.8792087949314,
+            "y_min": 573.4694162527693,
+            "y_max": 601.0018236187981,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              250.15,
+              596.19
+            ],
+            [
+              337.53,
+              573.47
+            ],
+            [
+              408.88,
+              576.96
+            ],
+            [
+              331.37,
+              601.0
+            ]
+          ],
+          "vis_samples": 99,
+          "in_frame_samples": 100,
+          "vis_area_px2": 2104.62
+        },
+        "q1": {
+          "proj": {
+            "area_px2": 1329.851656901621,
+            "w_px": 127.39734110684196,
+            "h_px": 20.137883215680745,
+            "x_min": 341.38486878543506,
+            "x_max": 468.782209892277,
+            "y_min": 555.7692690143806,
+            "y_max": 575.9071522300613,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              341.38,
+              572.47
+            ],
+            [
+              405.6,
+              555.77
+            ],
+            [
+              468.78,
+              558.39
+            ],
+            [
+              412.29,
+              575.91
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 1329.85
+        },
+        "q2": {
+          "proj": {
+            "area_px2": 2327.2576819382666,
+            "w_px": 152.37423634516722,
+            "h_px": 29.2448684205242,
+            "x_min": 335.73468475025237,
+            "x_max": 488.1089210954196,
+            "y_min": 577.1504725234764,
+            "y_max": 606.3953409440006,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              335.73,
+              601.26
+            ],
+            [
+              412.7,
+              577.15
+            ],
+            [
+              488.11,
+              580.84
+            ],
+            [
+              422.41,
+              606.4
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 2327.26
+        },
+        "q3": {
+          "proj": {
+            "area_px2": 1436.4935677994508,
+            "w_px": 122.35174143203534,
+            "h_px": 21.200613004361117,
+            "x_min": 416.07941326449946,
+            "x_max": 538.4311546965348,
+            "y_min": 558.5256920674553,
+            "y_max": 579.7263050718165,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              416.08,
+              576.09
+            ],
+            [
+              472.15,
+              558.53
+            ],
+            [
+              538.43,
+              561.27
+            ],
+            [
+              490.98,
+              579.73
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 1436.49
+        }
+      }
+    },
+    "mv21_78_site79": {
+      "site_index": 79,
+      "site_label": "Blue +Y",
+      "camera": "MirrorView21_site79@78",
+      "hfov_deg": 78.0,
+      "dist_cm": 998.89,
+      "grazing_deg": 9.16,
+      "full_top": {
+        "area_px2": 7835.81,
+        "frame_pct": 0.8502,
+        "w_px": 292.82,
+        "h_px": 51.45,
+        "in_frame": true,
+        "pts_px": [
+          [
+            874.49,
+            555.5
+          ],
+          [
+            1032.69,
+            596.53
+          ],
+          [
+            857.4,
+            606.95
+          ],
+          [
+            739.87,
+            561.06
+          ]
+        ]
+      },
+      "flat_quads_vis_area_px2": 7198.22,
+      "flat_quads_vis_frame_pct": 0.7811,
+      "assigned_inlay_vis_area_px2": 3434.47,
+      "raycast_vis": 399,
+      "raycast_in_frame": 400,
+      "assigned_raycast_vis": 199,
+      "occluders": {
+        "ramp_1:ramp:ramp": 1
+      },
+      "min_features_px": {
+        "seam_4cm_world_x_px": 3.05,
+        "seam_6cm_world_y_px": 2.84,
+        "bevel_0p5cm_world_x_px": 0.38,
+        "motif_bar_12cm_world_x_px": 9.15,
+        "motif_bar_40cm_world_y_px": 18.97,
+        "min_quad_height_px": 20.14
+      },
+      "quads": {
+        "q0": {
+          "proj": {
+            "area_px2": 1329.851656901621,
+            "w_px": 127.39734110684196,
+            "h_px": 20.137883215680745,
+            "x_min": 811.217790107723,
+            "x_max": 938.6151312145649,
+            "y_min": 555.7692690143806,
+            "y_max": 575.9071522300613,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              874.4,
+              555.77
+            ],
+            [
+              938.62,
+              572.47
+            ],
+            [
+              867.71,
+              575.91
+            ],
+            [
+              811.22,
+              558.39
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 1329.85
+        },
+        "q1": {
+          "proj": {
+            "area_px2": 2125.8795986800687,
+            "w_px": 158.72946221699863,
+            "h_px": 27.532407366028792,
+            "x_min": 871.1207912050686,
+            "x_max": 1029.8502534220672,
+            "y_min": 573.4694162527693,
+            "y_max": 601.0018236187981,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              942.47,
+              573.47
+            ],
+            [
+              1029.85,
+              596.19
+            ],
+            [
+              948.63,
+              601.0
+            ],
+            [
+              871.12,
+              576.96
+            ]
+          ],
+          "vis_samples": 99,
+          "in_frame_samples": 100,
+          "vis_area_px2": 2104.62
+        },
+        "q2": {
+          "proj": {
+            "area_px2": 1436.4935677994508,
+            "w_px": 122.3517414320354,
+            "h_px": 21.200613004361117,
+            "x_min": 741.5688453034652,
+            "x_max": 863.9205867355006,
+            "y_min": 558.5256920674553,
+            "y_max": 579.7263050718165,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              807.85,
+              558.53
+            ],
+            [
+              863.92,
+              576.09
+            ],
+            [
+              789.02,
+              579.73
+            ],
+            [
+              741.57,
+              561.27
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 1436.49
+        },
+        "q3": {
+          "proj": {
+            "area_px2": 2327.2576819382957,
+            "w_px": 152.3742363451671,
+            "h_px": 29.2448684205242,
+            "x_min": 791.8910789045805,
+            "x_max": 944.2653152497476,
+            "y_min": 577.1504725234764,
+            "y_max": 606.3953409440006,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              867.3,
+              577.15
+            ],
+            [
+              944.27,
+              601.26
+            ],
+            [
+              857.59,
+              606.4
+            ],
+            [
+              791.89,
+              580.84
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 2327.26
+        }
+      }
+    },
+    "mv21_90_site80": {
+      "site_index": 80,
+      "site_label": "Red -Y",
+      "camera": "MirrorView21_site80@90",
+      "hfov_deg": 90.0,
+      "dist_cm": 998.89,
+      "grazing_deg": 9.16,
+      "full_top": {
+        "area_px2": 5138.33,
+        "frame_pct": 0.5575,
+        "w_px": 237.12,
+        "h_px": 41.66,
+        "in_frame": true,
+        "pts_px": [
+          [
+            816.05,
+            559.98
+          ],
+          [
+            720.87,
+            522.82
+          ],
+          [
+            829.89,
+            518.31
+          ],
+          [
+            957.99,
+            551.54
+          ]
+        ]
+      },
+      "flat_quads_vis_area_px2": 4720.24,
+      "flat_quads_vis_frame_pct": 0.5122,
+      "assigned_inlay_vis_area_px2": 2468.08,
+      "raycast_vis": 399,
+      "raycast_in_frame": 400,
+      "assigned_raycast_vis": 200,
+      "occluders": {
+        "ramp_2:ramp:ramp": 1
+      },
+      "min_features_px": {
+        "seam_4cm_world_x_px": 2.47,
+        "seam_6cm_world_y_px": 2.3,
+        "bevel_0p5cm_world_x_px": 0.31,
+        "motif_bar_12cm_world_x_px": 7.41,
+        "motif_bar_40cm_world_y_px": 15.36,
+        "min_quad_height_px": 16.31
+      },
+      "quads": {
+        "q0": {
+          "proj": {
+            "area_px2": 1526.0996448092046,
+            "w_px": 123.39022366259883,
+            "h_px": 23.68202749982936,
+            "x_min": 762.9989704816921,
+            "x_max": 886.389194144291,
+            "y_min": 535.8449854502624,
+            "y_max": 559.5270129500917,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              816.2,
+              559.53
+            ],
+            [
+              763.0,
+              538.84
+            ],
+            [
+              824.07,
+              535.84
+            ],
+            [
+              886.39,
+              555.37
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 1526.1
+        },
+        "q1": {
+          "proj": {
+            "area_px2": 941.9809162531747,
+            "w_px": 99.07848664526625,
+            "h_px": 17.167917904878095,
+            "x_min": 722.2488291967999,
+            "x_max": 821.3273158420661,
+            "y_min": 520.762935615214,
+            "y_max": 537.9308535200921,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              760.67,
+              537.93
+            ],
+            [
+              722.25,
+              522.99
+            ],
+            [
+              775.92,
+              520.76
+            ],
+            [
+              821.33,
+              534.99
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 941.98
+        },
+        "q2": {
+          "proj": {
+            "area_px2": 1394.0459303804382,
+            "w_px": 128.53658410095557,
+            "h_px": 22.29530388043065,
+            "x_min": 827.1579264572617,
+            "x_max": 955.6945105582173,
+            "y_min": 532.8641248569513,
+            "y_max": 555.159428737382,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              889.93,
+              555.16
+            ],
+            [
+              827.16,
+              535.69
+            ],
+            [
+              884.94,
+              532.86
+            ],
+            [
+              955.69,
+              551.26
+            ]
+          ],
+          "vis_samples": 99,
+          "in_frame_samples": 100,
+          "vis_area_px2": 1380.11
+        },
+        "q3": {
+          "proj": {
+            "area_px2": 872.0504639417923,
+            "w_px": 103.16433269981849,
+            "h_px": 16.307336290404123,
+            "x_min": 778.6494326281681,
+            "x_max": 881.8137653279866,
+            "y_min": 518.5308282381034,
+            "y_max": 534.8381645285075,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              824.4,
+              534.84
+            ],
+            [
+              778.65,
+              520.65
+            ],
+            [
+              829.82,
+              518.53
+            ],
+            [
+              881.81,
+              532.05
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 872.05
+        }
+      }
+    },
+    "mv21_90_site78": {
+      "site_index": 78,
+      "site_label": "Red +Y",
+      "camera": "MirrorView21_site78@90",
+      "hfov_deg": 90.0,
+      "dist_cm": 998.89,
+      "grazing_deg": 9.16,
+      "full_top": {
+        "area_px2": 5138.33,
+        "frame_pct": 0.5575,
+        "w_px": 237.12,
+        "h_px": 41.66,
+        "in_frame": true,
+        "pts_px": [
+          [
+            559.13,
+            522.82
+          ],
+          [
+            463.95,
+            559.98
+          ],
+          [
+            322.01,
+            551.54
+          ],
+          [
+            450.11,
+            518.31
+          ]
+        ]
+      },
+      "flat_quads_vis_area_px2": 4720.24,
+      "flat_quads_vis_frame_pct": 0.5122,
+      "assigned_inlay_vis_area_px2": 2468.08,
+      "raycast_vis": 399,
+      "raycast_in_frame": 400,
+      "assigned_raycast_vis": 200,
+      "occluders": {
+        "ramp_0:ramp:ramp": 1
+      },
+      "min_features_px": {
+        "seam_4cm_world_x_px": 2.47,
+        "seam_6cm_world_y_px": 2.3,
+        "bevel_0p5cm_world_x_px": 0.31,
+        "motif_bar_12cm_world_x_px": 7.41,
+        "motif_bar_40cm_world_y_px": 15.36,
+        "min_quad_height_px": 16.31
+      },
+      "quads": {
+        "q0": {
+          "proj": {
+            "area_px2": 941.9809162531892,
+            "w_px": 99.07848664526625,
+            "h_px": 17.167917904878095,
+            "x_min": 458.6726841579339,
+            "x_max": 557.7511708032001,
+            "y_min": 520.762935615214,
+            "y_max": 537.9308535200921,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              557.75,
+              522.99
+            ],
+            [
+              519.33,
+              537.93
+            ],
+            [
+              458.67,
+              534.99
+            ],
+            [
+              504.08,
+              520.76
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 941.98
+        },
+        "q1": {
+          "proj": {
+            "area_px2": 1526.0996448092192,
+            "w_px": 123.39022366259871,
+            "h_px": 23.68202749982936,
+            "x_min": 393.61080585570903,
+            "x_max": 517.0010295183077,
+            "y_min": 535.8449854502624,
+            "y_max": 559.5270129500917,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              517.0,
+              538.84
+            ],
+            [
+              463.8,
+              559.53
+            ],
+            [
+              393.61,
+              555.37
+            ],
+            [
+              455.93,
+              535.84
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 1526.1
+        },
+        "q2": {
+          "proj": {
+            "area_px2": 872.0504639418505,
+            "w_px": 103.16433269981854,
+            "h_px": 16.307336290404123,
+            "x_min": 398.18623467201337,
+            "x_max": 501.3505673718319,
+            "y_min": 518.5308282381034,
+            "y_max": 534.8381645285075,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              501.35,
+              520.65
+            ],
+            [
+              455.6,
+              534.84
+            ],
+            [
+              398.19,
+              532.05
+            ],
+            [
+              450.18,
+              518.53
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 872.05
+        },
+        "q3": {
+          "proj": {
+            "area_px2": 1394.0459303804673,
+            "w_px": 128.53658410095557,
+            "h_px": 22.29530388043065,
+            "x_min": 324.30548944178275,
+            "x_max": 452.8420735427383,
+            "y_min": 532.8641248569513,
+            "y_max": 555.159428737382,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              452.84,
+              535.69
+            ],
+            [
+              390.07,
+              555.16
+            ],
+            [
+              324.31,
+              551.26
+            ],
+            [
+              395.06,
+              532.86
+            ]
+          ],
+          "vis_samples": 99,
+          "in_frame_samples": 100,
+          "vis_area_px2": 1380.11
+        }
+      }
+    },
+    "mv21_90_site81": {
+      "site_index": 81,
+      "site_label": "Blue -Y",
+      "camera": "MirrorView21_site81@90",
+      "hfov_deg": 90.0,
+      "dist_cm": 998.89,
+      "grazing_deg": 9.16,
+      "full_top": {
+        "area_px2": 5138.33,
+        "frame_pct": 0.5575,
+        "w_px": 237.12,
+        "h_px": 41.66,
+        "in_frame": true,
+        "pts_px": [
+          [
+            322.01,
+            551.54
+          ],
+          [
+            450.11,
+            518.31
+          ],
+          [
+            559.13,
+            522.82
+          ],
+          [
+            463.95,
+            559.98
+          ]
+        ]
+      },
+      "flat_quads_vis_area_px2": 4720.24,
+      "flat_quads_vis_frame_pct": 0.5122,
+      "assigned_inlay_vis_area_px2": 2252.16,
+      "raycast_vis": 399,
+      "raycast_in_frame": 400,
+      "assigned_raycast_vis": 199,
+      "occluders": {
+        "ramp_3:ramp:ramp": 1
+      },
+      "min_features_px": {
+        "seam_4cm_world_x_px": 2.47,
+        "seam_6cm_world_y_px": 2.3,
+        "bevel_0p5cm_world_x_px": 0.31,
+        "motif_bar_12cm_world_x_px": 7.41,
+        "motif_bar_40cm_world_y_px": 15.36,
+        "min_quad_height_px": 16.31
+      },
+      "quads": {
+        "q0": {
+          "proj": {
+            "area_px2": 1394.0459303804673,
+            "w_px": 128.53658410095557,
+            "h_px": 22.29530388043065,
+            "x_min": 324.30548944178275,
+            "x_max": 452.8420735427383,
+            "y_min": 532.8641248569513,
+            "y_max": 555.159428737382,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              324.31,
+              551.26
+            ],
+            [
+              395.06,
+              532.86
+            ],
+            [
+              452.84,
+              535.69
+            ],
+            [
+              390.07,
+              555.16
+            ]
+          ],
+          "vis_samples": 99,
+          "in_frame_samples": 100,
+          "vis_area_px2": 1380.11
+        },
+        "q1": {
+          "proj": {
+            "area_px2": 872.0504639418505,
+            "w_px": 103.16433269981854,
+            "h_px": 16.307336290404123,
+            "x_min": 398.18623467201337,
+            "x_max": 501.3505673718319,
+            "y_min": 518.5308282381034,
+            "y_max": 534.8381645285075,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              398.19,
+              532.05
+            ],
+            [
+              450.18,
+              518.53
+            ],
+            [
+              501.35,
+              520.65
+            ],
+            [
+              455.6,
+              534.84
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 872.05
+        },
+        "q2": {
+          "proj": {
+            "area_px2": 1526.0996448092192,
+            "w_px": 123.39022366259871,
+            "h_px": 23.68202749982936,
+            "x_min": 393.61080585570903,
+            "x_max": 517.0010295183077,
+            "y_min": 535.8449854502624,
+            "y_max": 559.5270129500917,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              393.61,
+              555.37
+            ],
+            [
+              455.93,
+              535.84
+            ],
+            [
+              517.0,
+              538.84
+            ],
+            [
+              463.8,
+              559.53
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 1526.1
+        },
+        "q3": {
+          "proj": {
+            "area_px2": 941.9809162531892,
+            "w_px": 99.07848664526625,
+            "h_px": 17.167917904878095,
+            "x_min": 458.6726841579339,
+            "x_max": 557.7511708032001,
+            "y_min": 520.762935615214,
+            "y_max": 537.9308535200921,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              458.67,
+              534.99
+            ],
+            [
+              504.08,
+              520.76
+            ],
+            [
+              557.75,
+              522.99
+            ],
+            [
+              519.33,
+              537.93
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 941.98
+        }
+      }
+    },
+    "mv21_90_site79": {
+      "site_index": 79,
+      "site_label": "Blue +Y",
+      "camera": "MirrorView21_site79@90",
+      "hfov_deg": 90.0,
+      "dist_cm": 998.89,
+      "grazing_deg": 9.16,
+      "full_top": {
+        "area_px2": 5138.33,
+        "frame_pct": 0.5575,
+        "w_px": 237.12,
+        "h_px": 41.66,
+        "in_frame": true,
+        "pts_px": [
+          [
+            829.89,
+            518.31
+          ],
+          [
+            957.99,
+            551.54
+          ],
+          [
+            816.05,
+            559.98
+          ],
+          [
+            720.87,
+            522.82
+          ]
+        ]
+      },
+      "flat_quads_vis_area_px2": 4720.24,
+      "flat_quads_vis_frame_pct": 0.5122,
+      "assigned_inlay_vis_area_px2": 2252.16,
+      "raycast_vis": 399,
+      "raycast_in_frame": 400,
+      "assigned_raycast_vis": 199,
+      "occluders": {
+        "ramp_1:ramp:ramp": 1
+      },
+      "min_features_px": {
+        "seam_4cm_world_x_px": 2.47,
+        "seam_6cm_world_y_px": 2.3,
+        "bevel_0p5cm_world_x_px": 0.31,
+        "motif_bar_12cm_world_x_px": 7.41,
+        "motif_bar_40cm_world_y_px": 15.36,
+        "min_quad_height_px": 16.31
+      },
+      "quads": {
+        "q0": {
+          "proj": {
+            "area_px2": 872.0504639417923,
+            "w_px": 103.16433269981849,
+            "h_px": 16.307336290404123,
+            "x_min": 778.6494326281681,
+            "x_max": 881.8137653279866,
+            "y_min": 518.5308282381034,
+            "y_max": 534.8381645285075,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              829.82,
+              518.53
+            ],
+            [
+              881.81,
+              532.05
+            ],
+            [
+              824.4,
+              534.84
+            ],
+            [
+              778.65,
+              520.65
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 872.05
+        },
+        "q1": {
+          "proj": {
+            "area_px2": 1394.0459303804382,
+            "w_px": 128.53658410095557,
+            "h_px": 22.29530388043065,
+            "x_min": 827.1579264572617,
+            "x_max": 955.6945105582173,
+            "y_min": 532.8641248569513,
+            "y_max": 555.159428737382,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              884.94,
+              532.86
+            ],
+            [
+              955.69,
+              551.26
+            ],
+            [
+              889.93,
+              555.16
+            ],
+            [
+              827.16,
+              535.69
+            ]
+          ],
+          "vis_samples": 99,
+          "in_frame_samples": 100,
+          "vis_area_px2": 1380.11
+        },
+        "q2": {
+          "proj": {
+            "area_px2": 941.9809162531747,
+            "w_px": 99.07848664526625,
+            "h_px": 17.167917904878095,
+            "x_min": 722.2488291967999,
+            "x_max": 821.3273158420661,
+            "y_min": 520.762935615214,
+            "y_max": 537.9308535200921,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              775.92,
+              520.76
+            ],
+            [
+              821.33,
+              534.99
+            ],
+            [
+              760.67,
+              537.93
+            ],
+            [
+              722.25,
+              522.99
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 941.98
+        },
+        "q3": {
+          "proj": {
+            "area_px2": 1526.0996448092046,
+            "w_px": 123.39022366259883,
+            "h_px": 23.68202749982936,
+            "x_min": 762.9989704816921,
+            "x_max": 886.389194144291,
+            "y_min": 535.8449854502624,
+            "y_max": 559.5270129500917,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              824.07,
+              535.84
+            ],
+            [
+              886.39,
+              555.37
+            ],
+            [
+              816.2,
+              559.53
+            ],
+            [
+              763.0,
+              538.84
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 1526.1
+        }
+      }
+    }
+  },
+  "mirrored_standing_approach": {
+    "app_78_site78": {
+      "site_index": 78,
+      "site_label": "Red +Y",
+      "camera": "Approach_site78@78",
+      "hfov_deg": 78.0,
+      "dist_cm": 1200.84,
+      "grazing_deg": 2.15,
+      "full_top": {
+        "area_px2": 987.56,
+        "frame_pct": 0.1072,
+        "w_px": 215.37,
+        "h_px": 4.97,
+        "in_frame": true,
+        "pts_px": [
+          [
+            747.68,
+            362.03
+          ],
+          [
+            532.32,
+            362.03
+          ],
+          [
+            548.86,
+            357.07
+          ],
+          [
+            731.14,
+            357.07
+          ]
+        ]
+      },
+      "flat_quads_vis_area_px2": 910.07,
+      "flat_quads_vis_frame_pct": 0.0987,
+      "assigned_inlay_vis_area_px2": 512.25,
+      "raycast_vis": 400,
+      "raycast_in_frame": 400,
+      "assigned_raycast_vis": 200,
+      "occluders": {},
+      "min_features_px": {
+        "seam_4cm_world_x_px": 0.1,
+        "seam_6cm_world_y_px": 3.95,
+        "bevel_0p5cm_world_x_px": 0.01,
+        "motif_bar_12cm_world_x_px": 0.3,
+        "motif_bar_40cm_world_y_px": 26.33,
+        "min_quad_height_px": 2.18
+      },
+      "quads": {
+        "q0": {
+          "proj": {
+            "area_px2": 256.12678517874156,
+            "w_px": 103.45046236170526,
+            "h_px": 2.5844459043537995,
+            "x_min": 642.4732055382842,
+            "x_max": 745.9236678999895,
+            "y_min": 359.4041203099933,
+            "y_max": 361.9885662143471,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              745.92,
+              361.99
+            ],
+            [
+              642.69,
+              361.99
+            ],
+            [
+              642.47,
+              359.4
+            ],
+            [
+              737.44,
+              359.4
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 256.13
+        },
+        "q1": {
+          "proj": {
+            "area_px2": 256.12678517877066,
+            "w_px": 103.45046236170526,
+            "h_px": 2.5844459043537995,
+            "x_min": 534.0763321000105,
+            "x_max": 637.5267944617158,
+            "y_min": 359.4041203099933,
+            "y_max": 361.9885662143471,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              637.31,
+              361.99
+            ],
+            [
+              534.08,
+              361.99
+            ],
+            [
+              542.56,
+              359.4
+            ],
+            [
+              637.53,
+              359.4
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 256.13
+        },
+        "q2": {
+          "proj": {
+            "area_px2": 198.90898009520606,
+            "w_px": 94.75861506170872,
+            "h_px": 2.1837658162215234,
+            "x_min": 642.2810897434282,
+            "x_max": 737.0397048051369,
+            "y_min": 357.09703757258325,
+            "y_max": 359.28080338880477,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              737.04,
+              359.28
+            ],
+            [
+              642.46,
+              359.28
+            ],
+            [
+              642.28,
+              357.1
+            ],
+            [
+              729.87,
+              357.1
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 198.91
+        },
+        "q3": {
+          "proj": {
+            "area_px2": 198.90898009523517,
+            "w_px": 94.75861506170872,
+            "h_px": 2.1837658162215234,
+            "x_min": 542.9602951948631,
+            "x_max": 637.7189102565718,
+            "y_min": 357.09703757258325,
+            "y_max": 359.28080338880477,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              637.54,
+              359.28
+            ],
+            [
+              542.96,
+              359.28
+            ],
+            [
+              550.13,
+              357.1
+            ],
+            [
+              637.72,
+              357.1
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 198.91
+        }
+      }
+    },
+    "app_78_site79": {
+      "site_index": 79,
+      "site_label": "Blue +Y",
+      "camera": "Approach_site79@78",
+      "hfov_deg": 78.0,
+      "dist_cm": 1200.84,
+      "grazing_deg": 2.15,
+      "full_top": {
+        "area_px2": 987.56,
+        "frame_pct": 0.1072,
+        "w_px": 215.37,
+        "h_px": 4.97,
+        "in_frame": true,
+        "pts_px": [
+          [
+            548.86,
+            357.07
+          ],
+          [
+            731.14,
+            357.07
+          ],
+          [
+            747.68,
+            362.03
+          ],
+          [
+            532.32,
+            362.03
+          ]
+        ]
+      },
+      "flat_quads_vis_area_px2": 910.07,
+      "flat_quads_vis_frame_pct": 0.0987,
+      "assigned_inlay_vis_area_px2": 397.82,
+      "raycast_vis": 400,
+      "raycast_in_frame": 400,
+      "assigned_raycast_vis": 200,
+      "occluders": {},
+      "min_features_px": {
+        "seam_4cm_world_x_px": 0.1,
+        "seam_6cm_world_y_px": 3.95,
+        "bevel_0p5cm_world_x_px": 0.01,
+        "motif_bar_12cm_world_x_px": 0.3,
+        "motif_bar_40cm_world_y_px": 26.33,
+        "min_quad_height_px": 2.18
+      },
+      "quads": {
+        "q0": {
+          "proj": {
+            "area_px2": 198.90898009523517,
+            "w_px": 94.75861506170872,
+            "h_px": 2.1837658162215234,
+            "x_min": 542.9602951948631,
+            "x_max": 637.7189102565718,
+            "y_min": 357.09703757258325,
+            "y_max": 359.28080338880477,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              550.13,
+              357.1
+            ],
+            [
+              637.72,
+              357.1
+            ],
+            [
+              637.54,
+              359.28
+            ],
+            [
+              542.96,
+              359.28
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 198.91
+        },
+        "q1": {
+          "proj": {
+            "area_px2": 198.90898009520606,
+            "w_px": 94.75861506170872,
+            "h_px": 2.1837658162215234,
+            "x_min": 642.2810897434282,
+            "x_max": 737.0397048051369,
+            "y_min": 357.09703757258325,
+            "y_max": 359.28080338880477,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              642.28,
+              357.1
+            ],
+            [
+              729.87,
+              357.1
+            ],
+            [
+              737.04,
+              359.28
+            ],
+            [
+              642.46,
+              359.28
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 198.91
+        },
+        "q2": {
+          "proj": {
+            "area_px2": 256.12678517877066,
+            "w_px": 103.45046236170526,
+            "h_px": 2.5844459043537995,
+            "x_min": 534.0763321000105,
+            "x_max": 637.5267944617158,
+            "y_min": 359.4041203099933,
+            "y_max": 361.9885662143471,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              542.56,
+              359.4
+            ],
+            [
+              637.53,
+              359.4
+            ],
+            [
+              637.31,
+              361.99
+            ],
+            [
+              534.08,
+              361.99
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 256.13
+        },
+        "q3": {
+          "proj": {
+            "area_px2": 256.12678517874156,
+            "w_px": 103.45046236170526,
+            "h_px": 2.5844459043537995,
+            "x_min": 642.4732055382842,
+            "x_max": 745.9236678999895,
+            "y_min": 359.4041203099933,
+            "y_max": 361.9885662143471,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              642.47,
+              359.4
+            ],
+            [
+              737.44,
+              359.4
+            ],
+            [
+              745.92,
+              361.99
+            ],
+            [
+              642.69,
+              361.99
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 256.13
+        }
+      }
+    },
+    "app_78_site80": {
+      "site_index": 80,
+      "site_label": "Red -Y",
+      "camera": "Approach_site80@78",
+      "hfov_deg": 78.0,
+      "dist_cm": 1200.84,
+      "grazing_deg": 2.15,
+      "full_top": {
+        "area_px2": 987.56,
+        "frame_pct": 0.1072,
+        "w_px": 215.37,
+        "h_px": 4.97,
+        "in_frame": true,
+        "pts_px": [
+          [
+            747.68,
+            362.03
+          ],
+          [
+            532.32,
+            362.03
+          ],
+          [
+            548.86,
+            357.07
+          ],
+          [
+            731.14,
+            357.07
+          ]
+        ]
+      },
+      "flat_quads_vis_area_px2": 910.07,
+      "flat_quads_vis_frame_pct": 0.0987,
+      "assigned_inlay_vis_area_px2": 512.25,
+      "raycast_vis": 400,
+      "raycast_in_frame": 400,
+      "assigned_raycast_vis": 200,
+      "occluders": {},
+      "min_features_px": {
+        "seam_4cm_world_x_px": 0.1,
+        "seam_6cm_world_y_px": 3.95,
+        "bevel_0p5cm_world_x_px": 0.01,
+        "motif_bar_12cm_world_x_px": 0.3,
+        "motif_bar_40cm_world_y_px": 26.33,
+        "min_quad_height_px": 2.18
+      },
+      "quads": {
+        "q0": {
+          "proj": {
+            "area_px2": 256.12678517874156,
+            "w_px": 103.45046236170526,
+            "h_px": 2.5844459043537995,
+            "x_min": 642.4732055382842,
+            "x_max": 745.9236678999895,
+            "y_min": 359.4041203099933,
+            "y_max": 361.9885662143471,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              745.92,
+              361.99
+            ],
+            [
+              642.69,
+              361.99
+            ],
+            [
+              642.47,
+              359.4
+            ],
+            [
+              737.44,
+              359.4
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 256.13
+        },
+        "q1": {
+          "proj": {
+            "area_px2": 256.12678517877066,
+            "w_px": 103.45046236170526,
+            "h_px": 2.5844459043537995,
+            "x_min": 534.0763321000105,
+            "x_max": 637.5267944617158,
+            "y_min": 359.4041203099933,
+            "y_max": 361.9885662143471,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              637.31,
+              361.99
+            ],
+            [
+              534.08,
+              361.99
+            ],
+            [
+              542.56,
+              359.4
+            ],
+            [
+              637.53,
+              359.4
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 256.13
+        },
+        "q2": {
+          "proj": {
+            "area_px2": 198.90898009520606,
+            "w_px": 94.75861506170872,
+            "h_px": 2.1837658162215234,
+            "x_min": 642.2810897434282,
+            "x_max": 737.0397048051369,
+            "y_min": 357.09703757258325,
+            "y_max": 359.28080338880477,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              737.04,
+              359.28
+            ],
+            [
+              642.46,
+              359.28
+            ],
+            [
+              642.28,
+              357.1
+            ],
+            [
+              729.87,
+              357.1
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 198.91
+        },
+        "q3": {
+          "proj": {
+            "area_px2": 198.90898009523517,
+            "w_px": 94.75861506170872,
+            "h_px": 2.1837658162215234,
+            "x_min": 542.9602951948631,
+            "x_max": 637.7189102565718,
+            "y_min": 357.09703757258325,
+            "y_max": 359.28080338880477,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              637.54,
+              359.28
+            ],
+            [
+              542.96,
+              359.28
+            ],
+            [
+              550.13,
+              357.1
+            ],
+            [
+              637.72,
+              357.1
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 198.91
+        }
+      }
+    },
+    "app_78_site81": {
+      "site_index": 81,
+      "site_label": "Blue -Y",
+      "camera": "Approach_site81@78",
+      "hfov_deg": 78.0,
+      "dist_cm": 1200.84,
+      "grazing_deg": 2.15,
+      "full_top": {
+        "area_px2": 987.56,
+        "frame_pct": 0.1072,
+        "w_px": 215.37,
+        "h_px": 4.97,
+        "in_frame": true,
+        "pts_px": [
+          [
+            548.86,
+            357.07
+          ],
+          [
+            731.14,
+            357.07
+          ],
+          [
+            747.68,
+            362.03
+          ],
+          [
+            532.32,
+            362.03
+          ]
+        ]
+      },
+      "flat_quads_vis_area_px2": 910.07,
+      "flat_quads_vis_frame_pct": 0.0987,
+      "assigned_inlay_vis_area_px2": 397.82,
+      "raycast_vis": 400,
+      "raycast_in_frame": 400,
+      "assigned_raycast_vis": 200,
+      "occluders": {},
+      "min_features_px": {
+        "seam_4cm_world_x_px": 0.1,
+        "seam_6cm_world_y_px": 3.95,
+        "bevel_0p5cm_world_x_px": 0.01,
+        "motif_bar_12cm_world_x_px": 0.3,
+        "motif_bar_40cm_world_y_px": 26.33,
+        "min_quad_height_px": 2.18
+      },
+      "quads": {
+        "q0": {
+          "proj": {
+            "area_px2": 198.90898009523517,
+            "w_px": 94.75861506170872,
+            "h_px": 2.1837658162215234,
+            "x_min": 542.9602951948631,
+            "x_max": 637.7189102565718,
+            "y_min": 357.09703757258325,
+            "y_max": 359.28080338880477,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              550.13,
+              357.1
+            ],
+            [
+              637.72,
+              357.1
+            ],
+            [
+              637.54,
+              359.28
+            ],
+            [
+              542.96,
+              359.28
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 198.91
+        },
+        "q1": {
+          "proj": {
+            "area_px2": 198.90898009520606,
+            "w_px": 94.75861506170872,
+            "h_px": 2.1837658162215234,
+            "x_min": 642.2810897434282,
+            "x_max": 737.0397048051369,
+            "y_min": 357.09703757258325,
+            "y_max": 359.28080338880477,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              642.28,
+              357.1
+            ],
+            [
+              729.87,
+              357.1
+            ],
+            [
+              737.04,
+              359.28
+            ],
+            [
+              642.46,
+              359.28
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 198.91
+        },
+        "q2": {
+          "proj": {
+            "area_px2": 256.12678517877066,
+            "w_px": 103.45046236170526,
+            "h_px": 2.5844459043537995,
+            "x_min": 534.0763321000105,
+            "x_max": 637.5267944617158,
+            "y_min": 359.4041203099933,
+            "y_max": 361.9885662143471,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              542.56,
+              359.4
+            ],
+            [
+              637.53,
+              359.4
+            ],
+            [
+              637.31,
+              361.99
+            ],
+            [
+              534.08,
+              361.99
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 256.13
+        },
+        "q3": {
+          "proj": {
+            "area_px2": 256.12678517874156,
+            "w_px": 103.45046236170526,
+            "h_px": 2.5844459043537995,
+            "x_min": 642.4732055382842,
+            "x_max": 745.9236678999895,
+            "y_min": 359.4041203099933,
+            "y_max": 361.9885662143471,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              642.47,
+              359.4
+            ],
+            [
+              737.44,
+              359.4
+            ],
+            [
+              745.92,
+              361.99
+            ],
+            [
+              642.69,
+              361.99
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 256.13
+        }
+      }
+    },
+    "app_90_site78": {
+      "site_index": 78,
+      "site_label": "Red +Y",
+      "camera": "Approach_site78@90",
+      "hfov_deg": 90.0,
+      "dist_cm": 1200.84,
+      "grazing_deg": 2.15,
+      "full_top": {
+        "area_px2": 647.59,
+        "frame_pct": 0.0703,
+        "w_px": 174.4,
+        "h_px": 4.02,
+        "in_frame": true,
+        "pts_px": [
+          [
+            727.2,
+            361.65
+          ],
+          [
+            552.8,
+            361.65
+          ],
+          [
+            566.2,
+            357.62
+          ],
+          [
+            713.8,
+            357.62
+          ]
+        ]
+      },
+      "flat_quads_vis_area_px2": 596.78,
+      "flat_quads_vis_frame_pct": 0.0648,
+      "assigned_inlay_vis_area_px2": 335.91,
+      "raycast_vis": 400,
+      "raycast_in_frame": 400,
+      "assigned_raycast_vis": 200,
+      "occluders": {},
+      "min_features_px": {
+        "seam_4cm_world_x_px": 0.08,
+        "seam_6cm_world_y_px": 3.2,
+        "bevel_0p5cm_world_x_px": 0.01,
+        "motif_bar_12cm_world_x_px": 0.24,
+        "motif_bar_40cm_world_y_px": 21.32,
+        "min_quad_height_px": 1.77
+      },
+      "quads": {
+        "q0": {
+          "proj": {
+            "area_px2": 167.95518559074844,
+            "w_px": 83.77253264715011,
+            "h_px": 2.092843028001994,
+            "x_min": 642.002762355712,
+            "x_max": 725.7752950028621,
+            "y_min": 359.51746614132736,
+            "y_max": 361.61030916932935,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              725.78,
+              361.61
+            ],
+            [
+              642.18,
+              361.61
+            ],
+            [
+              642.0,
+              359.52
+            ],
+            [
+              718.91,
+              359.52
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 167.96
+        },
+        "q1": {
+          "proj": {
+            "area_px2": 167.95518559074844,
+            "w_px": 83.77253264715011,
+            "h_px": 2.092843028001994,
+            "x_min": 554.2247049971379,
+            "x_max": 637.997237644288,
+            "y_min": 359.51746614132736,
+            "y_max": 361.61030916932935,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              637.82,
+              361.61
+            ],
+            [
+              554.22,
+              361.61
+            ],
+            [
+              561.09,
+              359.52
+            ],
+            [
+              638.0,
+              359.52
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 167.96
+        },
+        "q2": {
+          "proj": {
+            "area_px2": 130.4345995840995,
+            "w_px": 76.7340134846437,
+            "h_px": 1.7683786902132397,
+            "x_min": 641.8471900525129,
+            "x_max": 718.5812035371566,
+            "y_min": 357.6492273773129,
+            "y_max": 359.41760606752615,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              718.58,
+              359.42
+            ],
+            [
+              641.99,
+              359.42
+            ],
+            [
+              641.85,
+              357.65
+            ],
+            [
+              712.78,
+              357.65
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 130.43
+        },
+        "q3": {
+          "proj": {
+            "area_px2": 130.43459958411404,
+            "w_px": 76.73401348464358,
+            "h_px": 1.7683786902132397,
+            "x_min": 561.4187964628434,
+            "x_max": 638.152809947487,
+            "y_min": 357.6492273773129,
+            "y_max": 359.41760606752615,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              638.01,
+              359.42
+            ],
+            [
+              561.42,
+              359.42
+            ],
+            [
+              567.22,
+              357.65
+            ],
+            [
+              638.15,
+              357.65
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 130.43
+        }
+      }
+    },
+    "app_90_site79": {
+      "site_index": 79,
+      "site_label": "Blue +Y",
+      "camera": "Approach_site79@90",
+      "hfov_deg": 90.0,
+      "dist_cm": 1200.84,
+      "grazing_deg": 2.15,
+      "full_top": {
+        "area_px2": 647.59,
+        "frame_pct": 0.0703,
+        "w_px": 174.4,
+        "h_px": 4.02,
+        "in_frame": true,
+        "pts_px": [
+          [
+            566.2,
+            357.62
+          ],
+          [
+            713.8,
+            357.62
+          ],
+          [
+            727.2,
+            361.65
+          ],
+          [
+            552.8,
+            361.65
+          ]
+        ]
+      },
+      "flat_quads_vis_area_px2": 596.78,
+      "flat_quads_vis_frame_pct": 0.0648,
+      "assigned_inlay_vis_area_px2": 260.87,
+      "raycast_vis": 400,
+      "raycast_in_frame": 400,
+      "assigned_raycast_vis": 200,
+      "occluders": {},
+      "min_features_px": {
+        "seam_4cm_world_x_px": 0.08,
+        "seam_6cm_world_y_px": 3.2,
+        "bevel_0p5cm_world_x_px": 0.01,
+        "motif_bar_12cm_world_x_px": 0.24,
+        "motif_bar_40cm_world_y_px": 21.32,
+        "min_quad_height_px": 1.77
+      },
+      "quads": {
+        "q0": {
+          "proj": {
+            "area_px2": 130.43459958411404,
+            "w_px": 76.73401348464358,
+            "h_px": 1.7683786902132397,
+            "x_min": 561.4187964628434,
+            "x_max": 638.152809947487,
+            "y_min": 357.6492273773129,
+            "y_max": 359.41760606752615,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              567.22,
+              357.65
+            ],
+            [
+              638.15,
+              357.65
+            ],
+            [
+              638.01,
+              359.42
+            ],
+            [
+              561.42,
+              359.42
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 130.43
+        },
+        "q1": {
+          "proj": {
+            "area_px2": 130.4345995840995,
+            "w_px": 76.7340134846437,
+            "h_px": 1.7683786902132397,
+            "x_min": 641.8471900525129,
+            "x_max": 718.5812035371566,
+            "y_min": 357.6492273773129,
+            "y_max": 359.41760606752615,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              641.85,
+              357.65
+            ],
+            [
+              712.78,
+              357.65
+            ],
+            [
+              718.58,
+              359.42
+            ],
+            [
+              641.99,
+              359.42
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 130.43
+        },
+        "q2": {
+          "proj": {
+            "area_px2": 167.95518559074844,
+            "w_px": 83.77253264715011,
+            "h_px": 2.092843028001994,
+            "x_min": 554.2247049971379,
+            "x_max": 637.997237644288,
+            "y_min": 359.51746614132736,
+            "y_max": 361.61030916932935,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              561.09,
+              359.52
+            ],
+            [
+              638.0,
+              359.52
+            ],
+            [
+              637.82,
+              361.61
+            ],
+            [
+              554.22,
+              361.61
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 167.96
+        },
+        "q3": {
+          "proj": {
+            "area_px2": 167.95518559074844,
+            "w_px": 83.77253264715011,
+            "h_px": 2.092843028001994,
+            "x_min": 642.002762355712,
+            "x_max": 725.7752950028621,
+            "y_min": 359.51746614132736,
+            "y_max": 361.61030916932935,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              642.0,
+              359.52
+            ],
+            [
+              718.91,
+              359.52
+            ],
+            [
+              725.78,
+              361.61
+            ],
+            [
+              642.18,
+              361.61
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 167.96
+        }
+      }
+    },
+    "app_90_site80": {
+      "site_index": 80,
+      "site_label": "Red -Y",
+      "camera": "Approach_site80@90",
+      "hfov_deg": 90.0,
+      "dist_cm": 1200.84,
+      "grazing_deg": 2.15,
+      "full_top": {
+        "area_px2": 647.59,
+        "frame_pct": 0.0703,
+        "w_px": 174.4,
+        "h_px": 4.02,
+        "in_frame": true,
+        "pts_px": [
+          [
+            727.2,
+            361.65
+          ],
+          [
+            552.8,
+            361.65
+          ],
+          [
+            566.2,
+            357.62
+          ],
+          [
+            713.8,
+            357.62
+          ]
+        ]
+      },
+      "flat_quads_vis_area_px2": 596.78,
+      "flat_quads_vis_frame_pct": 0.0648,
+      "assigned_inlay_vis_area_px2": 335.91,
+      "raycast_vis": 400,
+      "raycast_in_frame": 400,
+      "assigned_raycast_vis": 200,
+      "occluders": {},
+      "min_features_px": {
+        "seam_4cm_world_x_px": 0.08,
+        "seam_6cm_world_y_px": 3.2,
+        "bevel_0p5cm_world_x_px": 0.01,
+        "motif_bar_12cm_world_x_px": 0.24,
+        "motif_bar_40cm_world_y_px": 21.32,
+        "min_quad_height_px": 1.77
+      },
+      "quads": {
+        "q0": {
+          "proj": {
+            "area_px2": 167.95518559074844,
+            "w_px": 83.77253264715011,
+            "h_px": 2.092843028001994,
+            "x_min": 642.002762355712,
+            "x_max": 725.7752950028621,
+            "y_min": 359.51746614132736,
+            "y_max": 361.61030916932935,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              725.78,
+              361.61
+            ],
+            [
+              642.18,
+              361.61
+            ],
+            [
+              642.0,
+              359.52
+            ],
+            [
+              718.91,
+              359.52
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 167.96
+        },
+        "q1": {
+          "proj": {
+            "area_px2": 167.95518559074844,
+            "w_px": 83.77253264715011,
+            "h_px": 2.092843028001994,
+            "x_min": 554.2247049971379,
+            "x_max": 637.997237644288,
+            "y_min": 359.51746614132736,
+            "y_max": 361.61030916932935,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              637.82,
+              361.61
+            ],
+            [
+              554.22,
+              361.61
+            ],
+            [
+              561.09,
+              359.52
+            ],
+            [
+              638.0,
+              359.52
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 167.96
+        },
+        "q2": {
+          "proj": {
+            "area_px2": 130.4345995840995,
+            "w_px": 76.7340134846437,
+            "h_px": 1.7683786902132397,
+            "x_min": 641.8471900525129,
+            "x_max": 718.5812035371566,
+            "y_min": 357.6492273773129,
+            "y_max": 359.41760606752615,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              718.58,
+              359.42
+            ],
+            [
+              641.99,
+              359.42
+            ],
+            [
+              641.85,
+              357.65
+            ],
+            [
+              712.78,
+              357.65
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 130.43
+        },
+        "q3": {
+          "proj": {
+            "area_px2": 130.43459958411404,
+            "w_px": 76.73401348464358,
+            "h_px": 1.7683786902132397,
+            "x_min": 561.4187964628434,
+            "x_max": 638.152809947487,
+            "y_min": 357.6492273773129,
+            "y_max": 359.41760606752615,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              638.01,
+              359.42
+            ],
+            [
+              561.42,
+              359.42
+            ],
+            [
+              567.22,
+              357.65
+            ],
+            [
+              638.15,
+              357.65
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 130.43
+        }
+      }
+    },
+    "app_90_site81": {
+      "site_index": 81,
+      "site_label": "Blue -Y",
+      "camera": "Approach_site81@90",
+      "hfov_deg": 90.0,
+      "dist_cm": 1200.84,
+      "grazing_deg": 2.15,
+      "full_top": {
+        "area_px2": 647.59,
+        "frame_pct": 0.0703,
+        "w_px": 174.4,
+        "h_px": 4.02,
+        "in_frame": true,
+        "pts_px": [
+          [
+            566.2,
+            357.62
+          ],
+          [
+            713.8,
+            357.62
+          ],
+          [
+            727.2,
+            361.65
+          ],
+          [
+            552.8,
+            361.65
+          ]
+        ]
+      },
+      "flat_quads_vis_area_px2": 596.78,
+      "flat_quads_vis_frame_pct": 0.0648,
+      "assigned_inlay_vis_area_px2": 260.87,
+      "raycast_vis": 400,
+      "raycast_in_frame": 400,
+      "assigned_raycast_vis": 200,
+      "occluders": {},
+      "min_features_px": {
+        "seam_4cm_world_x_px": 0.08,
+        "seam_6cm_world_y_px": 3.2,
+        "bevel_0p5cm_world_x_px": 0.01,
+        "motif_bar_12cm_world_x_px": 0.24,
+        "motif_bar_40cm_world_y_px": 21.32,
+        "min_quad_height_px": 1.77
+      },
+      "quads": {
+        "q0": {
+          "proj": {
+            "area_px2": 130.43459958411404,
+            "w_px": 76.73401348464358,
+            "h_px": 1.7683786902132397,
+            "x_min": 561.4187964628434,
+            "x_max": 638.152809947487,
+            "y_min": 357.6492273773129,
+            "y_max": 359.41760606752615,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              567.22,
+              357.65
+            ],
+            [
+              638.15,
+              357.65
+            ],
+            [
+              638.01,
+              359.42
+            ],
+            [
+              561.42,
+              359.42
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 130.43
+        },
+        "q1": {
+          "proj": {
+            "area_px2": 130.4345995840995,
+            "w_px": 76.7340134846437,
+            "h_px": 1.7683786902132397,
+            "x_min": 641.8471900525129,
+            "x_max": 718.5812035371566,
+            "y_min": 357.6492273773129,
+            "y_max": 359.41760606752615,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              641.85,
+              357.65
+            ],
+            [
+              712.78,
+              357.65
+            ],
+            [
+              718.58,
+              359.42
+            ],
+            [
+              641.99,
+              359.42
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 130.43
+        },
+        "q2": {
+          "proj": {
+            "area_px2": 167.95518559074844,
+            "w_px": 83.77253264715011,
+            "h_px": 2.092843028001994,
+            "x_min": 554.2247049971379,
+            "x_max": 637.997237644288,
+            "y_min": 359.51746614132736,
+            "y_max": 361.61030916932935,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              561.09,
+              359.52
+            ],
+            [
+              638.0,
+              359.52
+            ],
+            [
+              637.82,
+              361.61
+            ],
+            [
+              554.22,
+              361.61
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 167.96
+        },
+        "q3": {
+          "proj": {
+            "area_px2": 167.95518559074844,
+            "w_px": 83.77253264715011,
+            "h_px": 2.092843028001994,
+            "x_min": 642.002762355712,
+            "x_max": 725.7752950028621,
+            "y_min": 359.51746614132736,
+            "y_max": 361.61030916932935,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              642.0,
+              359.52
+            ],
+            [
+              718.91,
+              359.52
+            ],
+            [
+              725.78,
+              361.61
+            ],
+            [
+              642.18,
+              361.61
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 167.96
+        }
+      }
+    }
+  },
+  "close_approaches_site80": {
+    "close_502cm_78": {
+      "site_index": 80,
+      "site_label": "Red -Y",
+      "camera": "Approach_close_502cm@78",
+      "hfov_deg": 78.0,
+      "dist_cm": 502.02,
+      "grazing_deg": 5.14,
+      "full_top": {
+        "area_px2": 14444.36,
+        "frame_pct": 1.5673,
+        "w_px": 589.18,
+        "h_px": 29.38,
+        "in_frame": true,
+        "pts_px": [
+          [
+            934.59,
+            377.6
+          ],
+          [
+            345.41,
+            377.6
+          ],
+          [
+            442.95,
+            348.22
+          ],
+          [
+            837.05,
+            348.22
+          ]
+        ]
+      },
+      "flat_quads_vis_area_px2": 13305.39,
+      "flat_quads_vis_frame_pct": 1.4437,
+      "assigned_inlay_vis_area_px2": 8623.05,
+      "raycast_vis": 400,
+      "raycast_in_frame": 400,
+      "assigned_raycast_vis": 200,
+      "occluders": {},
+      "min_features_px": {
+        "seam_4cm_world_x_px": 0.56,
+        "seam_6cm_world_y_px": 9.45,
+        "bevel_0p5cm_world_x_px": 0.07,
+        "motif_bar_12cm_world_x_px": 1.69,
+        "motif_bar_40cm_world_y_px": 62.98,
+        "min_quad_height_px": 11.28
+      },
+      "quads": {
+        "q0": {
+          "proj": {
+            "area_px2": 4311.526706456469,
+            "w_px": 283.1653066857307,
+            "h_px": 16.921524445571436,
+            "x_min": 645.9330718124028,
+            "x_max": 929.0983784981335,
+            "y_min": 360.3545512721385,
+            "y_max": 377.27607571770994,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              929.1,
+              377.28
+            ],
+            [
+              647.34,
+              377.28
+            ],
+            [
+              645.93,
+              360.35
+            ],
+            [
+              873.76,
+              360.35
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 4311.53
+        },
+        "q1": {
+          "proj": {
+            "area_px2": 4311.526706456461,
+            "w_px": 283.1653066857307,
+            "h_px": 16.921524445571436,
+            "x_min": 350.90162150186654,
+            "x_max": 634.0669281875972,
+            "y_min": 360.3545512721385,
+            "y_max": 377.27607571770994,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              632.66,
+              377.28
+            ],
+            [
+              350.9,
+              377.28
+            ],
+            [
+              406.24,
+              360.35
+            ],
+            [
+              634.07,
+              360.35
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 4311.53
+        },
+        "q2": {
+          "proj": {
+            "area_px2": 2341.170692876287,
+            "w_px": 226.51706138546342,
+            "h_px": 11.27671788679919,
+            "x_min": 644.9385647124896,
+            "x_max": 871.455626097953,
+            "y_min": 348.3722305081449,
+            "y_max": 359.6489483949441,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              871.46,
+              359.65
+            ],
+            [
+              645.87,
+              359.65
+            ],
+            [
+              644.94,
+              348.37
+            ],
+            [
+              834.58,
+              348.37
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 2341.17
+        },
+        "q3": {
+          "proj": {
+            "area_px2": 2341.1706928763015,
+            "w_px": 226.5170613854633,
+            "h_px": 11.27671788679919,
+            "x_min": 408.54437390204714,
+            "x_max": 635.0614352875104,
+            "y_min": 348.3722305081449,
+            "y_max": 359.6489483949441,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              634.13,
+              359.65
+            ],
+            [
+              408.54,
+              359.65
+            ],
+            [
+              445.42,
+              348.37
+            ],
+            [
+              635.06,
+              348.37
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 2341.17
+        }
+      }
+    },
+    "close_502cm_90": {
+      "site_index": 80,
+      "site_label": "Red -Y",
+      "camera": "Approach_close_502cm@90",
+      "hfov_deg": 90.0,
+      "dist_cm": 502.02,
+      "grazing_deg": 5.14,
+      "full_top": {
+        "area_px2": 9471.89,
+        "frame_pct": 1.0278,
+        "w_px": 477.11,
+        "h_px": 23.79,
+        "in_frame": true,
+        "pts_px": [
+          [
+            878.55,
+            374.26
+          ],
+          [
+            401.45,
+            374.26
+          ],
+          [
+            480.43,
+            350.46
+          ],
+          [
+            799.57,
+            350.46
+          ]
+        ]
+      },
+      "flat_quads_vis_area_px2": 8725.02,
+      "flat_quads_vis_frame_pct": 0.9467,
+      "assigned_inlay_vis_area_px2": 5654.57,
+      "raycast_vis": 400,
+      "raycast_in_frame": 400,
+      "assigned_raycast_vis": 200,
+      "occluders": {},
+      "min_features_px": {
+        "seam_4cm_world_x_px": 0.46,
+        "seam_6cm_world_y_px": 7.65,
+        "bevel_0p5cm_world_x_px": 0.06,
+        "motif_bar_12cm_world_x_px": 1.37,
+        "motif_bar_40cm_world_y_px": 51.0,
+        "min_quad_height_px": 9.13
+      },
+      "quads": {
+        "q0": {
+          "proj": {
+            "area_px2": 2827.2844156339997,
+            "w_px": 229.30274410887205,
+            "h_px": 13.702780313342714,
+            "x_min": 644.8045068214832,
+            "x_max": 874.1072509303552,
+            "y_min": 360.2871099591267,
+            "y_max": 373.98989027246944,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              874.11,
+              373.99
+            ],
+            [
+              645.94,
+              373.99
+            ],
+            [
+              644.8,
+              360.29
+            ],
+            [
+              829.3,
+              360.29
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 2827.28
+        },
+        "q1": {
+          "proj": {
+            "area_px2": 2827.2844156339997,
+            "w_px": 229.30274410887205,
+            "h_px": 13.702780313342714,
+            "x_min": 405.89274906964476,
+            "x_max": 635.1954931785168,
+            "y_min": 360.2871099591267,
+            "y_max": 373.98989027246944,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              634.06,
+              373.99
+            ],
+            [
+              405.89,
+              373.99
+            ],
+            [
+              450.7,
+              360.29
+            ],
+            [
+              635.2,
+              360.29
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 2827.28
+        },
+        "q2": {
+          "proj": {
+            "area_px2": 1535.2231042419444,
+            "w_px": 183.42989955620146,
+            "h_px": 9.131706091574529,
+            "x_min": 643.9991708510743,
+            "x_max": 827.4290704072757,
+            "y_min": 350.58401792382375,
+            "y_max": 359.7157240153983,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              827.43,
+              359.72
+            ],
+            [
+              644.76,
+              359.72
+            ],
+            [
+              644.0,
+              350.58
+            ],
+            [
+              797.57,
+              350.58
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 1535.22
+        },
+        "q3": {
+          "proj": {
+            "area_px2": 1535.2231042419444,
+            "w_px": 183.4298995562014,
+            "h_px": 9.131706091574529,
+            "x_min": 452.5709295927242,
+            "x_max": 636.0008291489256,
+            "y_min": 350.58401792382375,
+            "y_max": 359.7157240153983,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              635.24,
+              359.72
+            ],
+            [
+              452.57,
+              359.72
+            ],
+            [
+              482.43,
+              350.58
+            ],
+            [
+              636.0,
+              350.58
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 1535.22
+        }
+      }
+    },
+    "adjacent_303cm_78": {
+      "site_index": 80,
+      "site_label": "Red -Y",
+      "camera": "Approach_adjacent_303cm@78",
+      "hfov_deg": 78.0,
+      "dist_cm": 303.36,
+      "grazing_deg": 8.53,
+      "full_top": {
+        "area_px2": 75634.28,
+        "frame_pct": 8.2068,
+        "w_px": 1159.63,
+        "h_px": 86.49,
+        "in_frame": true,
+        "pts_px": [
+          [
+            1219.81,
+            417.34
+          ],
+          [
+            60.19,
+            417.34
+          ],
+          [
+            345.28,
+            330.85
+          ],
+          [
+            934.72,
+            330.85
+          ]
+        ]
+      },
+      "flat_quads_vis_area_px2": 69565.91,
+      "flat_quads_vis_frame_pct": 7.5484,
+      "assigned_inlay_vis_area_px2": 51289.14,
+      "raycast_vis": 400,
+      "raycast_in_frame": 400,
+      "assigned_raycast_vis": 200,
+      "occluders": {},
+      "min_features_px": {
+        "seam_4cm_world_x_px": 1.55,
+        "seam_6cm_world_y_px": 15.63,
+        "bevel_0p5cm_world_x_px": 0.19,
+        "motif_bar_12cm_world_x_px": 4.64,
+        "motif_bar_40cm_world_y_px": 104.23,
+        "min_quad_height_px": 27.86
+      },
+      "quads": {
+        "q0": {
+          "proj": {
+            "area_px2": 25644.570112043046,
+            "w_px": 557.1522509642434,
+            "h_px": 55.09881150609414,
+            "x_min": 649.850155890324,
+            "x_max": 1207.0024068545674,
+            "y_min": 360.9741177241361,
+            "y_max": 416.0729292302302,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              1207.0,
+              416.07
+            ],
+            [
+              654.39,
+              416.07
+            ],
+            [
+              649.85,
+              360.97
+            ],
+            [
+              1028.1,
+              360.97
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 25644.57
+        },
+        "q1": {
+          "proj": {
+            "area_px2": 25644.570112042988,
+            "w_px": 557.1522509642434,
+            "h_px": 55.09881150609414,
+            "x_min": 72.99759314543266,
+            "x_max": 630.1498441096761,
+            "y_min": 360.9741177241361,
+            "y_max": 416.0729292302302,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              625.61,
+              416.07
+            ],
+            [
+              73.0,
+              416.07
+            ],
+            [
+              251.9,
+              360.97
+            ],
+            [
+              630.15,
+              360.97
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 25644.57
+        },
+        "q2": {
+          "proj": {
+            "area_px2": 9138.386389650463,
+            "w_px": 374.426133267567,
+            "h_px": 27.85640681657003,
+            "x_min": 647.3952126579421,
+            "x_max": 1021.8213459255091,
+            "y_min": 331.1852251395547,
+            "y_max": 359.0416319561247,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              1021.82,
+              359.04
+            ],
+            [
+              649.69,
+              359.04
+            ],
+            [
+              647.4,
+              331.19
+            ],
+            [
+              931.37,
+              331.19
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 9138.39
+        },
+        "q3": {
+          "proj": {
+            "area_px2": 9138.386389650448,
+            "w_px": 374.4261332675669,
+            "h_px": 27.85640681657003,
+            "x_min": 258.17865407449096,
+            "x_max": 632.6047873420579,
+            "y_min": 331.1852251395547,
+            "y_max": 359.0416319561247,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              630.31,
+              359.04
+            ],
+            [
+              258.18,
+              359.04
+            ],
+            [
+              348.63,
+              331.19
+            ],
+            [
+              632.6,
+              331.19
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 9138.39
+        }
+      }
+    },
+    "adjacent_303cm_90": {
+      "site_index": 80,
+      "site_label": "Red -Y",
+      "camera": "Approach_adjacent_303cm@90",
+      "hfov_deg": 90.0,
+      "dist_cm": 303.36,
+      "grazing_deg": 8.53,
+      "full_top": {
+        "area_px2": 49597.19,
+        "frame_pct": 5.3816,
+        "w_px": 939.05,
+        "h_px": 70.03,
+        "in_frame": true,
+        "pts_px": [
+          [
+            1109.52,
+            406.43
+          ],
+          [
+            170.48,
+            406.43
+          ],
+          [
+            401.34,
+            336.4
+          ],
+          [
+            878.66,
+            336.4
+          ]
+        ]
+      },
+      "flat_quads_vis_area_px2": 45617.86,
+      "flat_quads_vis_frame_pct": 4.9499,
+      "assigned_inlay_vis_area_px2": 33632.86,
+      "raycast_vis": 400,
+      "raycast_in_frame": 400,
+      "assigned_raycast_vis": 200,
+      "occluders": {},
+      "min_features_px": {
+        "seam_4cm_world_x_px": 1.25,
+        "seam_6cm_world_y_px": 12.66,
+        "bevel_0p5cm_world_x_px": 0.15,
+        "motif_bar_12cm_world_x_px": 3.76,
+        "motif_bar_40cm_world_y_px": 84.4,
+        "min_quad_height_px": 22.56
+      },
+      "quads": {
+        "q0": {
+          "proj": {
+            "area_px2": 16816.4314777033,
+            "w_px": 451.17299688950186,
+            "h_px": 44.618137805656374,
+            "x_min": 647.976498964466,
+            "x_max": 1099.149495853968,
+            "y_min": 360.7888249794577,
+            "y_max": 405.40696278511405,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              1099.15,
+              405.41
+            ],
+            [
+              651.65,
+              405.41
+            ],
+            [
+              647.98,
+              360.79
+            ],
+            [
+              954.27,
+              360.79
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 16816.43
+        },
+        "q1": {
+          "proj": {
+            "area_px2": 16816.431477703278,
+            "w_px": 451.17299688950186,
+            "h_px": 44.618137805656374,
+            "x_min": 180.8505041460321,
+            "x_max": 632.023501035534,
+            "y_min": 360.7888249794577,
+            "y_max": 405.40696278511405,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              628.35,
+              405.41
+            ],
+            [
+              180.85,
+              405.41
+            ],
+            [
+              325.73,
+              360.79
+            ],
+            [
+              632.02,
+              360.79
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 16816.43
+        },
+        "q2": {
+          "proj": {
+            "area_px2": 5992.498523738759,
+            "w_px": 303.2043043310215,
+            "h_px": 22.557673462242974,
+            "x_min": 645.9885251324831,
+            "x_max": 949.1928294635046,
+            "y_min": 336.66625539790255,
+            "y_max": 359.2239288601455,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              949.19,
+              359.22
+            ],
+            [
+              647.85,
+              359.22
+            ],
+            [
+              645.99,
+              336.67
+            ],
+            [
+              875.95,
+              336.67
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 5992.5
+        },
+        "q3": {
+          "proj": {
+            "area_px2": 5992.498523738774,
+            "w_px": 303.2043043310215,
+            "h_px": 22.557673462242974,
+            "x_min": 330.8071705364954,
+            "x_max": 634.0114748675169,
+            "y_min": 336.66625539790255,
+            "y_max": 359.2239288601455,
+            "in_frame": true
+          },
+          "pts_px": [
+            [
+              632.15,
+              359.22
+            ],
+            [
+              330.81,
+              359.22
+            ],
+            [
+              404.05,
+              336.67
+            ],
+            [
+              634.01,
+              336.67
+            ]
+          ],
+          "vis_samples": 100,
+          "in_frame_samples": 100,
+          "vis_area_px2": 5992.5
+        }
+      }
+    }
+  },
+  "clearances_and_51_lines": {
+    "corridors": [
+      {
+        "site_index": 78,
+        "site_label": "Red +Y",
+        "wall_gap_cm": 200.0,
+        "ramp_gap_cm": 200.0,
+        "meets_200cm": true
+      },
+      {
+        "site_index": 79,
+        "site_label": "Blue +Y",
+        "wall_gap_cm": 200.0,
+        "ramp_gap_cm": 200.0,
+        "meets_200cm": true
+      },
+      {
+        "site_index": 80,
+        "site_label": "Red -Y",
+        "wall_gap_cm": 200.0,
+        "ramp_gap_cm": 200.0,
+        "meets_200cm": true
+      },
+      {
+        "site_index": 81,
+        "site_label": "Blue -Y",
+        "wall_gap_cm": 200.0,
+        "ramp_gap_cm": 200.0,
+        "meets_200cm": true
+      }
+    ],
+    "all_corridors_ge_200cm": true,
+    "eye_lines_z506": [
+      {
+        "site_index": 78,
+        "site_label": "Red +Y",
+        "p0": [
+          -3300.0,
+          750.0,
+          506.0
+        ],
+        "p1": [
+          -4700.0,
+          750.0,
+          506.0
+        ],
+        "clear": true,
+        "hit": null
+      },
+      {
+        "site_index": 79,
+        "site_label": "Blue +Y",
+        "p0": [
+          3300.0,
+          750.0,
+          506.0
+        ],
+        "p1": [
+          4700.0,
+          750.0,
+          506.0
+        ],
+        "clear": true,
+        "hit": null
+      },
+      {
+        "site_index": 80,
+        "site_label": "Red -Y",
+        "p0": [
+          -3300.0,
+          -750.0,
+          506.0
+        ],
+        "p1": [
+          -4700.0,
+          -750.0,
+          506.0
+        ],
+        "clear": true,
+        "hit": null
+      },
+      {
+        "site_index": 81,
+        "site_label": "Blue -Y",
+        "p0": [
+          3300.0,
+          -750.0,
+          506.0
+        ],
+        "p1": [
+          4700.0,
+          -750.0,
+          506.0
+        ],
+        "clear": true,
+        "hit": null
+      }
+    ],
+    "all_eye_lines_clear": true,
+    "peek_sweeps_74": [
+      {
+        "site_index": 78,
+        "site_label": "Red +Y",
+        "clear_of_74": 74,
+        "total": 74
+      },
+      {
+        "site_index": 79,
+        "site_label": "Blue +Y",
+        "clear_of_74": 74,
+        "total": 74
+      },
+      {
+        "site_index": 80,
+        "site_label": "Red -Y",
+        "clear_of_74": 74,
+        "total": 74
+      },
+      {
+        "site_index": 81,
+        "site_label": "Blue -Y",
+        "clear_of_74": 74,
+        "total": 74
+      }
+    ],
+    "all_peek_sweeps_74_clear": true,
+    "flag_lines": [
+      {
+        "team": 0,
+        "side": "-Y",
+        "line": "flag_to_approach",
+        "clear": true,
+        "hit": null
+      },
+      {
+        "team": 0,
+        "side": "-Y",
+        "line": "flag_to_ramp",
+        "clear": true,
+        "hit": null
+      },
+      {
+        "team": 0,
+        "side": "-Y",
+        "line": "peeker_to_flag",
+        "clear": true,
+        "hit": null
+      },
+      {
+        "team": 0,
+        "side": "-Y",
+        "line": "flag_to_side_door",
+        "clear": false,
+        "hit": "ramp_2:ramp:ramp"
+      },
+      {
+        "team": 0,
+        "side": "+Y",
+        "line": "flag_to_approach",
+        "clear": true,
+        "hit": null
+      },
+      {
+        "team": 0,
+        "side": "+Y",
+        "line": "flag_to_ramp",
+        "clear": true,
+        "hit": null
+      },
+      {
+        "team": 0,
+        "side": "+Y",
+        "line": "peeker_to_flag",
+        "clear": true,
+        "hit": null
+      },
+      {
+        "team": 0,
+        "side": "+Y",
+        "line": "flag_to_side_door",
+        "clear": false,
+        "hit": "ramp_0:ramp:ramp"
+      },
+      {
+        "team": 1,
+        "side": "-Y",
+        "line": "flag_to_approach",
+        "clear": true,
+        "hit": null
+      },
+      {
+        "team": 1,
+        "side": "-Y",
+        "line": "flag_to_ramp",
+        "clear": true,
+        "hit": null
+      },
+      {
+        "team": 1,
+        "side": "-Y",
+        "line": "peeker_to_flag",
+        "clear": true,
+        "hit": null
+      },
+      {
+        "team": 1,
+        "side": "-Y",
+        "line": "flag_to_side_door",
+        "clear": false,
+        "hit": "ramp_3:ramp:ramp"
+      },
+      {
+        "team": 1,
+        "side": "+Y",
+        "line": "flag_to_approach",
+        "clear": true,
+        "hit": null
+      },
+      {
+        "team": 1,
+        "side": "+Y",
+        "line": "flag_to_ramp",
+        "clear": true,
+        "hit": null
+      },
+      {
+        "team": 1,
+        "side": "+Y",
+        "line": "peeker_to_flag",
+        "clear": true,
+        "hit": null
+      },
+      {
+        "team": 1,
+        "side": "+Y",
+        "line": "flag_to_side_door",
+        "clear": false,
+        "hit": "ramp_1:ramp:ramp"
+      }
+    ]
+  },
+  "negative_controls": {
+    "NC1_no_assignment": {
+      "view21_78_assigned_vis_samples": 0,
+      "view21_78_assigned_area_px2": 0.0,
+      "approach_78_assigned_vis_samples": 0,
+      "approach_78_assigned_area_px2": 0.0,
+      "discriminates": true
+    },
+    "NC2_wrong_tile_and_site": {
+      "wrong_tile_example_block_index": 8,
+      "wrong_tile_style": "metal",
+      "wrong_tile_instances": 9,
+      "wrong_tile_on_bridge_cover": false,
+      "wrong_site_79_in_canon_view21_vis_samples": 0,
+      "wrong_site_79_in_canon_view21_area_px2": 0.0,
+      "discriminates": true
+    },
+    "NC3_occluder_baffle": {
+      "view21_78_blocked_vis": 0,
+      "view21_78_blocked_occl": {
+        "NC_baffle": 400
+      },
+      "view21_78_restored_vis": 399,
+      "view21_78_restored_occl": {
+        "ramp_2:ramp:ramp": 1
+      },
+      "approach_78_blocked_vis": 0,
+      "approach_78_blocked_occl": {
+        "NC_baffle": 400
+      },
+      "approach_78_restored_vis": 400,
+      "approach_78_restored_occl": {},
+      "discriminates": true
+    },
+    "NC4_missing_asset_and_routes": {
+      "matrix": {
+        "default_no_pack_H": {
+          "h_floormetal_placed": 225,
+          "branch": "MapKit_SM_H_FloorMetal_ApplyKitSurfaces"
+        },
+        "pack_walls_only_falls_to_H": {
+          "h_floormetal_placed": 225,
+          "branch": "MapKit_SM_H_FloorMetal_ApplyKitSurfaces"
+        },
+        "pack_floors_only_falls_to_H": {
+          "h_floormetal_placed": 225,
+          "branch": "MapKit_SM_H_FloorMetal_ApplyKitSurfaces"
+        },
+        "pack_both_nonempty_overrides_H": {
+          "h_floormetal_placed": 0,
+          "branch": "return_BuildKeelPackKit"
+        },
+        "quaternius_non_H": {
+          "h_floormetal_placed": 0,
+          "branch": "SciFiKit_SM_Q_FloorMetal_M_Trim_MID"
+        },
+        "no_cladding_flag": {
+          "h_floormetal_placed": 0,
+          "branch": "return_SBNoCladding"
+        },
+        "missing_SM_H_FloorMetal": {
+          "h_floormetal_placed": 0,
+          "branch": "continue_Mesh_nullptr"
+        }
+      },
+      "discriminates": true
+    }
+  },
+  "material_instance_tradeoffs": {
+    "zero_geom_delta_verified": true,
+    "option_1_in_place_SM_H_FloorMetal": {
+      "extra_draw_calls": 0,
+      "extra_ismc": 0,
+      "extra_mids": 0,
+      "fatal_defect": "98.22% unintended global blast radius (221/225 instances across 44 other Keel blocks); 0 UVs; ApplyKitSurfaces overwrites M_HullDeck/M_HullFrame to MI_SB_KeelMauveDark."
+    },
+    "option_2_split_ISMC_4_bridge_instances_only": {
+      "extra_ismc": 1,
+      "extra_draw_calls_est": "+1 to +2 (2 material sections on 4-instance ISMC; unmeasured in UE)",
+      "extra_mids": 0,
+      "required_changes": "Dedicated static mesh or slot override + ShieldbreakMapArt::Cladding predicate for #78-#81 + Yaw flip on Blue (#79/#81) + UV authoring or texture for actual instrument detail.",
+      "remaining_visual_defect": "Even if split and UV-textured, standing-approach grazing angle (2.15\u00b0) still collapses the entire 200x300 cm top to 215.4x5.0 px @78\u00b0 / 174.4x4.0 px @90\u00b0 with 0.08-0.10 px depth seam."
+    }
+  },
+  "verdict": {
+    "decision": "RETURN_offline_concept_feasibility",
+    "reasons": [
+      "INCONSPICUOUS_AT_STANDING_APPROACH: At 1280x720 mirrored standing approach (1200.8 cm, 2.15\u00b0 grazing), the entire 200x300 cm top face projects to 215.4x5.0 px (0.107% frame) at 78\u00b0 HFOV and 174.4x4.0 px (0.070%) at 90\u00b0 HFOV, with 1.77-2.18 px minimum quadrant height and 0.08-0.10 px sub-pixel depth seam.",
+      "ZERO_UV_AND_4_QUAD_TOPOLOGY: Real SM_H_FloorMetal.fbx has 0 UV channels (LayerElementUV absent) and only 8 flat top triangles (4 quads) sharing M_HullDeck with 168 bevel/side/bottom tris. An actual instrument motif cannot be expressed without extra geometry or UV/texture authoring.",
+      "UNINTENDED_GLOBAL_CHANGE_WITHOUT_SPLIT: Keel spawns 225 SM_H_FloorMetal instances across 48 blocks in one shared ISMC (4 on #78-#81 = 1.78%; 221 across 44 other blocks = 98.22% global blast radius).",
+      "APPLY_KIT_SURFACES_AND_NON_MIRRORED_YAW: Default Keel ApplyKitSurfaces overwrites both M_HullDeck and M_HullFrame to MI_SB_KeelMauveDark and skips TeamTint/CladTint on H-kit (bForerunner=true); CladTop emits identical Yaw=+90\u00b0 on Red and Blue (non-mirrored)."
+    ],
+    "preserved_invariants": [
+      "Zero geometry delta (0 verts, 0 tris, 0 seams, 0 side cladding, 0 collision, 0 lights).",
+      "All 8 solid corridors retain 200.000 cm clearance; 4/4 Z=506 eye lines and 74/74 peek lines clear (vs 0/28 eye lines in #51)."
+    ]
+  }
+}
