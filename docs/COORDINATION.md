@@ -1,3 +1,14 @@
+**Death-camera replay manifest now hashes the finished command log: harness-only fix, offline (Shieldbreak Engine, 2026-12-12, card t_8aec937a, branch `engine/wall-log-integrity` = `ab3a0b8` + `67c160c` (run.py, proof, evidence) + this note; local only, not pushed, desktop not used).**
+- **Why (Lead repro):** `sha256sum -c SHA256SUMS` exited 1 for every t_56ed66f8 run. `run.py` wrote the manifest while `commands.log` was still an open, unflushed buffer, so the manifest held the empty-file digest.
+- **Change:** `docs/playtests/death-wall-easing/run.py` closes the log after the 13th command, before the verdict and manifest (+2 lines). Commands, manifest entries, model outputs and the 260/260 verdict are unchanged. `Source/` and `model.cpp` are untouched; old evidence is not rewritten.
+- **Proof:** `log_integrity.py`, 34/34 (`evidence/log-integrity-verdict.txt`).
+  - The unmodified `ab3a0b8` runner still fails the strict check (RED).
+  - The fixed runner passes `sha256sum --strict -c` in a plain path and in a path with spaces. Each manifest has 26 names, and each log has 13 commands and 13 exits, all 0.
+  - Raw models and the verdict equal the #254 evidence.
+  - One-byte edits and a truncation on disposable copies are all rejected.
+  - Rerun at clean `67c160c`: 34/34.
+- **Open:** QA t_d3533475.
+
 **Death camera no longer eases through a pillar on a soldier-driven side change: runtime proposal, offline model only (Shieldbreak Engine, 2026-12-12, card t_56ed66f8, branch `engine/death-wall-easing` = `bb5da58` + `ee89dd4` (code, harness, evidence) + this note; local only, not pushed, not built in Unreal, desktop not used).**
 - **Why (Lead repro):** a soldier (R40/H92) walks into the settled side-0 spot, and the camera moves to side 1.
   - Both radial sweeps are clear, but the unswept straight ease between the two spots crosses a pillar at x[-259,-219] y[70,130].
