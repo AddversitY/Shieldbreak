@@ -1,0 +1,281 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1020" viewBox="0 0 1600 1020">
+<style>
+  text { font-family: 'DejaVu Sans Mono', 'Liberation Mono', monospace; fill: #e6edf3; }
+  .title { font-size: 20px; font-weight: bold; fill: #ffffff; }
+  .sub { font-size: 12px; fill: #8b949e; }
+  .ptitle { font-size: 14px; font-weight: bold; fill: #79c0ff; }
+  .lbl { font-size: 11px; fill: #c9d1d9; }
+  .small { font-size: 10px; fill: #8b949e; }
+  .warn { font-size: 11px; font-weight: bold; fill: #ff7b72; }
+  .ok { font-size: 11px; font-weight: bold; fill: #3fb950; }
+  .amber { font-size: 11px; font-weight: bold; fill: #f2cc60; }
+  .cyan { font-size: 11px; font-weight: bold; fill: #56d4dd; }
+</style>
+<rect width="1600" height="1020" fill="#0d1117"/>
+<rect x="16" y="14" width="1568" height="62" rx="6" fill="#161b22" stroke="#30363d"/>
+<text x="32" y="40" class="title">KEEL BRIDGE HELM OFFLINE FIT AUDIT — VERDICT: UNSAFE / RETURN (0/7 CANDIDATES SAFE)</text>
+<text x="32" y="62" class="sub">Mesh: SM_SB_Kit_KeelShell_BridgeConsole.fbx (SHA256 e2faaa19…188e, 6,336 tris) | Base: c91559ef | 4 Cover Blocks: 200×300×110 cm @ (±4500, ±750, Z=350..460)</text>
+<rect x="16" y="90" width="774" height="470" rx="6" fill="#161b22" stroke="#30363d"/>
+<text x="32" y="116" class="ptitle">A. XZ SIDE SECTION (Y=0 local, Red -Y @ X=-4500, Yaw=0°, +X faces Window)</text>
+<text x="32" y="133" class="small">World Z (cm) vs Local X (cm). Shows screen burial (72.5% bare / 81.4% FloorMetal), fin above eye Z=506, and C3a phantom cover (97.3% peek block).</text>
+<line x1="98.9" y1="498.4" x2="717.1" y2="498.4" stroke="#6e7681" stroke-width="1"/>
+<text x="28" y="502.4" class="small">Z=350</text>
+<line x1="98.9" y1="395.5" x2="717.1" y2="395.5" stroke="#30363d" stroke-width="1" stroke-dasharray="4,4"/>
+<text x="28" y="399.5" class="small">Z=412</text>
+<line x1="98.9" y1="315.9" x2="717.1" y2="315.9" stroke="#8b949e" stroke-width="1" stroke-dasharray="6,3"/>
+<text x="28" y="319.9" class="small">Z=460</text>
+<line x1="98.9" y1="239.6" x2="717.1" y2="239.6" stroke="#ff7b72" stroke-width="1" stroke-dasharray="6,3"/>
+<text x="28" y="243.6" class="small">Z=506</text>
+<line x1="98.9" y1="216.4" x2="717.1" y2="216.4" stroke="#d2a8ff" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="28" y="220.4" class="small">Z=520</text>
+<line x1="98.9" y1="193.1" x2="717.1" y2="193.1" stroke="#8b949e" stroke-width="1" stroke-dasharray="2,4"/>
+<text x="28" y="197.1" class="small">Z=534</text>
+<rect x="606.1" y="193.1" width="103.0" height="122.8" fill="#ff7b72" fill-opacity="0.10" stroke="#ff7b72" stroke-opacity="0.4"/>
+<text x="610.1" y="207.1" class="warn">Peek 461..534</text>
+<text x="610.1" y="221.1" class="small">Base: 0% blk</text>
+<text x="610.1" y="234.1" class="cyan">C0: 66.2% blk</text>
+<text x="610.1" y="247.1" class="amber">C3a: 97.3% blk</text>
+<rect x="249.5" y="315.9" width="317.0" height="182.5" fill="#484f58" fill-opacity="0.45" stroke="#c9d1d9" stroke-width="1.5"/>
+<text x="336.0" y="419.2" class="lbl">200×300×110 Collision Block</text>
+<rect x="249.5" y="314.2" width="317.0" height="10.0" fill="#f85149" fill-opacity="0.55" stroke="#ff7b72" stroke-width="1"/>
+<rect x="230.5" y="315.9" width="15.8" height="182.5" fill="#f85149" fill-opacity="0.35" stroke="#ff7b72" stroke-width="1"/>
+<rect x="569.7" y="315.9" width="15.8" height="182.5" fill="#f85149" fill-opacity="0.35" stroke="#ff7b72" stroke-width="1"/>
+<polygon points="240.0,498.4 576.0,498.4 576.0,478.5 571.3,471.9 571.3,395.5 244.7,395.5 244.7,471.9 240.0,478.5" fill="none" stroke="#56d4dd" stroke-width="2.0"/>
+<polygon points="243.2,395.5 572.8,395.5 583.8,337.7 231.9,304.2" fill="none" stroke="#56d4dd" stroke-width="2.0"/>
+<rect x="238.4" y="291.0" width="22.2" height="13.3" fill="#56d4dd" fill-opacity="0.25" stroke="#56d4dd" stroke-width="2.0"/>
+<rect x="247.2" y="234.6" width="3.0" height="56.4" fill="#56d4dd" stroke="#56d4dd" stroke-width="1"/>
+<line x1="338.0" y1="311.0" x2="511.5" y2="328.8" stroke="#56d4dd" stroke-width="3.5"/>
+<polygon points="226.5,498.4 589.5,498.4 589.5,475.8 584.3,468.3 584.3,381.8 231.7,381.8 231.7,468.3 226.5,475.8" fill="none" stroke="#f2cc60" stroke-width="1.8" stroke-dasharray="6,3"/>
+<polygon points="230.0,381.7 586.0,381.7 597.8,316.2 217.8,278.2" fill="none" stroke="#f2cc60" stroke-width="1.8" stroke-dasharray="6,3"/>
+<rect x="224.8" y="263.2" width="24.0" height="15.1" fill="#f2cc60" fill-opacity="0.25" stroke="#f2cc60" stroke-width="1.8" stroke-dasharray="6,3"/>
+<rect x="234.5" y="199.3" width="3.0" height="64.0" fill="#f2cc60" stroke="#f2cc60" stroke-width="1"/>
+<line x1="332.4" y1="285.9" x2="519.8" y2="306.1" stroke="#f2cc60" stroke-width="3.3" stroke-dasharray="6,3"/>
+<text x="259.5" y="236.6" class="cyan">C0 Fin Z=509 (+3 cm &gt; eye 506)</text>
+<text x="250.8" y="195.3" class="amber">C3a Fin Z=530.3 (+24.3 &gt; eye, +10.3 &gt; Cam15!)</text>
+<text x="119.8" y="212.4" style="font-size:10px;fill:#d2a8ff;">15_hero_console eye Z=520</text>
+<text x="432.6" y="348.5" class="warn">↑ C0 Screen 72.5% buried (81.4% w/ FloorMetal)</text>
+<text x="96" y="546" class="cyan">━ C0 Unmodified (1.0×)</text>
+<text x="281" y="546" class="amber">┅ C3a Min Bare Scale (1.08,1.08,1.134)</text>
+<text x="556" y="546" class="warn">■ FloorMetal / BandAccent</text>
+<rect x="808" y="90" width="776" height="470" rx="6" fill="#161b22" stroke="#30363d"/>
+<text x="824" y="116" class="ptitle">B. XY PLAN VIEW — RED -Y COVER BAY (X=[-4860,-3900], Y=[-1200,-420])</text>
+<text x="824" y="133" class="small">Shows 4 sharp block corners poking 9.87 cm diag outside pedestal chamfer, BandAccent clash, and MIN_GAP=200 corridor violation.</text>
+<rect x="863.0" y="152.0" width="28.5" height="370.0" fill="#30363d" stroke="#8b949e"/>
+<line x1="897.2" y1="152.0" x2="897.2" y2="522.0" stroke="#ff7b72" stroke-dasharray="4,3"/>
+<text x="867.0" y="170.0" class="small">OW Wall</text>
+<text x="867.0" y="183.0" class="small">-4800</text>
+<rect x="1304.2" y="152.0" width="14.2" height="370.0" fill="#1f6feb" fill-opacity="0.35" stroke="#58a6ff"/>
+<text x="1246.2" y="170.0" class="small">Window -3930</text>
+<rect x="891.5" y="474.6" width="332.1" height="47.4" fill="#d29922" fill-opacity="0.30" stroke="#f2cc60"/>
+<text x="903.5" y="494.6" class="amber">Overwatch Ramp #2 (Y=-1100..-1400, width 300 cm)</text>
+<rect x="986.3" y="237.4" width="94.9" height="142.3" fill="#484f58" fill-opacity="0.55" stroke="#ffffff" stroke-width="1.5"/>
+<rect x="1082.2" y="237.4" width="4.7" height="142.3" fill="#f85149" fill-opacity="0.45" stroke="#ff7b72" stroke-width="1"/>
+<rect x="980.6" y="237.4" width="4.7" height="142.3" fill="#f85149" fill-opacity="0.45" stroke="#ff7b72" stroke-width="1"/>
+<rect x="986.3" y="231.7" width="94.9" height="4.7" fill="#f85149" fill-opacity="0.45" stroke="#ff7b72" stroke-width="1"/>
+<rect x="986.3" y="380.6" width="94.9" height="4.7" fill="#f85149" fill-opacity="0.45" stroke="#ff7b72" stroke-width="1"/>
+<polygon points="1082.6,371.6 1082.6,245.4 1073.1,236.0 994.4,236.0 984.9,245.4 984.9,371.6 994.4,381.1 1073.1,381.1" fill="none" stroke="#56d4dd" stroke-width="2.0"/>
+<polygon points="1086.4,373.0 1086.4,244.1 1074.5,232.2 993.1,232.2 981.1,244.1 981.1,373.0 993.1,384.9 1074.5,384.9" fill="none" stroke="#56d4dd" stroke-width="1.3" stroke-dasharray="3,2"/>
+<polygon points="1093.2,381.3 1093.2,235.8 1079.7,222.3 987.8,222.3 974.3,235.8 974.3,381.3 987.8,394.8 1079.7,394.8" fill="none" stroke="#f2cc60" stroke-width="1.8" stroke-dasharray="6,3"/>
+<circle cx="986.3" cy="379.7" r="4.5" fill="#ff7b72" stroke="#ffffff" stroke-width="1"/>
+<circle cx="986.3" cy="237.4" r="4.5" fill="#ff7b72" stroke="#ffffff" stroke-width="1"/>
+<circle cx="1081.2" cy="379.7" r="4.5" fill="#ff7b72" stroke="#ffffff" stroke-width="1"/>
+<circle cx="1081.2" cy="237.4" r="4.5" fill="#ff7b72" stroke="#ffffff" stroke-width="1"/>
+<line x1="891.5" y1="308.5" x2="974.3" y2="308.5" stroke="#ff7b72" stroke-width="2"/>
+<text x="895.5" y="300.5" class="warn">174.6 cm</text>
+<text x="895.5" y="322.5" class="small">(clad 162.6)</text>
+<line x1="1033.8" y1="394.8" x2="1033.8" y2="474.6" stroke="#ff7b72" stroke-width="2"/>
+<text x="1041.8" y="438.7" class="warn">Ramp gap 168.2 cm &lt; MIN_GAP 200!</text>
+<text x="1099.2" y="231.4" class="warn">● 4 block corners poke 9.87 cm diag</text>
+<text x="1109.2" y="245.4" class="small">outside C0 pedestal (|x|+|y| 250 vs 236)</text>
+<text x="1168" y="190" class="lbl">↑ Toward Center Aisle &amp; Red Flag (-4400, 0)</text>
+<text x="832" y="546" class="cyan">━ C0 Pedestal/Lip (1.0×)</text>
+<text x="1028" y="546" class="amber">┅ C3u Bare Scale (1.129×)</text>
+<text x="1228" y="546" class="warn">■ BandAccent (+12 cm)  ● Corner Poke</text>
+<rect x="16" y="576" width="774" height="428" rx="6" fill="#161b22" stroke="#30363d"/>
+<text x="32" y="602" class="ptitle">C. VIEW 21 (21_hero_canopy, 90° HFOV 16:9) PROJECTION &amp; NEGATIVE CONTROLS</text>
+<text x="32" y="619" class="small">Zoomed crop u∈[54%,76%], v∈[63%,81%] of View 21 (-4000,-1600,620)→(-4500,300,820) framing Red -Y console.</text>
+<rect x="64" y="636" width="440" height="290" fill="#0d1117" stroke="#30363d"/>
+<line x1="84.0" y1="636" x2="84.0" y2="926" stroke="#21262d"/>
+<text x="74.0" y="940" class="small">55%</text>
+<line x1="184.0" y1="636" x2="184.0" y2="926" stroke="#21262d"/>
+<text x="174.0" y="940" class="small">60%</text>
+<line x1="284.0" y1="636" x2="284.0" y2="926" stroke="#21262d"/>
+<text x="274.0" y="940" class="small">65%</text>
+<line x1="384.0" y1="636" x2="384.0" y2="926" stroke="#21262d"/>
+<text x="374.0" y="940" class="small">70%</text>
+<line x1="484.0" y1="636" x2="484.0" y2="926" stroke="#21262d"/>
+<text x="474.0" y="940" class="small">75%</text>
+<line x1="64" y1="668.2" x2="504" y2="668.2" stroke="#21262d"/>
+<text x="30" y="671.2" class="small">65%</text>
+<line x1="64" y1="748.8" x2="504" y2="748.8" stroke="#21262d"/>
+<text x="30" y="751.8" class="small">70%</text>
+<line x1="64" y1="829.3" x2="504" y2="829.3" stroke="#21262d"/>
+<text x="30" y="832.3" class="small">75%</text>
+<line x1="64" y1="909.9" x2="504" y2="909.9" stroke="#21262d"/>
+<text x="30" y="912.9" class="small">80%</text>
+<rect x="170.0" y="794.2" width="198.0" height="68.8" fill="#56d4dd" fill-opacity="0.14" stroke="#56d4dd" stroke-width="1.8"/>
+<text x="172.0" y="898.2" style="font-size:10px;fill:#56d4dd;font-weight:bold;">C0 Screen (20.2% vis clad / 28.0% bare)</text>
+<rect x="332.2" y="732.5" width="68.0" height="68.5" fill="#56d4dd" fill-opacity="0.25" stroke="#56d4dd" stroke-width="1.8"/>
+<text x="334.2" y="728.5" style="font-size:10px;fill:#56d4dd;font-weight:bold;">C0 Fin</text>
+<rect x="157.6" y="771.0" width="223.4" height="72.8" fill="#f2cc60" fill-opacity="0.12" stroke="#f2cc60" stroke-width="1.8" stroke-dasharray="5,3"/>
+<text x="159.6" y="765.0" style="font-size:10px;fill:#f2cc60;font-weight:bold;">C3u Screen (100% vis)</text>
+<rect x="338.8" y="701.9" width="77.8" height="73.6" fill="#f2cc60" fill-opacity="0.22" stroke="#f2cc60" stroke-width="1.8" stroke-dasharray="5,3"/>
+<text x="340.8" y="693.9" style="font-size:10px;fill:#f2cc60;font-weight:bold;">C3u Fin (Yaw 0°)</text>
+<rect x="133.0" y="709.6" width="55.0" height="79.6" fill="#ff7b72" fill-opacity="0.3" stroke="#ff7b72" stroke-width="1.8"/>
+<text x="135.0" y="701.6" style="font-size:10px;fill:#ff7b72;font-weight:bold;">NEG CTRL: Flipped Yaw 180° Fin!</text>
+<rect x="179.2" y="775.7" width="226.6" height="56.6" fill="#ff7b72" fill-opacity="0.08" stroke="#ff7b72" stroke-width="1.8" stroke-dasharray="2,2"/>
+<text x="181.2" y="771.7" style="font-size:10px;fill:#ff7b72;font-weight:bold;"></text>
+<text x="520" y="654" class="ptitle">Negative Controls (PASS)</text>
+<text x="520" y="678" class="warn">1. Reversed Transform (Yaw 180°):</text>
+<text x="520" y="694" class="small">• Fin shifts u: 67.7..71.6% → 57.5..60.2%</text>
+<text x="520" y="709" class="small">• Approach scr vis: 100.0% → 0.0%</text>
+<text x="520" y="724" class="small">• Facing dot: +0.1265 → -0.0694</text>
+<text x="520" y="750" class="warn">2a. Natural Occlusion (View 21):</text>
+<text x="520" y="766" class="small">• C0a (FloorMetal): 20.2% scr vis</text>
+<text x="520" y="781" class="small">• C0b (bare 110cm): 28.0% scr vis</text>
+<text x="520" y="796" class="small">• C0c (hidden blk): 100.0% scr vis</text>
+<text x="520" y="822" class="warn">2b. Synthetic Baffle (Y=-1250..-1150):</text>
+<text x="520" y="838" class="small">• View 21 scr: 0.0% (425/425 blocked)</text>
+<text x="520" y="853" class="small">• View 21 fin: 0.0% (225/225 blocked)</text>
+<text x="520" y="881" class="cyan">4-Block Symmetry (Approach→Eye):</text>
+<text x="520" y="897" class="small">Red±Y &amp; Blue±Y identical: 1312.3 cm</text>
+<text x="32" y="990" class="small">View 21 @ 78° HFOV also tested: 425/425 screen rays remain inside frustum with identical visibility percentages.</text>
+<rect x="808" y="576" width="776" height="428" rx="6" fill="#161b22" stroke="#30363d"/>
+<text x="824" y="602" class="ptitle">D. HARD SAFETY GATE MATRIX (0/7 PASS → UNSAFE / RETURN)</text>
+<text x="824" y="619" class="small">Every affine placement family fails ≥3 hard safety gates. Pitch-leveling (+5.61°) also tilts base ±10.4 cm &amp; stays &lt;110 cm.</text>
+<rect x="824" y="642" width="742" height="24" fill="#21262d"/>
+<text x="830" y="658" class="lbl">Candidate</text>
+<text x="972" y="658" class="lbl">Scr≥95%</text>
+<text x="1050" y="658" class="lbl">Enclose</text>
+<text x="1128" y="658" class="lbl">Ground</text>
+<text x="1206" y="658" class="lbl">NoInvis</text>
+<text x="1284" y="658" class="lbl">Gap≥200</text>
+<text x="1362" y="658" class="lbl">Fin≤506</text>
+<text x="1440" y="658" class="lbl">Cam15</text>
+<text x="1516" y="658" class="lbl">Fails</text>
+<rect x="824" y="666" width="742" height="28" fill="#0d1117" stroke="#21262d"/>
+<text x="830" y="684" class="lbl">C0a Unmod+Clad</text>
+<rect x="968" y="670" width="70" height="20" rx="3" fill="#da3633" fill-opacity="0.28" stroke="#da3633"/>
+<text x="986" y="684" class="warn">FAIL</text>
+<rect x="1046" y="670" width="70" height="20" rx="3" fill="#da3633" fill-opacity="0.28" stroke="#da3633"/>
+<text x="1064" y="684" class="warn">FAIL</text>
+<rect x="1124" y="670" width="70" height="20" rx="3" fill="#238636" fill-opacity="0.28" stroke="#238636"/>
+<text x="1142" y="684" class="ok">PASS</text>
+<rect x="1202" y="670" width="70" height="20" rx="3" fill="#238636" fill-opacity="0.28" stroke="#238636"/>
+<text x="1220" y="684" class="ok">PASS</text>
+<rect x="1280" y="670" width="70" height="20" rx="3" fill="#da3633" fill-opacity="0.28" stroke="#da3633"/>
+<text x="1298" y="684" class="warn">FAIL</text>
+<rect x="1358" y="670" width="70" height="20" rx="3" fill="#da3633" fill-opacity="0.28" stroke="#da3633"/>
+<text x="1376" y="684" class="warn">FAIL</text>
+<rect x="1436" y="670" width="70" height="20" rx="3" fill="#238636" fill-opacity="0.28" stroke="#238636"/>
+<text x="1454" y="684" class="ok">PASS</text>
+<text x="1520" y="684" class="warn">4/7</text>
+<rect x="824" y="694" width="742" height="28" fill="#161b22" stroke="#21262d"/>
+<text x="830" y="712" class="lbl">C0b Unmod Bare</text>
+<rect x="968" y="698" width="70" height="20" rx="3" fill="#da3633" fill-opacity="0.28" stroke="#da3633"/>
+<text x="986" y="712" class="warn">FAIL</text>
+<rect x="1046" y="698" width="70" height="20" rx="3" fill="#da3633" fill-opacity="0.28" stroke="#da3633"/>
+<text x="1064" y="712" class="warn">FAIL</text>
+<rect x="1124" y="698" width="70" height="20" rx="3" fill="#238636" fill-opacity="0.28" stroke="#238636"/>
+<text x="1142" y="712" class="ok">PASS</text>
+<rect x="1202" y="698" width="70" height="20" rx="3" fill="#238636" fill-opacity="0.28" stroke="#238636"/>
+<text x="1220" y="712" class="ok">PASS</text>
+<rect x="1280" y="698" width="70" height="20" rx="3" fill="#da3633" fill-opacity="0.28" stroke="#da3633"/>
+<text x="1298" y="712" class="warn">FAIL</text>
+<rect x="1358" y="698" width="70" height="20" rx="3" fill="#da3633" fill-opacity="0.28" stroke="#da3633"/>
+<text x="1376" y="712" class="warn">FAIL</text>
+<rect x="1436" y="698" width="70" height="20" rx="3" fill="#238636" fill-opacity="0.28" stroke="#238636"/>
+<text x="1454" y="712" class="ok">PASS</text>
+<text x="1520" y="712" class="warn">4/7</text>
+<rect x="824" y="722" width="742" height="28" fill="#0d1117" stroke="#21262d"/>
+<text x="830" y="740" class="lbl">C0c Hide Block</text>
+<rect x="968" y="726" width="70" height="20" rx="3" fill="#238636" fill-opacity="0.28" stroke="#238636"/>
+<text x="986" y="740" class="ok">PASS</text>
+<rect x="1046" y="726" width="70" height="20" rx="3" fill="#da3633" fill-opacity="0.28" stroke="#da3633"/>
+<text x="1064" y="740" class="warn">FAIL</text>
+<rect x="1124" y="726" width="70" height="20" rx="3" fill="#238636" fill-opacity="0.28" stroke="#238636"/>
+<text x="1142" y="740" class="ok">PASS</text>
+<rect x="1202" y="726" width="70" height="20" rx="3" fill="#da3633" fill-opacity="0.28" stroke="#da3633"/>
+<text x="1220" y="740" class="warn">FAIL</text>
+<rect x="1280" y="726" width="70" height="20" rx="3" fill="#da3633" fill-opacity="0.28" stroke="#da3633"/>
+<text x="1298" y="740" class="warn">FAIL</text>
+<rect x="1358" y="726" width="70" height="20" rx="3" fill="#da3633" fill-opacity="0.28" stroke="#da3633"/>
+<text x="1376" y="740" class="warn">FAIL</text>
+<rect x="1436" y="726" width="70" height="20" rx="3" fill="#238636" fill-opacity="0.28" stroke="#238636"/>
+<text x="1454" y="740" class="ok">PASS</text>
+<text x="1520" y="740" class="warn">4/7</text>
+<rect x="824" y="750" width="742" height="28" fill="#161b22" stroke="#21262d"/>
+<text x="830" y="768" class="lbl">C1 Z-Lift +8.3</text>
+<rect x="968" y="754" width="70" height="20" rx="3" fill="#238636" fill-opacity="0.28" stroke="#238636"/>
+<text x="986" y="768" class="ok">PASS</text>
+<rect x="1046" y="754" width="70" height="20" rx="3" fill="#da3633" fill-opacity="0.28" stroke="#da3633"/>
+<text x="1064" y="768" class="warn">FAIL</text>
+<rect x="1124" y="754" width="70" height="20" rx="3" fill="#da3633" fill-opacity="0.28" stroke="#da3633"/>
+<text x="1142" y="768" class="warn">FAIL</text>
+<rect x="1202" y="754" width="70" height="20" rx="3" fill="#238636" fill-opacity="0.28" stroke="#238636"/>
+<text x="1220" y="768" class="ok">PASS</text>
+<rect x="1280" y="754" width="70" height="20" rx="3" fill="#da3633" fill-opacity="0.28" stroke="#da3633"/>
+<text x="1298" y="768" class="warn">FAIL</text>
+<rect x="1358" y="754" width="70" height="20" rx="3" fill="#da3633" fill-opacity="0.28" stroke="#da3633"/>
+<text x="1376" y="768" class="warn">FAIL</text>
+<rect x="1436" y="754" width="70" height="20" rx="3" fill="#238636" fill-opacity="0.28" stroke="#238636"/>
+<text x="1454" y="768" class="ok">PASS</text>
+<text x="1520" y="768" class="warn">4/7</text>
+<rect x="824" y="778" width="742" height="28" fill="#0d1117" stroke="#21262d"/>
+<text x="830" y="796" class="lbl">C2 Scale 1.139</text>
+<rect x="968" y="782" width="70" height="20" rx="3" fill="#238636" fill-opacity="0.28" stroke="#238636"/>
+<text x="986" y="796" class="ok">PASS</text>
+<rect x="1046" y="782" width="70" height="20" rx="3" fill="#238636" fill-opacity="0.28" stroke="#238636"/>
+<text x="1064" y="796" class="ok">PASS</text>
+<rect x="1124" y="782" width="70" height="20" rx="3" fill="#238636" fill-opacity="0.28" stroke="#238636"/>
+<text x="1142" y="796" class="ok">PASS</text>
+<rect x="1202" y="782" width="70" height="20" rx="3" fill="#238636" fill-opacity="0.28" stroke="#238636"/>
+<text x="1220" y="796" class="ok">PASS</text>
+<rect x="1280" y="782" width="70" height="20" rx="3" fill="#da3633" fill-opacity="0.28" stroke="#da3633"/>
+<text x="1298" y="796" class="warn">FAIL</text>
+<rect x="1358" y="782" width="70" height="20" rx="3" fill="#da3633" fill-opacity="0.28" stroke="#da3633"/>
+<text x="1376" y="796" class="warn">FAIL</text>
+<rect x="1436" y="782" width="70" height="20" rx="3" fill="#da3633" fill-opacity="0.28" stroke="#da3633"/>
+<text x="1454" y="796" class="warn">FAIL</text>
+<text x="1520" y="796" class="warn">3/7</text>
+<rect x="824" y="806" width="742" height="28" fill="#161b22" stroke="#21262d"/>
+<text x="830" y="824" class="lbl">C3u Bare 1.129</text>
+<rect x="968" y="810" width="70" height="20" rx="3" fill="#238636" fill-opacity="0.28" stroke="#238636"/>
+<text x="986" y="824" class="ok">PASS</text>
+<rect x="1046" y="810" width="70" height="20" rx="3" fill="#238636" fill-opacity="0.28" stroke="#238636"/>
+<text x="1064" y="824" class="ok">PASS</text>
+<rect x="1124" y="810" width="70" height="20" rx="3" fill="#238636" fill-opacity="0.28" stroke="#238636"/>
+<text x="1142" y="824" class="ok">PASS</text>
+<rect x="1202" y="810" width="70" height="20" rx="3" fill="#238636" fill-opacity="0.28" stroke="#238636"/>
+<text x="1220" y="824" class="ok">PASS</text>
+<rect x="1280" y="810" width="70" height="20" rx="3" fill="#da3633" fill-opacity="0.28" stroke="#da3633"/>
+<text x="1298" y="824" class="warn">FAIL</text>
+<rect x="1358" y="810" width="70" height="20" rx="3" fill="#da3633" fill-opacity="0.28" stroke="#da3633"/>
+<text x="1376" y="824" class="warn">FAIL</text>
+<rect x="1436" y="810" width="70" height="20" rx="3" fill="#da3633" fill-opacity="0.28" stroke="#da3633"/>
+<text x="1454" y="824" class="warn">FAIL</text>
+<text x="1520" y="824" class="warn">3/7</text>
+<rect x="824" y="834" width="742" height="28" fill="#0d1117" stroke="#21262d"/>
+<text x="830" y="852" class="lbl">C3a 1.08×1.134</text>
+<rect x="968" y="838" width="70" height="20" rx="3" fill="#238636" fill-opacity="0.28" stroke="#238636"/>
+<text x="986" y="852" class="ok">PASS</text>
+<rect x="1046" y="838" width="70" height="20" rx="3" fill="#238636" fill-opacity="0.28" stroke="#238636"/>
+<text x="1064" y="852" class="ok">PASS</text>
+<rect x="1124" y="838" width="70" height="20" rx="3" fill="#238636" fill-opacity="0.28" stroke="#238636"/>
+<text x="1142" y="852" class="ok">PASS</text>
+<rect x="1202" y="838" width="70" height="20" rx="3" fill="#238636" fill-opacity="0.28" stroke="#238636"/>
+<text x="1220" y="852" class="ok">PASS</text>
+<rect x="1280" y="838" width="70" height="20" rx="3" fill="#da3633" fill-opacity="0.28" stroke="#da3633"/>
+<text x="1298" y="852" class="warn">FAIL</text>
+<rect x="1358" y="838" width="70" height="20" rx="3" fill="#da3633" fill-opacity="0.28" stroke="#da3633"/>
+<text x="1376" y="852" class="warn">FAIL</text>
+<rect x="1436" y="838" width="70" height="20" rx="3" fill="#da3633" fill-opacity="0.28" stroke="#da3633"/>
+<text x="1454" y="852" class="warn">FAIL</text>
+<text x="1520" y="852" class="warn">3/7</text>
+<rect x="824" y="880" width="744" height="104" rx="4" fill="#0d1117" stroke="#30363d"/>
+<text x="836" y="900" class="ptitle">Added Geometry / Instance Budget (Offline Only — Zero FPS / Appearance Claims)</text>
+<text x="836" y="920" class="lbl">• 4× BridgeConsole: +1 ISMC, +4 instances, +25,344 instanced tris (4 slots, 0 lights, 0 dynamic MIDs, CastShadow=false)</text>
+<text x="836" y="938" class="lbl">• Existing cladding on 4 cover blocks: 4× FloorMetal (752) + 16× BandAccent (1,792) = 20 instances, 2,544 tris</text>
+<text x="836" y="956" class="lbl">• Net if cladding kept: +4 inst / +25,344 tris  |  Net if cladding skipped: -16 inst / +22,800 tris</text>
+<text x="836" y="974" class="amber">• Required fix to unblock future fit: re-author BridgeConsole mesh (flat/raised top ≥111 cm, un-chamfered/wider foot, fin ≤490 cm)</text>
+</svg>

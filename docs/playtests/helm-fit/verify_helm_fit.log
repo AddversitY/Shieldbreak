@@ -1,0 +1,263 @@
+==============================================================================
+KEEL BRIDGE HELM OFFLINE FIT VERIFICATION (t_0cca25d9)
+==============================================================================
+
+[1] REAL BINARY FBX & SOURCE VERIFICATION
+  BridgeConsole:
+    path      : Art/Export/MapKit/SM_SB_Kit_KeelShell_BridgeConsole.fbx
+    bytes     : 177420
+    sha256    : e2faaa19e16ba6f17569625da7245b94b5e8563bebb6a8c29d6d44bc9905188e
+    fbx_ver   : 7400  model=SM_SB_Kit_KeelShell_BridgeConsole
+    axes      : Up=2(1) Front=1(1) Coord=0(-1) UnitScale=0.9999999776482582
+    lcl_xform : {'Lcl Rotation': (180.00000500895632, -0.0, -0.0), 'Lcl Scaling': (-1.0, -1.0, -1.0)}
+    verts/tris: 3198 verts, 6336 tris, slots={'M_ShellSteel': 2492, 'M_ShellHull': 3808, 'M_ShellScreen': 24, 'M_ShellGlowCyan': 12}
+    bounds cm : (-111.082, -161.017, 0.025) .. (110.924, 161.017, 159.000)
+  FloorMetal:
+    path      : Art/Export/MapKit/SM_H_FloorMetal.fbx
+    bytes     : 17916
+    sha256    : 1451c388e4f5f8f30b7ae6fd4422a159571a19272ae0f6eb86f39a49b3523683
+    fbx_ver   : 7400  model=SM_H_FloorMetal
+    axes      : Up=2(1) Front=1(1) Coord=0(-1) UnitScale=0.9999999776482582
+    lcl_xform : {'Lcl Rotation': (180.00000500895632, -0.0, -0.0), 'Lcl Scaling': (-1.0, -1.0, -1.0)}
+    verts/tris: 104 verts, 188 tris, slots={'M_HullFrame': 12, 'M_HullDeck': 176}
+    bounds cm : (-200.000, -200.000, -6.000) .. (200.000, 200.000, 0.000)
+  BandAccent:
+    path      : Art/Export/MapKit/SM_H_BandAccent.fbx
+    bytes     : 18620
+    sha256    : 1c0579887763c4eba7e02f81258d401799a27d2ceed47ae7772caabb1f5f4dce
+    fbx_ver   : 7400  model=SM_H_BandAccent
+    axes      : Up=2(1) Front=1(1) Coord=0(-1) UnitScale=0.9999999776482582
+    lcl_xform : {'Lcl Rotation': (180.00000500895632, -0.0, -0.0), 'Lcl Scaling': (-1.0, -1.0, -1.0)}
+    verts/tris: 64 verts, 112 tris, slots={'M_HullFrame': 56, 'M_HullPlate': 44, 'M_HullAmber': 12}
+    bounds cm : (0.000, -200.000, 0.000) .. (10.000, 200.000, 100.000)
+  BridgeConsole vs UE MapArtImport.txt bounds max error: 0.0251 cm (PASS)
+
+[2] BRIDGECONSOLE CONNECTED COMPONENTS (15 components, 6336 tris)
+  Pedestal          : 2016 tris, 1010 verts, mats=['M_ShellSteel'], X=[-105.973, 105.973] Y=[-155.973, 155.973] Z=[  0.025, 61.975]
+  FlaredBody        : 3456 tris, 1730 verts, mats=['M_ShellHull'], X=[-111.082, 110.924] Y=[-161.017, 161.017] Z=[ 62.049,117.051]
+  Flute_0           :   44 tris,   24 verts, mats=['M_ShellHull'], X=[ -65.000, -55.000] Y=[-157.000,-153.000] Z=[ 17.000, 59.000]
+  Flute_1           :   44 tris,   24 verts, mats=['M_ShellHull'], X=[ -25.000, -15.000] Y=[-157.000,-153.000] Z=[ 17.000, 59.000]
+  Flute_2           :   44 tris,   24 verts, mats=['M_ShellHull'], X=[  15.000,  25.000] Y=[-157.000,-153.000] Z=[ 17.000, 59.000]
+  Flute_3           :   44 tris,   24 verts, mats=['M_ShellHull'], X=[  55.000,  65.000] Y=[-157.000,-153.000] Z=[ 17.000, 59.000]
+  Flute_4           :   44 tris,   24 verts, mats=['M_ShellHull'], X=[ -65.000, -55.000] Y=[ 153.000, 157.000] Z=[ 17.000, 59.000]
+  Flute_5           :   44 tris,   24 verts, mats=['M_ShellHull'], X=[ -25.000, -15.000] Y=[ 153.000, 157.000] Z=[ 17.000, 59.000]
+  Flute_6           :   44 tris,   24 verts, mats=['M_ShellHull'], X=[  15.000,  25.000] Y=[ 153.000, 157.000] Z=[ 17.000, 59.000]
+  Flute_7           :   44 tris,   24 verts, mats=['M_ShellHull'], X=[  55.000,  65.000] Y=[ 153.000, 157.000] Z=[ 17.000, 59.000]
+  SlopedDeskScreen  :   12 tris,    8 verts, mats=['M_ShellScreen'], X=[ -44.268,  65.303] Y=[ -90.000,  90.000] Z=[101.211,112.958]
+  ScreenFrame       :   44 tris,   24 verts, mats=['M_ShellSteel'], X=[ -56.221,  77.177] Y=[-102.000, 102.000] Z=[ 99.580,113.794]
+  EmitterBar        :  432 tris,  218 verts, mats=['M_ShellSteel'], X=[-106.952, -93.048] Y=[ -74.952,  74.952] Z=[117.048,124.952]
+  VerticalHoloFin   :   12 tris,    8 verts, mats=['M_ShellScreen'], X=[-100.500, -99.500] Y=[ -55.000,  55.000] Z=[125.000,159.000]
+  CyanFinLine       :   12 tris,    8 verts, mats=['M_ShellGlowCyan'], X=[ -99.750, -98.250] Y=[ -55.000,  55.000] Z=[125.250,126.750]
+
+  Sloped Desk Screen (Comp 10) exact geometry:
+    Top face    : back (-44.1705, ±90.0, 112.9583) -> front (65.3028, ±90.0, 102.2065)
+    Bottom face : back (-44.2683, ±90.0, 111.9631) -> front (65.2050, ±90.0, 101.2112)
+    Slope       : dz/dx = -0.098214 (5.6093 deg down toward +X)
+    X center    : +10.5661 cm (shifted +10.57 cm forward by origin-pivot rotation in build_keel_depth.py:475-476)
+    Pedestal-Body Z seam: Comp 0 max Z = 61.975, Comp 1 min Z = 62.049 (gap = 0.074 cm)
+    Chamfer L1 (|x|+|y|): block corner=250.000 | ped(z>=20)=236.041 (deficit -13.959 cm, diag -9.870 cm) | ped(z<20)=239.962 | body=246.760 (deficit -3.240 cm)
+
+[3] FOUR KEEL BRIDGE COVER BLOCKS & GENERIC NO-PACK CLADDING
+  Keel layout parsed: 109 blocks, 22 ramps, 2 flags, 10 spawns
+  CladRecipe styles: ['stone', 'floor', 'wall', 'sand', 'red', 'blue', 'tower', 'dark', 'bridge', 'rock', 'ramp'] -> Style='metal' falls through to 'stone' (Top=BandAccent, Floor=FloorMetal)
+  Block # 78 (Red +Y ): min=(-4600.0, 600.0, 350.0), max=(-4400.0, 900.0, 460.0), origin=(-4500.0, 750.0, 350.0), size=(200.0, 300.0, 110.0), style=metal, orig_yaw=0 deg
+  Block # 79 (Blue +Y): min=(4400.0, 600.0, 350.0), max=(4600.0, 900.0, 460.0), origin=(4500.0, 750.0, 350.0), size=(200.0, 300.0, 110.0), style=metal, orig_yaw=180 deg
+  Block # 80 (Red -Y ): min=(-4600.0, -900.0, 350.0), max=(-4400.0, -600.0, 460.0), origin=(-4500.0, -750.0, 350.0), size=(200.0, 300.0, 110.0), style=metal, orig_yaw=0 deg
+  Block # 81 (Blue -Y): min=(4400.0, -900.0, 350.0), max=(4600.0, -600.0, 460.0), origin=(4500.0, -750.0, 350.0), size=(200.0, 300.0, 110.0), style=metal, orig_yaw=180 deg
+  Real FBX FloorMetal local bounds : X=[-100.00,100.00] Y=[-150.00,150.00] Z=[105.00,111.00]
+  Real FBX BandAccent +X bounds    : X=[102.00,112.00] Y=[-150.00,150.00] Z=[0.00,110.00]
+  Real FBX BandAccent +Y bounds    : X=[-100.00,100.00] Y=[152.00,162.00] Z=[0.00,110.00]
+
+[4] UNMODIFIED PLACEMENT AUDIT (Scale=(1,1,1), Z=350, Orig Yaw)
+  Real FloorMetal top Z over screen footprint: min=110.000, max=111.000 cm
+  Sloped screen vs bare 110.0 cm block top  : crosses at x=-14.050 cm -> 27.51% exposed, 72.49% BURIED (grid=28.00%)
+  Sloped screen vs real FloorMetal FBX mesh : 18.56% exposed, 81.44% BURIED (vs flat 111.0 cm: crosses x=-24.231, 18.21% exposed)
+  Body top covering 200x300 block top       : 34.50% above 110 cm (65.50% of block top pokes OUT through sloped body)
+  Body top covering real FloorMetal top     : 29.50% above FloorMetal (70.50% of FloorMetal pokes OUT)
+  Unmodified body top Z at key block points (cm above Z=350):
+    (-100.0,    0.0): body_z =         116.464  vs 110.0 =         +6.464
+    ( -50.0,    0.0): body_z =         111.819  vs 110.0 =         +1.819
+    (   0.0,    0.0): body_z =         106.950  vs 110.0 =         -3.050
+    (  50.0,    0.0): body_z =         101.997  vs 110.0 =         -8.003
+    (  99.5,    0.0): body_z =          96.874  vs 110.0 =        -13.126
+    (-100.0,  149.5): body_z = OUTSIDE_CHAMFER  vs 110.0 = EXPOSED_CORNER
+    (  99.5,  149.5): body_z = OUTSIDE_CHAMFER  vs 110.0 = EXPOSED_CORNER
+    (  99.5,  100.0): body_z =          96.857  vs 110.0 =        -13.143
+  BandAccent (+X & +Y faces) vertices sticking OUTSIDE unmodified console: 672/672 (100.0%) [pedestal zone=168, body zone=504]
+
+[5] EXACT MINIMUM ENCLOSURE SEARCH (Grounded at Z=350, 3-Ray Horizontal Irrational Parity)
+
+  Target: Bare 200x300x110 collision block (cladding skipped on 4 blocks)
+    Min uniform scale Sx=Sy=Sz : 1.1238
+      Footprint X=±124.8 cm (W=249.5), Y=±181.0 cm (L=361.9)
+      Body top Z=481.5 (+21.5 cm above 110 cover), Emitter Z=490.4, Fin top Z=528.7 (vs eye 506.0: +22.7 cm!)
+      Screen front-top Z=464.9, back-top Z=476.9
+    Min pedestal Sxy (dx=0)    : 1.0723 -> requires min Sz=None
+    Min anisotropic (dx=0)     : S=(1.08, 1.08, 1.1289) -> X=±120.0, Y=±173.9, Fin Z=529.5 (vs eye 506: +23.5 cm)
+    Best dX-shifted            : dX=+20.0, S=(1.2039, 1.2039, 1.0973) -> Fin Z=524.5 (vs eye 506: +18.5 cm)
+
+  Target: Clad block (200x300x110 + FloorMetal + 4x BandAccent)
+    Min uniform scale Sx=Sy=Sz : 1.1343
+      Footprint X=±126.0 cm (W=251.8), Y=±182.6 cm (L=365.3)
+      Body top Z=482.8 (+22.8 cm above 110 cover), Emitter Z=491.7, Fin top Z=530.4 (vs eye 506.0: +24.4 cm!)
+      Screen front-top Z=465.9, back-top Z=478.1
+    Min pedestal Sxy (dx=0)    : 1.0723 -> requires min Sz=None
+
+  Z-lift-only (Scale=(1,1,1), dZ > 0):
+    To lift sloped screen front above 110.0 cm : dZ >= +8.29 cm -> pedestal FLOATS 8.29 cm above deck (exposing bare block/cladding below & still failing all 4 chamfer corners!)
+    To lift sloped screen front above 111.0 cm : dZ >= +9.29 cm -> pedestal FLOATS 9.29 cm above deck
+    To lift sloped body front above 110.0 cm   : dZ >= +13.63 cm -> pedestal FLOATS 13.63 cm above deck, Fin Z = 522.6 cm
+
+[6] SURROUNDING BRIDGE GEOMETRY (VERIFIED FROM ShieldbreakMapsData.cpp)
+  Window sill block #10: min=(-3930.0, -2000.0, 350.0), max=(-3870.0, -1900.0, 1500.0), style=red
+  Window sill block #11: min=(3870.0, -2000.0, 350.0), max=(3930.0, -1900.0, 1500.0), style=red
+  Overwatch ramp    #0: start=(-4100.0, 1250.0, 350.0) -> end=(-4800.0, 1250.0, 700.0), width=300.0
+  Overwatch ramp    #1: start=(4100.0, 1250.0, 350.0) -> end=(4800.0, 1250.0, 700.0), width=300.0
+  Overwatch ramp    #2: start=(-4100.0, -1250.0, 350.0) -> end=(-4800.0, -1250.0, 700.0), width=300.0
+  Overwatch ramp    #3: start=(4100.0, -1250.0, 350.0) -> end=(4800.0, -1250.0, 700.0), width=300.0
+  Flag team 0: pos=(-4400.0, 0.0, 440.0)
+  Flag team 1: pos=(4400.0, 0.0, 440.0)
+  Verified Red-side reference planes: overwatch_wall_X=-4800.0 (clad~-4788.0), window_sill_inner_X=-3930.0, ramp_inner_Y=±1100.0, flag_X=-4400
+
+[7] CANDIDATE CLEARANCE, WALKABLE-EDGE & VISUAL-VS-COLLISION BUDGET
+
+  [C0a_unmod_clad] Unmodified Scale=(1,1,1), Z=350, generic cladding KEPT, collision block VISIBLE
+    Geom screen exposure :  18.21% (scr Z=452.2..463.0 vs cover=461)
+    Corridor gaps (all 4): OW_wall=188.9 cm (clad 176.9) | OW_ramp=189.0 cm | Window=459.1 cm | CenterAisle=1178.0 cm  [MIN_GAP=200]
+    Walkable overhang    : X_back=+11.1, X_front=+10.9, Y=±11.0 cm past 200x300 collision
+    Visual Z heights     : body=446.9..467.1 (+7.1 phantom) | emitter=475.0 (vs eye 506: -31.0) | fin=509.0 (vs eye 506: +3.0) | 15_hero_console Z520 clear=+11.0 cm
+
+  [C0b_unmod_unclad] Unmodified Scale=(1,1,1), Z=350, generic cladding SKIPPED on 4 blocks, block VISIBLE
+    Geom screen exposure :  27.51% (scr Z=452.2..463.0 vs cover=460)
+    Corridor gaps (all 4): OW_wall=188.9 cm (clad 176.9) | OW_ramp=189.0 cm | Window=459.1 cm | CenterAisle=1178.0 cm  [MIN_GAP=200]
+    Walkable overhang    : X_back=+11.1, X_front=+10.9, Y=±11.0 cm past 200x300 collision
+    Visual Z heights     : body=446.9..467.1 (+7.1 phantom) | emitter=475.0 (vs eye 506: -31.0) | fin=509.0 (vs eye 506: +3.0) | 15_hero_console Z520 clear=+11.0 cm
+
+  [C0c_unmod_hidden_block] Unmodified Scale=(1,1,1), Z=350, cladding SKIPPED, collision block HIDDEN (UNSAFE ASSUMPTION TEST)
+    Geom screen exposure : 100.00% (scr Z=452.2..463.0 vs cover=0)
+    Corridor gaps (all 4): OW_wall=188.9 cm (clad 176.9) | OW_ramp=189.0 cm | Window=459.1 cm | CenterAisle=1178.0 cm  [MIN_GAP=200]
+    Walkable overhang    : X_back=+11.1, X_front=+10.9, Y=±11.0 cm past 200x300 collision
+    Visual Z heights     : body=446.9..467.1 (+7.1 phantom) | emitter=475.0 (vs eye 506: -31.0) | fin=509.0 (vs eye 506: +3.0) | 15_hero_console Z520 clear=+11.0 cm
+    INVISIBLE COLLISION  : +13.1 cm above body front, +7.8 cm above screen front + 4 invisible chamfer corners (9.87 cm diag) + shadow casting LOST
+
+  [C1_zlift_only] Z-lift only Scale=(1,1,1), dZ=+8.3 cm (screen clears 110 cm), cladding SKIPPED
+    Geom screen exposure : 100.00% (scr Z=460.5..471.3 vs cover=460)
+    Corridor gaps (all 4): OW_wall=188.9 cm (clad 176.9) | OW_ramp=189.0 cm | Window=459.1 cm | CenterAisle=1178.0 cm  [MIN_GAP=200]
+    Walkable overhang    : X_back=+11.1, X_front=+10.9, Y=±11.0 cm past 200x300 collision
+    Visual Z heights     : body=455.2..475.4 (+15.4 phantom) | emitter=483.3 (vs eye 506: -22.7) | fin=517.3 (vs eye 506: +11.3) | 15_hero_console Z520 clear=+2.7 cm
+    FLOATING BASE        : pedestal floats +8.3 cm above deck Z=350 (block/cladding exposed below & 4 corners poke out)
+
+  [C2_scale_clad] Uniform scale S=1.139 enclosing block + generic cladding (cladding KEPT)
+    Geom screen exposure : 100.00% (scr Z=466.4..478.7 vs cover=461)
+    Corridor gaps (all 4): OW_wall=173.5 cm (clad 161.5) | OW_ramp=166.6 cm | Window=443.7 cm | CenterAisle=1133.2 cm  [MIN_GAP=200]
+    Walkable overhang    : X_back=+26.5, X_front=+26.3, Y=±33.4 cm past 200x300 collision
+    Visual Z heights     : body=460.3..483.3 (+23.3 phantom) | emitter=492.3 (vs eye 506: -13.7) | fin=531.1 (vs eye 506: +25.1) | 15_hero_console Z520 clear=-11.1 cm
+
+  [C3u_scale_bare_unif] Uniform scale S=1.129 enclosing bare 200x300x110 block (cladding SKIPPED on 4 blocks)
+    Geom screen exposure : 100.00% (scr Z=465.4..477.5 vs cover=460)
+    Corridor gaps (all 4): OW_wall=174.6 cm (clad 162.6) | OW_ramp=168.2 cm | Window=444.8 cm | CenterAisle=1136.4 cm  [MIN_GAP=200]
+    Walkable overhang    : X_back=+25.4, X_front=+25.2, Y=±31.8 cm past 200x300 collision
+    Visual Z heights     : body=459.4..482.2 (+22.2 phantom) | emitter=491.1 (vs eye 506: -14.9) | fin=529.5 (vs eye 506: +23.5) | 15_hero_console Z520 clear=-9.5 cm
+
+  [C3a_scale_bare_aniso] Minimal anisotropic S=(1.08,1.08,1.134) enclosing bare block (cladding SKIPPED)
+    Geom screen exposure : 100.00% (scr Z=465.9..478.1 vs cover=460)
+    Corridor gaps (all 4): OW_wall=180.0 cm (clad 168.0) | OW_ramp=176.1 cm | Window=450.2 cm | CenterAisle=1152.2 cm  [MIN_GAP=200]
+    Walkable overhang    : X_back=+20.0, X_front=+19.8, Y=±23.9 cm past 200x300 collision
+    Visual Z heights     : body=459.9..482.7 (+22.7 phantom) | emitter=491.7 (vs eye 506: -14.3) | fin=530.3 (vs eye 506: +24.3) | 15_hero_console Z520 clear=-10.3 cm
+
+[8] VIEW 21 (21_hero_canopy) & APPROACH RAYTRACED VISIBILITY (Red -Y Console)
+  View 21 eye=(-4000.0, -1600.0, 620.0), target=(-4500.0, 300.0, 820.0)
+  [C0a_unmod_clad        ]
+    View21(90deg): screen vis= 20.2% (u=(59.3, 69.2), v=(72.82, 77.09), occ={'cladding_80': 337, 'cover_block_80': 2}) | fin vis= 93.3% (u=(67.41, 70.81), v=(68.99, 73.24))
+    View21(78deg): screen vis= 20.2% (in_frust=425/425) | fin vis= 93.3%
+    Approach(78) : screen vis= 20.5% (occ={'cladding_80': 330, 'cover_block_80': 8}) | View15(Red+Y) in_frust scr=50, fin=0 | View18(Red-Y) scr vis= 20.5%
+  [C0b_unmod_unclad      ]
+    View21(90deg): screen vis= 28.0% (u=(59.3, 69.2), v=(72.82, 77.09), occ={'cover_block_80': 306}) | fin vis= 93.3% (u=(67.41, 70.81), v=(68.99, 73.24))
+    View21(78deg): screen vis= 28.0% (in_frust=425/425) | fin vis= 93.3%
+    Approach(78) : screen vis= 28.0% (occ={'cover_block_80': 306}) | View15(Red+Y) in_frust scr=50, fin=0 | View18(Red-Y) scr vis= 28.0%
+  [C0c_unmod_hidden_block]
+    View21(90deg): screen vis=100.0% (u=(59.3, 69.2), v=(72.82, 77.09), occ={}) | fin vis= 93.3% (u=(67.41, 70.81), v=(68.99, 73.24))
+    View21(78deg): screen vis=100.0% (in_frust=425/425) | fin vis= 93.3%
+    Approach(78) : screen vis=100.0% (occ={}) | View15(Red+Y) in_frust scr=50, fin=0 | View18(Red-Y) scr vis=100.0%
+  [C1_zlift_only         ]
+    View21(90deg): screen vis=100.0% (u=(59.29, 69.18), v=(72.08, 76.18), occ={}) | fin vis= 93.3% (u=(67.39, 70.79), v=(68.25, 72.41))
+    View21(78deg): screen vis=100.0% (in_frust=425/425) | fin vis= 93.3%
+    Approach(78) : screen vis=100.0% (occ={}) | View15(Red+Y) in_frust scr=84, fin=0 | View18(Red-Y) scr vis=100.0%
+  [C2_scale_clad         ]
+    View21(90deg): screen vis=100.0% (u=(58.63, 69.9), v=(71.27, 75.8), occ={}) | fin vis= 93.3% (u=(67.76, 71.69), v=(66.95, 71.53))
+    View21(78deg): screen vis=100.0% (in_frust=425/425) | fin vis= 93.3%
+    Approach(78) : screen vis=100.0% (occ={}) | View15(Red+Y) in_frust scr=125, fin=0 | View18(Red-Y) scr vis=100.0%
+  [C3u_scale_bare_unif   ]
+    View21(90deg): screen vis=100.0% (u=(58.68, 69.85), v=(71.38, 75.9), occ={}) | fin vis= 93.3% (u=(67.74, 71.63), v=(67.09, 71.66))
+    View21(78deg): screen vis=100.0% (in_frust=425/425) | fin vis= 93.3%
+    Approach(78) : screen vis=100.0% (occ={}) | View15(Red+Y) in_frust scr=125, fin=0 | View18(Red-Y) scr vis=100.0%
+  [C3a_scale_bare_aniso  ]
+    View21(90deg): screen vis=100.0% (u=(58.9, 69.59), v=(71.39, 75.74), occ={}) | fin vis= 93.3% (u=(67.6, 71.3), v=(67.05, 71.58))
+    View21(78deg): screen vis=100.0% (in_frust=425/425) | fin vis= 93.3%
+    Approach(78) : screen vis=100.0% (occ={}) | View15(Red+Y) in_frust scr=125, fin=0 | View18(Red-Y) scr vis=100.0%
+
+[9] MANDATORY NEGATIVE CONTROLS
+  (1) Reversed-Transform Negative Control (yaw flipped 0 deg -> 180 deg on Red -Y C3u):
+      Normal Yaw=0   View21: scr_u=(58.68, 69.85), fin_u=(67.74, 71.63), scr_vis=100.0%, Approach scr_vis=100.0% (facing_dot=0.1265)
+      Flipped Yaw=180 View21: scr_u=(59.76, 71.09), fin_u=(57.45, 60.2), scr_vis=98.6%, Approach scr_vis=0.0% (facing_dot=-0.0694, occ={'console_80_body_111': 200, 'console_80_body_101': 225})
+  (2a) Natural Occlusion Control (View 21 sloped screen visibility):
+      C0a (clad intact) = 20.2% | C0b (bare block) = 28.0% | C0c (block hidden) = 100.0%
+  (2b) Synthetic Occluder Negative Control (opaque baffle at Y=[-1250,-1150] in front of View 21):
+      View21 screen vis = 0.0%, fin vis = 0.0% (occ={'synthetic_occluder_baffle': 425})
+
+[10] GAMEPLAY SIGHTLINES (FLAG, APPROACH, OVERWATCH, BEHIND-COVER PEEKER)
+  Sightline                 | Baseline(NoCon | C0a_unmod_clad | C0b_unmod_uncl | C3u_scale_bare | C3a_scale_bare | C2_scale_clad 
+  -------------------------------------------------------------------------------------------------------------------------------
+  Flag->SideDoor+Y          | BLK:ramp_0     | BLK:ramp_0     | BLK:ramp_0     | BLK:ramp_0     | BLK:ramp_0     | BLK:ramp_0    
+  Flag->SideDoor-Y          | BLK:ramp_2     | BLK:ramp_2     | BLK:ramp_2     | BLK:ramp_2     | BLK:ramp_2     | BLK:ramp_2    
+  Flag->RampEntry+Y         | CLEAR          | CLEAR          | CLEAR          | CLEAR          | CLEAR          | CLEAR         
+  Flag->ApproachCtr         | CLEAR          | CLEAR          | CLEAR          | CLEAR          | CLEAR          | CLEAR         
+  Approach->PeekerEye       | CLEAR          | BLK:M_ShellScr | BLK:M_ShellScr | BLK:M_ShellScr | BLK:M_ShellScr | BLK:M_ShellScr
+  Approach->PeekerHeadTop   | CLEAR          | CLEAR          | CLEAR          | CLEAR          | CLEAR          | CLEAR         
+  Approach->PeekerNeck490   | CLEAR          | BLK:M_ShellScr | BLK:M_ShellScr | BLK:M_ShellSte | BLK:M_ShellSte | BLK:M_ShellSte
+  Approach->PeekerChest475  | CLEAR          | BLK:M_ShellScr | BLK:M_ShellScr | BLK:M_ShellSte | BLK:M_ShellSte | BLK:M_ShellScr
+  Approach->OverwatchEye    | CLEAR          | CLEAR          | CLEAR          | CLEAR          | CLEAR          | CLEAR         
+  Overwatch->WindowSill     | CLEAR          | CLEAR          | CLEAR          | CLEAR          | CLEAR          | CLEAR         
+  Overwatch->ApproachDeck   | CLEAR          | CLEAR          | CLEAR          | CLEAR          | CLEAR          | CLEAR         
+  PeekerEye->Flag           | CLEAR          | CLEAR          | CLEAR          | CLEAR          | CLEAR          | CLEAR         
+
+  Behind-cover peek-window blockage (Approach Eye Z=506 -> Peeker at X=-4700, Y=-750, Z=461..534, 74 heights):
+    Baseline(NoConsole)   :  0/74 cm blocked (  0.0%) [body/emitter=0 cm, holo_fin=0 cm, other=0 cm]
+    C0a_unmod_clad        : 49/74 cm blocked ( 66.2%) [body/emitter=14 cm, holo_fin=35 cm, other=0 cm]
+    C0b_unmod_unclad      : 49/74 cm blocked ( 66.2%) [body/emitter=14 cm, holo_fin=35 cm, other=0 cm]
+    C3u_scale_bare_unif   : 71/74 cm blocked ( 95.9%) [body/emitter=32 cm, holo_fin=39 cm, other=0 cm]
+    C3a_scale_bare_aniso  : 72/74 cm blocked ( 97.3%) [body/emitter=31 cm, holo_fin=41 cm, other=0 cm]
+    C2_scale_clad         : 72/74 cm blocked ( 97.3%) [body/emitter=33 cm, holo_fin=39 cm, other=0 cm]
+
+  Camera 15_hero_console (-4500, 700, 520) -> (-4300, 1950, 560) proximity to Red +Y console (-4500, 750, 350):
+    C0a_unmod_clad        : fin_world_Z=[475.0,509.0] (eye Z=520.0, delta=+11.0 cm), 3D dist to fin=100.1 cm
+    C0b_unmod_unclad      : fin_world_Z=[475.0,509.0] (eye Z=520.0, delta=+11.0 cm), 3D dist to fin=100.1 cm
+    C0c_unmod_hidden_block: fin_world_Z=[475.0,509.0] (eye Z=520.0, delta=+11.0 cm), 3D dist to fin=100.1 cm
+    C1_zlift_only         : fin_world_Z=[483.3,517.3] (eye Z=520.0, delta=+2.7 cm), 3D dist to fin=99.5 cm
+    C2_scale_clad         : fin_world_Z=[492.4,531.1] (eye Z=520.0, delta=-11.1 cm), 3D dist to fin=113.3 cm
+    C3u_scale_bare_unif   : fin_world_Z=[491.1,529.5] (eye Z=520.0, delta=-9.5 cm), 3D dist to fin=112.3 cm
+    C3a_scale_bare_aniso  : fin_world_Z=[491.8,530.3] (eye Z=520.0, delta=-10.3 cm), 3D dist to fin=107.5 cm
+  All-4-block symmetry check (Approach->PeekerEye on C3u): [('Red +Y', True, 1312.3), ('Blue +Y', True, 1312.3), ('Red -Y', True, 1312.3), ('Blue -Y', True, 1312.3)] (IDENTICAL PASS)
+
+  Pitch-leveling (+5.61 deg) check: pedestal base tilts ±10.36 cm (sinks -10.36 cm / floats +10.36 cm), leveled body top remains 106.95 < 110.0 cm, and all 4 chamfer corners still poke out -> REJECTED.
+
+[11] ADDED GEOMETRY & INSTANCE BUDGET (EXACT COUNTS; NO FPS OR APPEARANCE CLAIMS)
+  Per BridgeConsole instance : 6,336 tris (4 material slots, 0 lights, 0 dynamic MIDs, CastShadow=false)
+  4x BridgeConsole (total)   : +1 ISMC, +4 instances, +25,344 instanced tris
+  Existing cladding on 4 blk : 4x SM_H_FloorMetal (752 tris) + 16x SM_H_BandAccent (1,792 tris) = 20 instances, 2,544 tris
+  Net delta if cladding KEPT : +1 ISMC, +4 instances, +25,344 instanced tris
+  Net delta if cladding SKIP : +1 ISMC, -16 net instances (+4 console / -20 cladding), +22,800 net instanced tris
+  NOTE: Offline geometry audit only — zero FPS, draw-call timing, or visual appearance claims.
+
+[12] HARD SAFETY GATE MATRIX & VERDICT
+  C0a_unmod_clad        : FAIL (4/7 gates) -> screen_unburied_ge_95pct, corners_and_top_enclosed, corridor_gaps_ge_200cm, fin_below_standing_eye_506cm
+  C0b_unmod_unclad      : FAIL (4/7 gates) -> screen_unburied_ge_95pct, corners_and_top_enclosed, corridor_gaps_ge_200cm, fin_below_standing_eye_506cm
+  C0c_unmod_hidden_block: FAIL (4/7 gates) -> corners_and_top_enclosed, no_invisible_collision_block, corridor_gaps_ge_200cm, fin_below_standing_eye_506cm
+  C1_zlift_only         : FAIL (4/7 gates) -> corners_and_top_enclosed, grounded_on_deck_dz0, corridor_gaps_ge_200cm, fin_below_standing_eye_506cm
+  C2_scale_clad         : FAIL (3/7 gates) -> corridor_gaps_ge_200cm, fin_below_standing_eye_506cm, cam15_z520_clearance
+  C3u_scale_bare_unif   : FAIL (3/7 gates) -> corridor_gaps_ge_200cm, fin_below_standing_eye_506cm, cam15_z520_clearance
+  C3a_scale_bare_aniso  : FAIL (3/7 gates) -> corridor_gaps_ge_200cm, fin_below_standing_eye_506cm, cam15_z520_clearance
+
+  FINAL VERDICT: UNSAFE_RETURN (0/7 candidates pass all hard gates)
+
+  Wrote JSON summary -> docs/playtests/helm-fit/helm_fit_results.json

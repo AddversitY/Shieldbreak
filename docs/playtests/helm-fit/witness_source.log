@@ -1,0 +1,18 @@
+Head c91559ef1c7d29367ad0064d3cd1bf9396abd9c8
+Source/Shieldbreak/Game/ShieldbreakArena.cpp 45e6cedaa7734b094a26f7ce1eef3092aa714c322154e6fef65228e2641adde8
+1411 bool AShieldbreakArena::BuildKeelPackKit()
+1446 if (Walls.Num() == 0 || Floors.Num() == 0)
+1448 return false;
+1716 if (UStaticMesh* ConsoleMesh = ShieldbreakArenaPrivate::LoadKeelShell(TEXT("BridgeConsole")))
+1723 Console->AddInstance(FTransform(FRotator(0.f, BlockCenter.X > 0.0 ? 180.f : 0.f, 0.f), FVector(BlockCenter.X, BlockCenter.Y, Block.Min.Z)));
+2858 void AShieldbreakArena::BuildCladding()
+2867 && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelPackKit")) && BuildKeelPackKit())
+2884 for (const FShieldbreakArtGroup& Group : ShieldbreakMapArt::Cladding(MapId, Layout))
+Walls / Season floors / Mechanic floors [['SM_WALL_12', 'SM_WALL_07', 'SM_WALL_09', 'SM_WALL_13'], ['SM_FloorPanel_D', 'SM_FloorPanel_A_2', 'SM_Floor_B'], ['SM_FLOOR_08', 'SM_FLOOR_07', 'SM_FLOOR_05']]
+Keel authored bridge cover origins, not mesh instances [(-4500.0, 750.0, 350.0), (4500.0, 750.0, 350.0), (-4500.0, -750.0, 350.0), (4500.0, -750.0, 350.0)]
+// Inside red's bridge (window wall at x -39 m): the -y helm console (x -46..-44, y -9..-6 m), the flag at AddView(TEXT("21_hero_canopy"), FVector(-4000.f, -1600.f, 620.f), FVector(-4500.f, 300.f, 820.f));
+Source model: gate passes with both arrays nonempty only; a pass alone does NOT imply placement.
+wall/floor 0 0 early exit True
+wall/floor 1 0 early exit True
+wall/floor 0 1 early exit True
+wall/floor 1 1 early exit False

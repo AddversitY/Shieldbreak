@@ -1,0 +1,23 @@
+# Reproducible Offline Commands & Limits — Keel Bridge Helm Fit Audit (t_0cca25d9)
+# Base commit: c91559ef1c7d29367ad0064d3cd1bf9396abd9c8 (branch visuals/helm-fit)
+# Environment: Private sparse WSL, pure Python 3 stdlib, serial nice -n 19 bounded runs.
+
+# 1. Verify parent t_b440b92e attachment #45 archive SHA256, extract, verify inner SHA256SUMS, and replay source-mode witness
+#    Expected archive SHA256: 97256b98b656f3cb6ddcd6001743b0ca9197b943eff730416c757c16b54a8560
+sha256sum /home/addversity/.hermes/kanban/boards/shieldbreak/attachments/t_b440b92e/keel-helm-c91559e.zip
+python3 -m zipfile -e /home/addversity/.hermes/kanban/boards/shieldbreak/attachments/t_b440b92e/keel-helm-c91559e.zip "$TMPDIR/repro_45"
+(cd "$TMPDIR/repro_45" && sha256sum -c SHA256SUMS)
+timeout -k 2s 25s nice -n 19 python3 -I -B "$TMPDIR/repro_45/witness.py" /home/addversity/projects/Shieldbreak-fps-precision/offline.git > docs/playtests/helm-fit/witness_source.log 2>&1
+# Exit: 0; cmp -s docs/playtests/helm-fit/witness_source.log "$TMPDIR/repro_45/source.log" -> byte-identical (exit 0)
+
+# 2. Run full offline geometric, cladding, clearance, sightline, View 21 & negative-control verification
+timeout -k 2s 45s nice -n 19 python3 -u -I -B docs/playtests/helm-fit/verify_helm_fit.py --json docs/playtests/helm-fit/helm_fit_results.json > docs/playtests/helm-fit/verify_helm_fit.log 2>&1
+# Exit: 0; FINAL VERDICT: UNSAFE_RETURN (0/7 candidates pass all hard gates)
+
+# 3. Render annotated multi-panel technical SVG diagram from closed JSON output
+timeout -k 2s 25s nice -n 19 python3 -I -B docs/playtests/helm-fit/render_diagram.py
+# Exit: 0; wrote docs/playtests/helm-fit/helm_fit_diagram.svg (23406 bytes, well-formed XML)
+
+# 4. Verify closed-log & artifact checksums (computed after all files closed)
+(cd docs/playtests/helm-fit && sha256sum -c SHA256SUMS)
+# Exit: 0
