@@ -1,0 +1,33 @@
+# t_b70fc69c, shieldbreak-engine, WSL only, branch engine/map-throw. Serial, nice -n 19, bounded by timeout.
+# No Windows, UE, Blender, GPU, network, push or merge.
+
+# 1. Reproduction input: QA #49 (t_8dce38b3) archive, extracted to an empty scratch directory.
+sha256sum t_8dce38b3-QA-RETURN.tar.gz
+#   ba776287623d81425f2df947841aaa7b6633adf665703214d8fc2f0e1fdd63a2 (matches the card)
+sha256sum -c SHA256SUMS --quiet                       # exit 0, 2954 entries
+#   independent/i-head-throws-MI_SB_ShellScreen: exit 1, cmp before-report MapArtImport.txt -> same,
+#     sha256 d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4
+#   independent/n-head-throws-0 and n-head-throws-24: exit 1, cmp before-report KeelShellNanite.txt -> same,
+#     sha256 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f
+#   Those two before-report files are fixtures/MapArtImport.prior-success.txt and
+#   fixtures/KeelShellNanite.prior-success.txt (byte copies; run.py asserts both hashes).
+
+# 2. Old suite at the unchanged QA'd head 9dfd945 (before any edit), scratch output:
+timeout -k 2 180s nice -n 19 python3 -I -B docs/playtests/map-save/run.py <scratch>/pre-mapsave
+#   exit 0, 18.0 s; 82 PASS rows, 0 FAIL (the earlier note said 83; the actual count is 82).
+#   Both NOTE lines: an exception leaves the earlier report: True (stage 1 and stage 2).
+
+# 3. Fix committed as 880eea3 (Tools/import_map_art.py, Tools/enable_keel_shell_nanite.py only).
+
+# 4. New controls, candidate = clean 880eea3, base = 9dfd945:
+timeout -k 2 300s nice -n 19 python3 -I -B docs/playtests/map-throw/run.py docs/playtests/map-throw/evidence/new
+#   exit 0, 40.9 s wall (the /usr/bin/time line is in new.stderr), empty stderr otherwise.
+#   RESULT PASS: 216 individual checks, 216 passed, 0 failed.
+(cd docs/playtests/map-throw/evidence/new && sha256sum --strict -c SHA256SUMS --quiet)   # exit 0, 972 entries
+
+# 5. Old suite, unmodified, against the new head (kept RED where its expectations pinned the old behaviour):
+timeout -k 2 180s nice -n 19 python3 -I -B docs/playtests/map-save/run.py docs/playtests/map-throw/evidence/old-mapsave-on-new
+#   exit 1; 79 PASS, 3 FAIL: import_exception, import_bad_prefix, import_no_match "unchanged vs base (... report
+#   bytes ...)". The report now holds the start marker or the named failure instead of the stale seed; exit codes,
+#   stderr and calls match that suite's own base (c91559e, its default) on all three: state.json byte-identical,
+#   same last stderr line. Both NOTE lines now read False.

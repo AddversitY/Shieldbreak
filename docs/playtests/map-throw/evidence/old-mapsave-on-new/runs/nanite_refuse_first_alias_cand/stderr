@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-throw/docs/playtests/map-save/nanite_child.py", line 100, in <module>
+    exec(compile(source, "Tools/enable_keel_shell_nanite.py", "exec"), {"__name__": "__main__"})
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/enable_keel_shell_nanite.py", line 58, in <module>
+    fail(name, "could not save " + path)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/enable_keel_shell_nanite.py", line 25, in fail
+    raise RuntimeError("KeelShellNanite: %s %s" % (name, why))
+RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_BridgeConsole could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole.SM_SB_Kit_KeelShell_BridgeConsole

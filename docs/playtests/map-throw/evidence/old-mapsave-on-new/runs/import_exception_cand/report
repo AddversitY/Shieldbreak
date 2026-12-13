@@ -1,0 +1,6 @@
+narrow import: SM_SB_Kit_KeelShell
+updated /Game/Shieldbreak/Art/Materials/MI_SB_ShellSteel
+updated /Game/Shieldbreak/Art/Materials/MI_SB_ShellHull
+updated /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen
+updated /Game/Shieldbreak/Art/Materials/MI_SB_ShellGlowCyan
+RESULT FAILED: saving /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole raised RuntimeError: injected save exception SM_SB_Kit_KeelShell_BridgeConsole

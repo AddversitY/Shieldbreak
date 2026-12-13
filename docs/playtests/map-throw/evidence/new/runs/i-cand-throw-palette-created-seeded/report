@@ -1,0 +1,4 @@
+narrow import: SM_SB_Kit_KeelShell
+updated /Game/Shieldbreak/Art/Materials/MI_SB_ShellSteel
+updated /Game/Shieldbreak/Art/Materials/MI_SB_ShellHull
+RESULT FAILED: saving /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen raised Fault: boundary save exception MI_SB_ShellScreen

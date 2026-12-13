@@ -1,0 +1,143 @@
+source base Tools/import_map_art.py sha256 bc4bee3d672fdf659c84b892dd9d6e98cb509b94ed2e6eeb5c596c9f4bcba4e2
+source base Tools/enable_keel_shell_nanite.py sha256 263b5c7a5b5efe2383de3a2a671403d3b7e4aa1cf0e59d5094a96e0f329988cd
+source cand Tools/import_map_art.py sha256 3ce8d71106790c67cf570f11ba2b16370f38d78be08d2ef860162cb1256dd040
+source cand Tools/enable_keel_shell_nanite.py sha256 1fb3d5f9537f6146cfe2cb64270687b850835a6c3cba889447f6af8f11981a7f
+base commit c91559ef1c7d29367ad0064d3cd1bf9396abd9c8; candidate = working tree of 880eea3bbe14a13df0d8ab673597289e8cee277d
+
+== Stage 1: Tools/import_map_art.py (narrow Keel shell import), stale report seeded in every case ==
+import_success_base: exit 0, saves 35, report sha256 d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4, last report line 'RESULT OK, 25 meshes', stderr ''
+import_success_cand: exit 0, saves 35, report sha256 d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4, last report line 'RESULT OK, 25 meshes', stderr ''
+  PASS both exit 0
+  PASS candidate report byte-identical to base
+  PASS RESULT OK, 25 meshes and 'updated MI_SB_ShellScreen'
+  PASS same 35 save calls in the same order
+  PASS ShellScreen cached on success; repeat palette request saves 0 more
+import_refuse_screen_base: exit 0, saves 35, report sha256 d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4, last report line 'RESULT OK, 25 meshes', stderr ''
+import_refuse_screen_cand: exit 1, saves 4, report sha256 a6e5b936e3d3e9fcbcbd315f00d1d5a6b8a6302234a4a04d916659bc1aebe578, last report line 'RESULT FAILED: could not save /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen', stderr 'RuntimeError: Could not save /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen'
+  PASS RED base: exit 0 with RESULT OK
+  PASS candidate exit 1 naming /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen
+  PASS report rewritten: last line names the refused asset, no RESULT OK
+  PASS lines before the refusal equal the success report prefix
+  PASS no save attempted after the refused one
+  PASS no tris row, created or updated line for the refused asset
+  PASS refused palette instance not cached
+import_refuse_console_base: exit 0, saves 35, report sha256 d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4, last report line 'RESULT OK, 25 meshes', stderr ''
+import_refuse_console_cand: exit 1, saves 6, report sha256 1a43c106306020c6b38c4c7ef5530945b15fadfb4f2b21651caef5c396c174cb, last report line 'RESULT FAILED: could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole', stderr 'RuntimeError: Could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole'
+  PASS RED base: exit 0 with RESULT OK
+  PASS candidate exit 1 naming /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole
+  PASS report rewritten: last line names the refused asset, no RESULT OK
+  PASS lines before the refusal equal the success report prefix
+  PASS no save attempted after the refused one
+  PASS no tris row, created or updated line for the refused asset
+  PASS refused palette instance not cached
+import_refuse_surface_base: exit 0, saves 35, report sha256 d16267c2bfff088fe1507ff745feead3de0c072b95b74b9bc1518b460d93ebd4, last report line 'RESULT OK, 25 meshes', stderr ''
+import_refuse_surface_cand: exit 1, saves 1, report sha256 41df05761b5f036d0cdaeb0fc451236e9c2f398cb556659b95d651bb65456dfc, last report line 'RESULT FAILED: could not save /Game/Shieldbreak/Art/Materials/M_SB_Surface', stderr 'RuntimeError: Could not save /Game/Shieldbreak/Art/Materials/M_SB_Surface'
+  PASS RED base: exit 0 with RESULT OK
+  PASS candidate exit 1 naming /Game/Shieldbreak/Art/Materials/M_SB_Surface
+  PASS report rewritten: last line names the refused asset, no RESULT OK
+  PASS lines before the refusal equal the success report prefix
+  PASS no save attempted after the refused one
+  PASS no tris row, created or updated line for the refused asset
+  PASS refused palette instance not cached
+import_created_base: exit 0, saves 36, report sha256 759752642c4714e8495f8193621e08519a1e4372c4459441612fad28c1f0e299, last report line 'RESULT OK, 25 meshes', stderr ''
+import_created_cand: exit 0, saves 36, report sha256 759752642c4714e8495f8193621e08519a1e4372c4459441612fad28c1f0e299, last report line 'RESULT OK, 25 meshes', stderr ''
+  PASS created palette: exit 0, 'created' line, identical to base
+  PASS same create/save calls; cached
+import_created_refused_base: exit 0, saves 36, report sha256 759752642c4714e8495f8193621e08519a1e4372c4459441612fad28c1f0e299, last report line 'RESULT OK, 25 meshes', stderr ''
+import_created_refused_cand: exit 1, saves 4, report sha256 a6e5b936e3d3e9fcbcbd315f00d1d5a6b8a6302234a4a04d916659bc1aebe578, last report line 'RESULT FAILED: could not save /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen', stderr 'RuntimeError: Could not save /Game/Shieldbreak/Art/Materials/MI_SB_ShellScreen'
+  PASS RED base: logs 'created' anyway
+  PASS candidate: exit 1, no 'created', not cached
+import_exception_base: exit 1, saves 6, report sha256 5ad039ea176a914c764b646c6673e61e19eeb61bc6ea5f47fc8d1226f5e1aed7, last report line 'RESULT OK, 25 meshes', stderr 'RuntimeError: injected save exception SM_SB_Kit_KeelShell_BridgeConsole'
+import_exception_cand: exit 1, saves 6, report sha256 d05113c73447dad3a988d214333862de97c04159b49b0ac913131a6d72e76c3e, last report line 'RESULT FAILED: saving /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole raised RuntimeError: injected save exception SM_SB_Kit_KeelShell_BridgeConsole', stderr 'RuntimeError: injected save exception SM_SB_Kit_KeelShell_BridgeConsole'
+  FAIL unchanged vs base (exit 1, stderr, report bytes, calls)
+  PASS save exception propagates unchanged
+  NOTE unchanged residual: an exception (not a False return) still leaves the earlier report in place: report == stale seed: False
+import_size_mismatch_base: exit 1, saves 35, report sha256 e5b6fd3a156ec4ea4a06b5f6835a16423df34da9d52c36b976f2c7e332b42ce0, last report line 'RESULT FAILED: SM_SB_Kit_KeelShell_BridgeConsole: size (272.0, 322.0, 159.0), expected (222.0, 322.0, 159.0) (axes or scale)', stderr 'RuntimeError: SM_SB_Kit_KeelShell_BridgeConsole: size (272.0, 322.0, 159.0), expected (222.0, 322.0, 159.0) (axes or scale)'
+import_size_mismatch_cand: exit 1, saves 35, report sha256 e5b6fd3a156ec4ea4a06b5f6835a16423df34da9d52c36b976f2c7e332b42ce0, last report line 'RESULT FAILED: SM_SB_Kit_KeelShell_BridgeConsole: size (272.0, 322.0, 159.0), expected (222.0, 322.0, 159.0) (axes or scale)', stderr 'RuntimeError: SM_SB_Kit_KeelShell_BridgeConsole: size (272.0, 322.0, 159.0), expected (222.0, 322.0, 159.0) (axes or scale)'
+  PASS unchanged vs base (exit 1, stderr, report bytes, calls)
+  PASS size validation still fails the run
+import_slot_change_base: exit 0, saves 35, report sha256 cb7e1590164c191bf4363609a4f258213dbec98062b4e3b88b70564c26e7f3e9, last report line 'RESULT OK, 25 meshes', stderr ''
+import_slot_change_cand: exit 0, saves 35, report sha256 cb7e1590164c191bf4363609a4f258213dbec98062b4e3b88b70564c26e7f3e9, last report line 'RESULT OK, 25 meshes', stderr ''
+  PASS unchanged vs base (exit 0, stderr, report bytes, calls)
+  PASS slot change still deletes and reimports fresh
+import_bad_prefix_base: exit 1, saves 1, report sha256 5ad039ea176a914c764b646c6673e61e19eeb61bc6ea5f47fc8d1226f5e1aed7, last report line 'RESULT OK, 25 meshes', stderr 'RuntimeError: Invalid -SBMapArtPrefix (use a plain mesh-name prefix)'
+import_bad_prefix_cand: exit 1, saves 1, report sha256 bdcd23ebb1dc26f4ee0f85b0091ec35293b41617f3a301756d0dcbd95793720d, last report line 'RESULT FAILED: import started but did not finish', stderr 'RuntimeError: Invalid -SBMapArtPrefix (use a plain mesh-name prefix)'
+  FAIL unchanged vs base (exit 1, stderr, report bytes, calls)
+import_no_match_base: exit 1, saves 1, report sha256 5ad039ea176a914c764b646c6673e61e19eeb61bc6ea5f47fc8d1226f5e1aed7, last report line 'RESULT OK, 25 meshes', stderr 'RuntimeError: No FBX/report entries matched SM_SB_Nope'
+import_no_match_cand: exit 1, saves 1, report sha256 bdcd23ebb1dc26f4ee0f85b0091ec35293b41617f3a301756d0dcbd95793720d, last report line 'RESULT FAILED: import started but did not finish', stderr 'RuntimeError: No FBX/report entries matched SM_SB_Nope'
+  FAIL unchanged vs base (exit 1, stderr, report bytes, calls)
+
+== Stage 2: Tools/enable_keel_shell_nanite.py, persistent JSON store reopened by the driver ==
+nanite_detached_base: exit 0, save calls 25 (written 25, skipped-clean 0), disk enabled 25/25, store writes 25, report sha256 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f, last 'RESULT 25 meshes', stderr ''
+nanite_detached_cand: exit 0, save calls 25 (written 25, skipped-clean 0), disk enabled 25/25, store writes 25, report sha256 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f, last 'RESULT 25 meshes', stderr ''
+  PASS both exit 0, report '25 nanite on'
+  PASS control: base persists 25 when the setter dirties the package
+  PASS candidate: 25 enabled on disk, 25 writes
+  PASS candidate saves with only_if_is_dirty=False
+  PASS store: unrelated settings, non-shell assets, inventory preserved
+nanite_alias_base: exit 0, save calls 25 (written 0, skipped-clean 25), disk enabled 0/25, store writes 0, report sha256 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f, last 'RESULT 25 meshes', stderr ''
+nanite_alias_cand: exit 0, save calls 25 (written 25, skipped-clean 0), disk enabled 25/25, store writes 25, report sha256 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f, last 'RESULT 25 meshes', stderr ''
+  PASS both exit 0, report '25 nanite on'
+  PASS RED base: 25 'nanite on' but 0 persisted (dirty-only save skipped clean)
+  PASS candidate: 25 enabled on disk, 25 writes
+  PASS candidate saves with only_if_is_dirty=False
+  PASS store: unrelated settings, non-shell assets, inventory preserved
+nanite_second_run_cand: exit 0, save calls 0 (written 0, skipped-clean 0), disk enabled 25/25, store writes 25, report sha256 525a7ed4ef461b685824186e209cb61cc6847268adcd778fbd1fcd1efb9f8acf, last 'RESULT 25 meshes', stderr ''
+  PASS second run on the saved store: all already on, no save, store bytes same
+nanite_clean_base: exit 0, save calls 25 (written 0, skipped-clean 25), disk enabled 0/25, store writes 0, report sha256 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f, last 'RESULT 25 meshes', stderr ''
+nanite_clean_cand: exit 0, save calls 25 (written 25, skipped-clean 0), disk enabled 25/25, store writes 25, report sha256 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f, last 'RESULT 25 meshes', stderr ''
+  PASS both exit 0, report '25 nanite on'
+  PASS RED base: 25 'nanite on' but 0 persisted (dirty-only save skipped clean)
+  PASS candidate: 25 enabled on disk, 25 writes
+  PASS candidate saves with only_if_is_dirty=False
+  PASS store: unrelated settings, non-shell assets, inventory preserved
+nanite_refuse_first_alias_base: exit 0, save calls 25 (written 0, skipped-clean 24), disk enabled 0/25, store writes 0, report sha256 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f, last 'RESULT 25 meshes', stderr ''
+nanite_refuse_first_alias_cand: exit 1, save calls 1 (written 0, skipped-clean 0), disk enabled 0/25, store writes 0, report sha256 3590e793ac4257c9285b08c6bb0e6eb621fcb0570bbd728367b432f1d13d171b, last 'RESULT FAILED: SM_SB_Kit_KeelShell_BridgeConsole could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole.SM_SB_Kit_KeelShell_BridgeConsole', stderr 'RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_BridgeConsole could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole.SM_SB_Kit_KeelShell_BridgeConsole'
+  PASS RED base: exit 0, report claims 25 nanite on
+  PASS candidate exit 1 naming SM_SB_Kit_KeelShell_BridgeConsole
+  PASS report: only earlier meshes 'on', then FAILED naming it
+  PASS stopped at the refusal; 0 enabled on disk
+  PASS store: unrelated settings, non-shell assets, inventory preserved
+nanite_refuse_late_alias_base: exit 0, save calls 25 (written 0, skipped-clean 24), disk enabled 0/25, store writes 0, report sha256 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f, last 'RESULT 25 meshes', stderr ''
+nanite_refuse_late_alias_cand: exit 1, save calls 25 (written 24, skipped-clean 0), disk enabled 24/25, store writes 24, report sha256 8f26250cc18905ca9302c2e6086e1b05e182d2a58aa69bf9d63a9b796cdbec62, last 'RESULT FAILED: SM_SB_Kit_KeelShell_WallBayWindow could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow', stderr 'RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_WallBayWindow could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow'
+  PASS RED base: exit 0, report claims 25 nanite on
+  PASS candidate exit 1 naming SM_SB_Kit_KeelShell_WallBayWindow
+  PASS report: only earlier meshes 'on', then FAILED naming it
+  PASS stopped at the refusal; 24 enabled on disk
+  PASS store: unrelated settings, non-shell assets, inventory preserved
+nanite_refuse_first_detached_base: exit 0, save calls 25 (written 24, skipped-clean 0), disk enabled 24/25, store writes 24, report sha256 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f, last 'RESULT 25 meshes', stderr ''
+nanite_refuse_first_detached_cand: exit 1, save calls 1 (written 0, skipped-clean 0), disk enabled 0/25, store writes 0, report sha256 3590e793ac4257c9285b08c6bb0e6eb621fcb0570bbd728367b432f1d13d171b, last 'RESULT FAILED: SM_SB_Kit_KeelShell_BridgeConsole could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole.SM_SB_Kit_KeelShell_BridgeConsole', stderr 'RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_BridgeConsole could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_BridgeConsole.SM_SB_Kit_KeelShell_BridgeConsole'
+  PASS RED base: exit 0, report claims 25 nanite on
+  PASS candidate exit 1 naming SM_SB_Kit_KeelShell_BridgeConsole
+  PASS report: only earlier meshes 'on', then FAILED naming it
+  PASS stopped at the refusal; 0 enabled on disk
+  PASS store: unrelated settings, non-shell assets, inventory preserved
+nanite_refuse_late_detached_base: exit 0, save calls 25 (written 24, skipped-clean 0), disk enabled 24/25, store writes 24, report sha256 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f, last 'RESULT 25 meshes', stderr ''
+nanite_refuse_late_detached_cand: exit 1, save calls 25 (written 24, skipped-clean 0), disk enabled 24/25, store writes 24, report sha256 8f26250cc18905ca9302c2e6086e1b05e182d2a58aa69bf9d63a9b796cdbec62, last 'RESULT FAILED: SM_SB_Kit_KeelShell_WallBayWindow could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow', stderr 'RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_WallBayWindow could not save /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.SM_SB_Kit_KeelShell_WallBayWindow'
+  PASS RED base: exit 0, report claims 25 nanite on
+  PASS candidate exit 1 naming SM_SB_Kit_KeelShell_WallBayWindow
+  PASS report: only earlier meshes 'on', then FAILED naming it
+  PASS stopped at the refusal; 24 enabled on disk
+  PASS store: unrelated settings, non-shell assets, inventory preserved
+nanite_exception_base: exit 1, save calls 3 (written 2, skipped-clean 0), disk enabled 2/25, store writes 2, report sha256 682408226659e395b66451760016935c5ff1873228d896e10571e8d274460f9a, last 'RESULT 25 meshes', stderr 'RuntimeError: injected save exception SM_SB_Kit_KeelShell_CatwalkTruss'
+nanite_exception_cand: exit 1, save calls 3 (written 2, skipped-clean 0), disk enabled 2/25, store writes 2, report sha256 1d22b50f0c15718099dc776424c9e0b3b9c18a6f8f3cc687d6af340eddd89e25, last 'RESULT FAILED: SM_SB_Kit_KeelShell_CatwalkTruss saving /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_CatwalkTruss.SM_SB_Kit_KeelShell_CatwalkTruss raised RuntimeError: injected save exception SM_SB_Kit_KeelShell_CatwalkTruss', stderr 'RuntimeError: injected save exception SM_SB_Kit_KeelShell_CatwalkTruss'
+  PASS save exception propagates unchanged
+  PASS same store as base (2 written)
+  NOTE unchanged residual: an exception (not a False return) still leaves the earlier report: False
+nanite_setter_ignored_base: exit 0, save calls 25 (written 0, skipped-clean 25), disk enabled 0/25, store writes 0, report sha256 7dad229491f889837da29f479bd77214d13cfd9c76dc645f62e4bcfa0b7ea40f, last 'RESULT 25 meshes', stderr ''
+nanite_setter_ignored_cand: exit 1, save calls 0 (written 0, skipped-clean 0), disk enabled 0/25, store writes 0, report sha256 ebdbca814c112f4ac16c02681a8fa30f7f6bdd8c3c2ae58d78a3a5323f6e5f49, last 'RESULT FAILED: SM_SB_Kit_KeelShell_BridgeConsole nanite setting did not apply', stderr 'RuntimeError: KeelShellNanite: SM_SB_Kit_KeelShell_BridgeConsole nanite setting did not apply'
+  PASS RED base: claims 25 on, 0 persisted
+  PASS candidate exit 1 naming the first mesh, nothing saved
+nanite_enabled_base: exit 0, save calls 0 (written 0, skipped-clean 0), disk enabled 25/25, store writes 0, report sha256 525a7ed4ef461b685824186e209cb61cc6847268adcd778fbd1fcd1efb9f8acf, last 'RESULT 25 meshes', stderr ''
+nanite_enabled_cand: exit 0, save calls 0 (written 0, skipped-clean 0), disk enabled 25/25, store writes 0, report sha256 525a7ed4ef461b685824186e209cb61cc6847268adcd778fbd1fcd1efb9f8acf, last 'RESULT 25 meshes', stderr ''
+  PASS already on: both exit 0, no save, store bytes unchanged
+nanite_mixed_base: exit 0, save calls 20 (written 0, skipped-clean 20), disk enabled 5/25, store writes 0, report sha256 19228cf64b6db660f67fb01e042768681890547834c6a0eada2cb2d90f012fe2, last 'RESULT 25 meshes', stderr ''
+nanite_mixed_cand: exit 0, save calls 20 (written 20, skipped-clean 0), disk enabled 25/25, store writes 20, report sha256 19228cf64b6db660f67fb01e042768681890547834c6a0eada2cb2d90f012fe2, last 'RESULT 25 meshes', stderr ''
+  PASS same mixed report as base
+  PASS candidate writes only the 20 off meshes
+  PASS store: unrelated settings, non-shell assets, inventory preserved
+
+RESULT FAIL: 3 failed checks
+  import_exception: unchanged vs base (exit 1, stderr, report bytes, calls)
+  import_bad_prefix: unchanged vs base (exit 1, stderr, report bytes, calls)
+  import_no_match: unchanged vs base (exit 1, stderr, report bytes, calls)

@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-throw/docs/playtests/map-throw/nanite_child.py", line 122, in <module>
+    exec(compile(source, "Tools/enable_keel_shell_nanite.py", "exec"), {"__name__": "__main__", "open": guarded_open})
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/enable_keel_shell_nanite.py", line 45, in <module>
+    # the default dirty-only save skips the write and still returns True ("All files are already saved").
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-throw/docs/playtests/map-throw/nanite_child.py", line 104, in guarded_open
+    raise PermissionError(13, "simulated read-only report", str(file))
+PermissionError: [Errno 13] simulated read-only report: '/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_throw_projects_r3i94dkl/n-base-refusal-simulated-mut-no-invalidate/Saved/Logs/KeelShellNanite.txt'

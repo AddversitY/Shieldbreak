@@ -1,0 +1,8 @@
+[
+ "-I",
+ "-B",
+ "/home/addversity/projects/Shieldbreak-fps-precision/map-throw/docs/playtests/map-throw/import_child.py",
+ "/home/addversity/projects/Shieldbreak-fps-precision/map-throw/docs/playtests/map-throw/evidence/new/src/mut-no-named/import_map_art.py",
+ "/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_throw_projects_r3i94dkl/i-mut-no-named-throw-palette-refreshed-seeded",
+ "{\"throw\": \"MI_SB_ShellScreen\"}"
+]

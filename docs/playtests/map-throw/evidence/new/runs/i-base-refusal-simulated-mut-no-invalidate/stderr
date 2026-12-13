@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-throw/docs/playtests/map-throw/import_child.py", line 160, in <module>
+    exec(compile(source, "Tools/import_map_art.py", "exec"), env)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/import_map_art.py", line 212, in <module>
+    name, mesh.get_num_triangles(0), box.min.x, box.min.y, box.min.z, box.max.x, box.max.y, box.max.z, ", ".join(slots)))
+    
+  File "Tools/import_map_art.py", line 207, in main
+    slots.append(slot_name + ("" if mi else " (unmatched)"))
+    ^^^^^^
+  File "Tools/import_map_art.py", line 38, in write_report
+    with open(out, "w") as f:
+         ~~~~^^^^^^^^^^
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-throw/docs/playtests/map-throw/import_child.py", line 110, in guarded_open
+    raise PermissionError(13, "simulated read-only report", str(file))
+PermissionError: [Errno 13] simulated read-only report: '/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_throw_projects_r3i94dkl/i-base-refusal-simulated-mut-no-invalidate/Saved/Logs/MapArtImport.txt'

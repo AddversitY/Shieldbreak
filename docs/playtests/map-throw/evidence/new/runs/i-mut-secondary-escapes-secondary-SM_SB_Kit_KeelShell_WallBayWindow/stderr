@@ -1,0 +1,31 @@
+Traceback (most recent call last):
+  File "Tools/import_map_art.py", line 48, in saved
+    ok = save()
+  File "Tools/import_map_art.py", line 208, in <lambda>
+    saved(lambda: eal.save_asset("%s/%s" % (DEST, name)), "%s/%s" % (DEST, name))
+                  ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-throw/docs/playtests/map-throw/import_child.py", line 92, in go
+    raise injected[-1]
+Fault: boundary save exception SM_SB_Kit_KeelShell_WallBayWindow
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-throw/docs/playtests/map-throw/import_child.py", line 160, in <module>
+    exec(compile(source, "Tools/import_map_art.py", "exec"), env)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/import_map_art.py", line 226, in <module>
+    main()
+    ~~~~^^
+  File "Tools/import_map_art.py", line 208, in main
+    saved(lambda: eal.save_asset("%s/%s" % (DEST, name)), "%s/%s" % (DEST, name))
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/import_map_art.py", line 52, in saved
+    write_report()
+    ~~~~~~~~~~~~^^
+  File "Tools/import_map_art.py", line 38, in write_report
+    with open(out, "w") as f:
+         ~~~~^^^^^^^^^^
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-throw/docs/playtests/map-throw/import_child.py", line 110, in guarded_open
+    raise PermissionError(13, "simulated read-only report", str(file))
+PermissionError: [Errno 13] simulated read-only report: '/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_throw_projects_r3i94dkl/i-mut-secondary-escapes-secondary-SM_SB_Kit_KeelShell_WallBayWindow/Saved/Logs/MapArtImport.txt'

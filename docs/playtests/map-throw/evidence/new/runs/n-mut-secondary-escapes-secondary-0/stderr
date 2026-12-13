@@ -1,0 +1,22 @@
+Traceback (most recent call last):
+  File "Tools/enable_keel_shell_nanite.py", line 47, in <module>
+    ok = eal.save_loaded_asset(mesh, only_if_is_dirty=False)
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-throw/docs/playtests/map-throw/nanite_child.py", line 82, in save_loaded_asset
+    raise injected[-1]
+Fault: boundary save exception SM_SB_Kit_KeelShell_BridgeConsole
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-throw/docs/playtests/map-throw/nanite_child.py", line 122, in <module>
+    exec(compile(source, "Tools/enable_keel_shell_nanite.py", "exec"), {"__name__": "__main__", "open": guarded_open})
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/enable_keel_shell_nanite.py", line 53, in <module>
+    write_report()
+    ~~~~~~~~~~~~^^
+  File "Tools/enable_keel_shell_nanite.py", line 17, in write_report
+    with open(out, "w") as f:
+         ~~~~^^^^^^^^^^
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-throw/docs/playtests/map-throw/nanite_child.py", line 104, in guarded_open
+    raise PermissionError(13, "simulated read-only report", str(file))
+PermissionError: [Errno 13] simulated read-only report: '/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_throw_projects_r3i94dkl/n-mut-secondary-escapes-secondary-0/Saved/Logs/KeelShellNanite.txt'

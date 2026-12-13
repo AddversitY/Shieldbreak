@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-throw/docs/playtests/map-throw/import_child.py", line 160, in <module>
+    exec(compile(source, "Tools/import_map_art.py", "exec"), env)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/import_map_art.py", line 212, in <module>
+    name, mesh.get_num_triangles(0), box.min.x, box.min.y, box.min.z, box.max.x, box.max.y, box.max.z, ", ".join(slots)))
+    
+  File "Tools/import_map_art.py", line 190, in main
+    prefix = prefix_match.group(1)
+  File "Tools/import_map_art.py", line 86, in palette_instance
+    rgb, metallic, roughness, emissive = palette[key]
+          ^^^^^^^^^^^^^^^^^^^^
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-throw/docs/playtests/map-throw/import_child.py", line 92, in go
+    raise injected[-1]
+Fault: boundary save exception MI_SB_ShellScreen

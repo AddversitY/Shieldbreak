@@ -1,0 +1,38 @@
+{
+ "cached": [],
+ "calls": [],
+ "cause": "None",
+ "context": "None",
+ "error": "PermissionError: [Errno 13] Permission denied: '/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_throw_projects_r3i94dkl/i-cand-refusal-chmod/Saved/Logs/MapArtImport.txt'",
+ "events": [
+  [
+   "report",
+   1,
+   "ok"
+  ]
+ ],
+ "frames": [
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-throw/docs/playtests/map-throw/import_child.py",
+   "<module>"
+  ],
+  [
+   "Tools/import_map_art.py",
+   "<module>"
+  ],
+  [
+   "Tools/import_map_art.py",
+   "main"
+  ],
+  [
+   "Tools/import_map_art.py",
+   "write_report"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-throw/docs/playtests/map-throw/import_child.py",
+   "guarded_open"
+  ]
+ ],
+ "is_injected": false,
+ "repeat_screen_saves": null
+}

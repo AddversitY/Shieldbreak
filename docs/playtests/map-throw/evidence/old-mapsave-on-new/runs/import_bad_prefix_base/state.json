@@ -1,0 +1,11 @@
+{
+ "cached": [],
+ "calls": [
+  [
+   "save_loaded_asset",
+   "M_SB_Surface"
+  ]
+ ],
+ "error": "RuntimeError: Invalid -SBMapArtPrefix (use a plain mesh-name prefix)",
+ "repeat_screen_saves": null
+}

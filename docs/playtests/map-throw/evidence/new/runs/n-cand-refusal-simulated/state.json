@@ -1,0 +1,32 @@
+{
+ "calls": [],
+ "cause": "None",
+ "context": "None",
+ "error": "PermissionError: [Errno 13] simulated read-only report: '/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_throw_projects_r3i94dkl/n-cand-refusal-simulated/Saved/Logs/KeelShellNanite.txt'",
+ "events": [
+  [
+   "report",
+   1,
+   "refused"
+  ]
+ ],
+ "frames": [
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-throw/docs/playtests/map-throw/nanite_child.py",
+   "<module>"
+  ],
+  [
+   "Tools/enable_keel_shell_nanite.py",
+   "<module>"
+  ],
+  [
+   "Tools/enable_keel_shell_nanite.py",
+   "write_report"
+  ],
+  [
+   "/home/addversity/projects/Shieldbreak-fps-precision/map-throw/docs/playtests/map-throw/nanite_child.py",
+   "guarded_open"
+  ]
+ ],
+ "is_injected": false
+}

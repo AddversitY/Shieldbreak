@@ -1,0 +1,3 @@
+SM_SB_Kit_KeelShell_BridgeConsole: nanite on
+SM_SB_Kit_KeelShell_CableDrape: nanite on
+RESULT FAILED: SM_SB_Kit_KeelShell_CatwalkTruss saving /Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelShell_CatwalkTruss.SM_SB_Kit_KeelShell_CatwalkTruss raised RuntimeError: injected save exception SM_SB_Kit_KeelShell_CatwalkTruss

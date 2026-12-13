@@ -1,0 +1,245 @@
+{
+ "assets": {
+  "SM_SB_Kit_KeelShell_BridgeConsole": {
+   "class": "StaticMesh",
+   "nanite_settings": {
+    "enabled": true,
+    "fallback_relative_error": 1.0,
+    "keep_percent_triangles": 0.5,
+    "position_precision": 0
+   }
+  },
+  "SM_SB_Kit_KeelShell_CableDrape": {
+   "class": "StaticMesh",
+   "nanite_settings": {
+    "enabled": true,
+    "fallback_relative_error": 2.0,
+    "keep_percent_triangles": 0.51,
+    "position_precision": -1
+   }
+  },
+  "SM_SB_Kit_KeelShell_CatwalkTruss": {
+   "class": "StaticMesh",
+   "nanite_settings": {
+    "enabled": true,
+    "fallback_relative_error": 3.0,
+    "keep_percent_triangles": 0.52,
+    "position_precision": -2
+   }
+  },
+  "SM_SB_Kit_KeelShell_CeilingSpine": {
+   "class": "StaticMesh",
+   "nanite_settings": {
+    "enabled": true,
+    "fallback_relative_error": 4.0,
+    "keep_percent_triangles": 0.53,
+    "position_precision": -3
+   }
+  },
+  "SM_SB_Kit_KeelShell_CommandCanopy": {
+   "class": "StaticMesh",
+   "nanite_settings": {
+    "enabled": true,
+    "fallback_relative_error": 5.0,
+    "keep_percent_triangles": 0.54,
+    "position_precision": -4
+   }
+  },
+  "SM_SB_Kit_KeelShell_EdgeStrip": {
+   "class": "StaticMesh",
+   "nanite_settings": {
+    "enabled": true,
+    "fallback_relative_error": 6.0,
+    "keep_percent_triangles": 0.55,
+    "position_precision": -5
+   }
+  },
+  "SM_SB_Kit_KeelShell_FloorGrate": {
+   "class": "StaticMesh",
+   "nanite_settings": {
+    "enabled": true,
+    "fallback_relative_error": 7.0,
+    "keep_percent_triangles": 0.56,
+    "position_precision": -6
+   }
+  },
+  "SM_SB_Kit_KeelShell_FloorPlate": {
+   "class": "StaticMesh",
+   "nanite_settings": {
+    "enabled": true,
+    "fallback_relative_error": 8.0,
+    "keep_percent_triangles": 0.5700000000000001,
+    "position_precision": -7
+   }
+  },
+  "SM_SB_Kit_KeelShell_LouvrePanel": {
+   "class": "StaticMesh",
+   "nanite_settings": {
+    "enabled": true,
+    "fallback_relative_error": 9.0,
+    "keep_percent_triangles": 0.58,
+    "position_precision": -8
+   }
+  },
+  "SM_SB_Kit_KeelShell_Notes": {
+   "class": "DataAsset",
+   "nanite_settings": {
+    "enabled": false
+   }
+  },
+  "SM_SB_Kit_KeelShell_Pillar": {
+   "class": "StaticMesh",
+   "nanite_settings": {
+    "enabled": true,
+    "fallback_relative_error": 10.0,
+    "keep_percent_triangles": 0.59,
+    "position_precision": -9
+   }
+  },
+  "SM_SB_Kit_KeelShell_Portal": {
+   "class": "StaticMesh",
+   "nanite_settings": {
+    "enabled": true,
+    "fallback_relative_error": 11.0,
+    "keep_percent_triangles": 0.6,
+    "position_precision": -10
+   }
+  },
+  "SM_SB_Kit_KeelShell_Pylon": {
+   "class": "StaticMesh",
+   "nanite_settings": {
+    "enabled": true,
+    "fallback_relative_error": 12.0,
+    "keep_percent_triangles": 0.61,
+    "position_precision": -11
+   }
+  },
+  "SM_SB_Kit_KeelShell_ReactorCell": {
+   "class": "StaticMesh",
+   "nanite_settings": {
+    "enabled": true,
+    "fallback_relative_error": 13.0,
+    "keep_percent_triangles": 0.62,
+    "position_precision": -12
+   }
+  },
+  "SM_SB_Kit_KeelShell_ReactorCrown": {
+   "class": "StaticMesh",
+   "nanite_settings": {
+    "enabled": true,
+    "fallback_relative_error": 14.0,
+    "keep_percent_triangles": 0.63,
+    "position_precision": -13
+   }
+  },
+  "SM_SB_Kit_KeelShell_Rib": {
+   "class": "StaticMesh",
+   "nanite_settings": {
+    "enabled": true,
+    "fallback_relative_error": 15.0,
+    "keep_percent_triangles": 0.64,
+    "position_precision": -14
+   }
+  },
+  "SM_SB_Kit_KeelShell_RibBeam": {
+   "class": "StaticMesh",
+   "nanite_settings": {
+    "enabled": true,
+    "fallback_relative_error": 16.0,
+    "keep_percent_triangles": 0.65,
+    "position_precision": -15
+   }
+  },
+  "SM_SB_Kit_KeelShell_TallColumn_300x300x1500": {
+   "class": "StaticMesh",
+   "nanite_settings": {
+    "enabled": true,
+    "fallback_relative_error": 17.0,
+    "keep_percent_triangles": 0.66,
+    "position_precision": -16
+   }
+  },
+  "SM_SB_Kit_KeelShell_TallColumn_400x200x1500": {
+   "class": "StaticMesh",
+   "nanite_settings": {
+    "enabled": true,
+    "fallback_relative_error": 18.0,
+    "keep_percent_triangles": 0.67,
+    "position_precision": -17
+   }
+  },
+  "SM_SB_Kit_KeelShell_TallColumn_400x300x1500": {
+   "class": "StaticMesh",
+   "nanite_settings": {
+    "enabled": true,
+    "fallback_relative_error": 19.0,
+    "keep_percent_triangles": 0.6799999999999999,
+    "position_precision": -18
+   }
+  },
+  "SM_SB_Kit_KeelShell_TornRib": {
+   "class": "StaticMesh",
+   "nanite_settings": {
+    "enabled": true,
+    "fallback_relative_error": 20.0,
+    "keep_percent_triangles": 0.69,
+    "position_precision": -19
+   }
+  },
+  "SM_SB_Kit_KeelShell_VaultTruss": {
+   "class": "StaticMesh",
+   "nanite_settings": {
+    "enabled": true,
+    "fallback_relative_error": 21.0,
+    "keep_percent_triangles": 0.7,
+    "position_precision": -20
+   }
+  },
+  "SM_SB_Kit_KeelShell_WallBay": {
+   "class": "StaticMesh",
+   "nanite_settings": {
+    "enabled": true,
+    "fallback_relative_error": 22.0,
+    "keep_percent_triangles": 0.71,
+    "position_precision": -21
+   }
+  },
+  "SM_SB_Kit_KeelShell_WallBayMachine": {
+   "class": "StaticMesh",
+   "nanite_settings": {
+    "enabled": true,
+    "fallback_relative_error": 23.0,
+    "keep_percent_triangles": 0.72,
+    "position_precision": -22
+   }
+  },
+  "SM_SB_Kit_KeelShell_WallBayVent": {
+   "class": "StaticMesh",
+   "nanite_settings": {
+    "enabled": true,
+    "fallback_relative_error": 24.0,
+    "keep_percent_triangles": 0.73,
+    "position_precision": -23
+   }
+  },
+  "SM_SB_Kit_KeelShell_WallBayWindow": {
+   "class": "StaticMesh",
+   "nanite_settings": {
+    "enabled": false,
+    "fallback_relative_error": 25.0,
+    "keep_percent_triangles": 0.74,
+    "position_precision": -24
+   }
+  },
+  "SM_SB_Kit_Pillar": {
+   "class": "StaticMesh",
+   "nanite_settings": {
+    "enabled": false,
+    "fallback_relative_error": 1.0,
+    "keep_percent_triangles": 1.0,
+    "position_precision": 0
+   }
+  }
+ },
+ "writes": 24
+}

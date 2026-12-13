@@ -1,0 +1,8 @@
+[
+ "-I",
+ "-B",
+ "/home/addversity/projects/Shieldbreak-fps-precision/map-throw/docs/playtests/map-throw/import_child.py",
+ "/home/addversity/projects/Shieldbreak-fps-precision/map-throw/docs/playtests/map-throw/evidence/new/src/cand/import_map_art.py",
+ "/home/addversity/.hermes/profiles/shieldbreak-engine/cache/scratch/map_throw_projects_r3i94dkl/i-cand-refusal-simulated",
+ "{\"report_fail_from\": 1}"
+]

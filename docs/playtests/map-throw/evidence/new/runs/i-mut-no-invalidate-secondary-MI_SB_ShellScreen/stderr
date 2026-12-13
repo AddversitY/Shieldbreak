@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-throw/docs/playtests/map-throw/import_child.py", line 160, in <module>
+    exec(compile(source, "Tools/import_map_art.py", "exec"), env)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/import_map_art.py", line 225, in <module>
+  File "Tools/import_map_art.py", line 203, in main
+    slot_name = str(slot.material_slot_name)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/import_map_art.py", line 97, in palette_instance
+    saved(lambda: eal.save_asset(path), path)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "Tools/import_map_art.py", line 48, in saved
+    ok = save()
+  File "Tools/import_map_art.py", line 97, in <lambda>
+    saved(lambda: eal.save_asset(path), path)
+                  ~~~~~~~~~~~~~~^^^^^^
+  File "/home/addversity/projects/Shieldbreak-fps-precision/map-throw/docs/playtests/map-throw/import_child.py", line 92, in go
+    raise injected[-1]
+Fault: boundary save exception MI_SB_ShellScreen

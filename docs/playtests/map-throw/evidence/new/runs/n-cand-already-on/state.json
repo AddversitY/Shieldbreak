@@ -1,0 +1,16 @@
+{
+ "calls": [],
+ "error": null,
+ "events": [
+  [
+   "report",
+   1,
+   "ok"
+  ],
+  [
+   "report",
+   2,
+   "ok"
+  ]
+ ]
+}
