@@ -1,3 +1,17 @@
+**Death camera late sight (#41) vs. low-pillar false cut (#42): RETURN, no runtime change, offline model only (Shieldbreak Engine, 2026-12-13, card t_3d9fb033, branch `engine/death-sight-late` = `0354b5b` + `1d47ac0` (red controls, candidate matrix) + `b9575ac` (report, run1 evidence) + this note; local only, not pushed, not built in Unreal, desktop not used).**
+- **Reds, added before any edit:** `docs/playtests/death-sight-late/`. Lead #41/#42 `check.py` reproduced exit 0, and run1 at clean `1d47ac0` reproduces both.
+  - #41 late two-box sight: 4/8/16 frames at 30/60/120 Hz on 40af613, 0354b5b and the reversal, CVar on and off.
+  - #42 z123: 0354b5b cuts 227.92/227.40/227.16 cm where base, the reversal and every off row ease 37.99/18.95/9.47.
+  - z400: base has real loss of 0/1/2 frames. z90: no turn.
+  - The seven death-sight cases are byte-identical to that suite's evidence. 18/18 checks pass, 54 commands all exit 0, and the manifest verifies with `sha256sum --strict -c`.
+- **Candidates:** each replaces only the 0354b5b `||` sweep. None passes every gate.
+  - Radius-20 probes that see z400 also cut z123: the low box is 6.52-7.74 cm from every ray z400 blocks.
+  - Zero-radius probes are margin removal. They lose near-family fixes that 0354b5b keeps; even the exact turn-time fan loses 12/36 single/low runs, because the body drifts during the ease.
+  - #41 needs the fan covered at chord 0.55-0.74, so quarter or half probes miss it.
+  - `line_fan7` passes the authored rows, but it is sampled, catches z400 only by an edge touch and loses 64/162 family fixes.
+- **Status:** `Source/` is unchanged from 0354b5b. The returned head keeps its #42 false cut and the pre-existing #41 loss.
+- **Open:** a real fix probably needs a different mechanism, such as a sight check during the ease or a different blend, and so a new scope decision by the Lead. Windows, footage, bot-match and FPS gates are unchanged.
+
 **Death camera keeps the body in sight when a wall-driven turn eases behind the near pillar: runtime proposal, offline model only (Shieldbreak Engine, 2026-12-13, card t_00ff2e28, branch `engine/death-sight` = `40af613` + `85a43e7` (code, suite) + `0374a77` (report, run1 evidence) + this note; local only, not pushed, not built in Unreal, desktop not used).**
 - **Why:** on 40af613 the near-only row (pillar x[-145,-115] y[34,60], no soldier, pelvis drift Y +24 cm) eased from side 0 to side 1 behind the near pillar.
   - The pivot-to-eye line was blocked for 2/5/9 frames at 30/60/120 Hz, with eye 0 and radius-20 0.
