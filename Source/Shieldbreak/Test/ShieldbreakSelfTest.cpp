@@ -32,6 +32,7 @@
 #include "Misc/App.h"
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
+#include "Misc/Guid.h"
 #include "Misc/Paths.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Player/ShieldbreakCharacter.h"
@@ -370,18 +371,55 @@ void AShieldbreakSelfTest::Tick(float DeltaSeconds)
 	}
 }
 
+// Tools/SelfTest.bat passes a fresh -SBRunId=<32 lowercase hex digits> per launch and accepts the report
+// only when it carries that ID (Tools/SelfTestReport.py --run-id). Anything else gives an empty ID and no marker.
+static FString SelfTestRunId()
+{
+	FString Id;
+	if (!FParse::Value(FCommandLine::Get(), TEXT("SBRunId="), Id) || Id.Len() != 32)
+	{
+		return FString();
+	}
+	for (const TCHAR C : Id)
+	{
+		if (!((C >= TEXT('0') && C <= TEXT('9')) || (C >= TEXT('a') && C <= TEXT('f'))))
+		{
+			return FString();
+		}
+	}
+	return Id;
+}
+
 void AShieldbreakSelfTest::Finish()
 {
 	bFinished = true;
 	ClearDummies();
+	const FString RunId = SelfTestRunId();
+	if (!RunId.IsEmpty())
+	{
+		Lines.Add(TEXT("INFO  SelfTest run ID ") + RunId);
+	}
 	Check(TEXT("The camera never sits inside a character or draws the viewer's own body"), InsideViewReports.Num() == 0,
 		InsideViewReports.Num() == 0 ? FString(TEXT("checked every frame"))
 			: FString::Printf(TEXT("%d frames, first: %s"), InsideViewReports.Num(), *InsideViewReports[0]));
 
 	Lines.Add(FString::Printf(TEXT("RESULT %d passed, %d failed"), Passed, Failed));
 	const FString Path = FPaths::ProjectSavedDir() / TEXT("Logs") / (ModeTag == TEXT("Bot") ? FString(TEXT("SelfTest.txt")) : FString::Printf(TEXT("SelfTest-%s.txt"), *ModeTag));
-	FFileHelper::SaveStringToFile(FString::Join(Lines, TEXT("\n")) + TEXT("\n"), *Path);
-	UE_LOG(LogShieldbreak, Log, TEXT("SelfTest: %d passed, %d failed. Report: %s"), Passed, Failed, *Path);
+	// Publish the whole report or none of it: write a new, uniquely named file next to it, then move that over
+	// the report. A failed write or move leaves no report from this run at Path (the wrapper refuses that).
+	const FString Temp = Path + TEXT(".") + FGuid::NewGuid().ToString(EGuidFormats::Digits) + TEXT(".tmp");
+	const bool bSaved = FFileHelper::SaveStringToFile(FString::Join(Lines, TEXT("\n")) + TEXT("\n"), *Temp,
+		FFileHelper::EEncodingOptions::AutoDetect, &IFileManager::Get(), FILEWRITE_NoReplaceExisting);
+	const bool bPublished = bSaved && IFileManager::Get().Move(*Path, *Temp);
+	if (bPublished)
+	{
+		UE_LOG(LogShieldbreak, Log, TEXT("SelfTest: %d passed, %d failed. Report: %s"), Passed, Failed, *Path);
+	}
+	else
+	{
+		UE_LOG(LogShieldbreak, Error, TEXT("SelfTest: %d passed, %d failed. Report NOT written to %s (%s %s failed)"), Passed, Failed, *Path,
+			bSaved ? TEXT("moving") : TEXT("saving"), *Temp);
+	}
 
 	UKismetSystemLibrary::QuitGame(this, nullptr, EQuitPreference::Quit, false);
 }
