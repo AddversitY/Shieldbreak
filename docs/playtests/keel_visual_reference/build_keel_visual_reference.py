@@ -6,10 +6,12 @@ source of truth, validates all image paths, dimensions, SHA-256 digests, normali
 coordinates, C++ camera definitions (ShieldbreakSelfTest.cpp), and runtime CLI flags
 (ShieldbreakArena.cpp), and deterministically renders keel_visual_reference_sheet.jpg.
 
-By default, fresh c91559ef QA capture slots remain intentionally EMPTY so no fresh
-Unreal evidence is ever manufactured offline. Optional --fresh-default-dir /
---fresh-flat-dir / --fresh-painted-dir flags allow future QA (t_97bce31f) to reuse
-this generator to composite genuine captures into the prepared slots.
+Fresh c91559ef QA capture slots always remain intentionally EMPTY so no fresh
+Unreal evidence is ever manufactured or mislabeled offline. The legacy
+--fresh-default-dir / --fresh-flat-dir / --fresh-painted-dir options are explicitly
+unsupported and refused before any output (including under --verify-only); QA must
+review raw per-SHA PNGs alongside arm flags, camera coordinates, events.txt, and
+SHA-256 hashes directly.
 """
 
 from __future__ import annotations
@@ -723,25 +725,54 @@ def format_roi_all(rois: list[dict[str, Any]], max_chars: int = 122) -> list[str
     return lines
 
 
-def maybe_load_fresh_image(fresh_dir: Path | None, view_id: str) -> Image.Image | None:
-    if fresh_dir is None or not fresh_dir.is_dir():
-        return None
-    for ext in (".png", ".jpg", ".jpeg"):
-        candidates = sorted(fresh_dir.glob(f"*{view_id}*{ext}"))
-        if candidates:
-            with Image.open(candidates[0]) as im:
-                return im.convert("RGB")
-    return None
+UNSUPPORTED_FRESH_FLAGS: tuple[tuple[str, str], ...] = (
+    ("--fresh-default-dir", "fresh_default_dir"),
+    ("--fresh-flat-dir", "fresh_flat_dir"),
+    ("--fresh-painted-dir", "fresh_painted_dir"),
+)
+
+
+def format_unsupported_fresh_error(flags: list[str]) -> str:
+    joined = ", ".join(flags)
+    return (
+        f"UNSUPPORTED OPTION(S): {joined}\n"
+        "Refused before reading or writing any output (including under --verify-only).\n"
+        "This offline Keel visual guide cannot authenticate capture commit SHA, CLI arm, "
+        "camera coordinates, or runtime logs, so it will not load or stamp unauthenticated "
+        "or historical images as fresh captures.\n"
+        "Action: Review raw per-SHA PNGs directly alongside CLI arm flags, camera "
+        "coordinates, events.txt, and SHA-256 hashes in the QA archive. To validate or "
+        "regenerate the unfilled historical reference sheet, rerun without --fresh-*-dir."
+    )
+
+
+def display_path(path: Path, repo_root: Path) -> str:
+    try:
+        return str(path.resolve().relative_to(repo_root.resolve()))
+    except ValueError:
+        return str(path)
 
 
 def build_sheet(
     checklist: dict[str, Any],
     repo_root: Path,
     output_path: Path,
-    fresh_default_dir: Path | None = None,
-    fresh_flat_dir: Path | None = None,
-    fresh_painted_dir: Path | None = None,
+    fresh_default_dir: Any = None,
+    fresh_flat_dir: Any = None,
+    fresh_painted_dir: Any = None,
 ) -> Path:
+    provided_fresh = [
+        flag
+        for flag, val in (
+            ("--fresh-default-dir", fresh_default_dir),
+            ("--fresh-flat-dir", fresh_flat_dir),
+            ("--fresh-painted-dir", fresh_painted_dir),
+        )
+        if val is not None
+    ]
+    if provided_fresh:
+        raise ValueError(format_unsupported_fresh_error(provided_fresh))
+
     fonts = {
         "title": load_font(FONT_SANS_BOLD, 28),
         "subtitle": load_font(FONT_SANS_REG, 15),
@@ -878,21 +909,16 @@ def build_sheet(
         footer_ref.append(("LIMIT: Historical f1f7da8 predates ShellScreen 0.06 & painted-window fallback; use for ROI placement only.", (253, 224, 71), "sans_11"))
         draw_card(canvas, col_x(0), y, f"{ref['source_label']}  |  {ref['width']}x{ref['height']}", "rendered_unreal_historical", vp_ref, footer_ref, fonts)
 
-        # Col 2: Fresh Default slot
-        fresh_def = maybe_load_fresh_image(fresh_default_dir, vid)
-        if fresh_def is not None:
-            vp_def = annotate_viewport(fresh_def, v["inspection_regions"], roi_cats, fonts["pill"], corner_stamp="FRESH DEFAULT")
-            badge_def, style_def = f"FRESH CAPTURE — DEFAULT ({fresh_def.width}x{fresh_def.height})", "rendered_unreal_historical"
-        else:
-            vp_def = render_empty_slot_viewport(
-                f"EMPTY SLOT: FRESH c91559ef DEFAULT — {vid}",
-                "Expected: 1280x720 UE 5.8  |  CLI: (default, no override)",
-                v["qa_pass_criteria"][:4],
-                v["inspection_regions"],
-                roi_cats,
-                fonts,
-            )
-            badge_def, style_def = "EMPTY SLOT — AWAITING t_97bce31f FRESH DEFAULT (1280x720)", "empty_slot"
+        # Col 2: Fresh Default slot (always unfilled in offline guide)
+        vp_def = render_empty_slot_viewport(
+            f"EMPTY SLOT: FRESH c91559ef DEFAULT — {vid}",
+            "Expected: 1280x720 UE 5.8  |  CLI: (default, no override)",
+            v["qa_pass_criteria"][:4],
+            v["inspection_regions"],
+            roi_cats,
+            fonts,
+        )
+        badge_def, style_def = "EMPTY SLOT — AWAITING t_97bce31f FRESH DEFAULT (1280x720)", "empty_slot"
         draw_card(
             canvas,
             col_x(1),
@@ -910,26 +936,21 @@ def build_sheet(
             fonts,
         )
 
-        # Col 3: Fresh Flat Override slot
-        fresh_flat = maybe_load_fresh_image(fresh_flat_dir, vid)
-        if fresh_flat is not None:
-            vp_flat = annotate_viewport(fresh_flat, v["inspection_regions"], roi_cats, fonts["pill"], corner_stamp="FRESH FLAT")
-            badge_flat, style_flat = f"FRESH CAPTURE — -SBNoKeelCanopyDepth ({fresh_flat.width}x{fresh_flat.height})", "rendered_unreal_historical"
-        else:
-            vp_flat = render_empty_slot_viewport(
-                f"EMPTY SLOT: FRESH FLAT CONTROL — {vid}",
-                "Expected: 1280x720 UE 5.8  |  CLI: -SBNoKeelCanopyDepth",
-                [
-                    "Must match Fresh c91559ef Default pixel-for-pixel across canopy, lamps, and vault.",
-                    "Optional diagnostic: run -SBKeelCanopyDepth to confirm rejected vault hotspot stays opt-in only.",
-                    "Note: c6e0009 accepted flat / rejected default pairs are external (t_af219d3c), not in this repo.",
-                    "Disclose untested +X blue-bridge mirror explicitly in t_97bce31f report.",
-                ],
-                v["inspection_regions"],
-                roi_cats,
-                fonts,
-            )
-            badge_flat, style_flat = "EMPTY SLOT — AWAITING t_97bce31f FRESH -SBNoKeelCanopyDepth (1280x720)", "empty_slot"
+        # Col 3: Fresh Flat Override slot (always unfilled in offline guide)
+        vp_flat = render_empty_slot_viewport(
+            f"EMPTY SLOT: FRESH FLAT CONTROL — {vid}",
+            "Expected: 1280x720 UE 5.8  |  CLI: -SBNoKeelCanopyDepth",
+            [
+                "Must match Fresh c91559ef Default pixel-for-pixel across canopy, lamps, and vault.",
+                "Optional diagnostic: run -SBKeelCanopyDepth to confirm rejected vault hotspot stays opt-in only.",
+                "Note: c6e0009 accepted flat / rejected default pairs are external (t_af219d3c), not in this repo.",
+                "Disclose untested +X blue-bridge mirror explicitly in t_97bce31f report.",
+            ],
+            v["inspection_regions"],
+            roi_cats,
+            fonts,
+        )
+        badge_flat, style_flat = "EMPTY SLOT — AWAITING t_97bce31f FRESH -SBNoKeelCanopyDepth (1280x720)", "empty_slot"
         draw_card(
             canvas,
             col_x(2),
@@ -970,21 +991,16 @@ def build_sheet(
         footer_ref.append(("DEFECT BASELINE: Red D* boxes mark moving artifacts fixed in 205bf90; P1/P2 are stationary painted sky.", (253, 224, 71), "sans_11"))
         draw_card(canvas, col_x(0), y, f"{ref['source_label']}  |  {ref['width']}x{ref['height']}", "rendered_unreal_historical", vp_ref, footer_ref, fonts)
 
-        # Col 2: Fresh Default Painted Fallback
-        fresh_def = maybe_load_fresh_image(fresh_default_dir, vid)
-        if fresh_def is not None:
-            vp_def = annotate_viewport(fresh_def, v["inspection_regions"], roi_cats, fonts["pill"], corner_stamp="FRESH DEFAULT")
-            badge_def, style_def = f"FRESH CAPTURE — DEFAULT ({fresh_def.width}x{fresh_def.height})", "rendered_unreal_historical"
-        else:
-            vp_def = render_empty_slot_viewport(
-                f"EMPTY SLOT: FRESH DEFAULT PAINTED-FALLBACK — {vid}",
-                "Expected: 1280x720 UE 5.8  |  CLI: (default, 0 photo assets tracked)",
-                v["qa_pass_criteria"],
-                v["inspection_regions"],
-                roi_cats,
-                fonts,
-            )
-            badge_def, style_def = "EMPTY SLOT — AWAITING t_97bce31f FRESH DEFAULT PAINTED (1280x720)", "empty_slot"
+        # Col 2: Fresh Default Painted Fallback (always unfilled in offline guide)
+        vp_def = render_empty_slot_viewport(
+            f"EMPTY SLOT: FRESH DEFAULT PAINTED-FALLBACK — {vid}",
+            "Expected: 1280x720 UE 5.8  |  CLI: (default, 0 photo assets tracked)",
+            v["qa_pass_criteria"],
+            v["inspection_regions"],
+            roi_cats,
+            fonts,
+        )
+        badge_def, style_def = "EMPTY SLOT — AWAITING t_97bce31f FRESH DEFAULT PAINTED (1280x720)", "empty_slot"
         draw_card(
             canvas,
             col_x(1),
@@ -1002,26 +1018,21 @@ def build_sheet(
             fonts,
         )
 
-        # Col 3: Fresh Explicit Painted Control
-        fresh_pnt = maybe_load_fresh_image(fresh_painted_dir, vid)
-        if fresh_pnt is not None:
-            vp_pnt = annotate_viewport(fresh_pnt, v["inspection_regions"], roi_cats, fonts["pill"], corner_stamp="FRESH PAINTED")
-            badge_pnt, style_pnt = f"FRESH CAPTURE — PAINTED CONTROL ({fresh_pnt.width}x{fresh_pnt.height})", "rendered_unreal_historical"
-        else:
-            vp_pnt = render_empty_slot_viewport(
-                f"EMPTY SLOT: EXPLICIT PAINTED CONTROL — {vid}",
-                "Expected: 1280x720 UE 5.8  |  CLI: -SBKeelPaintedSpace / -SBKeelFlatSpace",
-                [
-                    "Must match Fresh Default Painted-Fallback identically (M_SB_KeelSpace, WindowGlass=nullptr).",
-                    "Zero grey glare discs, zero cream crescents, zero blocky debris wedge.",
-                    "Photo parallax (M_SB_KeelPhotoSpace + NASA textures) is UNTESTED without Vincent authorization.",
-                    "Optional diagnostic: -SBKeelLegacyDeepSpace keeps legacy debris opt-in with translucent glare off.",
-                ],
-                v["inspection_regions"],
-                roi_cats,
-                fonts,
-            )
-            badge_pnt, style_pnt = "EMPTY SLOT — AWAITING t_97bce31f -SBKeelPaintedSpace / -SBKeelFlatSpace", "empty_slot"
+        # Col 3: Fresh Explicit Painted Control (always unfilled in offline guide)
+        vp_pnt = render_empty_slot_viewport(
+            f"EMPTY SLOT: EXPLICIT PAINTED CONTROL — {vid}",
+            "Expected: 1280x720 UE 5.8  |  CLI: -SBKeelPaintedSpace / -SBKeelFlatSpace",
+            [
+                "Must match Fresh Default Painted-Fallback identically (M_SB_KeelSpace, WindowGlass=nullptr).",
+                "Zero grey glare discs, zero cream crescents, zero blocky debris wedge.",
+                "Photo parallax (M_SB_KeelPhotoSpace + NASA textures) is UNTESTED without Vincent authorization.",
+                "Optional diagnostic: -SBKeelLegacyDeepSpace keeps legacy debris opt-in with translucent glare off.",
+            ],
+            v["inspection_regions"],
+            roi_cats,
+            fonts,
+        )
+        badge_pnt, style_pnt = "EMPTY SLOT — AWAITING t_97bce31f -SBKeelPaintedSpace / -SBKeelFlatSpace", "empty_slot"
         draw_card(
             canvas,
             col_x(2),
@@ -1093,21 +1104,16 @@ def build_sheet(
         fonts,
     )
 
-    fresh_22 = maybe_load_fresh_image(fresh_default_dir, "22_hero_ribs")
-    if fresh_22 is not None:
-        vp_f22 = annotate_viewport(fresh_22, [], roi_cats, fonts["pill"], corner_stamp="FRESH REVISED 22")
-        b22, s22 = f"FRESH CAPTURE — REVISED 22 ({fresh_22.width}x{fresh_22.height})", "rendered_unreal_historical"
-    else:
-        vp_f22 = render_empty_slot_viewport(
-            "EMPTY SLOT: FRESH REVISED 22_hero_ribs (X-MIRRORED GUIDES)",
-            "Expected: 1280x720 UE 5.8  |  Cam: (-580,2400,180) -> (1250,2920,880)",
-            v22["qa_pass_criteria"],
-            v22["inspection_regions"],
-            roi_cats,
-            fonts,
-            use_mirrored_x=True,
-        )
-        b22, s22 = "EMPTY SLOT — AWAITING t_97bce31f FRESH REVISED 22_hero_ribs (1280x720)", "empty_slot"
+    vp_f22 = render_empty_slot_viewport(
+        "EMPTY SLOT: FRESH REVISED 22_hero_ribs (X-MIRRORED GUIDES)",
+        "Expected: 1280x720 UE 5.8  |  Cam: (-580,2400,180) -> (1250,2920,880)",
+        v22["qa_pass_criteria"],
+        v22["inspection_regions"],
+        roi_cats,
+        fonts,
+        use_mirrored_x=True,
+    )
+    b22, s22 = "EMPTY SLOT — AWAITING t_97bce31f FRESH REVISED 22_hero_ribs (1280x720)", "empty_slot"
     draw_card(
         canvas,
         col_x(2),
@@ -1178,21 +1184,16 @@ def build_sheet(
         fonts,
     )
 
-    fresh_11 = maybe_load_fresh_image(fresh_default_dir, "11_hero_breach")
-    if fresh_11 is not None:
-        vp_f11 = annotate_viewport(fresh_11, [], roi_cats, fonts["pill"], corner_stamp="FRESH VIEW 11")
-        b11, s11 = f"FRESH CAPTURE — 11_hero_breach ({fresh_11.width}x{fresh_11.height})", "rendered_unreal_historical"
-    else:
-        vp_f11 = render_empty_slot_viewport(
-            "EMPTY SLOT: FRESH 11_hero_breach (X-MIRRORED GUIDES)",
-            "Expected: 1280x720 UE 5.8  |  Cam: (-700,2500,820) -> (1200,3600,1050)",
-            v11["qa_pass_criteria"],
-            v11["inspection_regions"],
-            roi_cats,
-            fonts,
-            use_mirrored_x=True,
-        )
-        b11, s11 = "EMPTY SLOT — AWAITING t_97bce31f FRESH 11_hero_breach (1280x720)", "empty_slot"
+    vp_f11 = render_empty_slot_viewport(
+        "EMPTY SLOT: FRESH 11_hero_breach (X-MIRRORED GUIDES)",
+        "Expected: 1280x720 UE 5.8  |  Cam: (-700,2500,820) -> (1200,3600,1050)",
+        v11["qa_pass_criteria"],
+        v11["inspection_regions"],
+        roi_cats,
+        fonts,
+        use_mirrored_x=True,
+    )
+    b11, s11 = "EMPTY SLOT — AWAITING t_97bce31f FRESH 11_hero_breach (1280x720)", "empty_slot"
     draw_card(
         canvas,
         col_x(2),
@@ -1263,21 +1264,16 @@ def build_sheet(
         fonts,
     )
 
-    fresh_30 = maybe_load_fresh_image(fresh_default_dir, "30_hero_breach_bridge")
-    if fresh_30 is not None:
-        vp_f30 = annotate_viewport(fresh_30, [], roi_cats, fonts["pill"], corner_stamp="FRESH VIEW 30")
-        b30, s30 = f"FRESH CAPTURE — 30_hero_breach_bridge ({fresh_30.width}x{fresh_30.height})", "rendered_unreal_historical"
-    else:
-        vp_f30 = render_empty_slot_viewport(
-            "EMPTY SLOT: FRESH 30_hero_breach_bridge (X-MIRRORED GUIDES)",
-            "Expected: 1280x720 UE 5.8  |  Cam: (-3350,3200,810) -> (600,2720,840)",
-            v30["qa_pass_criteria"],
-            v30["inspection_regions"],
-            roi_cats,
-            fonts,
-            use_mirrored_x=True,
-        )
-        b30, s30 = "EMPTY SLOT — AWAITING t_97bce31f FRESH 30_hero_breach_bridge (1280x720)", "empty_slot"
+    vp_f30 = render_empty_slot_viewport(
+        "EMPTY SLOT: FRESH 30_hero_breach_bridge (X-MIRRORED GUIDES)",
+        "Expected: 1280x720 UE 5.8  |  Cam: (-3350,3200,810) -> (600,2720,840)",
+        v30["qa_pass_criteria"],
+        v30["inspection_regions"],
+        roi_cats,
+        fonts,
+        use_mirrored_x=True,
+    )
+    b30, s30 = "EMPTY SLOT — AWAITING t_97bce31f FRESH 30_hero_breach_bridge (1280x720)", "empty_slot"
     draw_card(
         canvas,
         col_x(2),
@@ -1426,10 +1422,43 @@ def main() -> int:
     parser.add_argument("--checklist", type=Path, default=CHECKLIST_PATH, help="Path to keel_visual_checklist.json")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT_PATH, help="Output JPEG sheet path")
     parser.add_argument("--verify-only", action="store_true", help="Validate checklist, paths, hashes, and C++ cameras without writing image")
-    parser.add_argument("--fresh-default-dir", type=Path, default=None, help="Optional directory of fresh default 1280x720 captures for future QA reuse")
-    parser.add_argument("--fresh-flat-dir", type=Path, default=None, help="Optional directory of fresh -SBNoKeelCanopyDepth captures for future QA reuse")
-    parser.add_argument("--fresh-painted-dir", type=Path, default=None, help="Optional directory of fresh -SBKeelPaintedSpace captures for future QA reuse")
+    parser.add_argument(
+        "--fresh-default-dir",
+        action="append",
+        nargs="?",
+        const="",
+        default=None,
+        metavar="DIR",
+        help="Unsupported/refused: offline guide cannot authenticate fresh captures; review raw per-SHA PNGs directly",
+    )
+    parser.add_argument(
+        "--fresh-flat-dir",
+        action="append",
+        nargs="?",
+        const="",
+        default=None,
+        metavar="DIR",
+        help="Unsupported/refused: offline guide cannot authenticate fresh captures; review raw per-SHA PNGs directly",
+    )
+    parser.add_argument(
+        "--fresh-painted-dir",
+        action="append",
+        nargs="?",
+        const="",
+        default=None,
+        metavar="DIR",
+        help="Unsupported/refused: offline guide cannot authenticate fresh captures; review raw per-SHA PNGs directly",
+    )
     args = parser.parse_args()
+
+    provided_fresh = [
+        flag
+        for flag, attr in UNSUPPORTED_FRESH_FLAGS
+        if getattr(args, attr) is not None
+    ]
+    if provided_fresh:
+        print(format_unsupported_fresh_error(provided_fresh), file=sys.stderr)
+        return 2
 
     checklist = json.loads(args.checklist.read_text(encoding="utf-8"))
     errors, stats = validate_checklist(checklist, REPO_ROOT)
@@ -1448,16 +1477,13 @@ def main() -> int:
             with Image.open(args.output) as im:
                 w, h = im.size
                 mode = im.mode
-            print(f"EXISTING SHEET VERIFIED: {args.output.relative_to(REPO_ROOT)} ({w}x{h}, {mode}, {args.output.stat().st_size} bytes, sha256={sha256_file(args.output)})")
+            print(f"EXISTING SHEET VERIFIED: {display_path(args.output, REPO_ROOT)} ({w}x{h}, {mode}, {args.output.stat().st_size} bytes, sha256={sha256_file(args.output)})")
         return 0
 
     out = build_sheet(
         checklist,
         REPO_ROOT,
         args.output,
-        fresh_default_dir=args.fresh_default_dir,
-        fresh_flat_dir=args.fresh_flat_dir,
-        fresh_painted_dir=args.fresh_painted_dir,
     )
     with Image.open(out) as reopened:
         reopened.load()
@@ -1465,7 +1491,7 @@ def main() -> int:
         mode = reopened.mode
     out_bytes = out.stat().st_size
     out_sha = sha256_file(out)
-    print(f"GENERATED & REOPENED SHEET: {out.relative_to(REPO_ROOT)}")
+    print(f"GENERATED & REOPENED SHEET: {display_path(out, REPO_ROOT)}")
     print(f"  dimensions: {w}x{h}")
     print(f"  mode: {mode}")
     print(f"  bytes: {out_bytes}")

@@ -38,17 +38,14 @@ Validation enforces all of the following (and exits non-zero on any mismatch):
 4. All 59 normalized ROI bounding boxes satisfy `0.0 <= x0 < x1 <= 1.0`, `0.0 <= y0 < y1 <= 1.0`, finite coordinates, unique IDs per view, and exact `ue_mirrored_x_hint` symmetry (`x_ue = 1.0 - x_blender`) where applicable.
 5. All 22 fresh `c91559ef` capture slots in `keel_visual_checklist.json` are empty (`captured_path: null`, `captured_sha256: null`).
 
-### Reusing This Sheet During `t_97bce31f`
+### Reviewing Fresh Captures During `t_97bce31f` (Direct Evidence Only; `--fresh-*-dir` Refused)
 
-Once genuine `c91559ef` `1280×720` Unreal screenshots exist on desktop, QA can optionally composite them into the prepared slots without editing the checklist schema:
+The legacy `--fresh-default-dir`, `--fresh-flat-dir`, and `--fresh-painted-dir` options are **explicitly unsupported and refused** (exit code `2` with an actionable error before reading/writing any output, including under `--verify-only`), and the wildcard image loader has been removed from `build_keel_visual_reference.py`. Because this offline script cannot authenticate capture commit SHA, runtime CLI arm, camera coordinates, or engine logs, it will never composite or stamp unauthenticated or historical images as fresh captures.
 
-```bash
-python3 docs/playtests/keel_visual_reference/build_keel_visual_reference.py \
-  --fresh-default-dir /path/to/default_shots \
-  --fresh-flat-dir /path/to/flat_shots \
-  --fresh-painted-dir /path/to/painted_shots \
-  --output /tmp/keel_qa_filled_comparison.jpg
-```
+During `t_97bce31f`, review fresh captures directly from the per-SHA QA archive instead of compositing them into this sheet:
+1. Open the raw per-SHA `1280×720` PNGs directly for each arm (`default`, `-SBNoKeelCanopyDepth`, `-SBKeelPaintedSpace` / `-SBKeelFlatSpace`, and any opt-in diagnostic arms).
+2. Pair every PNG with its recorded CLI arm flags, exact camera coordinates (`Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp`), `events.txt` / engine log lines (e.g., `Keel depth: ... 28 lamps.` and `Keel windows: painted-fallback (M_SB_KeelSpace) (glass=off).`), and SHA-256 digests.
+3. Use `keel_visual_checklist.json` and the unfilled historical `keel_visual_reference_sheet.jpg` strictly as read-only ROI, camera, and provenance reference. Both files remain preserved byte-identically with all 22 fresh capture slots empty (the preserved View 30 historical footer text on `keel_visual_reference_sheet.jpg` that mentions `--fresh-default-dir` is superseded by the script's explicit refusal). This offline guide must not block live QA using direct evidence.
 
 ---
 
