@@ -1,0 +1,72 @@
+CMD git -C /home/addversity/projects/Shieldbreak-fps-precision/recharge-step show a078c441457d109e906f3875cf4f519c79caef76:Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp
+exit 0
+CMD git -C /home/addversity/projects/Shieldbreak-fps-precision/recharge-step rev-parse a078c441457d109e906f3875cf4f519c79caef76:Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp
+exit 0
+pinned source b7dbcdbec60c7fa6778d8d725413176de1ce6662
+Route: default presentation -> feel -> final jolt successful path Phase=1 -> menu -> shield setup resets Mark only -> recharge Begin=nullptr
+passed.txt RESULT 218 passed, 0 failed ['-- Recharge delay and refill', 'PASS  Shield refills after delay + duration  -- shield 70.00 at 6.91s', 'PASS  Health regenerates once the shield is full  -- health 45.00']
+failed.txt RESULT 208 passed, 1 failed ['-- Recharge delay and refill', 'PASS  Shield refills after delay + duration  -- shield 70.00 at 6.91s', 'PASS  Health regenerates once the shield is full  -- health 45.00']
+The next cases are NOT game runs. Exact original update statements, synthetic clock and getters, no engine.
+CMD git -C /home/addversity/projects/Shieldbreak-fps-precision/recharge-step show a078c441457d109e906f3875cf4f519c79caef76:Source/Shieldbreak/Shield/ShieldTuningData.h
+exit 0
+CMD g++ -std=c++17 -Wall -Wextra -Werror -O0 slice.cpp -o slice
+exit 0
+CMD ./slice
+exit 1
+hz=30 entryPhase=0 premature=0
+    t=4.10000 ok=1 No recharge before the delay
+    t=6.90000 ok=1 Shield refills after delay + duration
+    t=8.70000 ok=1 Health regenerates once the shield is full
+    done=1 checks=3 failed=0
+hz=30 entryPhase=0 premature=1
+    t=4.10000 ok=0 No recharge before the delay
+    t=6.90000 ok=1 Shield refills after delay + duration
+    t=8.70000 ok=1 Health regenerates once the shield is full
+    done=1 checks=3 failed=1
+hz=30 entryPhase=1 premature=0
+    t=6.90000 ok=1 Shield refills after delay + duration
+    t=8.70000 ok=1 Health regenerates once the shield is full
+    done=1 checks=2 failed=0
+hz=30 entryPhase=1 premature=1
+    t=6.90000 ok=1 Shield refills after delay + duration
+    t=8.70000 ok=1 Health regenerates once the shield is full
+    done=1 checks=2 failed=0
+hz=60 entryPhase=0 premature=0
+    t=4.10000 ok=1 No recharge before the delay
+    t=6.90000 ok=1 Shield refills after delay + duration
+    t=8.70000 ok=1 Health regenerates once the shield is full
+    done=1 checks=3 failed=0
+hz=60 entryPhase=0 premature=1
+    t=4.10000 ok=0 No recharge before the delay
+    t=6.90000 ok=1 Shield refills after delay + duration
+    t=8.70000 ok=1 Health regenerates once the shield is full
+    done=1 checks=3 failed=1
+hz=60 entryPhase=1 premature=0
+    t=6.90000 ok=1 Shield refills after delay + duration
+    t=8.70000 ok=1 Health regenerates once the shield is full
+    done=1 checks=2 failed=0
+hz=60 entryPhase=1 premature=1
+    t=6.90000 ok=1 Shield refills after delay + duration
+    t=8.70000 ok=1 Health regenerates once the shield is full
+    done=1 checks=2 failed=0
+hz=120 entryPhase=0 premature=0
+    t=4.10000 ok=1 No recharge before the delay
+    t=6.90000 ok=1 Shield refills after delay + duration
+    t=8.70000 ok=1 Health regenerates once the shield is full
+    done=1 checks=3 failed=0
+hz=120 entryPhase=0 premature=1
+    t=4.10000 ok=0 No recharge before the delay
+    t=6.90000 ok=1 Shield refills after delay + duration
+    t=8.70000 ok=1 Health regenerates once the shield is full
+    done=1 checks=3 failed=1
+hz=120 entryPhase=1 premature=0
+    t=6.90000 ok=1 Shield refills after delay + duration
+    t=8.70000 ok=1 Health regenerates once the shield is full
+    done=1 checks=2 failed=0
+hz=120 entryPhase=1 premature=1
+    t=6.90000 ok=1 Shield refills after delay + duration
+    t=8.70000 ok=1 Health regenerates once the shield is full
+    done=1 checks=2 failed=0
+Premature shield missed at 3 rates with inherited Phase; no Unreal data.
+
+Expected baseline RED reproduced. No candidate changes, no production timing claim.

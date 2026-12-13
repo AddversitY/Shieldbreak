@@ -1,0 +1,84 @@
+restored: Recharge delay and refill / No recharge before the delay (position 1 of 3, absent from the report)
+derived: 75 sections, 218 section-identity requirements (217 distinct identities), weapons ['Weapon_BattleRifle', 'Weapon_Sidearm', 'Weapon_SniperRifle', 'Weapon_RocketLauncher', 'Weapon_RailLance']
+literal Check identities in SOURCE not emitted by this run: 80
+  not-required: (carrier still has the flag)
+  not-required: ...and controls it
+  not-required: ...and resets after ~30 s
+  not-required: ...and shows as contested
+  not-required: ...and the captured flag goes home
+  not-required: ...and the carrier can't shoot (melee only)
+  not-required: ...and the sidearm may fire
+  not-required: ...split magazine art imported (SM_SB_<Gun>_NoMag/_Mag)
+  not-required: ...the carrier switches to the sidearm
+  not-required: A contested hill scores for nobody
+  not-required: A defender touching the dropped flag returns it
+  not-required: A dropped ball scores nothing
+  not-required: A dropped flag returns on its own after ~15 s
+  not-required: Action blend has body art
+  not-required: Blast flinch test has two soldiers
+  not-required: Blue flag exists
+  not-required: Both flags spawn at home
+  not-required: Bringing it to your home flag captures (+1)
+  not-required: Casing cost run has a soldier, effects and sb.Casings
+  not-required: Casing test has a local pawn and the effects
+  not-required: Character uses the Shieldbreak movement component
+  not-required: Coyote test has a moving pawn
+  not-required: Crouch view has a local pawn
+  not-required: Death push test has two soldiers
+  not-required: Descope test has a local pawn
+  not-required: Directional gait has an animation instance
+  not-required: Dying drops the ball
+  not-required: Dying drops the flag
+  not-required: Feel5 casing shots have a pawn and effects
+  not-required: Feel5 sound watch has two runners with audio
+  not-required: Feel5: a jump plays its push-off wave
+  not-required: Feel5: a slide cut short stops its scrape (local, 2D)
+  not-required: Feel5: a slide that runs out stops its scrape (other runner, attached)
+  not-required: Feel5: casings ring when they land
+  not-required: Feel5: the other runner's slide ended within 4 s
+  not-required: Feel6 near-miss watch has a player and a shooter with a rifle
+  not-required: Feel6: a burst 60 cm past your head plays SFX_NearMiss
+  not-required: Feel6: a burst that hits you plays no SFX_NearMiss
+  not-required: First-person arms hold the gun
+  not-required: First-person kick has a body animator
+  not-required: First-person moves have a local player
+  not-required: Flinch test has two soldiers
+  not-required: Foot test has a soldier
+  not-required: Footfall test has a soldier
+  not-required: Grenade spawns
+  not-required: Hands never pass through guns
+  not-required: Holding the ball scores ~1/s
+  not-required: Interrupted fade has an animation instance
+  not-required: Jolt test has a local pawn
+  not-required: Jump buffer test has a moving pawn
+  not-required: Landing test has a soldier
+  not-required: Landing view has a local pawn
+  not-required: Lean test has a soldier
+  not-required: Locomotion test has an animation instance
+  not-required: Near-miss test has a local pawn
+  not-required: Off-screen footstep test has a soldier with audio
+  not-required: One team alone in the hill scores ~1/s
+  not-required: Phys7 pile has a soldier
+  not-required: Phys7 walk has a local pawn
+  not-required: Phys7: part of the upper body rests on the lower one
+  not-required: Phys7: the pile stays put (neither body moves over 10 cm from 1.5 s to 3.4 s)
+  not-required: Pile test has a soldier
+  not-required: Requested test filter matches a step
+  not-required: Rest test has a soldier
+  not-required: Sanctum: a crouched Power Jump reaches the rockets plinth (z=320)
+  not-required: Sanctum: a plain running jump does not reach the rockets plinth
+  not-required: Shield feedback component exists
+  not-required: Slide curb test has a moving pawn
+  not-required: Sprint into slide looks right (first and third person)
+  not-required: Sprint view has a local pawn
+  not-required: Step view has a local pawn
+  not-required: Test power-up spawns
+  not-required: Test shooter has an AI controller
+  not-required: The ball spawns
+  not-required: The hill spawns
+  not-required: Turn test has a soldier
+  not-required: Walk bob has a body animator
+  not-required: Walking over the ball picks it up
+  not-required: Walking over the enemy flag takes it
+  not-required: Zooming shows the weapon's scope
+validator REQUIRED block matches the derivation byte for byte

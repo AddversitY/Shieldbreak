@@ -1,0 +1,19 @@
+base a078c441457d109e906f3875cf4f519c79caef76; candidate 9f6e24f23e65c6b486bfdb5e9a9ea94e8e9f8264
+sha256 base Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp = 4aad423942ce90ef06f0c415bcbcb0a3ea8c74f2677de7178264563872a2c7eb
+route base: {'jolt_sets_phase_1': True, 'Main menu launch rules touches Phase or ClearDummies': False, 'Shield absorbs damage touches Phase or ClearDummies': False, 'shield_setup_marks_hit': True, 'recharge_begin': 'nullptr'}
+sha256 candidate Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp = 660828b7a8fb3ccd09f2337fed81265ae622cfd52505325f4c116a027a0c0b24
+route candidate: {'jolt_sets_phase_1': True, 'Main menu launch rules touches Phase or ClearDummies': False, 'Shield absorbs damage touches Phase or ClearDummies': False, 'shield_setup_marks_hit': True, 'recharge_begin': '[this]() { Phase = 0; }'}
+candidate identical to base outside the recharge statement (and its comment) and tuning header: True
+base misses the requirement in 42 of 66 cases; exactly the expected RED set: True
+candidate misses the requirement in 0 of 66 cases: []
+candidate clamped-hitch family: 2400 runs, misses 0 []
+MUTANT reset_removed                    KILLED by 33 cases, e.g. [('valid', 30, 1), ('premature_gain', 30, 1), ('missing_setup_undamaged_dummy', 30, 1)]
+MUTANT window_guard_removed             KILLED by 12 cases, e.g. [('missing_setup_mark_unset', 30, 0), ('hitch_missed_window_zero_shield', 30, 0), ('missing_setup_mark_unset', 30, 1)]
+MUTANT window_widened                   KILLED by 12 cases, e.g. [('hitch_missed_window_zero_shield', 30, 0), ('hitch_lands_just_after_delay', 30, 0), ('hitch_missed_window_zero_shield', 30, 1)]
+MUTANT missed_window_silently_skipped   KILLED by 18 cases, e.g. [('missing_setup_mark_unset', 30, 0), ('hitch_missed_window_zero_shield', 30, 0), ('hitch_lands_just_after_delay', 30, 0)]
+MUTANT threshold_relaxed                KILLED by 12 cases, e.g. [('premature_gain', 30, 0), ('missing_setup_no_dummy', 30, 0), ('premature_gain', 30, 1)]
+MUTANT begin_also_resets_mark           KILLED by 6 cases, e.g. [('missing_setup_mark_unset', 30, 0), ('missing_setup_mark_unset', 30, 1), ('missing_setup_mark_unset', 60, 0)]
+MUTANT begin_clears_dummies             KILLED by 66 cases, e.g. [('valid', 30, 0), ('premature_gain', 30, 0), ('missing_setup_undamaged_dummy', 30, 0)]
+MUTANT time_not_logged                  KILLED by 60 cases, e.g. [('valid', 30, 0), ('premature_gain', 30, 0), ('missing_setup_undamaged_dummy', 30, 0)]
+MUTANT missed_window_not_named          KILLED by 18 cases, e.g. [('missing_setup_mark_unset', 30, 0), ('hitch_missed_window_zero_shield', 30, 0), ('hitch_lands_just_after_delay', 30, 0)]
+OVERALL PASS

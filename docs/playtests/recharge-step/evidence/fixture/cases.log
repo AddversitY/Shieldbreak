@@ -1,0 +1,770 @@
+BUILD base: g++ -std=c++17 -Wall -Wextra -Werror -O1 harness.cpp -o harness -> exit 0
+BUILD candidate: g++ -std=c++17 -Wall -Wextra -Werror -O1 harness.cpp -o harness -> exit 0
+CASE hz=30 entry=0 stim=valid setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|1|4.1333313|4.13|shield 0.00 at 4.13s
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70000458|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=261
+MEETS base valid hz=30 entry=0
+CASE hz=30 entry=0 stim=premature setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|4.1333313|4.13|shield 1.00 at 4.13s
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70000458|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=261
+MEETS base premature_gain hz=30 entry=0
+CASE hz=30 entry=0 stim=undamaged setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|4.1333313|4.13|shield 70.00 at 4.13s
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70000458|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=261
+MEETS base missing_setup_undamaged_dummy hz=30 entry=0
+CASE hz=30 entry=0 stim=valid setup=1 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|4.1333313|4.13|shield -1.00 at 4.13s
+ROW|Shield refills after delay + duration|0|6.90000153|6.90|shield -1.00 at 6.90s
+ROW|Health regenerates once the shield is full|0|8.70000458|8.70|health -1.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=261
+MEETS base missing_setup_no_dummy hz=30 entry=0
+CASE hz=30 entry=0 stim=valid setup=2 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|1|121.066666|121.07|shield 0.00 at 121.07s
+ROW|Shield refills after delay + duration|0|121.066666|121.07|shield 0.00 at 121.07s
+ROW|Health regenerates once the shield is full|0|121.066666|121.07|health 25.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1
+MISSES base missing_setup_mark_unset hz=30 entry=0 flags (1, 0, 0), expected (0, 0, 0); missed-window wording False for a sample at 121.066666 s
+CASE hz=30 entry=0 stim=late_refill setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|1|4.1333313|4.13|shield 0.00 at 4.13s
+ROW|Shield refills after delay + duration|0|6.90000153|6.90|shield 56.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70000458|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=261
+MEETS base late_refill hz=30 entry=0
+CASE hz=30 entry=0 stim=failed_health setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|1|4.1333313|4.13|shield 0.00 at 4.13s
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|0|8.70000458|8.70|health 25.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=261
+MEETS base failed_health hz=30 entry=0
+CASE hz=30 entry=0 stim=late_start setup=0 sched=1 x=4.000000 gap=0.550000
+ROW|No recharge before the delay|1|4.55000305|4.55|shield 0.00 at 4.55s
+ROW|Shield refills after delay + duration|1|6.91666412|6.92|shield 70.00 at 6.92s
+ROW|Health regenerates once the shield is full|1|8.71666718|8.72|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=247
+MISSES base hitch_missed_window_zero_shield hz=30 entry=0 flags (1, 1, 1), expected (0, 1, 1); missed-window wording False for a sample at 4.55000305 s
+CASE hz=30 entry=0 stim=valid setup=0 sched=1 x=4.090000 gap=0.420000
+ROW|No recharge before the delay|0|4.51000214|4.51|shield 0.35 at 4.51s
+ROW|Shield refills after delay + duration|1|6.91000366|6.91|shield 70.00 at 6.91s
+ROW|Health regenerates once the shield is full|1|8.70999908|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=250
+MISSES base hitch_lands_just_after_delay hz=30 entry=0 missed-window wording False for a sample at 4.51000214 s
+CASE hz=30 entry=0 stim=valid setup=0 sched=1 x=4.099900 gap=0.400000
+ROW|No recharge before the delay|1|4.49990082|4.50|shield 0.00 at 4.50s
+ROW|Shield refills after delay + duration|1|6.93323517|6.93|shield 70.00 at 6.93s
+ROW|Health regenerates once the shield is full|1|8.73323822|8.73|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=251
+MEETS base hitch_clamped_from_just_before_window hz=30 entry=0
+CASE hz=30 entry=0 stim=valid setup=0 sched=1 x=3.700050 gap=0.400000
+ROW|No recharge before the delay|1|4.10005188|4.10|shield 0.00 at 4.10s
+ROW|Shield refills after delay + duration|1|6.9000473|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70005035|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=251
+MEETS base hitch_clamped_into_window_start hz=30 entry=0
+CASE hz=30 entry=1 stim=valid setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70000458|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=261
+MISSES base valid hz=30 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=30 entry=1 stim=premature setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70000458|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=261
+MISSES base premature_gain hz=30 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=30 entry=1 stim=undamaged setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70000458|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=261
+MISSES base missing_setup_undamaged_dummy hz=30 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=30 entry=1 stim=valid setup=1 sched=0 x=0.000000 gap=0.000000
+ROW|Shield refills after delay + duration|0|6.90000153|6.90|shield -1.00 at 6.90s
+ROW|Health regenerates once the shield is full|0|8.70000458|8.70|health -1.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=261
+MISSES base missing_setup_no_dummy hz=30 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=30 entry=1 stim=valid setup=2 sched=0 x=0.000000 gap=0.000000
+ROW|Shield refills after delay + duration|0|121.066666|121.07|shield 0.00 at 121.07s
+ROW|Health regenerates once the shield is full|0|121.066666|121.07|health 25.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1
+MISSES base missing_setup_mark_unset hz=30 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=30 entry=1 stim=late_refill setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|Shield refills after delay + duration|0|6.90000153|6.90|shield 56.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70000458|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=261
+MISSES base late_refill hz=30 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=30 entry=1 stim=failed_health setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|0|8.70000458|8.70|health 25.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=261
+MISSES base failed_health hz=30 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=30 entry=1 stim=late_start setup=0 sched=1 x=4.000000 gap=0.550000
+ROW|Shield refills after delay + duration|1|6.91666412|6.92|shield 70.00 at 6.92s
+ROW|Health regenerates once the shield is full|1|8.71666718|8.72|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=247
+MISSES base hitch_missed_window_zero_shield hz=30 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=30 entry=1 stim=valid setup=0 sched=1 x=4.090000 gap=0.420000
+ROW|Shield refills after delay + duration|1|6.91000366|6.91|shield 70.00 at 6.91s
+ROW|Health regenerates once the shield is full|1|8.70999908|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=250
+MISSES base hitch_lands_just_after_delay hz=30 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=30 entry=1 stim=valid setup=0 sched=1 x=4.099900 gap=0.400000
+ROW|Shield refills after delay + duration|1|6.93323517|6.93|shield 70.00 at 6.93s
+ROW|Health regenerates once the shield is full|1|8.73323822|8.73|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=251
+MISSES base hitch_clamped_from_just_before_window hz=30 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=30 entry=1 stim=valid setup=0 sched=1 x=3.700050 gap=0.400000
+ROW|Shield refills after delay + duration|1|6.9000473|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70005035|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=251
+MISSES base hitch_clamped_into_window_start hz=30 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=60 entry=0 stim=valid setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|1|4.11666107|4.12|shield 0.00 at 4.12s
+ROW|Shield refills after delay + duration|1|6.91666412|6.92|shield 70.00 at 6.92s
+ROW|Health regenerates once the shield is full|1|8.71666718|8.72|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=523
+MEETS base valid hz=60 entry=0
+CASE hz=60 entry=0 stim=premature setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|4.11666107|4.12|shield 1.00 at 4.12s
+ROW|Shield refills after delay + duration|1|6.91666412|6.92|shield 70.00 at 6.92s
+ROW|Health regenerates once the shield is full|1|8.71666718|8.72|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=523
+MEETS base premature_gain hz=60 entry=0
+CASE hz=60 entry=0 stim=undamaged setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|4.11666107|4.12|shield 70.00 at 4.12s
+ROW|Shield refills after delay + duration|1|6.91666412|6.92|shield 70.00 at 6.92s
+ROW|Health regenerates once the shield is full|1|8.71666718|8.72|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=523
+MEETS base missing_setup_undamaged_dummy hz=60 entry=0
+CASE hz=60 entry=0 stim=valid setup=1 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|4.11666107|4.12|shield -1.00 at 4.12s
+ROW|Shield refills after delay + duration|0|6.91666412|6.92|shield -1.00 at 6.92s
+ROW|Health regenerates once the shield is full|0|8.71666718|8.72|health -1.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=523
+MEETS base missing_setup_no_dummy hz=60 entry=0
+CASE hz=60 entry=0 stim=valid setup=2 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|1|121.033333|121.03|shield 0.00 at 121.03s
+ROW|Shield refills after delay + duration|0|121.033333|121.03|shield 0.00 at 121.03s
+ROW|Health regenerates once the shield is full|0|121.033333|121.03|health 25.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1
+MISSES base missing_setup_mark_unset hz=60 entry=0 flags (1, 0, 0), expected (0, 0, 0); missed-window wording False for a sample at 121.033333 s
+CASE hz=60 entry=0 stim=late_refill setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|1|4.11666107|4.12|shield 0.00 at 4.12s
+ROW|Shield refills after delay + duration|0|6.91666412|6.92|shield 56.39 at 6.92s
+ROW|Health regenerates once the shield is full|1|8.71666718|8.72|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=523
+MEETS base late_refill hz=60 entry=0
+CASE hz=60 entry=0 stim=failed_health setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|1|4.11666107|4.12|shield 0.00 at 4.12s
+ROW|Shield refills after delay + duration|1|6.91666412|6.92|shield 70.00 at 6.92s
+ROW|Health regenerates once the shield is full|0|8.71666718|8.72|health 25.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=523
+MEETS base failed_health hz=60 entry=0
+CASE hz=60 entry=0 stim=late_start setup=0 sched=1 x=4.000000 gap=0.550000
+ROW|No recharge before the delay|1|4.54999542|4.55|shield 0.00 at 4.55s
+ROW|Shield refills after delay + duration|1|6.91666412|6.92|shield 70.00 at 6.92s
+ROW|Health regenerates once the shield is full|1|8.71666718|8.72|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=492
+MISSES base hitch_missed_window_zero_shield hz=60 entry=0 flags (1, 1, 1), expected (0, 1, 1); missed-window wording False for a sample at 4.54999542 s
+CASE hz=60 entry=0 stim=valid setup=0 sched=1 x=4.090000 gap=0.420000
+ROW|No recharge before the delay|0|4.50999451|4.51|shield 0.35 at 4.51s
+ROW|Shield refills after delay + duration|1|6.90999603|6.91|shield 70.00 at 6.91s
+ROW|Health regenerates once the shield is full|1|8.70999908|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=499
+MISSES base hitch_lands_just_after_delay hz=60 entry=0 missed-window wording False for a sample at 4.50999451 s
+CASE hz=60 entry=0 stim=valid setup=0 sched=1 x=4.099900 gap=0.400000
+ROW|No recharge before the delay|1|4.49989319|4.50|shield 0.00 at 4.50s
+ROW|Shield refills after delay + duration|1|6.91656494|6.92|shield 70.00 at 6.92s
+ROW|Health regenerates once the shield is full|1|8.71656036|8.72|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=500
+MEETS base hitch_clamped_from_just_before_window hz=60 entry=0
+CASE hz=60 entry=0 stim=valid setup=0 sched=1 x=3.700050 gap=0.400000
+ROW|No recharge before the delay|1|4.10004425|4.10|shield 0.00 at 4.10s
+ROW|Shield refills after delay + duration|1|6.9000473|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70005035|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=500
+MEETS base hitch_clamped_into_window_start hz=60 entry=0
+CASE hz=60 entry=1 stim=valid setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|Shield refills after delay + duration|1|6.91666412|6.92|shield 70.00 at 6.92s
+ROW|Health regenerates once the shield is full|1|8.71666718|8.72|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=523
+MISSES base valid hz=60 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=60 entry=1 stim=premature setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|Shield refills after delay + duration|1|6.91666412|6.92|shield 70.00 at 6.92s
+ROW|Health regenerates once the shield is full|1|8.71666718|8.72|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=523
+MISSES base premature_gain hz=60 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=60 entry=1 stim=undamaged setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|Shield refills after delay + duration|1|6.91666412|6.92|shield 70.00 at 6.92s
+ROW|Health regenerates once the shield is full|1|8.71666718|8.72|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=523
+MISSES base missing_setup_undamaged_dummy hz=60 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=60 entry=1 stim=valid setup=1 sched=0 x=0.000000 gap=0.000000
+ROW|Shield refills after delay + duration|0|6.91666412|6.92|shield -1.00 at 6.92s
+ROW|Health regenerates once the shield is full|0|8.71666718|8.72|health -1.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=523
+MISSES base missing_setup_no_dummy hz=60 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=60 entry=1 stim=valid setup=2 sched=0 x=0.000000 gap=0.000000
+ROW|Shield refills after delay + duration|0|121.033333|121.03|shield 0.00 at 121.03s
+ROW|Health regenerates once the shield is full|0|121.033333|121.03|health 25.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1
+MISSES base missing_setup_mark_unset hz=60 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=60 entry=1 stim=late_refill setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|Shield refills after delay + duration|0|6.91666412|6.92|shield 56.39 at 6.92s
+ROW|Health regenerates once the shield is full|1|8.71666718|8.72|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=523
+MISSES base late_refill hz=60 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=60 entry=1 stim=failed_health setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|Shield refills after delay + duration|1|6.91666412|6.92|shield 70.00 at 6.92s
+ROW|Health regenerates once the shield is full|0|8.71666718|8.72|health 25.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=523
+MISSES base failed_health hz=60 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=60 entry=1 stim=late_start setup=0 sched=1 x=4.000000 gap=0.550000
+ROW|Shield refills after delay + duration|1|6.91666412|6.92|shield 70.00 at 6.92s
+ROW|Health regenerates once the shield is full|1|8.71666718|8.72|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=492
+MISSES base hitch_missed_window_zero_shield hz=60 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=60 entry=1 stim=valid setup=0 sched=1 x=4.090000 gap=0.420000
+ROW|Shield refills after delay + duration|1|6.90999603|6.91|shield 70.00 at 6.91s
+ROW|Health regenerates once the shield is full|1|8.70999908|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=499
+MISSES base hitch_lands_just_after_delay hz=60 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=60 entry=1 stim=valid setup=0 sched=1 x=4.099900 gap=0.400000
+ROW|Shield refills after delay + duration|1|6.91656494|6.92|shield 70.00 at 6.92s
+ROW|Health regenerates once the shield is full|1|8.71656036|8.72|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=500
+MISSES base hitch_clamped_from_just_before_window hz=60 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=60 entry=1 stim=valid setup=0 sched=1 x=3.700050 gap=0.400000
+ROW|Shield refills after delay + duration|1|6.9000473|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70005035|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=500
+MISSES base hitch_clamped_into_window_start hz=60 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=120 entry=0 stim=valid setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|1|4.1083374|4.11|shield 0.00 at 4.11s
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70832825|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1045
+MEETS base valid hz=120 entry=0
+CASE hz=120 entry=0 stim=premature setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|4.1083374|4.11|shield 1.00 at 4.11s
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70832825|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1045
+MEETS base premature_gain hz=120 entry=0
+CASE hz=120 entry=0 stim=undamaged setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|4.1083374|4.11|shield 70.00 at 4.11s
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70832825|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1045
+MEETS base missing_setup_undamaged_dummy hz=120 entry=0
+CASE hz=120 entry=0 stim=valid setup=1 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|4.1083374|4.11|shield -1.00 at 4.11s
+ROW|Shield refills after delay + duration|0|6.90000153|6.90|shield -1.00 at 6.90s
+ROW|Health regenerates once the shield is full|0|8.70832825|8.71|health -1.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1045
+MEETS base missing_setup_no_dummy hz=120 entry=0
+CASE hz=120 entry=0 stim=valid setup=2 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|1|121.01667|121.02|shield 0.00 at 121.02s
+ROW|Shield refills after delay + duration|0|121.01667|121.02|shield 0.00 at 121.02s
+ROW|Health regenerates once the shield is full|0|121.01667|121.02|health 25.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1
+MISSES base missing_setup_mark_unset hz=120 entry=0 flags (1, 0, 0), expected (0, 0, 0); missed-window wording False for a sample at 121.01667 s
+CASE hz=120 entry=0 stim=late_refill setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|1|4.1083374|4.11|shield 0.00 at 4.11s
+ROW|Shield refills after delay + duration|0|6.90000153|6.90|shield 56.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70832825|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1045
+MEETS base late_refill hz=120 entry=0
+CASE hz=120 entry=0 stim=failed_health setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|1|4.1083374|4.11|shield 0.00 at 4.11s
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|0|8.70832825|8.71|health 25.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1045
+MEETS base failed_health hz=120 entry=0
+CASE hz=120 entry=0 stim=late_start setup=0 sched=1 x=4.000000 gap=0.550000
+ROW|No recharge before the delay|1|4.55000305|4.55|shield 0.00 at 4.55s
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70832825|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=980
+MISSES base hitch_missed_window_zero_shield hz=120 entry=0 flags (1, 1, 1), expected (0, 1, 1); missed-window wording False for a sample at 4.55000305 s
+CASE hz=120 entry=0 stim=valid setup=0 sched=1 x=4.090000 gap=0.420000
+ROW|No recharge before the delay|0|4.51000214|4.51|shield 0.35 at 4.51s
+ROW|Shield refills after delay + duration|1|6.90167236|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70167542|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=995
+MISSES base hitch_lands_just_after_delay hz=120 entry=0 missed-window wording False for a sample at 4.51000214 s
+CASE hz=120 entry=0 stim=valid setup=0 sched=1 x=4.099900 gap=0.400000
+ROW|No recharge before the delay|1|4.49990082|4.50|shield 0.00 at 4.50s
+ROW|Shield refills after delay + duration|1|6.90823364|6.91|shield 70.00 at 6.91s
+ROW|Health regenerates once the shield is full|1|8.70823669|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=998
+MEETS base hitch_clamped_from_just_before_window hz=120 entry=0
+CASE hz=120 entry=0 stim=valid setup=0 sched=1 x=3.700050 gap=0.400000
+ROW|No recharge before the delay|1|4.10005188|4.10|shield 0.00 at 4.10s
+ROW|Shield refills after delay + duration|1|6.90005493|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70005798|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=998
+MEETS base hitch_clamped_into_window_start hz=120 entry=0
+CASE hz=120 entry=1 stim=valid setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70832825|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1045
+MISSES base valid hz=120 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=120 entry=1 stim=premature setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70832825|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1045
+MISSES base premature_gain hz=120 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=120 entry=1 stim=undamaged setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70832825|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1045
+MISSES base missing_setup_undamaged_dummy hz=120 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=120 entry=1 stim=valid setup=1 sched=0 x=0.000000 gap=0.000000
+ROW|Shield refills after delay + duration|0|6.90000153|6.90|shield -1.00 at 6.90s
+ROW|Health regenerates once the shield is full|0|8.70832825|8.71|health -1.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1045
+MISSES base missing_setup_no_dummy hz=120 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=120 entry=1 stim=valid setup=2 sched=0 x=0.000000 gap=0.000000
+ROW|Shield refills after delay + duration|0|121.01667|121.02|shield 0.00 at 121.02s
+ROW|Health regenerates once the shield is full|0|121.01667|121.02|health 25.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1
+MISSES base missing_setup_mark_unset hz=120 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=120 entry=1 stim=late_refill setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|Shield refills after delay + duration|0|6.90000153|6.90|shield 56.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70832825|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1045
+MISSES base late_refill hz=120 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=120 entry=1 stim=failed_health setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|0|8.70832825|8.71|health 25.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1045
+MISSES base failed_health hz=120 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=120 entry=1 stim=late_start setup=0 sched=1 x=4.000000 gap=0.550000
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70832825|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=980
+MISSES base hitch_missed_window_zero_shield hz=120 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=120 entry=1 stim=valid setup=0 sched=1 x=4.090000 gap=0.420000
+ROW|Shield refills after delay + duration|1|6.90167236|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70167542|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=995
+MISSES base hitch_lands_just_after_delay hz=120 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=120 entry=1 stim=valid setup=0 sched=1 x=4.099900 gap=0.400000
+ROW|Shield refills after delay + duration|1|6.90823364|6.91|shield 70.00 at 6.91s
+ROW|Health regenerates once the shield is full|1|8.70823669|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=998
+MISSES base hitch_clamped_from_just_before_window hz=120 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=120 entry=1 stim=valid setup=0 sched=1 x=3.700050 gap=0.400000
+ROW|Shield refills after delay + duration|1|6.90005493|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70005798|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=998
+MISSES base hitch_clamped_into_window_start hz=120 entry=1 rows ['Shield refills after delay + duration', 'Health regenerates once the shield is full']
+CASE hz=30 entry=0 stim=valid setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|1|4.1333313|4.13|shield 0.00 at 4.13s
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70000458|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=261
+MEETS candidate valid hz=30 entry=0
+CASE hz=30 entry=0 stim=premature setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|4.1333313|4.13|shield 1.00 at 4.13s
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70000458|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=261
+MEETS candidate premature_gain hz=30 entry=0
+CASE hz=30 entry=0 stim=undamaged setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|4.1333313|4.13|shield 70.00 at 4.13s
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70000458|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=261
+MEETS candidate missing_setup_undamaged_dummy hz=30 entry=0
+CASE hz=30 entry=0 stim=valid setup=1 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|4.1333313|4.13|shield -1.00 at 4.13s
+ROW|Shield refills after delay + duration|0|6.90000153|6.90|shield -1.00 at 6.90s
+ROW|Health regenerates once the shield is full|0|8.70000458|8.70|health -1.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=261
+MEETS candidate missing_setup_no_dummy hz=30 entry=0
+CASE hz=30 entry=0 stim=valid setup=2 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|121.066666|121.07|shield 0.00 at 121.07s, first sample after the delay
+ROW|Shield refills after delay + duration|0|121.066666|121.07|shield 0.00 at 121.07s
+ROW|Health regenerates once the shield is full|0|121.066666|121.07|health 25.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1
+MEETS candidate missing_setup_mark_unset hz=30 entry=0
+CASE hz=30 entry=0 stim=late_refill setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|1|4.1333313|4.13|shield 0.00 at 4.13s
+ROW|Shield refills after delay + duration|0|6.90000153|6.90|shield 56.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70000458|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=261
+MEETS candidate late_refill hz=30 entry=0
+CASE hz=30 entry=0 stim=failed_health setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|1|4.1333313|4.13|shield 0.00 at 4.13s
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|0|8.70000458|8.70|health 25.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=261
+MEETS candidate failed_health hz=30 entry=0
+CASE hz=30 entry=0 stim=late_start setup=0 sched=1 x=4.000000 gap=0.550000
+ROW|No recharge before the delay|0|4.55000305|4.55|shield 0.00 at 4.55s, first sample after the delay
+ROW|Shield refills after delay + duration|1|6.91666412|6.92|shield 70.00 at 6.92s
+ROW|Health regenerates once the shield is full|1|8.71666718|8.72|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=247
+MEETS candidate hitch_missed_window_zero_shield hz=30 entry=0
+CASE hz=30 entry=0 stim=valid setup=0 sched=1 x=4.090000 gap=0.420000
+ROW|No recharge before the delay|0|4.51000214|4.51|shield 0.35 at 4.51s, first sample after the delay
+ROW|Shield refills after delay + duration|1|6.91000366|6.91|shield 70.00 at 6.91s
+ROW|Health regenerates once the shield is full|1|8.70999908|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=250
+MEETS candidate hitch_lands_just_after_delay hz=30 entry=0
+CASE hz=30 entry=0 stim=valid setup=0 sched=1 x=4.099900 gap=0.400000
+ROW|No recharge before the delay|1|4.49990082|4.50|shield 0.00 at 4.50s
+ROW|Shield refills after delay + duration|1|6.93323517|6.93|shield 70.00 at 6.93s
+ROW|Health regenerates once the shield is full|1|8.73323822|8.73|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=251
+MEETS candidate hitch_clamped_from_just_before_window hz=30 entry=0
+CASE hz=30 entry=0 stim=valid setup=0 sched=1 x=3.700050 gap=0.400000
+ROW|No recharge before the delay|1|4.10005188|4.10|shield 0.00 at 4.10s
+ROW|Shield refills after delay + duration|1|6.9000473|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70005035|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=251
+MEETS candidate hitch_clamped_into_window_start hz=30 entry=0
+CASE hz=30 entry=1 stim=valid setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|1|4.1333313|4.13|shield 0.00 at 4.13s
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70000458|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=261
+MEETS candidate valid hz=30 entry=1
+CASE hz=30 entry=1 stim=premature setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|4.1333313|4.13|shield 1.00 at 4.13s
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70000458|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=261
+MEETS candidate premature_gain hz=30 entry=1
+CASE hz=30 entry=1 stim=undamaged setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|4.1333313|4.13|shield 70.00 at 4.13s
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70000458|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=261
+MEETS candidate missing_setup_undamaged_dummy hz=30 entry=1
+CASE hz=30 entry=1 stim=valid setup=1 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|4.1333313|4.13|shield -1.00 at 4.13s
+ROW|Shield refills after delay + duration|0|6.90000153|6.90|shield -1.00 at 6.90s
+ROW|Health regenerates once the shield is full|0|8.70000458|8.70|health -1.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=261
+MEETS candidate missing_setup_no_dummy hz=30 entry=1
+CASE hz=30 entry=1 stim=valid setup=2 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|121.066666|121.07|shield 0.00 at 121.07s, first sample after the delay
+ROW|Shield refills after delay + duration|0|121.066666|121.07|shield 0.00 at 121.07s
+ROW|Health regenerates once the shield is full|0|121.066666|121.07|health 25.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1
+MEETS candidate missing_setup_mark_unset hz=30 entry=1
+CASE hz=30 entry=1 stim=late_refill setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|1|4.1333313|4.13|shield 0.00 at 4.13s
+ROW|Shield refills after delay + duration|0|6.90000153|6.90|shield 56.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70000458|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=261
+MEETS candidate late_refill hz=30 entry=1
+CASE hz=30 entry=1 stim=failed_health setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|1|4.1333313|4.13|shield 0.00 at 4.13s
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|0|8.70000458|8.70|health 25.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=261
+MEETS candidate failed_health hz=30 entry=1
+CASE hz=30 entry=1 stim=late_start setup=0 sched=1 x=4.000000 gap=0.550000
+ROW|No recharge before the delay|0|4.55000305|4.55|shield 0.00 at 4.55s, first sample after the delay
+ROW|Shield refills after delay + duration|1|6.91666412|6.92|shield 70.00 at 6.92s
+ROW|Health regenerates once the shield is full|1|8.71666718|8.72|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=247
+MEETS candidate hitch_missed_window_zero_shield hz=30 entry=1
+CASE hz=30 entry=1 stim=valid setup=0 sched=1 x=4.090000 gap=0.420000
+ROW|No recharge before the delay|0|4.51000214|4.51|shield 0.35 at 4.51s, first sample after the delay
+ROW|Shield refills after delay + duration|1|6.91000366|6.91|shield 70.00 at 6.91s
+ROW|Health regenerates once the shield is full|1|8.70999908|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=250
+MEETS candidate hitch_lands_just_after_delay hz=30 entry=1
+CASE hz=30 entry=1 stim=valid setup=0 sched=1 x=4.099900 gap=0.400000
+ROW|No recharge before the delay|1|4.49990082|4.50|shield 0.00 at 4.50s
+ROW|Shield refills after delay + duration|1|6.93323517|6.93|shield 70.00 at 6.93s
+ROW|Health regenerates once the shield is full|1|8.73323822|8.73|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=251
+MEETS candidate hitch_clamped_from_just_before_window hz=30 entry=1
+CASE hz=30 entry=1 stim=valid setup=0 sched=1 x=3.700050 gap=0.400000
+ROW|No recharge before the delay|1|4.10005188|4.10|shield 0.00 at 4.10s
+ROW|Shield refills after delay + duration|1|6.9000473|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70005035|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=251
+MEETS candidate hitch_clamped_into_window_start hz=30 entry=1
+CASE hz=60 entry=0 stim=valid setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|1|4.11666107|4.12|shield 0.00 at 4.12s
+ROW|Shield refills after delay + duration|1|6.91666412|6.92|shield 70.00 at 6.92s
+ROW|Health regenerates once the shield is full|1|8.71666718|8.72|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=523
+MEETS candidate valid hz=60 entry=0
+CASE hz=60 entry=0 stim=premature setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|4.11666107|4.12|shield 1.00 at 4.12s
+ROW|Shield refills after delay + duration|1|6.91666412|6.92|shield 70.00 at 6.92s
+ROW|Health regenerates once the shield is full|1|8.71666718|8.72|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=523
+MEETS candidate premature_gain hz=60 entry=0
+CASE hz=60 entry=0 stim=undamaged setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|4.11666107|4.12|shield 70.00 at 4.12s
+ROW|Shield refills after delay + duration|1|6.91666412|6.92|shield 70.00 at 6.92s
+ROW|Health regenerates once the shield is full|1|8.71666718|8.72|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=523
+MEETS candidate missing_setup_undamaged_dummy hz=60 entry=0
+CASE hz=60 entry=0 stim=valid setup=1 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|4.11666107|4.12|shield -1.00 at 4.12s
+ROW|Shield refills after delay + duration|0|6.91666412|6.92|shield -1.00 at 6.92s
+ROW|Health regenerates once the shield is full|0|8.71666718|8.72|health -1.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=523
+MEETS candidate missing_setup_no_dummy hz=60 entry=0
+CASE hz=60 entry=0 stim=valid setup=2 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|121.033333|121.03|shield 0.00 at 121.03s, first sample after the delay
+ROW|Shield refills after delay + duration|0|121.033333|121.03|shield 0.00 at 121.03s
+ROW|Health regenerates once the shield is full|0|121.033333|121.03|health 25.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1
+MEETS candidate missing_setup_mark_unset hz=60 entry=0
+CASE hz=60 entry=0 stim=late_refill setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|1|4.11666107|4.12|shield 0.00 at 4.12s
+ROW|Shield refills after delay + duration|0|6.91666412|6.92|shield 56.39 at 6.92s
+ROW|Health regenerates once the shield is full|1|8.71666718|8.72|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=523
+MEETS candidate late_refill hz=60 entry=0
+CASE hz=60 entry=0 stim=failed_health setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|1|4.11666107|4.12|shield 0.00 at 4.12s
+ROW|Shield refills after delay + duration|1|6.91666412|6.92|shield 70.00 at 6.92s
+ROW|Health regenerates once the shield is full|0|8.71666718|8.72|health 25.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=523
+MEETS candidate failed_health hz=60 entry=0
+CASE hz=60 entry=0 stim=late_start setup=0 sched=1 x=4.000000 gap=0.550000
+ROW|No recharge before the delay|0|4.54999542|4.55|shield 0.00 at 4.55s, first sample after the delay
+ROW|Shield refills after delay + duration|1|6.91666412|6.92|shield 70.00 at 6.92s
+ROW|Health regenerates once the shield is full|1|8.71666718|8.72|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=492
+MEETS candidate hitch_missed_window_zero_shield hz=60 entry=0
+CASE hz=60 entry=0 stim=valid setup=0 sched=1 x=4.090000 gap=0.420000
+ROW|No recharge before the delay|0|4.50999451|4.51|shield 0.35 at 4.51s, first sample after the delay
+ROW|Shield refills after delay + duration|1|6.90999603|6.91|shield 70.00 at 6.91s
+ROW|Health regenerates once the shield is full|1|8.70999908|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=499
+MEETS candidate hitch_lands_just_after_delay hz=60 entry=0
+CASE hz=60 entry=0 stim=valid setup=0 sched=1 x=4.099900 gap=0.400000
+ROW|No recharge before the delay|1|4.49989319|4.50|shield 0.00 at 4.50s
+ROW|Shield refills after delay + duration|1|6.91656494|6.92|shield 70.00 at 6.92s
+ROW|Health regenerates once the shield is full|1|8.71656036|8.72|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=500
+MEETS candidate hitch_clamped_from_just_before_window hz=60 entry=0
+CASE hz=60 entry=0 stim=valid setup=0 sched=1 x=3.700050 gap=0.400000
+ROW|No recharge before the delay|1|4.10004425|4.10|shield 0.00 at 4.10s
+ROW|Shield refills after delay + duration|1|6.9000473|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70005035|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=500
+MEETS candidate hitch_clamped_into_window_start hz=60 entry=0
+CASE hz=60 entry=1 stim=valid setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|1|4.11666107|4.12|shield 0.00 at 4.12s
+ROW|Shield refills after delay + duration|1|6.91666412|6.92|shield 70.00 at 6.92s
+ROW|Health regenerates once the shield is full|1|8.71666718|8.72|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=523
+MEETS candidate valid hz=60 entry=1
+CASE hz=60 entry=1 stim=premature setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|4.11666107|4.12|shield 1.00 at 4.12s
+ROW|Shield refills after delay + duration|1|6.91666412|6.92|shield 70.00 at 6.92s
+ROW|Health regenerates once the shield is full|1|8.71666718|8.72|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=523
+MEETS candidate premature_gain hz=60 entry=1
+CASE hz=60 entry=1 stim=undamaged setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|4.11666107|4.12|shield 70.00 at 4.12s
+ROW|Shield refills after delay + duration|1|6.91666412|6.92|shield 70.00 at 6.92s
+ROW|Health regenerates once the shield is full|1|8.71666718|8.72|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=523
+MEETS candidate missing_setup_undamaged_dummy hz=60 entry=1
+CASE hz=60 entry=1 stim=valid setup=1 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|4.11666107|4.12|shield -1.00 at 4.12s
+ROW|Shield refills after delay + duration|0|6.91666412|6.92|shield -1.00 at 6.92s
+ROW|Health regenerates once the shield is full|0|8.71666718|8.72|health -1.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=523
+MEETS candidate missing_setup_no_dummy hz=60 entry=1
+CASE hz=60 entry=1 stim=valid setup=2 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|121.033333|121.03|shield 0.00 at 121.03s, first sample after the delay
+ROW|Shield refills after delay + duration|0|121.033333|121.03|shield 0.00 at 121.03s
+ROW|Health regenerates once the shield is full|0|121.033333|121.03|health 25.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1
+MEETS candidate missing_setup_mark_unset hz=60 entry=1
+CASE hz=60 entry=1 stim=late_refill setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|1|4.11666107|4.12|shield 0.00 at 4.12s
+ROW|Shield refills after delay + duration|0|6.91666412|6.92|shield 56.39 at 6.92s
+ROW|Health regenerates once the shield is full|1|8.71666718|8.72|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=523
+MEETS candidate late_refill hz=60 entry=1
+CASE hz=60 entry=1 stim=failed_health setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|1|4.11666107|4.12|shield 0.00 at 4.12s
+ROW|Shield refills after delay + duration|1|6.91666412|6.92|shield 70.00 at 6.92s
+ROW|Health regenerates once the shield is full|0|8.71666718|8.72|health 25.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=523
+MEETS candidate failed_health hz=60 entry=1
+CASE hz=60 entry=1 stim=late_start setup=0 sched=1 x=4.000000 gap=0.550000
+ROW|No recharge before the delay|0|4.54999542|4.55|shield 0.00 at 4.55s, first sample after the delay
+ROW|Shield refills after delay + duration|1|6.91666412|6.92|shield 70.00 at 6.92s
+ROW|Health regenerates once the shield is full|1|8.71666718|8.72|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=492
+MEETS candidate hitch_missed_window_zero_shield hz=60 entry=1
+CASE hz=60 entry=1 stim=valid setup=0 sched=1 x=4.090000 gap=0.420000
+ROW|No recharge before the delay|0|4.50999451|4.51|shield 0.35 at 4.51s, first sample after the delay
+ROW|Shield refills after delay + duration|1|6.90999603|6.91|shield 70.00 at 6.91s
+ROW|Health regenerates once the shield is full|1|8.70999908|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=499
+MEETS candidate hitch_lands_just_after_delay hz=60 entry=1
+CASE hz=60 entry=1 stim=valid setup=0 sched=1 x=4.099900 gap=0.400000
+ROW|No recharge before the delay|1|4.49989319|4.50|shield 0.00 at 4.50s
+ROW|Shield refills after delay + duration|1|6.91656494|6.92|shield 70.00 at 6.92s
+ROW|Health regenerates once the shield is full|1|8.71656036|8.72|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=500
+MEETS candidate hitch_clamped_from_just_before_window hz=60 entry=1
+CASE hz=60 entry=1 stim=valid setup=0 sched=1 x=3.700050 gap=0.400000
+ROW|No recharge before the delay|1|4.10004425|4.10|shield 0.00 at 4.10s
+ROW|Shield refills after delay + duration|1|6.9000473|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70005035|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=500
+MEETS candidate hitch_clamped_into_window_start hz=60 entry=1
+CASE hz=120 entry=0 stim=valid setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|1|4.1083374|4.11|shield 0.00 at 4.11s
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70832825|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1045
+MEETS candidate valid hz=120 entry=0
+CASE hz=120 entry=0 stim=premature setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|4.1083374|4.11|shield 1.00 at 4.11s
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70832825|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1045
+MEETS candidate premature_gain hz=120 entry=0
+CASE hz=120 entry=0 stim=undamaged setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|4.1083374|4.11|shield 70.00 at 4.11s
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70832825|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1045
+MEETS candidate missing_setup_undamaged_dummy hz=120 entry=0
+CASE hz=120 entry=0 stim=valid setup=1 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|4.1083374|4.11|shield -1.00 at 4.11s
+ROW|Shield refills after delay + duration|0|6.90000153|6.90|shield -1.00 at 6.90s
+ROW|Health regenerates once the shield is full|0|8.70832825|8.71|health -1.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1045
+MEETS candidate missing_setup_no_dummy hz=120 entry=0
+CASE hz=120 entry=0 stim=valid setup=2 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|121.01667|121.02|shield 0.00 at 121.02s, first sample after the delay
+ROW|Shield refills after delay + duration|0|121.01667|121.02|shield 0.00 at 121.02s
+ROW|Health regenerates once the shield is full|0|121.01667|121.02|health 25.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1
+MEETS candidate missing_setup_mark_unset hz=120 entry=0
+CASE hz=120 entry=0 stim=late_refill setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|1|4.1083374|4.11|shield 0.00 at 4.11s
+ROW|Shield refills after delay + duration|0|6.90000153|6.90|shield 56.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70832825|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1045
+MEETS candidate late_refill hz=120 entry=0
+CASE hz=120 entry=0 stim=failed_health setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|1|4.1083374|4.11|shield 0.00 at 4.11s
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|0|8.70832825|8.71|health 25.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1045
+MEETS candidate failed_health hz=120 entry=0
+CASE hz=120 entry=0 stim=late_start setup=0 sched=1 x=4.000000 gap=0.550000
+ROW|No recharge before the delay|0|4.55000305|4.55|shield 0.00 at 4.55s, first sample after the delay
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70832825|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=980
+MEETS candidate hitch_missed_window_zero_shield hz=120 entry=0
+CASE hz=120 entry=0 stim=valid setup=0 sched=1 x=4.090000 gap=0.420000
+ROW|No recharge before the delay|0|4.51000214|4.51|shield 0.35 at 4.51s, first sample after the delay
+ROW|Shield refills after delay + duration|1|6.90167236|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70167542|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=995
+MEETS candidate hitch_lands_just_after_delay hz=120 entry=0
+CASE hz=120 entry=0 stim=valid setup=0 sched=1 x=4.099900 gap=0.400000
+ROW|No recharge before the delay|1|4.49990082|4.50|shield 0.00 at 4.50s
+ROW|Shield refills after delay + duration|1|6.90823364|6.91|shield 70.00 at 6.91s
+ROW|Health regenerates once the shield is full|1|8.70823669|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=998
+MEETS candidate hitch_clamped_from_just_before_window hz=120 entry=0
+CASE hz=120 entry=0 stim=valid setup=0 sched=1 x=3.700050 gap=0.400000
+ROW|No recharge before the delay|1|4.10005188|4.10|shield 0.00 at 4.10s
+ROW|Shield refills after delay + duration|1|6.90005493|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70005798|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=998
+MEETS candidate hitch_clamped_into_window_start hz=120 entry=0
+CASE hz=120 entry=1 stim=valid setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|1|4.1083374|4.11|shield 0.00 at 4.11s
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70832825|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1045
+MEETS candidate valid hz=120 entry=1
+CASE hz=120 entry=1 stim=premature setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|4.1083374|4.11|shield 1.00 at 4.11s
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70832825|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1045
+MEETS candidate premature_gain hz=120 entry=1
+CASE hz=120 entry=1 stim=undamaged setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|4.1083374|4.11|shield 70.00 at 4.11s
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70832825|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1045
+MEETS candidate missing_setup_undamaged_dummy hz=120 entry=1
+CASE hz=120 entry=1 stim=valid setup=1 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|4.1083374|4.11|shield -1.00 at 4.11s
+ROW|Shield refills after delay + duration|0|6.90000153|6.90|shield -1.00 at 6.90s
+ROW|Health regenerates once the shield is full|0|8.70832825|8.71|health -1.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1045
+MEETS candidate missing_setup_no_dummy hz=120 entry=1
+CASE hz=120 entry=1 stim=valid setup=2 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|0|121.01667|121.02|shield 0.00 at 121.02s, first sample after the delay
+ROW|Shield refills after delay + duration|0|121.01667|121.02|shield 0.00 at 121.02s
+ROW|Health regenerates once the shield is full|0|121.01667|121.02|health 25.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1
+MEETS candidate missing_setup_mark_unset hz=120 entry=1
+CASE hz=120 entry=1 stim=late_refill setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|1|4.1083374|4.11|shield 0.00 at 4.11s
+ROW|Shield refills after delay + duration|0|6.90000153|6.90|shield 56.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70832825|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1045
+MEETS candidate late_refill hz=120 entry=1
+CASE hz=120 entry=1 stim=failed_health setup=0 sched=0 x=0.000000 gap=0.000000
+ROW|No recharge before the delay|1|4.1083374|4.11|shield 0.00 at 4.11s
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|0|8.70832825|8.71|health 25.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=1045
+MEETS candidate failed_health hz=120 entry=1
+CASE hz=120 entry=1 stim=late_start setup=0 sched=1 x=4.000000 gap=0.550000
+ROW|No recharge before the delay|0|4.55000305|4.55|shield 0.00 at 4.55s, first sample after the delay
+ROW|Shield refills after delay + duration|1|6.90000153|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70832825|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=980
+MEETS candidate hitch_missed_window_zero_shield hz=120 entry=1
+CASE hz=120 entry=1 stim=valid setup=0 sched=1 x=4.090000 gap=0.420000
+ROW|No recharge before the delay|0|4.51000214|4.51|shield 0.35 at 4.51s, first sample after the delay
+ROW|Shield refills after delay + duration|1|6.90167236|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70167542|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=995
+MEETS candidate hitch_lands_just_after_delay hz=120 entry=1
+CASE hz=120 entry=1 stim=valid setup=0 sched=1 x=4.099900 gap=0.400000
+ROW|No recharge before the delay|1|4.49990082|4.50|shield 0.00 at 4.50s
+ROW|Shield refills after delay + duration|1|6.90823364|6.91|shield 70.00 at 6.91s
+ROW|Health regenerates once the shield is full|1|8.70823669|8.71|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=998
+MEETS candidate hitch_clamped_from_just_before_window hz=120 entry=1
+CASE hz=120 entry=1 stim=valid setup=0 sched=1 x=3.700050 gap=0.400000
+ROW|No recharge before the delay|1|4.10005188|4.10|shield 0.00 at 4.10s
+ROW|Shield refills after delay + duration|1|6.90005493|6.90|shield 70.00 at 6.90s
+ROW|Health regenerates once the shield is full|1|8.70005798|8.70|health 45.00
+END next=1 phase_at_next=2 a_kept=1 mark_kept=1 cleared=0 frames=998
+MEETS candidate hitch_clamped_into_window_start hz=120 entry=1
+BUILD mutant_reset_removed: g++ -std=c++17 -Wall -Wextra -Werror -O1 harness.cpp -o harness -> exit 0
+BUILD mutant_window_guard_removed: g++ -std=c++17 -Wall -Wextra -Werror -O1 harness.cpp -o harness -> exit 0
+BUILD mutant_window_widened: g++ -std=c++17 -Wall -Wextra -Werror -O1 harness.cpp -o harness -> exit 0
+BUILD mutant_missed_window_silently_skipped: g++ -std=c++17 -Wall -Wextra -Werror -O1 harness.cpp -o harness -> exit 0
+BUILD mutant_threshold_relaxed: g++ -std=c++17 -Wall -Wextra -Werror -O1 harness.cpp -o harness -> exit 0
+BUILD mutant_begin_also_resets_mark: g++ -std=c++17 -Wall -Wextra -Werror -O1 harness.cpp -o harness -> exit 0
+BUILD mutant_begin_clears_dummies: g++ -std=c++17 -Wall -Wextra -Werror -O1 harness.cpp -o harness -> exit 0
+BUILD mutant_time_not_logged: g++ -std=c++17 -Wall -Wextra -Werror -O1 harness.cpp -o harness -> exit 0
+BUILD mutant_missed_window_not_named: g++ -std=c++17 -Wall -Wextra -Werror -O1 harness.cpp -o harness -> exit 0

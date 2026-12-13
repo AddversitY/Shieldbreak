@@ -1,0 +1,307 @@
+model copy == original model on 84 original runs (head, base)
+ok   validator synth_full_pass_lf                                             exit=0 REPORT=PASS 219 passed, 0 failed
+ok   validator synth_full_pass_crlf                                           exit=0 REPORT=PASS 219 passed, 0 failed
+ok   validator synth_full_pass_utf16le_bom_nonascii                           exit=0 REPORT=PASS 219 passed, 0 failed
+ok   validator synth_full_pass_no_info                                        exit=0 REPORT=PASS 219 passed, 0 failed
+ok   validator old_synth_minimal_now_refused                                  exit=1 REPORT=FAIL mandatory check missing from section 'Front end and match capacity': Every combat sound bank is imported
+ok   validator old_synth_three_rows_now_refused                               exit=1 REPORT=FAIL mandatory section missing: Front end and match capacity
+ok   validator absent                                                         exit=1 REPORT=FAIL report missing
+ok   validator directory_at_report_path                                       exit=1 REPORT=FAIL report unreadable (or not a file)
+ok   validator empty                                                          exit=1 REPORT=FAIL line 1 is not the self-test header
+ok   validator utf8_bom                                                       exit=1 REPORT=FAIL report encoding is not what the game writes (ASCII, or UTF-16LE with BOM)
+ok   validator no_final_newline                                               exit=1 REPORT=FAIL report does not end with a newline (partial write)
+ok   validator truncated_mid_file                                             exit=1 REPORT=FAIL last line is not a well-formed RESULT line (partial report or trailing text)
+ok   validator mixed_crlf_lf                                                  exit=1 REPORT=FAIL stray carriage return on line 1 (mixed or broken line endings)
+ok   validator bad_header                                                     exit=1 REPORT=FAIL line 1 is not the self-test header
+ok   validator no_settle                                                      exit=1 REPORT=FAIL line 2 is not the Settle section
+ok   validator result_overstates_passes                                       exit=1 REPORT=FAIL RESULT says 2190 passed, 0 failed but the report has 219 PASS and 0 FAIL rows
+ok   validator fail_row_consistent                                            exit=1 REPORT=FAIL 1 checks failed
+ok   validator filter_row                                                     exit=1 REPORT=FAIL filtered run (-SBTestFilter), not the full suite
+ok   validator camera_guard_removed                                           exit=1 REPORT=FAIL 0 final camera checks (expected 1)
+ok   validator camera_guard_not_last                                          exit=1 REPORT=FAIL final camera check is not the last row before RESULT
+ok   validator camera_guard_duplicated                                        exit=1 REPORT=FAIL 2 final camera checks (expected 1)
+ok   validator zero_assertions                                                exit=1 REPORT=FAIL no checks ran
+ok   validator oversized_otherwise_valid                                      exit=1 REPORT=FAIL report larger than 16777216 bytes
+ok   validator utf16be_bom                                                    exit=1 REPORT=FAIL report encoding is not what the game writes (ASCII, or UTF-16LE with BOM)
+ok   validator utf16le_no_bom                                                 exit=1 REPORT=FAIL report contains NUL or a stray BOM
+ok   validator nonascii_without_bom                                           exit=1 REPORT=FAIL report encoding is not what the game writes (ASCII, or UTF-16LE with BOM)
+ok   validator utf16le_odd_length                                             exit=1 REPORT=FAIL report encoding is not what the game writes (ASCII, or UTF-16LE with BOM)
+ok   validator nul_byte                                                       exit=1 REPORT=FAIL report contains NUL or a stray BOM
+ok   validator truncated_mid_result                                           exit=1 REPORT=FAIL last line is not a well-formed RESULT line (partial report or trailing text)
+ok   validator stray_cr                                                       exit=1 REPORT=FAIL stray carriage return on line 292 (mixed or broken line endings)
+ok   validator info_before_settle                                             exit=1 REPORT=FAIL line 2 is not the Settle section
+ok   validator extra_fail_row_recounted                                       exit=1 REPORT=FAIL 1 checks failed
+ok   validator duplicate_result                                               exit=1 REPORT=FAIL line 297 is not a PASS/FAIL/INFO row or section
+ok   validator trailing_text_after_result                                     exit=1 REPORT=FAIL last line is not a well-formed RESULT line (partial report or trailing text)
+ok   validator trailing_blank_line                                            exit=1 REPORT=FAIL last line is not a well-formed RESULT line (partial report or trailing text)
+ok   validator result_malformed                                               exit=1 REPORT=FAIL last line is not a well-formed RESULT line (partial report or trailing text)
+ok   validator result_huge_count                                              exit=1 REPORT=FAIL last line is not a well-formed RESULT line (partial report or trailing text)
+ok   validator result_leading_zero                                            exit=1 REPORT=FAIL last line is not a well-formed RESULT line (partial report or trailing text)
+ok   validator result_hides_fail_row                                          exit=1 REPORT=FAIL RESULT says 218 passed, 0 failed but the report has 218 PASS and 1 FAIL rows
+ok   validator failure_count_only                                             exit=1 REPORT=FAIL RESULT says 219 passed, 1 failed but the report has 219 PASS and 0 FAIL rows
+ok   validator unknown_line_kind                                              exit=1 REPORT=FAIL line 292 is not a PASS/FAIL/INFO row or section
+ok   validator camera_guard_failed                                            exit=1 REPORT=FAIL 1 checks failed
+ok   validator synth_restored_row_removed_recounted                           exit=1 REPORT=FAIL mandatory check missing from section 'Recharge delay and refill': No recharge before the delay
+ok   validator synth_before_menu_drop_totals_kept                             exit=1 REPORT=FAIL RESULT says 219 passed, 0 failed but the report has 218 PASS and 0 FAIL rows
+ok   validator synth_before_menu_drop_recounted                               exit=1 REPORT=FAIL mandatory check missing from section 'Front end and match capacity': Session capacity is eight players
+ok   validator synth_before_menu_neighbour_duplicated_in_place                exit=1 REPORT=FAIL mandatory check missing from section 'Front end and match capacity': Session capacity is eight players
+ok   validator synth_before_menu_duplicated_recounted                         exit=1 REPORT=FAIL mandatory check repeated 2 times in section 'Front end and match capacity': Session capacity is eight players
+ok   validator synth_before_menu_empty_pass_in_place                          exit=1 REPORT=FAIL line 4 is a check row with a blank name
+ok   validator synth_before_menu_blank_name_with_detail_in_place              exit=1 REPORT=FAIL line 4 is a check row with a blank name
+ok   validator synth_before_menu_trailing_space_in_name                       exit=1 REPORT=FAIL mandatory check missing from section 'Front end and match capacity': Session capacity is eight players
+ok   validator synth_before_menu_moved_to_arena                               exit=1 REPORT=FAIL mandatory check missing from section 'Front end and match capacity': Session capacity is eight players
+ok   validator synth_before_menu_block_checks_removed_heading_kept            exit=1 REPORT=FAIL mandatory check missing from section 'Front end and match capacity': Session capacity is eight players
+ok   validator synth_before_menu_heading_removed_rows_kept                    exit=1 REPORT=FAIL mandatory section missing: Front end and match capacity
+ok   validator synth_before_menu_whole_block_removed                          exit=1 REPORT=FAIL mandatory section missing: Front end and match capacity
+ok   validator synth_within_menu_drop_totals_kept                             exit=1 REPORT=FAIL RESULT says 219 passed, 0 failed but the report has 218 PASS and 0 FAIL rows
+ok   validator synth_within_menu_drop_recounted                               exit=1 REPORT=FAIL mandatory check missing from section 'Main menu launch rules': The game runs with the Shieldbreak game instance (menu routing)
+ok   validator synth_within_menu_neighbour_duplicated_in_place                exit=1 REPORT=FAIL mandatory check missing from section 'Main menu launch rules': The game runs with the Shieldbreak game instance (menu routing)
+ok   validator synth_within_menu_duplicated_recounted                         exit=1 REPORT=FAIL mandatory check repeated 2 times in section 'Main menu launch rules': The game runs with the Shieldbreak game instance (menu routing)
+ok   validator synth_within_menu_empty_pass_in_place                          exit=1 REPORT=FAIL line 158 is a check row with a blank name
+ok   validator synth_within_menu_blank_name_with_detail_in_place              exit=1 REPORT=FAIL line 158 is a check row with a blank name
+ok   validator synth_within_menu_trailing_space_in_name                       exit=1 REPORT=FAIL mandatory check missing from section 'Main menu launch rules': The game runs with the Shieldbreak game instance (menu routing)
+ok   validator synth_within_menu_moved_to_shield                              exit=1 REPORT=FAIL mandatory check missing from section 'Main menu launch rules': The game runs with the Shieldbreak game instance (menu routing)
+ok   validator synth_within_menu_block_checks_removed_heading_kept            exit=1 REPORT=FAIL mandatory check missing from section 'Main menu launch rules': The game runs with the Shieldbreak game instance (menu routing)
+ok   validator synth_within_menu_heading_removed_rows_kept                    exit=1 REPORT=FAIL mandatory section missing: Main menu launch rules
+ok   validator synth_within_menu_whole_block_removed                          exit=1 REPORT=FAIL mandatory section missing: Main menu launch rules
+ok   validator synth_after_menu_teams_drop_totals_kept                        exit=1 REPORT=FAIL RESULT says 219 passed, 0 failed but the report has 218 PASS and 0 FAIL rows
+ok   validator synth_after_menu_teams_drop_recounted                          exit=1 REPORT=FAIL mandatory check missing from section 'Teams and friendly fire': Friendly fire is off by default
+ok   validator synth_after_menu_teams_neighbour_duplicated_in_place           exit=1 REPORT=FAIL mandatory check missing from section 'Teams and friendly fire': Friendly fire is off by default
+ok   validator synth_after_menu_teams_duplicated_recounted                    exit=1 REPORT=FAIL mandatory check repeated 2 times in section 'Teams and friendly fire': Friendly fire is off by default
+ok   validator synth_after_menu_teams_empty_pass_in_place                     exit=1 REPORT=FAIL line 288 is a check row with a blank name
+ok   validator synth_after_menu_teams_blank_name_with_detail_in_place         exit=1 REPORT=FAIL line 288 is a check row with a blank name
+ok   validator synth_after_menu_teams_trailing_space_in_name                  exit=1 REPORT=FAIL mandatory check missing from section 'Teams and friendly fire': Friendly fire is off by default
+ok   validator synth_after_menu_teams_moved_to_active                         exit=1 REPORT=FAIL mandatory check missing from section 'Teams and friendly fire': Friendly fire is off by default
+ok   validator synth_after_menu_teams_block_checks_removed_heading_kept       exit=1 REPORT=FAIL mandatory check missing from section 'Teams and friendly fire': Team dummies resolve to the same team
+ok   validator synth_after_menu_teams_heading_removed_rows_kept               exit=1 REPORT=FAIL mandatory section missing: Teams and friendly fire
+ok   validator synth_after_menu_teams_whole_block_removed                     exit=1 REPORT=FAIL mandatory section missing: Teams and friendly fire
+ok   validator synth_after_menu_bots_drop_totals_kept                         exit=1 REPORT=FAIL RESULT says 219 passed, 0 failed but the report has 218 PASS and 0 FAIL rows
+ok   validator synth_after_menu_bots_drop_recounted                           exit=1 REPORT=FAIL mandatory check missing from section 'Bot match sanity (75 s)': 4 bots joined
+ok   validator synth_after_menu_bots_neighbour_duplicated_in_place            exit=1 REPORT=FAIL mandatory check missing from section 'Bot match sanity (75 s)': 4 bots joined
+ok   validator synth_after_menu_bots_duplicated_recounted                     exit=1 REPORT=FAIL mandatory check repeated 2 times in section 'Bot match sanity (75 s)': 4 bots joined
+ok   validator synth_after_menu_bots_empty_pass_in_place                      exit=1 REPORT=FAIL line 294 is a check row with a blank name
+ok   validator synth_after_menu_bots_blank_name_with_detail_in_place          exit=1 REPORT=FAIL line 294 is a check row with a blank name
+ok   validator synth_after_menu_bots_trailing_space_in_name                   exit=1 REPORT=FAIL mandatory check missing from section 'Bot match sanity (75 s)': 4 bots joined
+ok   validator synth_after_menu_bots_moved_to_teams                           exit=1 REPORT=FAIL mandatory check missing from section 'Bot match sanity (75 s)': 4 bots joined
+ok   validator synth_after_menu_bots_block_checks_removed_heading_kept        exit=1 REPORT=FAIL mandatory check missing from section 'Bot match sanity (75 s)': No bot stays stuck in one spot for 20 s
+ok   validator synth_after_menu_bots_heading_removed_rows_kept                exit=1 REPORT=FAIL mandatory section missing: Bot match sanity (75 s)
+ok   validator synth_after_menu_bots_whole_block_removed                      exit=1 REPORT=FAIL mandatory section missing: Bot match sanity (75 s)
+ok   validator synth_sections_swapped                                         exit=1 REPORT=FAIL mandatory section out of order: Controller aim assist tracks a nearby enemy
+ok   validator synth_empty_heading_repeated                                   exit=1 REPORT=FAIL mandatory section repeated (2 times): Death camera
+ok   validator synth_blank_heading_inserted                                   exit=1 REPORT=FAIL line 51 is a section heading with a blank name
+ok   validator synth_mandatory_copy_in_other_section                          exit=1 REPORT=FAIL mandatory check outside its section: The death camera watches the body from outside it
+ok   validator synth_extra_blank_pass_recounted                               exit=1 REPORT=FAIL line 53 is a check row with a blank name
+ok   validator synth_free_for_all_team_skip                                   exit=1 REPORT=FAIL mandatory check missing from section 'Teams and friendly fire': Team dummies resolve to the same team
+ok   validator synth_details_changed                                          exit=0 REPORT=PASS 219 passed, 0 failed
+ok   validator synth_details_dropped                                          exit=0 REPORT=PASS 219 passed, 0 failed
+ok   validator synth_info_rows_removed                                        exit=0 REPORT=PASS 219 passed, 0 failed
+ok   validator synth_extra_section_and_repeated_extra_check                   exit=0 REPORT=PASS 221 passed, 0 failed
+ok   validator synth_extra_check_in_menu                                      exit=0 REPORT=PASS 220 passed, 0 failed
+ok   validator real_218_0                                                     exit=1 REPORT=FAIL mandatory check missing from section 'Recharge delay and refill': No recharge before the delay
+ok   validator real_218_0_crlf                                                exit=1 REPORT=FAIL mandatory check missing from section 'Recharge delay and refill': No recharge before the delay
+ok   validator real_218_0_utf16le_bom                                         exit=1 REPORT=FAIL mandatory check missing from section 'Recharge delay and refill': No recharge before the delay
+ok   validator modeled_219_0                                                  exit=0 REPORT=PASS 219 passed, 0 failed
+ok   validator modeled_219_0_crlf                                             exit=0 REPORT=PASS 219 passed, 0 failed
+ok   validator modeled_219_0_utf16le_bom                                      exit=0 REPORT=PASS 219 passed, 0 failed
+ok   validator modeled_219_0_restored_detail_dropped                          exit=0 REPORT=PASS 219 passed, 0 failed
+ok   validator modeled_219_0_restored_row_removed_recounted                   exit=1 REPORT=FAIL mandatory check missing from section 'Recharge delay and refill': No recharge before the delay
+ok   validator modeled_219_0_restored_row_removed_totals_kept                 exit=1 REPORT=FAIL RESULT says 219 passed, 0 failed but the report has 218 PASS and 0 FAIL rows
+ok   validator modeled_219_0_restored_row_failed_recounted                    exit=1 REPORT=FAIL 1 checks failed
+ok   validator modeled_219_0_restored_row_duplicated_recounted                exit=1 REPORT=FAIL mandatory check repeated 2 times in section 'Recharge delay and refill': No recharge before the delay
+ok   validator modeled_219_0_restored_row_moved_to_shield_absorbs             exit=1 REPORT=FAIL mandatory check missing from section 'Recharge delay and refill': No recharge before the delay
+ok   validator modeled_219_0_restored_row_empty_in_place                      exit=1 REPORT=FAIL line 219 is a check row with a blank name
+ok   validator real_208_1                                                     exit=1 REPORT=FAIL 1 checks failed
+ok   validator real_208_1_crlf                                                exit=1 REPORT=FAIL 1 checks failed
+ok   validator real_4_0_filtered_renamed                                      exit=1 REPORT=FAIL line 1 is not the self-test header
+ok   validator real_208_1_failure_row_removed_recounted                       exit=1 REPORT=FAIL mandatory check missing from section 'Hands never pass through guns': Hands never pass through guns (first person, reload, third person)
+ok   validator real_218_0_hands_assertion_removed_heading_kept                exit=1 REPORT=FAIL mandatory check missing from section 'Hands never pass through guns': Hands never pass through guns (first person, reload, third person)
+ok   validator real_218_0_camera_guard_removed                                exit=1 REPORT=FAIL mandatory check missing from section 'Recharge delay and refill': No recharge before the delay
+ok   validator real_218_0_cut_half                                            exit=1 REPORT=FAIL report does not end with a newline (partial write)
+ok   validator real_218_0_no_final_newline                                    exit=1 REPORT=FAIL report does not end with a newline (partial write)
+ok   validator modeled_before_menu_drop_totals_kept                           exit=1 REPORT=FAIL RESULT says 219 passed, 0 failed but the report has 218 PASS and 0 FAIL rows
+ok   validator modeled_before_menu_drop_recounted                             exit=1 REPORT=FAIL mandatory check missing from section 'Front end and match capacity': Session capacity is eight players
+ok   validator modeled_before_menu_neighbour_duplicated_in_place              exit=1 REPORT=FAIL mandatory check missing from section 'Front end and match capacity': Session capacity is eight players
+ok   validator modeled_before_menu_duplicated_recounted                       exit=1 REPORT=FAIL mandatory check repeated 2 times in section 'Front end and match capacity': Session capacity is eight players
+ok   validator modeled_before_menu_empty_pass_in_place                        exit=1 REPORT=FAIL line 4 is a check row with a blank name
+ok   validator modeled_before_menu_blank_name_with_detail_in_place            exit=1 REPORT=FAIL line 4 is a check row with a blank name
+ok   validator modeled_before_menu_trailing_space_in_name                     exit=1 REPORT=FAIL mandatory check missing from section 'Front end and match capacity': Session capacity is eight players
+ok   validator modeled_before_menu_moved_to_arena                             exit=1 REPORT=FAIL mandatory check missing from section 'Front end and match capacity': Session capacity is eight players
+ok   validator modeled_before_menu_block_checks_removed_heading_kept          exit=1 REPORT=FAIL mandatory check missing from section 'Front end and match capacity': Session capacity is eight players
+ok   validator modeled_before_menu_heading_removed_rows_kept                  exit=1 REPORT=FAIL mandatory section missing: Front end and match capacity
+ok   validator modeled_before_menu_whole_block_removed                        exit=1 REPORT=FAIL mandatory section missing: Front end and match capacity
+ok   validator modeled_within_menu_drop_totals_kept                           exit=1 REPORT=FAIL RESULT says 219 passed, 0 failed but the report has 218 PASS and 0 FAIL rows
+ok   validator modeled_within_menu_drop_recounted                             exit=1 REPORT=FAIL mandatory check missing from section 'Main menu launch rules': The game runs with the Shieldbreak game instance (menu routing)
+ok   validator modeled_within_menu_neighbour_duplicated_in_place              exit=1 REPORT=FAIL mandatory check missing from section 'Main menu launch rules': The game runs with the Shieldbreak game instance (menu routing)
+ok   validator modeled_within_menu_duplicated_recounted                       exit=1 REPORT=FAIL mandatory check repeated 2 times in section 'Main menu launch rules': The game runs with the Shieldbreak game instance (menu routing)
+ok   validator modeled_within_menu_empty_pass_in_place                        exit=1 REPORT=FAIL line 208 is a check row with a blank name
+ok   validator modeled_within_menu_blank_name_with_detail_in_place            exit=1 REPORT=FAIL line 208 is a check row with a blank name
+ok   validator modeled_within_menu_trailing_space_in_name                     exit=1 REPORT=FAIL mandatory check missing from section 'Main menu launch rules': The game runs with the Shieldbreak game instance (menu routing)
+ok   validator modeled_within_menu_moved_to_shield                            exit=1 REPORT=FAIL mandatory check missing from section 'Main menu launch rules': The game runs with the Shieldbreak game instance (menu routing)
+ok   validator modeled_within_menu_block_checks_removed_heading_kept          exit=1 REPORT=FAIL mandatory check missing from section 'Main menu launch rules': The game runs with the Shieldbreak game instance (menu routing)
+ok   validator modeled_within_menu_heading_removed_rows_kept                  exit=1 REPORT=FAIL mandatory section missing: Main menu launch rules
+ok   validator modeled_within_menu_whole_block_removed                        exit=1 REPORT=FAIL mandatory section missing: Main menu launch rules
+ok   validator modeled_after_menu_teams_drop_totals_kept                      exit=1 REPORT=FAIL RESULT says 219 passed, 0 failed but the report has 218 PASS and 0 FAIL rows
+ok   validator modeled_after_menu_teams_drop_recounted                        exit=1 REPORT=FAIL mandatory check missing from section 'Teams and friendly fire': Friendly fire is off by default
+ok   validator modeled_after_menu_teams_neighbour_duplicated_in_place         exit=1 REPORT=FAIL mandatory check missing from section 'Teams and friendly fire': Friendly fire is off by default
+ok   validator modeled_after_menu_teams_duplicated_recounted                  exit=1 REPORT=FAIL mandatory check repeated 2 times in section 'Teams and friendly fire': Friendly fire is off by default
+ok   validator modeled_after_menu_teams_empty_pass_in_place                   exit=1 REPORT=FAIL line 345 is a check row with a blank name
+ok   validator modeled_after_menu_teams_blank_name_with_detail_in_place       exit=1 REPORT=FAIL line 345 is a check row with a blank name
+ok   validator modeled_after_menu_teams_trailing_space_in_name                exit=1 REPORT=FAIL mandatory check missing from section 'Teams and friendly fire': Friendly fire is off by default
+ok   validator modeled_after_menu_teams_moved_to_active                       exit=1 REPORT=FAIL mandatory check missing from section 'Teams and friendly fire': Friendly fire is off by default
+ok   validator modeled_after_menu_teams_block_checks_removed_heading_kept     exit=1 REPORT=FAIL mandatory check missing from section 'Teams and friendly fire': Team dummies resolve to the same team
+ok   validator modeled_after_menu_teams_heading_removed_rows_kept             exit=1 REPORT=FAIL mandatory section missing: Teams and friendly fire
+ok   validator modeled_after_menu_teams_whole_block_removed                   exit=1 REPORT=FAIL mandatory section missing: Teams and friendly fire
+ok   validator modeled_after_menu_bots_drop_totals_kept                       exit=1 REPORT=FAIL RESULT says 219 passed, 0 failed but the report has 218 PASS and 0 FAIL rows
+ok   validator modeled_after_menu_bots_drop_recounted                         exit=1 REPORT=FAIL mandatory check missing from section 'Bot match sanity (75 s)': 4 bots joined
+ok   validator modeled_after_menu_bots_neighbour_duplicated_in_place          exit=1 REPORT=FAIL mandatory check missing from section 'Bot match sanity (75 s)': 4 bots joined
+ok   validator modeled_after_menu_bots_duplicated_recounted                   exit=1 REPORT=FAIL mandatory check repeated 2 times in section 'Bot match sanity (75 s)': 4 bots joined
+ok   validator modeled_after_menu_bots_empty_pass_in_place                    exit=1 REPORT=FAIL line 353 is a check row with a blank name
+ok   validator modeled_after_menu_bots_blank_name_with_detail_in_place        exit=1 REPORT=FAIL line 353 is a check row with a blank name
+ok   validator modeled_after_menu_bots_trailing_space_in_name                 exit=1 REPORT=FAIL mandatory check missing from section 'Bot match sanity (75 s)': 4 bots joined
+ok   validator modeled_after_menu_bots_moved_to_teams                         exit=1 REPORT=FAIL mandatory check missing from section 'Bot match sanity (75 s)': 4 bots joined
+ok   validator modeled_after_menu_bots_block_checks_removed_heading_kept      exit=1 REPORT=FAIL mandatory check missing from section 'Bot match sanity (75 s)': No bot stays stuck in one spot for 20 s
+ok   validator modeled_after_menu_bots_heading_removed_rows_kept              exit=1 REPORT=FAIL mandatory section missing: Bot match sanity (75 s)
+ok   validator modeled_after_menu_bots_whole_block_removed                    exit=1 REPORT=FAIL mandatory section missing: Bot match sanity (75 s)
+ok   validator modeled_sections_swapped                                       exit=1 REPORT=FAIL mandatory section out of order: Controller aim assist tracks a nearby enemy
+ok   validator modeled_empty_heading_repeated                                 exit=1 REPORT=FAIL mandatory section repeated (2 times): Death camera
+ok   validator modeled_blank_heading_inserted                                 exit=1 REPORT=FAIL line 85 is a section heading with a blank name
+ok   validator modeled_mandatory_copy_in_other_section                        exit=1 REPORT=FAIL mandatory check outside its section: The death camera watches the body from outside it
+ok   validator modeled_extra_blank_pass_recounted                             exit=1 REPORT=FAIL line 87 is a check row with a blank name
+ok   validator modeled_free_for_all_team_skip                                 exit=1 REPORT=FAIL mandatory check missing from section 'Teams and friendly fire': Team dummies resolve to the same team
+ok   validator modeled_details_changed                                        exit=0 REPORT=PASS 219 passed, 0 failed
+ok   validator modeled_details_dropped                                        exit=0 REPORT=PASS 219 passed, 0 failed
+ok   validator modeled_info_rows_removed                                      exit=0 REPORT=PASS 219 passed, 0 failed
+ok   validator modeled_extra_section_and_repeated_extra_check                 exit=0 REPORT=PASS 221 passed, 0 failed
+ok   validator modeled_extra_check_in_menu                                    exit=0 REPORT=PASS 220 passed, 0 failed
+ok   validator modeled_omit_bots_recounted                                    exit=1 REPORT=FAIL mandatory section missing: Bot match sanity (75 s)
+ok   validator a52_no-menu-marker                                             exit=1 REPORT=FAIL mandatory section missing: Main menu launch rules
+ok   validator a52_no-camera                                                  exit=1 REPORT=FAIL mandatory check missing from section 'Recharge delay and refill': No recharge before the delay
+ok   validator a52_camera-only                                                exit=1 REPORT=FAIL mandatory section missing: Front end and match capacity
+ok   validator a52_menu-and-camera-only                                       exit=1 REPORT=FAIL mandatory section missing: Front end and match capacity
+ok   validator a52_omit-bots                                                  exit=1 REPORT=FAIL mandatory check missing from section 'Recharge delay and refill': No recharge before the delay
+ok   validator a52_omit-bots-no-recount                                       exit=1 REPORT=FAIL RESULT says 218 passed, 0 failed but the report has 215 PASS and 0 FAIL rows
+ok   validator a52_duplicate-instead-of-menu-check                            exit=1 REPORT=FAIL mandatory check missing from section 'Main menu launch rules': The game runs with the Shieldbreak game instance (menu routing)
+ok   validator a52_empty-menu-check                                           exit=1 REPORT=FAIL line 208 is a check row with a blank name
+ok   validator a52_duplicate-instead-of-capacity                              exit=1 REPORT=FAIL mandatory check missing from section 'Front end and match capacity': Session capacity is eight players
+ok   validator qa315_failure-row-removed                                      exit=1 REPORT=FAIL mandatory check missing from section 'Hands never pass through guns': Hands never pass through guns (first person, reload, third person)
+ok   validator qa315_minimum-incomplete                                       exit=1 REPORT=FAIL mandatory section missing: Front end and match capacity
+ok   bat synth_pass                                     root=C:\Work Dir\Shield break (x86)           exit=0 ran(build,editor,validator)=111 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=PASS 219 passed, 0 failed', 'REPORTCODE=0 ', 'DONE ']
+ok   bat synth_fail_row                                 root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=111 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL 1 checks failed', 'REPORTCODE=1 ', 'DONE ']
+ok   bat missing_report                                 root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=111 deletes=0 left=no log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL report missing', 'REPORTCODE=1 ', 'DONE ']
+ok   bat old_report_survives_delete                     root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=000 deletes=1 left=yes log=['=== Build === ', 'REPORT=FAIL old SelfTest.txt survived deletion ', 'DONE ']
+ok   bat old_report_deleted_then_missing                root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=111 deletes=1 left=no log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL report missing', 'REPORTCODE=1 ', 'DONE ']
+ok   bat old_pass_new_fail                              root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=111 deletes=1 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL 1 checks failed', 'REPORTCODE=1 ', 'DONE ']
+ok   bat build_exit_5                                   root=C:\Work Dir\Shield break (x86)           exit=5 ran(build,editor,validator)=100 deletes=0 left=no log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=5 ', 'DONE ']
+ok   bat editor_exit_17_good_report                     root=C:\Work Dir\Shield break (x86)           exit=17 ran(build,editor,validator)=110 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=17 ', 'DONE ']
+ok   bat editor_crash_code                              root=C:\Work Dir\Shield break (x86)           exit=-1073741819 ran(build,editor,validator)=110 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=-1073741819 ', 'DONE ']
+ok   bat python_missing                                 root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=110 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL engine Python not found ', 'DONE ']
+ok   bat report_is_directory                            root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=111 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL report unreadable (or not a file)', 'REPORTCODE=1 ', 'DONE ']
+ok   bat crlf_pass                                      root=C:\Work Dir\Shield break (x86)           exit=0 ran(build,editor,validator)=111 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=PASS 219 passed, 0 failed', 'REPORTCODE=0 ', 'DONE ']
+ok   bat old_minimal_synth_now_refused                  root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=111 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', "REPORT=FAIL mandatory check missing from section 'Front end and match capacity': Every combat sound bank is imported", 'REPORTCODE=1 ', 'DONE ']
+ok   bat reappears_after_build_editor_writes_nothing    root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=100 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', 'REPORT=FAIL a SelfTest.txt appeared before the editor started, left in place ', 'DONE ']
+ok   bat reappears_after_build_editor_would_write_fail  root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=100 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', 'REPORT=FAIL a SelfTest.txt appeared before the editor started, left in place ', 'DONE ']
+ok   bat reappears_after_failed_build_keeps_5           root=C:\Work Dir\Shield break (x86)           exit=5 ran(build,editor,validator)=100 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=5 ', 'DONE ']
+ok   bat old_deleted_then_reappears_after_build         root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=100 deletes=1 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', 'REPORT=FAIL a SelfTest.txt appeared before the editor started, left in place ', 'DONE ']
+ok   bat real_218_0_now_refused                         root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=111 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', "REPORT=FAIL mandatory check missing from section 'Recharge delay and refill': No recharge before the delay", 'REPORTCODE=1 ', 'DONE ']
+ok   bat modeled_219_0                                  root=C:\Work Dir\Shield break (x86)           exit=0 ran(build,editor,validator)=111 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=PASS 219 passed, 0 failed', 'REPORTCODE=0 ', 'DONE ']
+ok   bat modeled_219_0_restored_row_removed_recounted   root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=111 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', "REPORT=FAIL mandatory check missing from section 'Recharge delay and refill': No recharge before the delay", 'REPORTCODE=1 ', 'DONE ']
+ok   bat real_208_1                                     root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=111 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL 1 checks failed', 'REPORTCODE=1 ', 'DONE ']
+ok   bat modeled_219_0_bots_check_removed_recounted     root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=111 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', "REPORT=FAIL mandatory check missing from section 'Bot match sanity (75 s)': 4 bots joined", 'REPORTCODE=1 ', 'DONE ']
+ok   bat real_218_0_editor_17                           root=C:\Work Dir\Shield break (x86)           exit=17 ran(build,editor,validator)=110 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=17 ', 'DONE ']
+ok   bat real_218_0_build_5                             root=C:\Work Dir\Shield break (x86)           exit=5 ran(build,editor,validator)=100 deletes=0 left=no log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=5 ', 'DONE ']
+ok   bat real_218_0_reappears_after_build               root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=100 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', 'REPORT=FAIL a SelfTest.txt appeared before the editor started, left in place ', 'DONE ']
+ok   bat synth_pass                                     root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=0 ran(build,editor,validator)=111 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=PASS 219 passed, 0 failed', 'REPORTCODE=0 ', 'DONE ']
+ok   bat synth_fail_row                                 root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=111 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL 1 checks failed', 'REPORTCODE=1 ', 'DONE ']
+ok   bat missing_report                                 root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=111 deletes=0 left=no log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL report missing', 'REPORTCODE=1 ', 'DONE ']
+ok   bat old_report_survives_delete                     root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=000 deletes=1 left=yes log=['=== Build === ', 'REPORT=FAIL old SelfTest.txt survived deletion ', 'DONE ']
+ok   bat old_report_deleted_then_missing                root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=111 deletes=1 left=no log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL report missing', 'REPORTCODE=1 ', 'DONE ']
+ok   bat old_pass_new_fail                              root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=111 deletes=1 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL 1 checks failed', 'REPORTCODE=1 ', 'DONE ']
+ok   bat build_exit_5                                   root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=5 ran(build,editor,validator)=100 deletes=0 left=no log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=5 ', 'DONE ']
+ok   bat editor_exit_17_good_report                     root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=17 ran(build,editor,validator)=110 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=17 ', 'DONE ']
+ok   bat editor_crash_code                              root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=-1073741819 ran(build,editor,validator)=110 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=-1073741819 ', 'DONE ']
+ok   bat python_missing                                 root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=110 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL engine Python not found ', 'DONE ']
+ok   bat report_is_directory                            root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=111 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL report unreadable (or not a file)', 'REPORTCODE=1 ', 'DONE ']
+ok   bat crlf_pass                                      root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=0 ran(build,editor,validator)=111 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=PASS 219 passed, 0 failed', 'REPORTCODE=0 ', 'DONE ']
+ok   bat old_minimal_synth_now_refused                  root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=111 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', "REPORT=FAIL mandatory check missing from section 'Front end and match capacity': Every combat sound bank is imported", 'REPORTCODE=1 ', 'DONE ']
+ok   bat reappears_after_build_editor_writes_nothing    root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=100 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', 'REPORT=FAIL a SelfTest.txt appeared before the editor started, left in place ', 'DONE ']
+ok   bat reappears_after_build_editor_would_write_fail  root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=100 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', 'REPORT=FAIL a SelfTest.txt appeared before the editor started, left in place ', 'DONE ']
+ok   bat reappears_after_failed_build_keeps_5           root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=5 ran(build,editor,validator)=100 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=5 ', 'DONE ']
+ok   bat old_deleted_then_reappears_after_build         root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=100 deletes=1 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', 'REPORT=FAIL a SelfTest.txt appeared before the editor started, left in place ', 'DONE ']
+ok   bat real_218_0_now_refused                         root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=111 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', "REPORT=FAIL mandatory check missing from section 'Recharge delay and refill': No recharge before the delay", 'REPORTCODE=1 ', 'DONE ']
+ok   bat modeled_219_0                                  root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=0 ran(build,editor,validator)=111 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=PASS 219 passed, 0 failed', 'REPORTCODE=0 ', 'DONE ']
+ok   bat modeled_219_0_restored_row_removed_recounted   root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=111 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', "REPORT=FAIL mandatory check missing from section 'Recharge delay and refill': No recharge before the delay", 'REPORTCODE=1 ', 'DONE ']
+ok   bat real_208_1                                     root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=111 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL 1 checks failed', 'REPORTCODE=1 ', 'DONE ']
+ok   bat modeled_219_0_bots_check_removed_recounted     root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=111 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', "REPORT=FAIL mandatory check missing from section 'Bot match sanity (75 s)': 4 bots joined", 'REPORTCODE=1 ', 'DONE ']
+ok   bat real_218_0_editor_17                           root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=17 ran(build,editor,validator)=110 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=17 ', 'DONE ']
+ok   bat real_218_0_build_5                             root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=5 ran(build,editor,validator)=100 deletes=0 left=no log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=5 ', 'DONE ']
+ok   bat real_218_0_reappears_after_build               root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=100 deletes=0 left=yes log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', 'REPORT=FAIL a SelfTest.txt appeared before the editor started, left in place ', 'DONE ']
+validator cases: 186 (expect pass 18, refuse 168), failures: []
+bat cases: 25 x 2 roots, failures: []
+RESIDUAL bat RESIDUAL_replaced_after_editor_before_validator root=C:\Work Dir\Shield break (x86)           exit=0 (still accepted) log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=PASS 219 passed, 0 failed', 'REPORTCODE=0 ', 'DONE ']
+RESIDUAL bat RESIDUAL_replaced_after_editor_before_validator root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=0 (still accepted) log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=PASS 219 passed, 0 failed', 'REPORTCODE=0 ', 'DONE ']
+ok   PINNED old_synth_minimal_now_refused                  old exit=0 REPORT=PASS 4 passed, 0 failed           new exit=1 REPORT=FAIL mandatory check missing from section 'Front end and match capacity': Every combat sound bank is imported
+ok   PINNED old_synth_three_rows_now_refused               old exit=0 REPORT=PASS 3 passed, 0 failed           new exit=1 REPORT=FAIL mandatory section missing: Front end and match capacity
+ok   PINNED a52_camera-only                                old exit=0 REPORT=PASS 1 passed, 0 failed           new exit=1 REPORT=FAIL mandatory section missing: Front end and match capacity
+ok   PINNED a52_menu-and-camera-only                       old exit=0 REPORT=PASS 7 passed, 0 failed           new exit=1 REPORT=FAIL mandatory section missing: Front end and match capacity
+ok   PINNED a52_omit-bots                                  old exit=0 REPORT=PASS 215 passed, 0 failed         new exit=1 REPORT=FAIL mandatory check missing from section 'Recharge delay and refill': No recharge before the delay
+ok   PINNED a52_duplicate-instead-of-menu-check            old exit=0 REPORT=PASS 218 passed, 0 failed         new exit=1 REPORT=FAIL mandatory check missing from section 'Main menu launch rules': The game runs with the Shieldbreak game instance (menu routing)
+ok   PINNED a52_empty-menu-check                           old exit=0 REPORT=PASS 218 passed, 0 failed         new exit=1 REPORT=FAIL line 208 is a check row with a blank name
+ok   PINNED a52_duplicate-instead-of-capacity              old exit=0 REPORT=PASS 218 passed, 0 failed         new exit=1 REPORT=FAIL mandatory check missing from section 'Front end and match capacity': Session capacity is eight players
+ok   PINNED a52_omit-bots-no-recount                       old exit=1 REPORT=FAIL RESULT says 218 passed, 0 fa new exit=1 REPORT=FAIL RESULT says 218 passed, 0 failed but the report has 215 PASS and 0 FAIL rows
+ok   PINNED a52_no-menu-marker                             old exit=1 REPORT=FAIL full-suite section missing ( new exit=1 REPORT=FAIL mandatory section missing: Main menu launch rules
+ok   PINNED a52_no-camera                                  old exit=1 REPORT=FAIL 0 final camera checks (expec new exit=1 REPORT=FAIL mandatory check missing from section 'Recharge delay and refill': No recharge before the delay
+ok   PINNED real_208_1_failure_row_removed_recounted       old exit=0 REPORT=PASS 208 passed, 0 failed         new exit=1 REPORT=FAIL mandatory check missing from section 'Hands never pass through guns': Hands never pass through guns (first person, reload, third person)
+ok   PINNED real_218_0                                     old exit=0 REPORT=PASS 218 passed, 0 failed         new exit=1 REPORT=FAIL mandatory check missing from section 'Recharge delay and refill': No recharge before the delay
+ok   PINNED real_208_1                                     old exit=1 REPORT=FAIL 1 checks failed              new exit=1 REPORT=FAIL 1 checks failed
+ok   PINNED real_4_0_filtered_renamed                      old exit=1 REPORT=FAIL line 1 is not the self-test  new exit=1 REPORT=FAIL line 1 is not the self-test header
+ok   PINNED qa315_failure-row-removed                      old exit=0 REPORT=PASS 208 passed, 0 failed         new exit=1 REPORT=FAIL mandatory check missing from section 'Hands never pass through guns': Hands never pass through guns (first person, reload, third person)
+ok   PINNED qa315_minimum-incomplete                       old exit=0 REPORT=PASS 1 passed, 0 failed           new exit=1 REPORT=FAIL mandatory section missing: Front end and match capacity
+ok   PREV(a078c44) real_218_0                                         prev exit=0 REPORT=PASS 218 passed, 0 failed         new exit=1 REPORT=FAIL mandatory check missing from section 'Recharge delay and refill': No recharge before the delay
+ok   PREV(a078c44) real_218_0_crlf                                    prev exit=0 REPORT=PASS 218 passed, 0 failed         new exit=1 REPORT=FAIL mandatory check missing from section 'Recharge delay and refill': No recharge before the delay
+ok   PREV(a078c44) modeled_219_0_restored_row_removed_recounted       prev exit=0 REPORT=PASS 218 passed, 0 failed         new exit=1 REPORT=FAIL mandatory check missing from section 'Recharge delay and refill': No recharge before the delay
+ok   PREV(a078c44) modeled_219_0                                      prev exit=0 REPORT=PASS 219 passed, 0 failed         new exit=0 REPORT=PASS 219 passed, 0 failed
+ok   PREV(a078c44) modeled_219_0_restored_detail_dropped              prev exit=0 REPORT=PASS 219 passed, 0 failed         new exit=0 REPORT=PASS 219 passed, 0 failed
+ok   PREV(a078c44) modeled_219_0_restored_row_removed_totals_kept     prev exit=1 REPORT=FAIL RESULT says 219 passed, 0 fa new exit=1 REPORT=FAIL RESULT says 219 passed, 0 failed but the report has 218 PASS and 0 FAIL rows
+ok   PREV(a078c44) modeled_219_0_restored_row_failed_recounted        prev exit=1 REPORT=FAIL 1 checks failed              new exit=1 REPORT=FAIL 1 checks failed
+ok   PREV(a078c44) modeled_219_0_restored_row_duplicated_recounted    prev exit=0 REPORT=PASS 220 passed, 0 failed         new exit=1 REPORT=FAIL mandatory check repeated 2 times in section 'Recharge delay and refill': No recharge before the delay
+ok   PREV(a078c44) modeled_219_0_restored_row_moved_to_shield_absorbs prev exit=0 REPORT=PASS 219 passed, 0 failed         new exit=1 REPORT=FAIL mandatory check missing from section 'Recharge delay and refill': No recharge before the delay
+ok   PREV(a078c44) modeled_219_0_restored_row_empty_in_place          prev exit=1 REPORT=FAIL line 219 is a check row with new exit=1 REPORT=FAIL line 219 is a check row with a blank name
+ok   RED base bat reappears_after_build root=C:\Work Dir\Shield break (x86)           exit=0 (base wrapper accepts) log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=PASS 219 passed, 0 failed', 'REPORTCODE=0 ', 'DONE ']
+ok   RED base bat reappears_after_build root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=0 (base wrapper accepts) log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=PASS 219 passed, 0 failed', 'REPORTCODE=0 ', 'DONE ']
+KILLED bat mutant no_launch_boundary_check       caught by ['old_deleted_then_reappears_after_build', 'real_218_0_reappears_after_build', 'reappears_after_build_editor_would_write_fail', 'reappears_after_build_editor_writes_nothing']
+KILLED bat mutant launch_boundary_code_kept      caught by ['old_deleted_then_reappears_after_build', 'real_218_0_reappears_after_build', 'reappears_after_build_editor_would_write_fail', 'reappears_after_build_editor_writes_nothing']
+KILLED bat mutant launch_boundary_deletes        caught by ['old_deleted_then_reappears_after_build', 'real_218_0_reappears_after_build', 'reappears_after_build_editor_would_write_fail', 'reappears_after_build_editor_writes_nothing']
+KILLED bat mutant no_stale_check                 caught by ['old_report_survives_delete']
+KILLED bat mutant no_build_gate                  caught by ['build_exit_5', 'real_218_0_build_5', 'reappears_after_failed_build_keeps_5']
+KILLED bat mutant no_run_gate                    caught by ['editor_crash_code', 'editor_exit_17_good_report', 'real_218_0_editor_17']
+KILLED bat mutant no_validator_code              caught by ['missing_report', 'modeled_219_0_bots_check_removed_recounted', 'modeled_219_0_restored_row_removed_recounted', 'old_minimal_synth_now_refused', 'old_pass_new_fail', 'old_report_deleted_then_missing', 'real_208_1', 'real_218_0_now_refused', 'report_is_directory', 'synth_fail_row']
+KILLED bat mutant no_exit_code                   caught by ['old_deleted_then_reappears_after_build', 'old_report_survives_delete', 'python_missing', 'real_218_0_reappears_after_build', 'reappears_after_build_editor_would_write_fail', 'reappears_after_build_editor_writes_nothing']
+KILLED bat mutant validator_skipped              caught by ['crlf_pass', 'missing_report', 'modeled_219_0', 'modeled_219_0_bots_check_removed_recounted', 'modeled_219_0_restored_row_removed_recounted', 'old_minimal_synth_now_refused', 'old_pass_new_fail', 'old_report_deleted_then_missing', 'python_missing', 'real_208_1', 'real_218_0_now_refused', 'report_is_directory', 'synth_fail_row', 'synth_pass']
+KILLED validator mutant no_blank_heading_check       caught by 2: ['synth_blank_heading_inserted', 'modeled_blank_heading_inserted']
+KILLED validator mutant no_blank_check_name_check    caught by 2: ['synth_extra_blank_pass_recounted', 'modeled_extra_blank_pass_recounted']
+KILLED validator mutant no_repeated_section_check    caught by 2: ['synth_empty_heading_repeated', 'modeled_empty_heading_repeated']
+KILLED validator mutant no_order_check               caught by 2: ['synth_sections_swapped', 'modeled_sections_swapped']
+KILLED validator mutant no_missing_check_check       caught by 32: ['synth_restored_row_removed_recounted', 'synth_before_menu_drop_recounted', 'synth_before_menu_trailing_space_in_name', 'synth_before_menu_block_checks_removed_heading_kept', 'synth_within_menu_drop_recounted', 'synth_within_menu_trailing_space_in_name']
+KILLED validator mutant no_repeated_check_check      caught by 9: ['synth_before_menu_duplicated_recounted', 'synth_within_menu_duplicated_recounted', 'synth_after_menu_teams_duplicated_recounted', 'synth_after_menu_bots_duplicated_recounted', 'modeled_219_0_restored_row_duplicated_recounted', 'modeled_before_menu_duplicated_recounted']
+KILLED validator mutant no_displaced_check           caught by 2: ['synth_mandatory_copy_in_other_section', 'modeled_mandatory_copy_in_other_section']
+KILLED validator mutant coverage_skipped             caught by 114: ['old_synth_minimal_now_refused', 'old_synth_three_rows_now_refused', 'synth_restored_row_removed_recounted', 'synth_before_menu_drop_recounted', 'synth_before_menu_neighbour_duplicated_in_place', 'synth_before_menu_duplicated_recounted']
+KILLED validator mutant restored_requirement_dropped caught by 7: ['synth_restored_row_removed_recounted', 'real_218_0', 'real_218_0_crlf', 'real_218_0_utf16le_bom', 'modeled_219_0_restored_row_removed_recounted', 'modeled_219_0_restored_row_duplicated_recounted']
+KILLED validator mutant decode_utf8_with_bom         caught by 2: ['utf8_bom', 'nonascii_without_bom']
+KILLED validator mutant decode_any_utf16             caught by 1: ['utf16be_bom']
+KILLED validator mutant no_size_bound                caught by 1: ['oversized_otherwise_valid']
+KILLED validator mutant nul_allowed                  caught by 1: ['nul_byte']
+KILLED validator mutant partial_allowed              caught by 1: ['no_final_newline']
+KILLED validator mutant strip_every_cr               caught by 1: ['mixed_crlf_lf']
+KILLED validator mutant stray_cr_allowed             caught by 1: ['stray_cr']
+KILLED validator mutant no_header_check              caught by 1: ['bad_header']
+KILLED validator mutant no_settle_check              caught by 1: ['info_before_settle']
+KILLED validator mutant loose_result_parse           caught by 2: ['result_huge_count', 'result_leading_zero']
+KILLED validator mutant unknown_lines_allowed        caught by 1: ['unknown_line_kind']
+KILLED validator mutant no_count_check               caught by 1: ['result_overstates_passes']
+KILLED validator mutant failures_allowed             caught by 1: ['extra_fail_row_recounted']
+KILLED validator mutant no_filter_check              caught by 1: ['filter_row']
+KILLED validator mutant no_camera_count_check        caught by 1: ['camera_guard_duplicated']
+KILLED validator mutant no_camera_last_check         caught by 1: ['camera_guard_not_last']
+LIVE   validator mutant no_zero_check                (documented verdict-equivalent: a zero-check report misses every required check, and has no camera PASS row; reason text differs in 0 cases)
+LIVE   validator mutant no_missing_section_check     (documented verdict-equivalent: a missing section's required checks are then missing (every section but Settle has some; Settle is line 2); reason text differs in 1 cases)
+OVERALL PASS
