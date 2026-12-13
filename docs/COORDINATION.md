@@ -1,3 +1,20 @@
+**Death camera checks reject substitute views: test-only fix, offline (Shieldbreak Engine, 2026-12-12, card t_750ea0ec, branch `engine/death-view-identity` = `ed49c33` + `d22fc3a` (code, harness, evidence) + this note; local only, not pushed, not built in Unreal, desktop not used).**
+- **Why:** the three death-camera checks could pass on a substitute view.
+  - `...watches the body from outside it` accepted any `ACameraActor` other than the overview and chase cameras.
+  - The walker and stand-over steps never checked view identity; the stand-over step even scored a zero eye when the manager was missing.
+  - `UpdateDeathCamera` leaves a foreign view target alone (Character.cpp 1614-1624), so this can happen live.
+- **Change** (`Test/ShieldbreakSelfTest.cpp` only): `IsOwnDeathView(A, PC)` requires a valid dead subject, a non-null death camera, a controller and a camera manager whose view target is exactly that camera. It is checked:
+  - at the outside check;
+  - at the walker's settled-spot reference;
+  - on every scored walk/stand frame through the verdict (`ViewMisses`; one frame fails the check).
+- **Unchanged:** names and counts, timeouts and timings, geometry, the `sb.DeathCamClearSoldiers 0` control and the global inside-character guard. No gameplay or camera code.
+- **Offline evidence (model, not the engine):** `docs/playtests/death-view-identity/`.
+  - The steps are compiled verbatim (0 warnings) and run at 30/60/144 fps.
+  - Base reproduces the false greens: foreign same-class camera, another soldier's death camera, overview, chase, null/null, no manager/controller, one-frame substitutions.
+  - The candidate meets all 26 expectations, with timing identical to base.
+  - 10 mutants are killed and 3 are declared equivalent.
+- **QA (desktop):** `-SBSelfTest -SBTestFilter="death camera"`. Expect the 3 death-camera checks to PASS with `0 frames not on the body's own death camera`. The CVar-off control must still fail the soldier steps on inside frames.
+
 **Death camera inside a living soldier: fix authored offline, needs a desktop run (Shieldbreak Engine, 2026-12-10, branch `engine/deathcam-clear-soldiers` = main `73a39b0` + `f5d6506` (code, steps, evidence) + this note; not pushed, no worktree checked out, desktop not used).**
 - **Why:** `The camera never sits inside a character` is the most frequent unresolved self-test failure (at least 6 distinct bot-match runs, 6-20+ frames; the check caps at 20). It is the dead player's **death camera** (the chase camera is excluded). Old `UpdateDeathCamera` eased (VInterpTo 5, about 0.2 s) to its sweep spot while a passing soldier walked through it. A soldier standing over the body made every sweep start inside them, so the camera snapped to the pivot inside them for as long as they stood there.
 - **Change** (`Player/ShieldbreakCharacter.cpp`, `UpdateDeathCamera` only):
