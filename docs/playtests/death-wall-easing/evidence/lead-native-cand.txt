@@ -1,0 +1,26 @@
+hz=30 on=0 box=0 pawn=0 start=-280.00,-0.00 end=-280.00,-0.00 side=0 sweep_wall=0 sweep_pawn=0 eye_in_box=0 sphere_overlap=0 eye_in_pawn=0
+hz=30 on=0 box=0 pawn=1 start=-280.00,-0.00 end=-280.00,-0.00 side=0 sweep_wall=0 sweep_pawn=0 eye_in_box=0 sphere_overlap=0 eye_in_pawn=0
+hz=30 on=0 box=1 pawn=0 start=-280.00,-0.00 end=-280.00,-0.00 side=0 sweep_wall=0 sweep_pawn=0 eye_in_box=0 sphere_overlap=0 eye_in_pawn=0
+hz=30 on=0 box=1 pawn=1 start=-280.00,-0.00 end=-280.00,-0.00 side=0 sweep_wall=0 sweep_pawn=0 eye_in_box=0 sphere_overlap=0 eye_in_pawn=0
+hz=30 on=1 box=0 pawn=0 start=-280.00,-0.00 end=-280.00,-0.00 side=0 sweep_wall=0 sweep_pawn=0 eye_in_box=0 sphere_overlap=0 eye_in_pawn=0
+hz=30 on=1 box=0 pawn=1 start=-280.00,-0.00 end=-201.07,190.55 side=1 sweep_wall=0 sweep_pawn=0 eye_in_box=0 sphere_overlap=0 eye_in_pawn=0
+hz=30 on=1 box=1 pawn=0 start=-280.00,-0.00 end=-280.00,-0.00 side=0 sweep_wall=0 sweep_pawn=0 eye_in_box=0 sphere_overlap=0 eye_in_pawn=0
+hz=30 on=1 box=1 pawn=1 start=-280.00,-0.00 end=-197.99,197.99 side=1 sweep_wall=1 sweep_pawn=0 eye_in_box=0 sphere_overlap=0 eye_in_pawn=0
+hz=60 on=0 box=0 pawn=0 start=-280.00,-0.00 end=-280.00,-0.00 side=0 sweep_wall=0 sweep_pawn=0 eye_in_box=0 sphere_overlap=0 eye_in_pawn=0
+hz=60 on=0 box=0 pawn=1 start=-280.00,-0.00 end=-280.00,-0.00 side=0 sweep_wall=0 sweep_pawn=0 eye_in_box=0 sphere_overlap=0 eye_in_pawn=0
+hz=60 on=0 box=1 pawn=0 start=-280.00,-0.00 end=-280.00,-0.00 side=0 sweep_wall=0 sweep_pawn=0 eye_in_box=0 sphere_overlap=0 eye_in_pawn=0
+hz=60 on=0 box=1 pawn=1 start=-280.00,-0.00 end=-280.00,-0.00 side=0 sweep_wall=0 sweep_pawn=0 eye_in_box=0 sphere_overlap=0 eye_in_pawn=0
+hz=60 on=1 box=0 pawn=0 start=-280.00,-0.00 end=-280.00,-0.00 side=0 sweep_wall=0 sweep_pawn=0 eye_in_box=0 sphere_overlap=0 eye_in_pawn=0
+hz=60 on=1 box=0 pawn=1 start=-280.00,-0.00 end=-201.89,188.57 side=1 sweep_wall=0 sweep_pawn=0 eye_in_box=0 sphere_overlap=0 eye_in_pawn=0
+hz=60 on=1 box=1 pawn=0 start=-280.00,-0.00 end=-280.00,-0.00 side=0 sweep_wall=0 sweep_pawn=0 eye_in_box=0 sphere_overlap=0 eye_in_pawn=0
+hz=60 on=1 box=1 pawn=1 start=-280.00,-0.00 end=-197.99,197.99 side=1 sweep_wall=1 sweep_pawn=0 eye_in_box=0 sphere_overlap=0 eye_in_pawn=0
+hz=120 on=0 box=0 pawn=0 start=-280.00,-0.00 end=-280.00,-0.00 side=0 sweep_wall=0 sweep_pawn=0 eye_in_box=0 sphere_overlap=0 eye_in_pawn=0
+hz=120 on=0 box=0 pawn=1 start=-280.00,-0.00 end=-280.00,-0.00 side=0 sweep_wall=0 sweep_pawn=0 eye_in_box=0 sphere_overlap=0 eye_in_pawn=0
+hz=120 on=0 box=1 pawn=0 start=-280.00,-0.00 end=-280.00,-0.00 side=0 sweep_wall=0 sweep_pawn=0 eye_in_box=0 sphere_overlap=0 eye_in_pawn=0
+hz=120 on=0 box=1 pawn=1 start=-280.00,-0.00 end=-280.00,-0.00 side=0 sweep_wall=0 sweep_pawn=0 eye_in_box=0 sphere_overlap=0 eye_in_pawn=0
+hz=120 on=1 box=0 pawn=0 start=-280.00,-0.00 end=-280.00,-0.00 side=0 sweep_wall=0 sweep_pawn=0 eye_in_box=0 sphere_overlap=0 eye_in_pawn=0
+hz=120 on=1 box=0 pawn=1 start=-280.00,-0.00 end=-202.34,187.49 side=1 sweep_wall=0 sweep_pawn=0 eye_in_box=0 sphere_overlap=0 eye_in_pawn=0
+hz=120 on=1 box=1 pawn=0 start=-280.00,-0.00 end=-280.00,-0.00 side=0 sweep_wall=0 sweep_pawn=0 eye_in_box=0 sphere_overlap=0 eye_in_pawn=0
+hz=120 on=1 box=1 pawn=1 start=-280.00,-0.00 end=-197.99,197.99 side=1 sweep_wall=1 sweep_pawn=0 eye_in_box=0 sphere_overlap=0 eye_in_pawn=0
+models_with_eye_in_solid=0 failing_controls=0
+exit=0

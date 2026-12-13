@@ -1701,6 +1701,7 @@ void AShieldbreakCharacter::UpdateDeathCamera(float DeltaSeconds)
 		}
 		return Pivot + FRotator(0.f, DeathCameraYaw + SideYaws[Side], 0.f).Vector() * DeathCameraBack + FVector(0.f, 0.f, DeathCameraUp - 40.f);
 	};
+	bool bLastInSoldier = false;
 	auto Clearance = [&](int32 Side, FVector& OutLocation)
 	{
 		const FVector Wanted = Candidate(Side);
@@ -1715,14 +1716,18 @@ void AShieldbreakCharacter::UpdateDeathCamera(float DeltaSeconds)
 		}
 		// A side whose spot is inside a living soldier is no use, however far it reaches.
 		float Top = 0.f;
-		return InsideSoldier(OutLocation, Top) ? 0.f : static_cast<float>(FVector::Dist(Pivot, OutLocation));
+		bLastInSoldier = InsideSoldier(OutLocation, Top);
+		return bLastInSoldier ? 0.f : static_cast<float>(FVector::Dist(Pivot, OutLocation));
 	};
 
 	// Falls back to the first side if every side is blocked (Clearance only fills it in for a clearer side).
 	FVector Desired = Candidate(0);
 	const float Full = FVector::Dist(Pivot, Desired);
 	// Keep the current side while it stays mostly clear, so the camera doesn't hop between sides as the body rolls.
+	const int32 PreviousSide = DeathCameraSide;
 	float Best = DeathCameraSide >= 0 ? Clearance(DeathCameraSide, Desired) : -1.f;
+	// A soldier walking into the current spot sends the camera to another side.
+	const bool bSoldierMovedUs = PreviousSide >= 0 && bLastInSoldier;
 	if (Best < Full * 0.8f)
 	{
 		Best = -1.f;
@@ -1747,6 +1752,25 @@ void AShieldbreakCharacter::UpdateDeathCamera(float DeltaSeconds)
 	// Snap on the first frame (and if the camera ended up within arm's reach of the body); ease after that.
 	const bool bSnap = DeltaSeconds <= 0.f || FVector::DistSquared(Current, Pivot) < FMath::Square(90.f);
 	FVector Location = bSnap ? Desired : FMath::VInterpTo(Current, Desired, DeltaSeconds, 5.f);
+	if (!bSnap && bSoldierMovedUs && DeathCameraSide != PreviousSide)
+	{
+		// Both spots are swept clear from the pivot, but the straight ease between them is not: round a pillar it
+		// carried the eye through the pillar for ~0.25 s. Sweep that path once, on the frame the side changes, and
+		// cut to the new spot if anything solid is in the way. Soldiers are left to InsideSoldier below.
+		FCollisionQueryParams PathParams = Params;
+		for (TActorIterator<AShieldbreakCharacter> It(GetWorld()); It; ++It)
+		{
+			if (LiveSoldierCapsule(*It))
+			{
+				PathParams.AddIgnoredActor(*It);
+			}
+		}
+		FHitResult PathHit;
+		if (GetWorld()->SweepSingleByChannel(PathHit, Current, Desired, FQuat::Identity, ECC_Camera, Sphere, PathParams))
+		{
+			Location = Desired;
+		}
+	}
 	float SoldierTop = 0.f;
 	if (InsideSoldier(Location, SoldierTop))
 	{

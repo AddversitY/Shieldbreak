@@ -1,0 +1,7 @@
+UpdateDeathCamera compiled verbatim; frames with the eye inside the soldier over 1.5 s
+soldier walks across the camera       30 fps   sb.DeathCamClearSoldiers 0:   4 (cam 297 cm from pivot)   1:   0 (cam 297 cm)
+soldier walks across the camera       60 fps   sb.DeathCamClearSoldiers 0:   7 (cam 297 cm from pivot)   1:   0 (cam 297 cm)
+soldier walks across the camera      130 fps   sb.DeathCamClearSoldiers 0:  15 (cam 297 cm from pivot)   1:   0 (cam 297 cm)
+soldier stands over the body          30 fps   sb.DeathCamClearSoldiers 0:  38 (cam   0 cm from pivot)   1:   0 (cam 297 cm)
+soldier stands over the body          60 fps   sb.DeathCamClearSoldiers 0:  76 (cam   0 cm from pivot)   1:   0 (cam 297 cm)
+soldier stands over the body         130 fps   sb.DeathCamClearSoldiers 0: 164 (cam   0 cm from pivot)   1:   0 (cam 297 cm)
