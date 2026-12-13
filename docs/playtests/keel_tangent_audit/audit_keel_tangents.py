@@ -1,17 +1,24 @@
 #!/usr/bin/env python3
-"""Offline FBX tangent/UV0 source audit and reproducer for Keel shell meshes.
+"""Offline FBX tangent/UV0 source audit and heuristic cutoff flagger for Keel shell meshes.
 
 Zero third-party dependencies (Python 3 stdlib only), single-CPU, deterministic.
 Inspects binary FBX 7400/7500 meshes directly without launching Unreal Engine or
 Blender:
-  - Parses import-warnings.txt and deduplicates FBXImport vs LogInit echoes.
+  - Parses an optionally supplied import-warnings.txt and deduplicates
+    FBXImport primary lines vs LogInit summary echoes, keeping preset target
+    expectations strictly separate from observations in the supplied log.
   - Verifies FBX channels (vertices, PolygonVertexIndex, UV0, normals, smoothing,
     materials, and absence/presence of tangent/binormal layers).
-  - Evaluates geometry vs UV0 degeneracy, folded/bowtie quads, collinear n-gons,
-    and offline UE-style (|uv_det| <= 1e-8) and MikkTSpace-style
-    (|f32(uv_det)| <= FLT_EPSILON) near-zero tangent/bi-normal corners at 1e-4.
-  - Runs end-to-end synthetic binary FBX 7400 self-tests that reject known
-    broken UV controls and allow a sound control.
+  - Measures geometry vs UV0 degeneracy, folded/bowtie quads, collinear n-gons,
+    exact-zero vs nonzero UV determinants, and pre-cutoff solved surface
+    derivatives (dP/du, dP/dv in cm/UV).
+  - Applies explicit offline heuristic determinant cutoffs (|uv_det| <= 1e-8 and
+    |f32(uv_det)| <= FLT_EPSILON) that force simulated zero tangents/bi-normals
+    when triggered. These heuristic cutoff flags are NOT proof of MikkTSpace or
+    Unreal Engine 5.8 C++ runtime behavior or visible shading damage.
+  - Runs 4 end-to-end synthetic binary FBX 7400 controls plus a TornRib face
+    1703 (corners 6572..6575, split (0,2,3)) regression witness across both quad
+    diagonals.
 """
 
 from __future__ import annotations
@@ -30,15 +37,29 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
+SCHEMA_VERSION = 2
 UE_SMALL_NUMBER = 1e-8
 FLT_EPSILON = 1.1920929e-7
 UE_TANGENT_TOL = 1e-4
 
+# Preset target manifest from Keel c91559e QA run #63 (20261212-054414-500827).
+# Fields: (short_label, ue_asset_name, repo_relative_fbx_path, preset_expected_warned_in_ue_log)
+# Note: preset_expected_warned_in_ue_log is a static preset label ONLY; live log
+# observations are recorded separately when --warnings-log is supplied.
 DEFAULT_TARGETS = [
-    ("TornRib", "Art/Export/MapKit/SM_SB_Kit_KeelShell_TornRib.fbx", True),
-    ("WallBayVent", "Art/Export/MapKit/SM_SB_Kit_KeelShell_WallBayVent.fbx", True),
-    ("WallBayWindow", "Art/Export/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.fbx", True),
-    ("CatwalkTruss", "Art/Export/MapKit/SM_SB_Kit_KeelShell_CatwalkTruss.fbx", False),
+    ("TornRib", "SM_SB_Kit_KeelShell_TornRib", "Art/Export/MapKit/SM_SB_Kit_KeelShell_TornRib.fbx", True),
+    ("WallBayVent", "SM_SB_Kit_KeelShell_WallBayVent", "Art/Export/MapKit/SM_SB_Kit_KeelShell_WallBayVent.fbx", True),
+    ("WallBayWindow", "SM_SB_Kit_KeelShell_WallBayWindow", "Art/Export/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.fbx", True),
+    ("CatwalkTruss", "SM_SB_Kit_KeelShell_CatwalkTruss", "Art/Export/MapKit/SM_SB_Kit_KeelShell_CatwalkTruss.fbx", False),
+]
+
+SCHEMA_V2_CHANGES = [
+    "Bumped schema_version 1 -> 2 for t_38c9af52 erratum.",
+    "Replaced audit_status 'direct_offline_repro' with 'offline_cutoff_risk' (nonzero UV determinants flagged only by imposed 1e-8/FLT_EPSILON cutoffs) and 'offline_exact_zero_uv_det' (exact zero UV determinant or exact zero raw derivative).",
+    "Renamed 'no_offline_1e4_repro_structural_uv_risk' -> 'no_offline_cutoff_repro_structural_uv_risk' and traceable_face classification accordingly.",
+    "Split per-asset 'warned_in_ue_import_log' into 'preset_expected_warned_in_ue_import_log' (static DEFAULT_TARGETS preset) vs 'observed_in_supplied_warnings_log', 'observed_warning_kinds_in_supplied_log', and 'preset_matches_supplied_warnings_log' (derived strictly from --warnings-log, or null when omitted).",
+    "Renamed tangent_evaluation cutoff counters from 'ue_formula_*'/'mikkt_cut_*' to explicit heuristic labels ('heuristic_1e8_cutoff_forced_zero_*' and 'heuristic_flt_eps_cutoff_forced_zero_*') and added exact-zero vs nonzero determinant counts plus pre-cutoff solved derivative lengths (cm/UV).",
+    "Added per-triangle pre-cutoff derivative measurements on traceable_face.quad_splits (both diagonals) and added TornRib face 1703 (corners 6572..6575) regression witness in both --self-test-only and full audit reports.",
 ]
 
 
@@ -553,7 +574,74 @@ def compute_components(polys: list[list[int]]) -> tuple[list[int], dict[int, int
 # Core mesh auditor
 # ---------------------------------------------------------------------------
 
-def audit_mesh(mesh: dict[str, Any], label: str, warned_in_ue: bool | None = None) -> dict[str, Any]:
+def eval_triangle_derivatives(
+    p0: tuple[float, float, float],
+    p1: tuple[float, float, float],
+    p2: tuple[float, float, float],
+    u0: tuple[float, float],
+    u1: tuple[float, float],
+    u2: tuple[float, float],
+) -> dict[str, Any]:
+    """Measure pre-cutoff triangle area, UV0 determinant (f64/f32), and solved derivatives dP/du, dP/dv."""
+    e1, e2 = v_sub(p1, p0), v_sub(p2, p0)
+    n = v_cross(e1, e2)
+    area = 0.5 * v_norm(n)
+    det64 = uv_det_2d(u0, u1, u2)
+    det32 = uv_det_f32(u0, u1, u2)
+    du1, dv1 = u1[0] - u0[0], u1[1] - u0[1]
+    du2, dv2 = u2[0] - u0[0], u2[1] - u0[1]
+    raw_tx = (
+        e1[0] * dv2 - e2[0] * dv1,
+        e1[1] * dv2 - e2[1] * dv1,
+        e1[2] * dv2 - e2[2] * dv1,
+    )
+    raw_ty = (
+        e2[0] * du1 - e1[0] * du2,
+        e2[1] * du1 - e1[1] * du2,
+        e2[2] * du1 - e1[2] * du2,
+    )
+    raw_tx_norm = v_norm(raw_tx)
+    raw_ty_norm = v_norm(raw_ty)
+    exact_zero_f64 = det64 == 0.0
+    exact_zero_f32 = det32 == 0.0
+    if not exact_zero_f64:
+        inv_det = 1.0 / det64
+        solved_du_len: float | None = raw_tx_norm * abs(inv_det)
+        solved_dv_len: float | None = raw_ty_norm * abs(inv_det)
+    else:
+        solved_du_len = None
+        solved_dv_len = None
+    return {
+        "area_cm2": area,
+        "det64": det64,
+        "det32": det32,
+        "abs_det64": abs(det64),
+        "abs_det32": abs(det32),
+        "exact_zero_det_f64": exact_zero_f64,
+        "exact_zero_det_f32": exact_zero_f32,
+        "raw_tx": raw_tx,
+        "raw_ty": raw_ty,
+        "raw_tx_norm": raw_tx_norm,
+        "raw_ty_norm": raw_ty_norm,
+        "solved_dP_du_len_cm_per_uv": solved_du_len,
+        "solved_dP_dv_len_cm_per_uv": solved_dv_len,
+        "solved_derivatives_nonzero_before_cutoff": (
+            (not exact_zero_f64)
+            and (solved_du_len is not None and solved_du_len > 0.0)
+            and (solved_dv_len is not None and solved_dv_len > 0.0)
+        ),
+        "flagged_by_1e8_cutoff": abs(det64) <= UE_SMALL_NUMBER,
+        "flagged_by_flt_eps_cutoff": abs(det32) <= FLT_EPSILON,
+    }
+
+
+def audit_mesh(
+    mesh: dict[str, Any],
+    label: str,
+    preset_expected_warned: bool | None = None,
+    observed_warned_in_log: bool | None = None,
+    observed_warning_kinds: list[str] | None = None,
+) -> dict[str, Any]:
     verts = mesh["verts"]
     polys = mesh["polys"]
     uvs = mesh["uvs"]
@@ -719,9 +807,10 @@ def audit_mesh(mesh: dict[str, Any], label: str, warned_in_ue: bool | None = Non
                 if abs(d) < UE_SMALL_NUMBER:
                     naive_fan_zero_det_tris += 1
 
-    # 3. Triangulate & evaluate offline tangent/bi-normal formulas across 3 quad-split modes
+    # 3. Triangulate & separate measured pre-cutoff derivatives from heuristic determinant cutoffs
     split_reports: dict[str, dict[str, Any]] = {}
-    worst_direct_repro: dict[str, Any] | None = None
+    worst_cutoff_flag: dict[str, Any] | None = None
+    worst_exact_zero: dict[str, Any] | None = None
     worst_tb_grazing: dict[str, Any] | None = None
 
     for mode in ("splitA", "splitB", "shortest_diag"):
@@ -753,15 +842,27 @@ def audit_mesh(mesh: dict[str, Any], label: str, warned_in_ue: bool | None = Non
         min_abs_det = float("inf")
         min_sin_tb = float("inf")
         area_lt_1e4 = 0
+        exact_zero_det_f64 = 0
+        exact_zero_det_f32 = 0
+        exact_zero_raw_t = 0
+        exact_zero_raw_b = 0
+        nonzero_det_le_1e8 = 0
+        nonzero_det_f32_le_flteps = 0
         det_lt_1e8 = 0
         det_le_flteps = 0
         det_lt_1e6 = 0
-        ue_zero_t_corners = 0
-        ue_zero_b_corners = 0
-        mikkt_zero_t_corners = 0
-        mikkt_zero_b_corners = 0
-        ue_zero_polys: set[int] = set()
-        mikkt_zero_polys: set[int] = set()
+        solved_deriv_t_lt_1e4 = 0
+        solved_deriv_b_lt_1e4 = 0
+        min_solved_du = float("inf")
+        min_solved_dv = float("inf")
+        min_solved_among_1e8 = float("inf")
+        min_solved_among_flteps = float("inf")
+        h1e8_zero_t_corners = 0
+        h1e8_zero_b_corners = 0
+        hflteps_zero_t_corners = 0
+        hflteps_zero_b_corners = 0
+        h1e8_polys: set[int] = set()
+        hflteps_polys: set[int] = set()
 
         for pi, c0, c1, c2 in tris:
             if not (0 <= c0[1] < len(uvs) and 0 <= c1[1] < len(uvs) and 0 <= c2[1] < len(uvs)):
@@ -771,21 +872,24 @@ def audit_mesh(mesh: dict[str, Any], label: str, warned_in_ue: bool | None = Non
             if not all(math.isfinite(x) for pt in (p0, p1, p2) for x in pt):
                 continue
             if not all(math.isfinite(x) for u in (u0, u1, u2) for x in u):
-                ue_zero_t_corners += 3
-                ue_zero_b_corners += 3
-                mikkt_zero_t_corners += 3
-                mikkt_zero_b_corners += 3
-                ue_zero_polys.add(pi)
-                mikkt_zero_polys.add(pi)
+                h1e8_zero_t_corners += 3
+                h1e8_zero_b_corners += 3
+                hflteps_zero_t_corners += 3
+                hflteps_zero_b_corners += 3
+                h1e8_polys.add(pi)
+                hflteps_polys.add(pi)
                 continue
 
-            e1, e2 = v_sub(p1, p0), v_sub(p2, p0)
-            n = v_cross(e1, e2)
-            area = 0.5 * v_norm(n)
-            det64 = uv_det_2d(u0, u1, u2)
-            det32 = uv_det_f32(u0, u1, u2)
-            ad64 = abs(det64)
-            ad32 = abs(det32)
+            ev = eval_triangle_derivatives(p0, p1, p2, u0, u1, u2)
+            area = ev["area_cm2"]
+            det64 = ev["det64"]
+            det32 = ev["det32"]
+            ad64 = ev["abs_det64"]
+            ad32 = ev["abs_det32"]
+            raw_tx = ev["raw_tx"]
+            raw_ty = ev["raw_ty"]
+            raw_tx_norm = ev["raw_tx_norm"]
+            raw_ty_norm = ev["raw_ty_norm"]
 
             if area < min_area:
                 min_area = area
@@ -793,44 +897,74 @@ def audit_mesh(mesh: dict[str, Any], label: str, warned_in_ue: bool | None = Non
                 min_abs_det = ad64
             if area < 1e-4:
                 area_lt_1e4 += 1
+
+            # Measured pre-cutoff exact-zero vs nonzero determinant & derivative checks
+            if ev["exact_zero_det_f64"]:
+                exact_zero_det_f64 += 1
+            if ev["exact_zero_det_f32"]:
+                exact_zero_det_f32 += 1
+            if raw_tx_norm == 0.0:
+                exact_zero_raw_t += 1
+            if raw_ty_norm == 0.0:
+                exact_zero_raw_b += 1
+
             if ad64 <= UE_SMALL_NUMBER:
                 det_lt_1e8 += 1
+                if not ev["exact_zero_det_f64"]:
+                    nonzero_det_le_1e8 += 1
             if ad32 <= FLT_EPSILON:
                 det_le_flteps += 1
+                if not ev["exact_zero_det_f32"]:
+                    nonzero_det_f32_le_flteps += 1
             if ad64 < 1e-6:
                 det_lt_1e6 += 1
 
-            du1, dv1 = u1[0] - u0[0], u1[1] - u0[1]
-            du2, dv2 = u2[0] - u0[0], u2[1] - u0[1]
-            raw_tx = (e1[0] * dv2 - e2[0] * dv1, e1[1] * dv2 - e2[1] * dv1, e1[2] * dv2 - e2[2] * dv1)
-            raw_ty = (e2[0] * du1 - e1[0] * du2, e2[1] * du1 - e1[1] * du2, e2[2] * du1 - e1[2] * du2)
+            sdu = ev["solved_dP_du_len_cm_per_uv"]
+            sdv = ev["solved_dP_dv_len_cm_per_uv"]
+            if sdu is not None and sdv is not None:
+                if sdu < min_solved_du:
+                    min_solved_du = sdu
+                if sdv < min_solved_dv:
+                    min_solved_dv = sdv
+                if sdu < UE_TANGENT_TOL:
+                    solved_deriv_t_lt_1e4 += 1
+                if sdv < UE_TANGENT_TOL:
+                    solved_deriv_b_lt_1e4 += 1
+                if ad64 <= UE_SMALL_NUMBER:
+                    min_solved_among_1e8 = min(min_solved_among_1e8, sdu, sdv)
+                if ad32 <= FLT_EPSILON:
+                    min_solved_among_flteps = min(min_solved_among_flteps, sdu, sdv)
 
-            # UE-style single-triangle tangent/bi-normal (fails when |det| <= 1e-8 or raw vector vanishes)
-            if ad64 <= UE_SMALL_NUMBER or v_norm(raw_tx) <= 1e-20:
+            # OFFLINE HEURISTIC DETERMINANT CUTOFFS (formerly lines 808-833):
+            # Explicitly force simulated zero vectors when |det64| <= 1e-8 or |det32| <= FLT_EPSILON.
+            # Note: When det != 0 and raw_tx/raw_ty != 0, solved derivatives dP/du and dP/dv are
+            # finite and nonzero before these cutoffs; these simulated zeros are offline heuristic
+            # flags only, NOT proof of MikkTSpace or UE 5.8 C++ behavior or visible shading damage.
+            if ad64 <= UE_SMALL_NUMBER or raw_tx_norm <= 1e-20:
                 utx = (0.0, 0.0, 0.0)
             else:
                 s = 1.0 if det64 > 0.0 else -1.0
                 utx = v_unit((raw_tx[0] * s, raw_tx[1] * s, raw_tx[2] * s))
 
-            if ad64 <= UE_SMALL_NUMBER or v_norm(raw_ty) <= 1e-20:
+            if ad64 <= UE_SMALL_NUMBER or raw_ty_norm <= 1e-20:
                 uty = (0.0, 0.0, 0.0)
             else:
                 s = 1.0 if det64 > 0.0 else -1.0
                 uty = v_unit((raw_ty[0] * s, raw_ty[1] * s, raw_ty[2] * s))
 
             if v_norm(utx) < UE_TANGENT_TOL:
-                ue_zero_t_corners += 3
-                ue_zero_polys.add(pi)
+                h1e8_zero_t_corners += 3
+                h1e8_polys.add(pi)
             if v_norm(uty) < UE_TANGENT_TOL:
-                ue_zero_b_corners += 3
-                ue_zero_polys.add(pi)
+                h1e8_zero_b_corners += 3
+                h1e8_polys.add(pi)
 
-            if ad32 <= FLT_EPSILON or v_norm(raw_tx) <= 1e-20:
-                mikkt_zero_t_corners += 3
-                mikkt_zero_polys.add(pi)
-            if ad32 <= FLT_EPSILON or v_norm(raw_ty) <= 1e-20:
-                mikkt_zero_b_corners += 3
-                mikkt_zero_polys.add(pi)
+            if ad32 <= FLT_EPSILON or raw_tx_norm <= 1e-20:
+                hflteps_zero_t_corners += 3
+                hflteps_polys.add(pi)
+            if ad32 <= FLT_EPSILON or raw_ty_norm <= 1e-20:
+                hflteps_zero_b_corners += 3
+                hflteps_polys.add(pi)
 
             if v_norm(utx) > 0.5 and v_norm(uty) > 0.5:
                 stb = v_norm(v_cross(utx, uty))
@@ -846,9 +980,19 @@ def audit_mesh(mesh: dict[str, Any], label: str, warned_in_ue: bool | None = Non
                             "B": [round(x, 6) for x in uty],
                         }
 
+            if mode == "splitA" and (ev["exact_zero_det_f64"] or raw_tx_norm == 0.0 or raw_ty_norm == 0.0):
+                if worst_exact_zero is None or pi < worst_exact_zero["poly_index"]:
+                    worst_exact_zero = {
+                        "poly_index": pi,
+                        "uv_det": det64,
+                        "uv_det_abs": ad64,
+                        "uv_det_f32": det32,
+                        "area_cm2": area,
+                    }
+
             if mode == "splitA" and (ad64 <= UE_SMALL_NUMBER or ad32 <= FLT_EPSILON):
-                if worst_direct_repro is None or ad64 < worst_direct_repro["uv_det_abs"]:
-                    worst_direct_repro = {
+                if worst_cutoff_flag is None or ad64 < worst_cutoff_flag["uv_det_abs"]:
+                    worst_cutoff_flag = {
                         "poly_index": pi,
                         "uv_det": det64,
                         "uv_det_abs": ad64,
@@ -862,18 +1006,34 @@ def audit_mesh(mesh: dict[str, Any], label: str, warned_in_ue: bool | None = Non
             "min_abs_uv_det": None if min_abs_det == float("inf") else min_abs_det,
             "min_sin_angle_T_B": None if min_sin_tb == float("inf") else min_sin_tb,
             "tris_area_lt_1e4": area_lt_1e4,
+            "tris_exact_zero_uv_det_f64": exact_zero_det_f64,
+            "tris_exact_zero_uv_det_f32": exact_zero_det_f32,
+            "tris_exact_zero_raw_tangent": exact_zero_raw_t,
+            "tris_exact_zero_raw_binormal": exact_zero_raw_b,
+            "tris_nonzero_uv_det_le_1e8": nonzero_det_le_1e8,
+            "tris_nonzero_uv_det_f32_le_flt_eps": nonzero_det_f32_le_flteps,
             "tris_uv_det_le_1e8": det_lt_1e8,
             "tris_uv_det_f32_le_flt_eps": det_le_flteps,
             "tris_uv_det_lt_1e6": det_lt_1e6,
-            "ue_formula_near_zero_tangent_corners": ue_zero_t_corners,
-            "ue_formula_near_zero_binormal_corners": ue_zero_b_corners,
-            "ue_formula_affected_polys": len(ue_zero_polys),
-            "mikkt_cut_near_zero_tangent_corners": mikkt_zero_t_corners,
-            "mikkt_cut_near_zero_binormal_corners": mikkt_zero_b_corners,
-            "mikkt_cut_affected_polys": len(mikkt_zero_polys),
+            "tris_solved_deriv_t_lt_1e4": solved_deriv_t_lt_1e4,
+            "tris_solved_deriv_b_lt_1e4": solved_deriv_b_lt_1e4,
+            "min_solved_deriv_t_len_cm_per_uv": None if min_solved_du == float("inf") else min_solved_du,
+            "min_solved_deriv_b_len_cm_per_uv": None if min_solved_dv == float("inf") else min_solved_dv,
+            "min_solved_deriv_len_among_1e8_flagged_cm_per_uv": (
+                None if min_solved_among_1e8 == float("inf") else min_solved_among_1e8
+            ),
+            "min_solved_deriv_len_among_flt_eps_flagged_cm_per_uv": (
+                None if min_solved_among_flteps == float("inf") else min_solved_among_flteps
+            ),
+            "heuristic_1e8_cutoff_forced_zero_tangent_corners": h1e8_zero_t_corners,
+            "heuristic_1e8_cutoff_forced_zero_binormal_corners": h1e8_zero_b_corners,
+            "heuristic_1e8_cutoff_affected_polys": len(h1e8_polys),
+            "heuristic_flt_eps_cutoff_forced_zero_tangent_corners": hflteps_zero_t_corners,
+            "heuristic_flt_eps_cutoff_forced_zero_binormal_corners": hflteps_zero_b_corners,
+            "heuristic_flt_eps_cutoff_affected_polys": len(hflteps_polys),
         }
 
-    # 4. Build one exact traceable face (if any defect or structural risk exists)
+    # 4. Build one exact traceable face (if any exact-zero, cutoff risk, or structural risk exists)
     def describe_poly(pi: int, classification: str, note: str) -> dict[str, Any]:
         cs = poly_corners[pi]
         mat_idx = materials[pi] if pi < len(materials) else 0
@@ -904,11 +1064,22 @@ def audit_mesh(mesh: dict[str, Any], label: str, warned_in_ue: bool | None = Non
                     ua, ub, uc = uvs[cs[a][1]], uvs[cs[b][1]], uvs[cs[c][1]]
                     n_vec = v_cross(v_sub(pb, pa), v_sub(pc, pa))
                     ns_t.append(n_vec)
+                    ev = eval_triangle_derivatives(pa, pb, pc, ua, ub, uc)
                     st.append({
                         "corners": [a, b, c],
-                        "area_cm2": 0.5 * v_norm(n_vec),
-                        "uv_det_f64": uv_det_2d(ua, ub, uc),
-                        "uv_det_f32": uv_det_f32(ua, ub, uc),
+                        "mesh_corner_indices": [cs[a][3], cs[b][3], cs[c][3]],
+                        "area_cm2": ev["area_cm2"],
+                        "uv_det_f64": ev["det64"],
+                        "uv_det_f32": ev["det32"],
+                        "uv_det_exact_zero_f64": ev["exact_zero_det_f64"],
+                        "uv_det_exact_zero_f32": ev["exact_zero_det_f32"],
+                        "raw_dP_du_numerator_norm": ev["raw_tx_norm"],
+                        "raw_dP_dv_numerator_norm": ev["raw_ty_norm"],
+                        "solved_dP_du_len_cm_per_uv": ev["solved_dP_du_len_cm_per_uv"],
+                        "solved_dP_dv_len_cm_per_uv": ev["solved_dP_dv_len_cm_per_uv"],
+                        "solved_derivatives_nonzero_before_cutoff": ev["solved_derivatives_nonzero_before_cutoff"],
+                        "flagged_by_1e8_cutoff": ev["flagged_by_1e8_cutoff"],
+                        "flagged_by_flt_eps_cutoff": ev["flagged_by_flt_eps_cutoff"],
                     })
                 l0, l1 = v_norm(ns_t[0]), v_norm(ns_t[1])
                 cos_n = v_dot(ns_t[0], ns_t[1]) / (l0 * l1) if (l0 > 1e-20 and l1 > 1e-20) else 0.0
@@ -931,29 +1102,53 @@ def audit_mesh(mesh: dict[str, Any], label: str, warned_in_ue: bool | None = Non
 
     traceable_face: dict[str, Any] | None = None
     audit_status = "clean_control"
+    sA = split_reports["splitA"]
     if non_finite_verts or non_finite_uvs or non_finite_normals or bad_uv_indices or bad_vert_indices:
         audit_status = "corrupt_input_rejected"
-    elif split_reports["splitA"]["ue_formula_near_zero_tangent_corners"] > 0:
-        audit_status = "direct_offline_repro"
+    elif (
+        sA["tris_exact_zero_uv_det_f64"] > 0
+        or sA["tris_exact_zero_raw_tangent"] > 0
+        or sA["tris_exact_zero_raw_binormal"] > 0
+    ):
+        audit_status = "offline_exact_zero_uv_det"
+        chosen_pi = worst_exact_zero["poly_index"] if worst_exact_zero is not None else 0
         traceable_face = describe_poly(
-            worst_direct_repro["poly_index"],
-            "direct_offline_repro",
-            "Pinched/collapsed UV0 determinant <= 1e-8 (UE_SMALL_NUMBER) and <= FLT_EPSILON; reproduces near-zero tangent & bi-normal (< 1e-4) across all quad splits.",
+            chosen_pi,
+            "offline_exact_zero_uv_det",
+            "Exact zero UV0 determinant (det == 0.0) or exact zero raw derivative numerator offline; pre-cutoff solved derivatives are undefined/zero.",
+        )
+    elif (
+        sA["heuristic_1e8_cutoff_forced_zero_tangent_corners"] > 0
+        or sA["heuristic_flt_eps_cutoff_forced_zero_tangent_corners"] > 0
+    ):
+        audit_status = "offline_cutoff_risk"
+        chosen_pi = worst_cutoff_flag["poly_index"] if worst_cutoff_flag is not None else 0
+        traceable_face = describe_poly(
+            chosen_pi,
+            "offline_cutoff_risk",
+            "Nonzero UV0 determinant flagged only by this script's imposed 1e-8 / FLT_EPSILON heuristic cutoffs (forced simulated zeros); pre-cutoff solved derivatives dP/du and dP/dv remain finite and nonzero. Offline risk flag only, not proof of MikkTSpace/UE 5.8 behavior or visible shading damage.",
         )
     elif uv_bowtie_quads:
-        audit_status = "no_offline_1e4_repro_structural_uv_risk"
+        audit_status = "no_offline_cutoff_repro_structural_uv_risk"
         # Pick the UV-bowtie quad with smallest best-split |uv_det| (deterministic tie-break on poly_index)
         uv_bowtie_quads.sort(key=lambda x: (x["min_abs_det_best_split"], x["poly_index"]))
         chosen = uv_bowtie_quads[0]
         traceable_face = describe_poly(
             chosen["poly_index"],
-            "structural_uv_risk_no_offline_1e4_repro",
-            "No triangle has |uv_det| <= 1e-8 or <= FLT_EPSILON offline; localized self-intersecting UV0 bowtie quad (det1*det2 <= 0 in BOTH diagonal splits) on soft-subdivided _frame.",
+            "structural_uv_risk_no_offline_cutoff_repro",
+            "No triangle has exact zero UV determinant or hits the <= 1e-8 / <= FLT_EPSILON offline cutoffs; localized self-intersecting UV0 bowtie quad (det1*det2 <= 0 in BOTH diagonal splits) on soft-subdivided _frame.",
         )
+
+    preset_matches_log: bool | None = None
+    if preset_expected_warned is not None and observed_warned_in_log is not None:
+        preset_matches_log = preset_expected_warned == observed_warned_in_log
 
     return {
         "label": label,
-        "warned_in_ue_import_log": warned_in_ue,
+        "preset_expected_warned_in_ue_import_log": preset_expected_warned,
+        "observed_in_supplied_warnings_log": observed_warned_in_log,
+        "observed_warning_kinds_in_supplied_log": observed_warning_kinds,
+        "preset_matches_supplied_warnings_log": preset_matches_log,
         "audit_status": audit_status,
         "fbx_metadata": {
             "fbx_version": mesh["fbx_version"],
@@ -1069,27 +1264,31 @@ def run_synthetic_controls() -> dict[str, Any]:
     fbx_sound = build_synthetic_fbx7400(
         "SYNTH_SoundCube", verts, polys, uvs_sound, uv_idx_sound, normals_list, norm_idx
     )
-    res_sound = audit_mesh(extract_fbx_mesh(fbx_sound), "synthetic_sound_cube", warned_in_ue=False)
+    res_sound = audit_mesh(extract_fbx_mesh(fbx_sound), "synthetic_sound_cube")
     ok_sound = (
         res_sound["audit_status"] == "clean_control"
-        and res_sound["tangent_evaluation"]["splitA"]["ue_formula_near_zero_tangent_corners"] == 0
-        and res_sound["tangent_evaluation"]["splitA"]["ue_formula_near_zero_binormal_corners"] == 0
+        and res_sound["tangent_evaluation"]["splitA"]["tris_exact_zero_uv_det_f64"] == 0
+        and res_sound["tangent_evaluation"]["splitA"]["heuristic_1e8_cutoff_forced_zero_tangent_corners"] == 0
+        and res_sound["tangent_evaluation"]["splitA"]["heuristic_1e8_cutoff_forced_zero_binormal_corners"] == 0
         and res_sound["geometry_vs_uv"]["uv_bowtie_quads_both_splits"] == 0
         and res_sound["integrity"]["non_finite_uvs"] == 0
     )
 
-    # 2. Broken UV control: collapsed line UV on face 1 (+Z), valid 3D geometry & unit normals (must be REJECTED)
+    # 2. Broken UV control: collapsed line UV on face 1 (+Z), exact zero UV determinant (det == 0.0),
+    #    valid 3D geometry & unit normals (must be REJECTED as offline_exact_zero_uv_det)
     uvs_collapsed = list(uvs_sound)
     for c in range(4, 8):
         uvs_collapsed[c] = (uvs_collapsed[c][0], 0.0)
     fbx_collapsed = build_synthetic_fbx7400(
         "SYNTH_BrokenCollapsedUV", verts, polys, uvs_collapsed, uv_idx_sound, normals_list, norm_idx
     )
-    res_collapsed = audit_mesh(extract_fbx_mesh(fbx_collapsed), "synthetic_broken_collapsed_uv", warned_in_ue=True)
+    res_collapsed = audit_mesh(extract_fbx_mesh(fbx_collapsed), "synthetic_broken_collapsed_uv")
     ok_collapsed = (
-        res_collapsed["audit_status"] == "direct_offline_repro"
-        and res_collapsed["tangent_evaluation"]["splitA"]["ue_formula_near_zero_tangent_corners"] == 6
-        and res_collapsed["tangent_evaluation"]["splitA"]["ue_formula_near_zero_binormal_corners"] == 6
+        res_collapsed["audit_status"] == "offline_exact_zero_uv_det"
+        and res_collapsed["tangent_evaluation"]["splitA"]["tris_exact_zero_uv_det_f64"] == 2
+        and res_collapsed["tangent_evaluation"]["splitA"]["tris_nonzero_uv_det_le_1e8"] == 0
+        and res_collapsed["tangent_evaluation"]["splitA"]["heuristic_1e8_cutoff_forced_zero_tangent_corners"] == 6
+        and res_collapsed["tangent_evaluation"]["splitA"]["heuristic_1e8_cutoff_forced_zero_binormal_corners"] == 6
         and res_collapsed["integrity"]["near_zero_stored_normals"] == 0
         and res_collapsed["traceable_face"] is not None
         and res_collapsed["traceable_face"]["poly_index"] == 1
@@ -1101,9 +1300,10 @@ def run_synthetic_controls() -> dict[str, Any]:
     fbx_bowtie = build_synthetic_fbx7400(
         "SYNTH_BrokenBowtieUV", verts, polys, uvs_bowtie, uv_idx_sound, normals_list, norm_idx
     )
-    res_bowtie = audit_mesh(extract_fbx_mesh(fbx_bowtie), "synthetic_broken_uv_bowtie", warned_in_ue=True)
+    res_bowtie = audit_mesh(extract_fbx_mesh(fbx_bowtie), "synthetic_broken_uv_bowtie")
     ok_bowtie = (
-        res_bowtie["audit_status"] == "no_offline_1e4_repro_structural_uv_risk"
+        res_bowtie["audit_status"] == "no_offline_cutoff_repro_structural_uv_risk"
+        and res_bowtie["tangent_evaluation"]["splitA"]["tris_uv_det_le_1e8"] == 0
         and res_bowtie["geometry_vs_uv"]["uv_bowtie_quads_both_splits"] == 1
         and res_bowtie["traceable_face"] is not None
         and res_bowtie["traceable_face"]["poly_index"] == 1
@@ -1115,7 +1315,7 @@ def run_synthetic_controls() -> dict[str, Any]:
     fbx_nan = build_synthetic_fbx7400(
         "SYNTH_BrokenNaNUV", verts, polys, uvs_nan, uv_idx_sound, normals_list, norm_idx
     )
-    res_nan = audit_mesh(extract_fbx_mesh(fbx_nan), "synthetic_broken_nonfinite_uv", warned_in_ue=True)
+    res_nan = audit_mesh(extract_fbx_mesh(fbx_nan), "synthetic_broken_nonfinite_uv")
     ok_nan = (
         res_nan["audit_status"] == "corrupt_input_rejected"
         and res_nan["integrity"]["non_finite_uvs"] == 1
@@ -1124,24 +1324,27 @@ def run_synthetic_controls() -> dict[str, Any]:
     checks = [
         {
             "name": "synthetic_sound_cube",
-            "expected": "ALLOW (clean_control, 0 zero tangents, 0 bowties)",
+            "expected": "ALLOW (clean_control, 0 exact-zero dets, 0 heuristic cutoff flags, 0 bowties)",
             "actual_status": res_sound["audit_status"],
-            "zero_t_corners_splitA": res_sound["tangent_evaluation"]["splitA"]["ue_formula_near_zero_tangent_corners"],
+            "exact_zero_uv_det_tris_splitA": res_sound["tangent_evaluation"]["splitA"]["tris_exact_zero_uv_det_f64"],
+            "heuristic_1e8_forced_zero_t_corners_splitA": res_sound["tangent_evaluation"]["splitA"]["heuristic_1e8_cutoff_forced_zero_tangent_corners"],
             "uv_bowtie_quads": res_sound["geometry_vs_uv"]["uv_bowtie_quads_both_splits"],
             "passed": ok_sound,
         },
         {
             "name": "synthetic_broken_collapsed_uv",
-            "expected": "REJECT (direct_offline_repro on poly 1, 6 zero T/B corners, 0 zero normals)",
+            "expected": "REJECT (offline_exact_zero_uv_det on poly 1, 2 exact-zero det tris, 0 nonzero cutoff tris, 6 heuristic forced-zero T/B corners, 0 zero normals)",
             "actual_status": res_collapsed["audit_status"],
-            "zero_t_corners_splitA": res_collapsed["tangent_evaluation"]["splitA"]["ue_formula_near_zero_tangent_corners"],
-            "zero_b_corners_splitA": res_collapsed["tangent_evaluation"]["splitA"]["ue_formula_near_zero_binormal_corners"],
+            "exact_zero_uv_det_tris_splitA": res_collapsed["tangent_evaluation"]["splitA"]["tris_exact_zero_uv_det_f64"],
+            "nonzero_cutoff_tris_splitA": res_collapsed["tangent_evaluation"]["splitA"]["tris_nonzero_uv_det_le_1e8"],
+            "heuristic_1e8_forced_zero_t_corners_splitA": res_collapsed["tangent_evaluation"]["splitA"]["heuristic_1e8_cutoff_forced_zero_tangent_corners"],
+            "heuristic_1e8_forced_zero_b_corners_splitA": res_collapsed["tangent_evaluation"]["splitA"]["heuristic_1e8_cutoff_forced_zero_binormal_corners"],
             "traceable_poly": res_collapsed["traceable_face"]["poly_index"] if res_collapsed["traceable_face"] else None,
             "passed": ok_collapsed,
         },
         {
             "name": "synthetic_broken_uv_bowtie",
-            "expected": "FLAG/REJECT (uv_bowtie_quads_both_splits == 1 on poly 1)",
+            "expected": "FLAG/REJECT (no_offline_cutoff_repro_structural_uv_risk, uv_bowtie_quads_both_splits == 1 on poly 1)",
             "actual_status": res_bowtie["audit_status"],
             "uv_bowtie_quads": res_bowtie["geometry_vs_uv"]["uv_bowtie_quads_both_splits"],
             "traceable_poly": res_bowtie["traceable_face"]["poly_index"] if res_bowtie["traceable_face"] else None,
@@ -1158,6 +1361,133 @@ def run_synthetic_controls() -> dict[str, Any]:
     return {
         "all_passed": all(c["passed"] for c in checks),
         "checks": checks,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Regression witness: TornRib poly 1703 (corners 6572..6575), both diagonals
+# ---------------------------------------------------------------------------
+
+TORNRIB_1703_EXACT_VERTS = [
+    (-23.32362174987793, 40.4466438293457, -58.72185516357422),
+    (-23.003084182739258, 41.51500701904297, -57.255496978759766),
+    (-22.014142990112305, 40.55075454711914, -57.47509765625),
+    (-23.323694229125977, 40.446720123291016, -58.72183609008789),
+]
+TORNRIB_1703_EXACT_UVS = [
+    (-0.058309055864810944, -0.14680463075637817),
+    (-0.0575077086687088, -0.14313873648643494),
+    (-0.05503535643219948, -0.14368773996829987),
+    (-0.05830923467874527, -0.1468045860528946),
+]
+TORNRIB_1703_EXACT_NORMALS = [
+    (0.6602888107299805, 0.7483776807785034, 0.06284564733505249),
+    (0.9199323058128357, 0.39199507236480713, -0.008024513721466064),
+    (0.3804548680782318, 0.9206469058990479, 0.08754116296768188),
+    (0.759533166885376, 0.6425215005874634, -0.1013675332069397),
+]
+
+
+def _check_tornrib_1703_quad_splits(quad_splits: dict[str, Any]) -> dict[str, Any]:
+    sA_tris = quad_splits["splitA"]["triangles"]
+    sB_tris = quad_splits["splitB"]["triangles"]
+    t_012 = sA_tris[0]
+    t_023 = sA_tris[1]
+    t_123 = sB_tris[0]
+    t_130 = sB_tris[1]
+
+    checks = {
+        "splitA_023_det_matches_expected_nonzero": (
+            not t_023["uv_det_exact_zero_f64"]
+            and abs(t_023["uv_det_f64"] - 7.036892735179379e-10) <= 1e-18
+        ),
+        "splitA_023_solved_derivs_nonzero_before_cutoff": (
+            t_023["solved_derivatives_nonzero_before_cutoff"]
+            and t_023["solved_dP_du_len_cm_per_uv"] is not None
+            and t_023["solved_dP_dv_len_cm_per_uv"] is not None
+            and abs(t_023["solved_dP_du_len_cm_per_uv"] - 522.682915) <= 0.01
+            and abs(t_023["solved_dP_dv_len_cm_per_uv"] - 556.727515) <= 0.01
+        ),
+        "splitA_023_flagged_by_both_heuristic_cutoffs": (
+            t_023["flagged_by_1e8_cutoff"] and t_023["flagged_by_flt_eps_cutoff"]
+        ),
+        "splitB_130_det_matches_expected_nonzero": (
+            not t_130["uv_det_exact_zero_f64"]
+            and abs(t_130["uv_det_f64"] - 6.913359884563874e-10) <= 1e-18
+        ),
+        "splitB_130_solved_derivs_nonzero_before_cutoff": (
+            t_130["solved_derivatives_nonzero_before_cutoff"]
+            and t_130["solved_dP_du_len_cm_per_uv"] is not None
+            and t_130["solved_dP_dv_len_cm_per_uv"] is not None
+            and abs(t_130["solved_dP_du_len_cm_per_uv"] - 525.979616) <= 0.01
+            and abs(t_130["solved_dP_dv_len_cm_per_uv"] - 542.368154) <= 0.01
+        ),
+        "splitB_130_flagged_by_both_heuristic_cutoffs": (
+            t_130["flagged_by_1e8_cutoff"] and t_130["flagged_by_flt_eps_cutoff"]
+        ),
+        "both_diagonals_opposite_uv_sign_crossing": (
+            (t_012["uv_det_f64"] * t_023["uv_det_f64"] < 0.0)
+            and (t_123["uv_det_f64"] * t_130["uv_det_f64"] < 0.0)
+        ),
+        "all_four_diagonal_triangles_nonzero_before_cutoff": all(
+            t["solved_derivatives_nonzero_before_cutoff"] for t in (t_012, t_023, t_123, t_130)
+        ),
+    }
+    return {
+        "passed": all(checks.values()),
+        "assertions": checks,
+        "splitA_0_2_3": {
+            "corners": t_023["corners"],
+            "uv_det_f64": t_023["uv_det_f64"],
+            "uv_det_f32": t_023["uv_det_f32"],
+            "solved_dP_du_len_cm_per_uv": t_023["solved_dP_du_len_cm_per_uv"],
+            "solved_dP_dv_len_cm_per_uv": t_023["solved_dP_dv_len_cm_per_uv"],
+            "solved_derivatives_nonzero_before_cutoff": t_023["solved_derivatives_nonzero_before_cutoff"],
+            "flagged_by_1e8_cutoff": t_023["flagged_by_1e8_cutoff"],
+            "flagged_by_flt_eps_cutoff": t_023["flagged_by_flt_eps_cutoff"],
+        },
+        "splitB_1_3_0": {
+            "corners": t_130["corners"],
+            "uv_det_f64": t_130["uv_det_f64"],
+            "uv_det_f32": t_130["uv_det_f32"],
+            "solved_dP_du_len_cm_per_uv": t_130["solved_dP_du_len_cm_per_uv"],
+            "solved_dP_dv_len_cm_per_uv": t_130["solved_dP_dv_len_cm_per_uv"],
+            "solved_derivatives_nonzero_before_cutoff": t_130["solved_derivatives_nonzero_before_cutoff"],
+            "flagged_by_1e8_cutoff": t_130["flagged_by_1e8_cutoff"],
+            "flagged_by_flt_eps_cutoff": t_130["flagged_by_flt_eps_cutoff"],
+        },
+    }
+
+
+def run_tornrib_1703_standalone_witness() -> dict[str, Any]:
+    """Self-contained FBX 7400 regression witness using exact TornRib poly 1703 coordinates."""
+    fbx_quad = build_synthetic_fbx7400(
+        "WITNESS_TornRib_Poly1703",
+        TORNRIB_1703_EXACT_VERTS,
+        [[0, 1, 2, 3]],
+        TORNRIB_1703_EXACT_UVS,
+        [0, 1, 2, 3],
+        TORNRIB_1703_EXACT_NORMALS,
+        [0, 1, 2, 3],
+        smoothing=[1],
+    )
+    res = audit_mesh(extract_fbx_mesh(fbx_quad), "witness_tornrib_1703_quad")
+    tf = res["traceable_face"]
+    qcheck = _check_tornrib_1703_quad_splits(tf["quad_splits"]) if tf is not None else {"passed": False}
+    status_ok = (
+        res["audit_status"] == "offline_cutoff_risk"
+        and res["tangent_evaluation"]["splitA"]["tris_exact_zero_uv_det_f64"] == 0
+        and res["tangent_evaluation"]["splitB"]["tris_exact_zero_uv_det_f64"] == 0
+        and res["tangent_evaluation"]["splitA"]["tris_nonzero_uv_det_le_1e8"] == 1
+        and res["tangent_evaluation"]["splitB"]["tris_nonzero_uv_det_le_1e8"] == 1
+    )
+    return {
+        "name": "tornrib_1703_standalone_fbx_witness",
+        "source_face": "SM_SB_Kit_KeelShell_TornRib.fbx poly_index=1703 mesh_corners=6572..6575",
+        "audit_status": res["audit_status"],
+        "status_and_nonzero_counts_ok": status_ok,
+        **qcheck,
+        "passed": bool(status_ok and qcheck.get("passed", False)),
     }
 
 
@@ -1235,7 +1565,13 @@ def git_head_sha(repo_root: Path) -> str | None:
 # ---------------------------------------------------------------------------
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Offline FBX tangent/UV0 audit for Keel shell meshes.")
+    ap = argparse.ArgumentParser(
+        description=(
+            "Offline FBX tangent/UV0 source audit and heuristic cutoff flagger for Keel shell meshes. "
+            "Determinant cutoffs (1e-8 and FLT_EPSILON) force simulated zeros offline and are NOT "
+            "proof of MikkTSpace/UE 5.8 runtime behavior or visible shading damage."
+        )
+    )
     ap.add_argument(
         "--repo-root",
         type=Path,
@@ -1257,33 +1593,54 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--self-test-only",
         action="store_true",
-        help="Run only the synthetic broken/sound UV control tests.",
+        help="Run only the 4 synthetic controls and the standalone TornRib 1703 regression witness.",
     )
     args = ap.parse_args(argv)
 
     controls = run_synthetic_controls()
+    standalone_witness = run_tornrib_1703_standalone_witness()
     if args.self_test_only:
-        print(json.dumps(controls, indent=2))
-        return 0 if controls["all_passed"] else 2
+        out = {
+            "schema_version": SCHEMA_VERSION,
+            "synthetic_controls": controls,
+            "tornrib_1703_standalone_witness": standalone_witness,
+            "all_passed": bool(controls["all_passed"] and standalone_witness["passed"]),
+        }
+        print(json.dumps(out, indent=2))
+        return 0 if out["all_passed"] else 2
 
     repo_root = args.repo_root.resolve()
+    warnings_log_data = parse_warnings_log(args.warnings_log) if args.warnings_log is not None else None
+    observed_kinds_by_asset: dict[str, list[str]] = defaultdict(list)
+    if warnings_log_data is not None:
+        for w in warnings_log_data["unique_warnings"]:
+            observed_kinds_by_asset[w["asset"]].append(w["kind"])
+        for k in observed_kinds_by_asset:
+            observed_kinds_by_asset[k].sort()
+
     report: dict[str, Any] = {
-        "schema_version": 1,
+        "schema_version": SCHEMA_VERSION,
+        "schema_changes_from_v1": SCHEMA_V2_CHANGES,
+        "methodology_note": (
+            "Offline heuristic determinant cutoffs (|uv_det_f64| <= 1e-8 and |uv_det_f32| <= FLT_EPSILON) "
+            "force simulated zero tangent/bi-normal vectors in this script even when uv_det != 0 and "
+            "pre-cutoff solved surface derivatives (dP/du, dP/dv) are finite and nonzero. Cutoff counts "
+            "and 'offline_cutoff_risk' classifications are offline heuristic risk flags only, NOT proof "
+            "of MikkTSpace/Unreal Engine 5.8 C++ behavior or visible shading damage."
+        ),
         "repo_root_name": repo_root.name,
         "git_head_sha": git_head_sha(repo_root),
         "thresholds": {
             "ue_warning_tolerance": UE_TANGENT_TOL,
-            "ue_small_number": UE_SMALL_NUMBER,
-            "mikktspace_flt_epsilon": FLT_EPSILON,
+            "heuristic_1e8_det_cutoff": UE_SMALL_NUMBER,
+            "heuristic_flt_eps_det_cutoff": FLT_EPSILON,
         },
         "synthetic_controls": controls,
-        "warnings_log": None,
+        "warnings_log_supplied": warnings_log_data is not None,
+        "warnings_log": warnings_log_data,
         "source_scripts": {},
         "assets": {},
     }
-
-    if args.warnings_log is not None:
-        report["warnings_log"] = parse_warnings_log(args.warnings_log)
 
     for rel in (
         "Art/blender/sb_kit.py",
@@ -1296,22 +1653,105 @@ def main(argv: list[str] | None = None) -> int:
             sz, h = sha256_file(p)
             report["source_scripts"][rel] = {"size_bytes": sz, "sha256": h}
 
-    for label, rel, warned in DEFAULT_TARGETS:
+    for label, ue_asset_name, rel, preset_warned in DEFAULT_TARGETS:
         p = repo_root / rel
         if not p.exists():
             raise FileNotFoundError(f"Missing target FBX: {p}")
         sz, h = sha256_file(p)
         mesh = extract_fbx_mesh(p.read_bytes())
-        res = audit_mesh(mesh, label, warned_in_ue=warned)
+        if warnings_log_data is not None:
+            obs_warned: bool | None = ue_asset_name in warnings_log_data["warned_assets"]
+            obs_kinds: list[str] | None = list(observed_kinds_by_asset.get(ue_asset_name, []))
+        else:
+            obs_warned = None
+            obs_kinds = None
+        res = audit_mesh(
+            mesh,
+            label,
+            preset_expected_warned=preset_warned,
+            observed_warned_in_log=obs_warned,
+            observed_warning_kinds=obs_kinds,
+        )
+        res["ue_asset_name"] = ue_asset_name
         res["file"] = {"relative_path": rel, "size_bytes": sz, "sha256": h}
         report["assets"][label] = res
 
-    # Real control assertion: CatwalkTruss must remain clean
-    catwalk_ok = (
-        report["assets"]["CatwalkTruss"]["audit_status"] == "clean_control"
-        and report["assets"]["CatwalkTruss"]["tangent_evaluation"]["splitA"]["ue_formula_near_zero_tangent_corners"] == 0
-        and report["assets"]["CatwalkTruss"]["geometry_vs_uv"]["uv_bowtie_quads_both_splits"] == 0
+    # Real-mesh controls & TornRib face 1703 (corners 6572..6575) live regression witness
+    torn = report["assets"]["TornRib"]
+    vent = report["assets"]["WallBayVent"]
+    wind = report["assets"]["WallBayWindow"]
+    catw = report["assets"]["CatwalkTruss"]
+
+    torn_tf = torn["traceable_face"]
+    torn_1703_corners_ok = (
+        torn_tf is not None
+        and torn_tf["poly_index"] == 1703
+        and [c["mesh_corner_index"] for c in torn_tf["corners"]] == [6572, 6573, 6574, 6575]
     )
+    live_qcheck = (
+        _check_tornrib_1703_quad_splits(torn_tf["quad_splits"])
+        if torn_1703_corners_ok
+        else {"passed": False}
+    )
+    torn_counts_ok = (
+        torn["audit_status"] == "offline_cutoff_risk"
+        and torn["tangent_evaluation"]["splitA"]["tris_exact_zero_uv_det_f64"] == 0
+        and torn["tangent_evaluation"]["splitB"]["tris_exact_zero_uv_det_f64"] == 0
+        and torn["tangent_evaluation"]["splitA"]["tris_nonzero_uv_det_le_1e8"] == 63
+        and torn["tangent_evaluation"]["splitB"]["tris_nonzero_uv_det_le_1e8"] == 62
+        and torn["tangent_evaluation"]["shortest_diag"]["tris_nonzero_uv_det_le_1e8"] == 62
+        and torn["tangent_evaluation"]["splitA"]["tris_nonzero_uv_det_f32_le_flt_eps"] == 182
+        and torn["tangent_evaluation"]["splitB"]["tris_nonzero_uv_det_f32_le_flt_eps"] == 182
+        and torn["geometry_vs_uv"]["uv_bowtie_quads_both_splits"] == 32
+        and torn["geometry_vs_uv"]["folded_quads_both_splits"] == 32
+    )
+    catwalk_ok = (
+        catw["audit_status"] == "clean_control"
+        and catw["tangent_evaluation"]["splitA"]["tris_exact_zero_uv_det_f64"] == 0
+        and catw["tangent_evaluation"]["splitB"]["tris_exact_zero_uv_det_f64"] == 0
+        and catw["tangent_evaluation"]["splitA"]["heuristic_1e8_cutoff_forced_zero_tangent_corners"] == 0
+        and catw["tangent_evaluation"]["splitB"]["heuristic_1e8_cutoff_forced_zero_tangent_corners"] == 0
+        and catw["tangent_evaluation"]["splitA"]["heuristic_flt_eps_cutoff_forced_zero_tangent_corners"] == 0
+        and catw["tangent_evaluation"]["splitB"]["heuristic_flt_eps_cutoff_forced_zero_tangent_corners"] == 0
+        and catw["geometry_vs_uv"]["uv_bowtie_quads_both_splits"] == 0
+        and catw["geometry_vs_uv"]["folded_quads_both_splits"] == 0
+    )
+    vent_window_ok = (
+        vent["audit_status"] == "no_offline_cutoff_repro_structural_uv_risk"
+        and vent["geometry_vs_uv"]["uv_bowtie_quads_both_splits"] == 10
+        and vent["tangent_evaluation"]["splitA"]["tris_uv_det_le_1e8"] == 0
+        and vent["tangent_evaluation"]["splitB"]["tris_uv_det_le_1e8"] == 0
+        and vent["tangent_evaluation"]["splitA"]["tris_uv_det_f32_le_flt_eps"] == 0
+        and vent["tangent_evaluation"]["splitB"]["tris_uv_det_f32_le_flt_eps"] == 0
+        and wind["audit_status"] == "no_offline_cutoff_repro_structural_uv_risk"
+        and wind["geometry_vs_uv"]["uv_bowtie_quads_both_splits"] == 16
+        and wind["tangent_evaluation"]["splitA"]["tris_uv_det_le_1e8"] == 0
+        and wind["tangent_evaluation"]["splitB"]["tris_uv_det_le_1e8"] == 0
+        and wind["tangent_evaluation"]["splitA"]["tris_uv_det_f32_le_flt_eps"] == 0
+        and wind["tangent_evaluation"]["splitB"]["tris_uv_det_f32_le_flt_eps"] == 0
+    )
+
+    live_witness: dict[str, Any] = {
+        "name": "tornrib_1703_live_fbx_witness",
+        "poly_index": torn_tf["poly_index"] if torn_tf else None,
+        "mesh_corner_indices": [c["mesh_corner_index"] for c in torn_tf["corners"]] if torn_tf else None,
+        "corners_6572_to_6575_ok": torn_1703_corners_ok,
+        "tornrib_counts_and_status_ok": torn_counts_ok,
+        **live_qcheck,
+        "passed": bool(torn_1703_corners_ok and torn_counts_ok and live_qcheck.get("passed", False)),
+    }
+    report["regression_witnesses"] = {
+        "all_passed": bool(
+            standalone_witness["passed"]
+            and live_witness["passed"]
+            and catwalk_ok
+            and vent_window_ok
+        ),
+        "tornrib_1703_standalone_witness": standalone_witness,
+        "tornrib_1703_live_witness": live_witness,
+        "catwalk_truss_clean_both_diagonals": catwalk_ok,
+        "vent_and_window_crossings_and_no_cutoff_repro": vent_window_ok,
+    }
     report["real_control_passed"] = catwalk_ok
 
     if args.json_out is not None:
@@ -1319,39 +1759,55 @@ def main(argv: list[str] | None = None) -> int:
         args.json_out.write_text(json.dumps(report, indent=2, sort_keys=False) + "\n", encoding="utf-8")
 
     # Concise stdout summary
-    print(f"Keel Tangent Offline Audit (HEAD={report['git_head_sha']})")
+    print(f"Keel Tangent Offline Audit v{SCHEMA_VERSION} (HEAD={report['git_head_sha']})")
+    print("  Note: 1e-8 and FLT_EPSILON cutoffs force simulated zeros offline (heuristic flags, not UE/MikkTSpace proof).")
     print(f"  Synthetic controls: {'PASS' if controls['all_passed'] else 'FAIL'} ({len(controls['checks'])}/{len(controls['checks'])})")
     for c in controls["checks"]:
         print(f"    - {c['name']:30s} -> {'PASS' if c['passed'] else 'FAIL'} ({c['actual_status']})")
-    print(f"  Real control (CatwalkTruss): {'PASS' if catwalk_ok else 'FAIL'}")
+    print(
+        f"  TornRib 1703 witness (6572..6575, both diagonals): "
+        f"{'PASS' if live_witness['passed'] and standalone_witness['passed'] else 'FAIL'} "
+        f"(splitA 0,2,3 det={live_witness['splitA_0_2_3']['uv_det_f64']:+.9e}, "
+        f"|dP/du|={live_witness['splitA_0_2_3']['solved_dP_du_len_cm_per_uv']:.3f}, "
+        f"|dP/dv|={live_witness['splitA_0_2_3']['solved_dP_dv_len_cm_per_uv']:.3f} cm/UV, nonzero before cutoff)"
+    )
+    print(f"  Real control (CatwalkTruss clean both diagonals): {'PASS' if catwalk_ok else 'FAIL'}")
+    print(f"  Vent/Window retained (10/16 UV crossings, 0 cutoff hits): {'PASS' if vent_window_ok else 'FAIL'}")
     if report["warnings_log"]:
         wl = report["warnings_log"]
         print(
-            f"  Warnings log: {wl['raw_nonempty_lines']} raw lines = "
-            f"{wl['primary_warning_count']} unique FBXImport warnings + "
-            f"{wl['loginit_summary_repeat_count']} LogInit summary repeats "
+            f"  Supplied warnings log: {wl['raw_nonempty_lines']} raw lines = "
+            f"{wl['primary_warning_count']} primary FBXImport warnings + "
+            f"{wl['loginit_summary_repeat_count']} LogInit summary echoes "
             f"(exact_echo={wl['repeats_match_primary_exactly']}, normal_warnings={wl['normal_warning_count']})"
         )
+    else:
+        print("  Supplied warnings log: NONE (LogObs=n/a; PresetW reflects static DEFAULT_TARGETS only)")
     print("")
-    hdr = f"{'Asset':14s} | {'UEWarn':6s} | {'Status':38s} | {'Tris':5s} | {'minEdge':8s} | {'min|det|':9s} | {'UE0(A/B)':9s} | {'Mkt0(A/B)':9s} | {'uvBow':5s} | {'foldB':5s} | {'TracePoly':9s}"
+    hdr = (
+        f"{'Asset':14s} | {'PresetW':7s} | {'LogObs':6s} | {'Status':42s} | {'Tris':5s} | "
+        f"{'Exact0':6s} | {'h1e8(A/B)':9s} | {'hEps(A/B)':9s} | {'uvBow':5s} | {'foldB':5s} | {'TracePoly':9s}"
+    )
     print(hdr)
     print("-" * len(hdr))
-    for label, _, _ in DEFAULT_TARGETS:
+    for label, _, _, _ in DEFAULT_TARGETS:
         a = report["assets"][label]
         tA = a["tangent_evaluation"]["splitA"]
         tB = a["tangent_evaluation"]["splitB"]
         g = a["geometry_vs_uv"]
         tf = a["traceable_face"]
         tp = str(tf["poly_index"]) if tf else "none"
+        obs_str = "n/a" if a["observed_in_supplied_warnings_log"] is None else ("yes" if a["observed_in_supplied_warnings_log"] else "no")
+        pre_str = "yes" if a["preset_expected_warned_in_ue_import_log"] else "no"
         print(
-            f"{label:14s} | {str(a['warned_in_ue_import_log']):6s} | {a['audit_status']:38s} | "
-            f"{a['topology']['triangles']:5d} | {g['min_edge_cm']:8.2e} | {tA['min_abs_uv_det']:9.2e} | "
-            f"{tA['ue_formula_near_zero_tangent_corners']:4d}/{tB['ue_formula_near_zero_tangent_corners']:<4d} | "
-            f"{tA['mikkt_cut_near_zero_tangent_corners']:4d}/{tB['mikkt_cut_near_zero_tangent_corners']:<4d} | "
+            f"{label:14s} | {pre_str:7s} | {obs_str:6s} | {a['audit_status']:42s} | "
+            f"{a['topology']['triangles']:5d} | {tA['tris_exact_zero_uv_det_f64']:6d} | "
+            f"{tA['heuristic_1e8_cutoff_forced_zero_tangent_corners']:4d}/{tB['heuristic_1e8_cutoff_forced_zero_tangent_corners']:<4d} | "
+            f"{tA['heuristic_flt_eps_cutoff_forced_zero_tangent_corners']:4d}/{tB['heuristic_flt_eps_cutoff_forced_zero_tangent_corners']:<4d} | "
             f"{g['uv_bowtie_quads_both_splits']:5d} | {g['folded_quads_both_splits']:5d} | {tp:9s}"
         )
 
-    if not controls["all_passed"] or not catwalk_ok:
+    if not controls["all_passed"] or not report["regression_witnesses"]["all_passed"]:
         return 1
     return 0
 

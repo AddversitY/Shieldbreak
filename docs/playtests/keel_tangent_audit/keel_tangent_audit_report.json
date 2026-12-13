@@ -1,36 +1,48 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
+  "schema_changes_from_v1": [
+    "Bumped schema_version 1 -> 2 for t_38c9af52 erratum.",
+    "Replaced audit_status 'direct_offline_repro' with 'offline_cutoff_risk' (nonzero UV determinants flagged only by imposed 1e-8/FLT_EPSILON cutoffs) and 'offline_exact_zero_uv_det' (exact zero UV determinant or exact zero raw derivative).",
+    "Renamed 'no_offline_1e4_repro_structural_uv_risk' -> 'no_offline_cutoff_repro_structural_uv_risk' and traceable_face classification accordingly.",
+    "Split per-asset 'warned_in_ue_import_log' into 'preset_expected_warned_in_ue_import_log' (static DEFAULT_TARGETS preset) vs 'observed_in_supplied_warnings_log', 'observed_warning_kinds_in_supplied_log', and 'preset_matches_supplied_warnings_log' (derived strictly from --warnings-log, or null when omitted).",
+    "Renamed tangent_evaluation cutoff counters from 'ue_formula_*'/'mikkt_cut_*' to explicit heuristic labels ('heuristic_1e8_cutoff_forced_zero_*' and 'heuristic_flt_eps_cutoff_forced_zero_*') and added exact-zero vs nonzero determinant counts plus pre-cutoff solved derivative lengths (cm/UV).",
+    "Added per-triangle pre-cutoff derivative measurements on traceable_face.quad_splits (both diagonals) and added TornRib face 1703 (corners 6572..6575) regression witness in both --self-test-only and full audit reports."
+  ],
+  "methodology_note": "Offline heuristic determinant cutoffs (|uv_det_f64| <= 1e-8 and |uv_det_f32| <= FLT_EPSILON) force simulated zero tangent/bi-normal vectors in this script even when uv_det != 0 and pre-cutoff solved surface derivatives (dP/du, dP/dv) are finite and nonzero. Cutoff counts and 'offline_cutoff_risk' classifications are offline heuristic risk flags only, NOT proof of MikkTSpace/Unreal Engine 5.8 C++ behavior or visible shading damage.",
   "repo_root_name": "keel-tangents",
-  "git_head_sha": "c91559ef1c7d29367ad0064d3cd1bf9396abd9c8",
+  "git_head_sha": "a3e3cc62e6e710e2a0be8d45aae537a06f5f8fd3",
   "thresholds": {
     "ue_warning_tolerance": 0.0001,
-    "ue_small_number": 1e-08,
-    "mikktspace_flt_epsilon": 1.1920929e-07
+    "heuristic_1e8_det_cutoff": 1e-08,
+    "heuristic_flt_eps_det_cutoff": 1.1920929e-07
   },
   "synthetic_controls": {
     "all_passed": true,
     "checks": [
       {
         "name": "synthetic_sound_cube",
-        "expected": "ALLOW (clean_control, 0 zero tangents, 0 bowties)",
+        "expected": "ALLOW (clean_control, 0 exact-zero dets, 0 heuristic cutoff flags, 0 bowties)",
         "actual_status": "clean_control",
-        "zero_t_corners_splitA": 0,
+        "exact_zero_uv_det_tris_splitA": 0,
+        "heuristic_1e8_forced_zero_t_corners_splitA": 0,
         "uv_bowtie_quads": 0,
         "passed": true
       },
       {
         "name": "synthetic_broken_collapsed_uv",
-        "expected": "REJECT (direct_offline_repro on poly 1, 6 zero T/B corners, 0 zero normals)",
-        "actual_status": "direct_offline_repro",
-        "zero_t_corners_splitA": 6,
-        "zero_b_corners_splitA": 6,
+        "expected": "REJECT (offline_exact_zero_uv_det on poly 1, 2 exact-zero det tris, 0 nonzero cutoff tris, 6 heuristic forced-zero T/B corners, 0 zero normals)",
+        "actual_status": "offline_exact_zero_uv_det",
+        "exact_zero_uv_det_tris_splitA": 2,
+        "nonzero_cutoff_tris_splitA": 0,
+        "heuristic_1e8_forced_zero_t_corners_splitA": 6,
+        "heuristic_1e8_forced_zero_b_corners_splitA": 6,
         "traceable_poly": 1,
         "passed": true
       },
       {
         "name": "synthetic_broken_uv_bowtie",
-        "expected": "FLAG/REJECT (uv_bowtie_quads_both_splits == 1 on poly 1)",
-        "actual_status": "no_offline_1e4_repro_structural_uv_risk",
+        "expected": "FLAG/REJECT (no_offline_cutoff_repro_structural_uv_risk, uv_bowtie_quads_both_splits == 1 on poly 1)",
+        "actual_status": "no_offline_cutoff_repro_structural_uv_risk",
         "uv_bowtie_quads": 1,
         "traceable_poly": 1,
         "passed": true
@@ -44,6 +56,7 @@
       }
     ]
   },
+  "warnings_log_supplied": true,
   "warnings_log": {
     "path": "/mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-c91559e/Saved/QA/c91559ef1c7d29367ad0064d3cd1bf9396abd9c8/20261212-054414-500827/import-warnings.txt",
     "size_bytes": 3280,
@@ -113,8 +126,14 @@
   "assets": {
     "TornRib": {
       "label": "TornRib",
-      "warned_in_ue_import_log": true,
-      "audit_status": "direct_offline_repro",
+      "preset_expected_warned_in_ue_import_log": true,
+      "observed_in_supplied_warnings_log": true,
+      "observed_warning_kinds_in_supplied_log": [
+        "bi-normals",
+        "tangents"
+      ],
+      "preset_matches_supplied_warnings_log": true,
+      "audit_status": "offline_cutoff_risk",
       "fbx_metadata": {
         "fbx_version": 7400,
         "creator": "Blender (stable FBX IO) - 5.3.0 - 5.15.0",
@@ -230,15 +249,27 @@
           "min_abs_uv_det": 7.036892735179379e-10,
           "min_sin_angle_T_B": 0.8517815559802973,
           "tris_area_lt_1e4": 2,
+          "tris_exact_zero_uv_det_f64": 0,
+          "tris_exact_zero_uv_det_f32": 0,
+          "tris_exact_zero_raw_tangent": 0,
+          "tris_exact_zero_raw_binormal": 0,
+          "tris_nonzero_uv_det_le_1e8": 63,
+          "tris_nonzero_uv_det_f32_le_flt_eps": 182,
           "tris_uv_det_le_1e8": 63,
           "tris_uv_det_f32_le_flt_eps": 182,
           "tris_uv_det_lt_1e6": 288,
-          "ue_formula_near_zero_tangent_corners": 189,
-          "ue_formula_near_zero_binormal_corners": 189,
-          "ue_formula_affected_polys": 63,
-          "mikkt_cut_near_zero_tangent_corners": 546,
-          "mikkt_cut_near_zero_binormal_corners": 546,
-          "mikkt_cut_affected_polys": 144
+          "tris_solved_deriv_t_lt_1e4": 0,
+          "tris_solved_deriv_b_lt_1e4": 0,
+          "min_solved_deriv_t_len_cm_per_uv": 399.99910994397186,
+          "min_solved_deriv_b_len_cm_per_uv": 399.99778055208765,
+          "min_solved_deriv_len_among_1e8_flagged_cm_per_uv": 433.49571396290736,
+          "min_solved_deriv_len_among_flt_eps_flagged_cm_per_uv": 402.3193230985554,
+          "heuristic_1e8_cutoff_forced_zero_tangent_corners": 189,
+          "heuristic_1e8_cutoff_forced_zero_binormal_corners": 189,
+          "heuristic_1e8_cutoff_affected_polys": 63,
+          "heuristic_flt_eps_cutoff_forced_zero_tangent_corners": 546,
+          "heuristic_flt_eps_cutoff_forced_zero_binormal_corners": 546,
+          "heuristic_flt_eps_cutoff_affected_polys": 144
         },
         "splitB": {
           "tri_count": 6360,
@@ -246,15 +277,27 @@
           "min_abs_uv_det": 6.913359884563874e-10,
           "min_sin_angle_T_B": 0.8321801514965798,
           "tris_area_lt_1e4": 2,
+          "tris_exact_zero_uv_det_f64": 0,
+          "tris_exact_zero_uv_det_f32": 0,
+          "tris_exact_zero_raw_tangent": 0,
+          "tris_exact_zero_raw_binormal": 0,
+          "tris_nonzero_uv_det_le_1e8": 62,
+          "tris_nonzero_uv_det_f32_le_flt_eps": 182,
           "tris_uv_det_le_1e8": 62,
           "tris_uv_det_f32_le_flt_eps": 182,
           "tris_uv_det_lt_1e6": 288,
-          "ue_formula_near_zero_tangent_corners": 186,
-          "ue_formula_near_zero_binormal_corners": 186,
-          "ue_formula_affected_polys": 62,
-          "mikkt_cut_near_zero_tangent_corners": 546,
-          "mikkt_cut_near_zero_binormal_corners": 546,
-          "mikkt_cut_affected_polys": 144
+          "tris_solved_deriv_t_lt_1e4": 0,
+          "tris_solved_deriv_b_lt_1e4": 0,
+          "min_solved_deriv_t_len_cm_per_uv": 399.99910994397186,
+          "min_solved_deriv_b_len_cm_per_uv": 399.99778055208765,
+          "min_solved_deriv_len_among_1e8_flagged_cm_per_uv": 433.3709835019961,
+          "min_solved_deriv_len_among_flt_eps_flagged_cm_per_uv": 402.3191561320703,
+          "heuristic_1e8_cutoff_forced_zero_tangent_corners": 186,
+          "heuristic_1e8_cutoff_forced_zero_binormal_corners": 186,
+          "heuristic_1e8_cutoff_affected_polys": 62,
+          "heuristic_flt_eps_cutoff_forced_zero_tangent_corners": 546,
+          "heuristic_flt_eps_cutoff_forced_zero_binormal_corners": 546,
+          "heuristic_flt_eps_cutoff_affected_polys": 144
         },
         "shortest_diag": {
           "tri_count": 6360,
@@ -262,20 +305,32 @@
           "min_abs_uv_det": 7.036892735179379e-10,
           "min_sin_angle_T_B": 0.8321801514965798,
           "tris_area_lt_1e4": 2,
+          "tris_exact_zero_uv_det_f64": 0,
+          "tris_exact_zero_uv_det_f32": 0,
+          "tris_exact_zero_raw_tangent": 0,
+          "tris_exact_zero_raw_binormal": 0,
+          "tris_nonzero_uv_det_le_1e8": 62,
+          "tris_nonzero_uv_det_f32_le_flt_eps": 182,
           "tris_uv_det_le_1e8": 62,
           "tris_uv_det_f32_le_flt_eps": 182,
           "tris_uv_det_lt_1e6": 288,
-          "ue_formula_near_zero_tangent_corners": 186,
-          "ue_formula_near_zero_binormal_corners": 186,
-          "ue_formula_affected_polys": 62,
-          "mikkt_cut_near_zero_tangent_corners": 546,
-          "mikkt_cut_near_zero_binormal_corners": 546,
-          "mikkt_cut_affected_polys": 144
+          "tris_solved_deriv_t_lt_1e4": 0,
+          "tris_solved_deriv_b_lt_1e4": 0,
+          "min_solved_deriv_t_len_cm_per_uv": 399.99910994397186,
+          "min_solved_deriv_b_len_cm_per_uv": 399.99778055208765,
+          "min_solved_deriv_len_among_1e8_flagged_cm_per_uv": 433.6865336891978,
+          "min_solved_deriv_len_among_flt_eps_flagged_cm_per_uv": 402.3191561320703,
+          "heuristic_1e8_cutoff_forced_zero_tangent_corners": 186,
+          "heuristic_1e8_cutoff_forced_zero_binormal_corners": 186,
+          "heuristic_1e8_cutoff_affected_polys": 62,
+          "heuristic_flt_eps_cutoff_forced_zero_tangent_corners": 546,
+          "heuristic_flt_eps_cutoff_forced_zero_binormal_corners": 546,
+          "heuristic_flt_eps_cutoff_affected_polys": 144
         }
       },
       "traceable_face": {
-        "classification": "direct_offline_repro",
-        "note": "Pinched/collapsed UV0 determinant <= 1e-8 (UE_SMALL_NUMBER) and <= FLT_EPSILON; reproduces near-zero tangent & bi-normal (< 1e-4) across all quad splits.",
+        "classification": "offline_cutoff_risk",
+        "note": "Nonzero UV0 determinant flagged only by this script's imposed 1e-8 / FLT_EPSILON heuristic cutoffs (forced simulated zeros); pre-cutoff solved derivatives dP/du and dP/dv remain finite and nonzero. Offline risk flag only, not proof of MikkTSpace/UE 5.8 behavior or visible shading damage.",
         "poly_index": 1703,
         "valence": 4,
         "smoothing": 1,
@@ -380,9 +435,23 @@
                   1,
                   2
                 ],
+                "mesh_corner_indices": [
+                  6572,
+                  6573,
+                  6574
+                ],
                 "area_cm2": 1.1798058363914588,
                 "uv_det_f64": -9.50332429794365e-06,
-                "uv_det_f32": -9.503324690740556e-06
+                "uv_det_f32": -9.503324690740556e-06,
+                "uv_det_exact_zero_f64": false,
+                "uv_det_exact_zero_f32": false,
+                "raw_dP_du_numerator_norm": 0.0048106815595854845,
+                "raw_dP_dv_numerator_norm": 0.005109402505375733,
+                "solved_dP_du_len_cm_per_uv": 506.2103963585069,
+                "solved_dP_dv_len_cm_per_uv": 537.6437071058721,
+                "solved_derivatives_nonzero_before_cutoff": true,
+                "flagged_by_1e8_cutoff": false,
+                "flagged_by_flt_eps_cutoff": false
               },
               {
                 "corners": [
@@ -390,9 +459,23 @@
                   2,
                   3
                 ],
+                "mesh_corner_indices": [
+                  6572,
+                  6574,
+                  6575
+                ],
                 "area_cm2": 9.154664332143662e-05,
                 "uv_det_f64": 7.036892735179379e-10,
-                "uv_det_f32": 7.036892735179379e-10
+                "uv_det_f32": 7.036892735179379e-10,
+                "uv_det_exact_zero_f64": false,
+                "uv_det_exact_zero_f32": false,
+                "raw_dP_du_numerator_norm": 3.6780636098060325e-07,
+                "raw_dP_dv_numerator_norm": 3.917631807550341e-07,
+                "solved_dP_du_len_cm_per_uv": 522.6829153467655,
+                "solved_dP_dv_len_cm_per_uv": 556.7275152518687,
+                "solved_derivatives_nonzero_before_cutoff": true,
+                "flagged_by_1e8_cutoff": true,
+                "flagged_by_flt_eps_cutoff": true
               }
             ],
             "normal_cos": -0.999823364404108
@@ -405,9 +488,23 @@
                   2,
                   3
                 ],
+                "mesh_corner_indices": [
+                  6573,
+                  6574,
+                  6575
+                ],
                 "area_cm2": 1.179802868487561,
                 "uv_det_f64": -9.503311944658588e-06,
-                "uv_det_f32": -9.50331195781473e-06
+                "uv_det_f32": -9.50331195781473e-06,
+                "uv_det_exact_zero_f64": false,
+                "uv_det_exact_zero_f32": false,
+                "raw_dP_du_numerator_norm": 0.004810677321160621,
+                "raw_dP_dv_numerator_norm": 0.005109385809044576,
+                "solved_dP_du_len_cm_per_uv": 506.2106083831648,
+                "solved_dP_dv_len_cm_per_uv": 537.6426490889155,
+                "solved_derivatives_nonzero_before_cutoff": true,
+                "flagged_by_1e8_cutoff": false,
+                "flagged_by_flt_eps_cutoff": false
               },
               {
                 "corners": [
@@ -415,15 +512,30 @@
                   3,
                   0
                 ],
+                "mesh_corner_indices": [
+                  6573,
+                  6575,
+                  6572
+                ],
                 "area_cm2": 8.857986317298949e-05,
                 "uv_det_f64": 6.913359884563874e-10,
-                "uv_det_f32": 6.912159733474255e-10
+                "uv_det_f32": 6.912159733474255e-10,
+                "uv_det_exact_zero_f64": false,
+                "uv_det_exact_zero_f32": false,
+                "raw_dP_du_numerator_norm": 3.6362863781234956e-07,
+                "raw_dP_dv_numerator_norm": 3.7495862400591383e-07,
+                "solved_dP_du_len_cm_per_uv": 525.9796161114921,
+                "solved_dP_dv_len_cm_per_uv": 542.3681542213941,
+                "solved_derivatives_nonzero_before_cutoff": true,
+                "flagged_by_1e8_cutoff": true,
+                "flagged_by_flt_eps_cutoff": true
               }
             ],
             "normal_cos": -0.9998047626099292
           }
         }
       },
+      "ue_asset_name": "SM_SB_Kit_KeelShell_TornRib",
       "file": {
         "relative_path": "Art/Export/MapKit/SM_SB_Kit_KeelShell_TornRib.fbx",
         "size_bytes": 206620,
@@ -432,8 +544,14 @@
     },
     "WallBayVent": {
       "label": "WallBayVent",
-      "warned_in_ue_import_log": true,
-      "audit_status": "no_offline_1e4_repro_structural_uv_risk",
+      "preset_expected_warned_in_ue_import_log": true,
+      "observed_in_supplied_warnings_log": true,
+      "observed_warning_kinds_in_supplied_log": [
+        "bi-normals",
+        "tangents"
+      ],
+      "preset_matches_supplied_warnings_log": true,
+      "audit_status": "no_offline_cutoff_repro_structural_uv_risk",
       "fbx_metadata": {
         "fbx_version": 7400,
         "creator": "Blender (stable FBX IO) - 4.5.15 LTS - 5.13.1",
@@ -606,15 +724,27 @@
           "min_abs_uv_det": 2.1462292287832696e-07,
           "min_sin_angle_T_B": 0.035964235299239505,
           "tris_area_lt_1e4": 0,
+          "tris_exact_zero_uv_det_f64": 0,
+          "tris_exact_zero_uv_det_f32": 0,
+          "tris_exact_zero_raw_tangent": 0,
+          "tris_exact_zero_raw_binormal": 0,
+          "tris_nonzero_uv_det_le_1e8": 0,
+          "tris_nonzero_uv_det_f32_le_flt_eps": 0,
           "tris_uv_det_le_1e8": 0,
           "tris_uv_det_f32_le_flt_eps": 0,
           "tris_uv_det_lt_1e6": 1819,
-          "ue_formula_near_zero_tangent_corners": 0,
-          "ue_formula_near_zero_binormal_corners": 0,
-          "ue_formula_affected_polys": 0,
-          "mikkt_cut_near_zero_tangent_corners": 0,
-          "mikkt_cut_near_zero_binormal_corners": 0,
-          "mikkt_cut_affected_polys": 0
+          "tris_solved_deriv_t_lt_1e4": 0,
+          "tris_solved_deriv_b_lt_1e4": 0,
+          "min_solved_deriv_t_len_cm_per_uv": 399.994686201418,
+          "min_solved_deriv_b_len_cm_per_uv": 399.97741733523543,
+          "min_solved_deriv_len_among_1e8_flagged_cm_per_uv": null,
+          "min_solved_deriv_len_among_flt_eps_flagged_cm_per_uv": null,
+          "heuristic_1e8_cutoff_forced_zero_tangent_corners": 0,
+          "heuristic_1e8_cutoff_forced_zero_binormal_corners": 0,
+          "heuristic_1e8_cutoff_affected_polys": 0,
+          "heuristic_flt_eps_cutoff_forced_zero_tangent_corners": 0,
+          "heuristic_flt_eps_cutoff_forced_zero_binormal_corners": 0,
+          "heuristic_flt_eps_cutoff_affected_polys": 0
         },
         "splitB": {
           "tri_count": 43696,
@@ -622,15 +752,27 @@
           "min_abs_uv_det": 1.434545326972625e-07,
           "min_sin_angle_T_B": 0.035964235299239505,
           "tris_area_lt_1e4": 0,
+          "tris_exact_zero_uv_det_f64": 0,
+          "tris_exact_zero_uv_det_f32": 0,
+          "tris_exact_zero_raw_tangent": 0,
+          "tris_exact_zero_raw_binormal": 0,
+          "tris_nonzero_uv_det_le_1e8": 0,
+          "tris_nonzero_uv_det_f32_le_flt_eps": 0,
           "tris_uv_det_le_1e8": 0,
           "tris_uv_det_f32_le_flt_eps": 0,
           "tris_uv_det_lt_1e6": 1809,
-          "ue_formula_near_zero_tangent_corners": 0,
-          "ue_formula_near_zero_binormal_corners": 0,
-          "ue_formula_affected_polys": 0,
-          "mikkt_cut_near_zero_tangent_corners": 0,
-          "mikkt_cut_near_zero_binormal_corners": 0,
-          "mikkt_cut_affected_polys": 0
+          "tris_solved_deriv_t_lt_1e4": 0,
+          "tris_solved_deriv_b_lt_1e4": 0,
+          "min_solved_deriv_t_len_cm_per_uv": 399.9960589737212,
+          "min_solved_deriv_b_len_cm_per_uv": 399.97852169877484,
+          "min_solved_deriv_len_among_1e8_flagged_cm_per_uv": null,
+          "min_solved_deriv_len_among_flt_eps_flagged_cm_per_uv": null,
+          "heuristic_1e8_cutoff_forced_zero_tangent_corners": 0,
+          "heuristic_1e8_cutoff_forced_zero_binormal_corners": 0,
+          "heuristic_1e8_cutoff_affected_polys": 0,
+          "heuristic_flt_eps_cutoff_forced_zero_tangent_corners": 0,
+          "heuristic_flt_eps_cutoff_forced_zero_binormal_corners": 0,
+          "heuristic_flt_eps_cutoff_affected_polys": 0
         },
         "shortest_diag": {
           "tri_count": 43696,
@@ -638,20 +780,32 @@
           "min_abs_uv_det": 2.0900513364452422e-07,
           "min_sin_angle_T_B": 0.12497034439831599,
           "tris_area_lt_1e4": 0,
+          "tris_exact_zero_uv_det_f64": 0,
+          "tris_exact_zero_uv_det_f32": 0,
+          "tris_exact_zero_raw_tangent": 0,
+          "tris_exact_zero_raw_binormal": 0,
+          "tris_nonzero_uv_det_le_1e8": 0,
+          "tris_nonzero_uv_det_f32_le_flt_eps": 0,
           "tris_uv_det_le_1e8": 0,
           "tris_uv_det_f32_le_flt_eps": 0,
           "tris_uv_det_lt_1e6": 1826,
-          "ue_formula_near_zero_tangent_corners": 0,
-          "ue_formula_near_zero_binormal_corners": 0,
-          "ue_formula_affected_polys": 0,
-          "mikkt_cut_near_zero_tangent_corners": 0,
-          "mikkt_cut_near_zero_binormal_corners": 0,
-          "mikkt_cut_affected_polys": 0
+          "tris_solved_deriv_t_lt_1e4": 0,
+          "tris_solved_deriv_b_lt_1e4": 0,
+          "min_solved_deriv_t_len_cm_per_uv": 399.994686201418,
+          "min_solved_deriv_b_len_cm_per_uv": 399.97852169877484,
+          "min_solved_deriv_len_among_1e8_flagged_cm_per_uv": null,
+          "min_solved_deriv_len_among_flt_eps_flagged_cm_per_uv": null,
+          "heuristic_1e8_cutoff_forced_zero_tangent_corners": 0,
+          "heuristic_1e8_cutoff_forced_zero_binormal_corners": 0,
+          "heuristic_1e8_cutoff_affected_polys": 0,
+          "heuristic_flt_eps_cutoff_forced_zero_tangent_corners": 0,
+          "heuristic_flt_eps_cutoff_forced_zero_binormal_corners": 0,
+          "heuristic_flt_eps_cutoff_affected_polys": 0
         }
       },
       "traceable_face": {
-        "classification": "structural_uv_risk_no_offline_1e4_repro",
-        "note": "No triangle has |uv_det| <= 1e-8 or <= FLT_EPSILON offline; localized self-intersecting UV0 bowtie quad (det1*det2 <= 0 in BOTH diagonal splits) on soft-subdivided _frame.",
+        "classification": "structural_uv_risk_no_offline_cutoff_repro",
+        "note": "No triangle has exact zero UV determinant or hits the <= 1e-8 / <= FLT_EPSILON offline cutoffs; localized self-intersecting UV0 bowtie quad (det1*det2 <= 0 in BOTH diagonal splits) on soft-subdivided _frame.",
         "poly_index": 16917,
         "valence": 4,
         "smoothing": 1,
@@ -756,9 +910,23 @@
                   1,
                   2
                 ],
+                "mesh_corner_indices": [
+                  67700,
+                  67701,
+                  67702
+                ],
                 "area_cm2": 0.5534219690752327,
                 "uv_det_f64": -4.314422739071233e-07,
-                "uv_det_f32": -4.314423449613969e-07
+                "uv_det_f32": -4.314423449613969e-07,
+                "uv_det_exact_zero_f64": false,
+                "uv_det_exact_zero_f32": false,
+                "raw_dP_du_numerator_norm": 0.001852562629022473,
+                "raw_dP_dv_numerator_norm": 0.002062667479745905,
+                "solved_dP_du_len_cm_per_uv": 4293.882962014229,
+                "solved_dP_dv_len_cm_per_uv": 4780.86549346793,
+                "solved_derivatives_nonzero_before_cutoff": true,
+                "flagged_by_1e8_cutoff": false,
+                "flagged_by_flt_eps_cutoff": false
               },
               {
                 "corners": [
@@ -766,9 +934,23 @@
                   2,
                   3
                 ],
+                "mesh_corner_indices": [
+                  67700,
+                  67702,
+                  67703
+                ],
                 "area_cm2": 1.5548114448605361,
                 "uv_det_f64": 1.8651656688462026e-05,
-                "uv_det_f32": 1.8651655409485102e-05
+                "uv_det_f32": 1.8651655409485102e-05,
+                "uv_det_exact_zero_f64": false,
+                "uv_det_exact_zero_f32": false,
+                "raw_dP_du_numerator_norm": 0.007726431087603349,
+                "raw_dP_dv_numerator_norm": 0.00750997946137313,
+                "solved_dP_du_len_cm_per_uv": 414.24905125896635,
+                "solved_dP_dv_len_cm_per_uv": 402.64409681199135,
+                "solved_derivatives_nonzero_before_cutoff": true,
+                "flagged_by_1e8_cutoff": false,
+                "flagged_by_flt_eps_cutoff": false
               }
             ],
             "normal_cos": 0.19462713734884576
@@ -781,9 +963,23 @@
                   2,
                   3
                 ],
+                "mesh_corner_indices": [
+                  67701,
+                  67702,
+                  67703
+                ],
                 "area_cm2": 1.5776207194506884,
                 "uv_det_f64": 1.918618795571092e-05,
-                "uv_det_f32": 1.91861909115687e-05
+                "uv_det_f32": 1.91861909115687e-05,
+                "uv_det_exact_zero_f64": false,
+                "uv_det_exact_zero_f32": false,
+                "raw_dP_du_numerator_norm": 0.007888245993190953,
+                "raw_dP_dv_numerator_norm": 0.00767433772226099,
+                "solved_dP_du_len_cm_per_uv": 411.1419116397718,
+                "solved_dP_dv_len_cm_per_uv": 399.99283546978194,
+                "solved_derivatives_nonzero_before_cutoff": true,
+                "flagged_by_1e8_cutoff": false,
+                "flagged_by_flt_eps_cutoff": false
               },
               {
                 "corners": [
@@ -791,15 +987,30 @@
                   3,
                   0
                 ],
+                "mesh_corner_indices": [
+                  67701,
+                  67703,
+                  67700
+                ],
                 "area_cm2": 0.7117674148560089,
                 "uv_det_f64": -9.659735411560177e-07,
-                "uv_det_f32": -9.65973526945163e-07
+                "uv_det_f32": -9.65973526945163e-07,
+                "uv_det_exact_zero_f64": false,
+                "uv_det_exact_zero_f32": false,
+                "raw_dP_du_numerator_norm": 0.002066064127400665,
+                "raw_dP_dv_numerator_norm": 0.0029233164403279326,
+                "solved_dP_du_len_cm_per_uv": 2138.841323674483,
+                "solved_dP_dv_len_cm_per_uv": 3026.2903855829086,
+                "solved_derivatives_nonzero_before_cutoff": true,
+                "flagged_by_1e8_cutoff": false,
+                "flagged_by_flt_eps_cutoff": false
               }
             ],
             "normal_cos": 0.028121363097658687
           }
         }
       },
+      "ue_asset_name": "SM_SB_Kit_KeelShell_WallBayVent",
       "file": {
         "relative_path": "Art/Export/MapKit/SM_SB_Kit_KeelShell_WallBayVent.fbx",
         "size_bytes": 1054540,
@@ -808,8 +1019,14 @@
     },
     "WallBayWindow": {
       "label": "WallBayWindow",
-      "warned_in_ue_import_log": true,
-      "audit_status": "no_offline_1e4_repro_structural_uv_risk",
+      "preset_expected_warned_in_ue_import_log": true,
+      "observed_in_supplied_warnings_log": true,
+      "observed_warning_kinds_in_supplied_log": [
+        "bi-normals",
+        "tangents"
+      ],
+      "preset_matches_supplied_warnings_log": true,
+      "audit_status": "no_offline_cutoff_repro_structural_uv_risk",
       "fbx_metadata": {
         "fbx_version": 7400,
         "creator": "Blender (stable FBX IO) - 4.5.15 LTS - 5.13.1",
@@ -947,15 +1164,27 @@
           "min_abs_uv_det": 1.556533701929652e-07,
           "min_sin_angle_T_B": 0.034827908905955274,
           "tris_area_lt_1e4": 0,
+          "tris_exact_zero_uv_det_f64": 0,
+          "tris_exact_zero_uv_det_f32": 0,
+          "tris_exact_zero_raw_tangent": 0,
+          "tris_exact_zero_raw_binormal": 0,
+          "tris_nonzero_uv_det_le_1e8": 0,
+          "tris_nonzero_uv_det_f32_le_flt_eps": 0,
           "tris_uv_det_le_1e8": 0,
           "tris_uv_det_f32_le_flt_eps": 0,
           "tris_uv_det_lt_1e6": 1409,
-          "ue_formula_near_zero_tangent_corners": 0,
-          "ue_formula_near_zero_binormal_corners": 0,
-          "ue_formula_affected_polys": 0,
-          "mikkt_cut_near_zero_tangent_corners": 0,
-          "mikkt_cut_near_zero_binormal_corners": 0,
-          "mikkt_cut_affected_polys": 0
+          "tris_solved_deriv_t_lt_1e4": 0,
+          "tris_solved_deriv_b_lt_1e4": 0,
+          "min_solved_deriv_t_len_cm_per_uv": 399.994686201418,
+          "min_solved_deriv_b_len_cm_per_uv": 399.97741733523543,
+          "min_solved_deriv_len_among_1e8_flagged_cm_per_uv": null,
+          "min_solved_deriv_len_among_flt_eps_flagged_cm_per_uv": null,
+          "heuristic_1e8_cutoff_forced_zero_tangent_corners": 0,
+          "heuristic_1e8_cutoff_forced_zero_binormal_corners": 0,
+          "heuristic_1e8_cutoff_affected_polys": 0,
+          "heuristic_flt_eps_cutoff_forced_zero_tangent_corners": 0,
+          "heuristic_flt_eps_cutoff_forced_zero_binormal_corners": 0,
+          "heuristic_flt_eps_cutoff_affected_polys": 0
         },
         "splitB": {
           "tri_count": 35768,
@@ -963,15 +1192,27 @@
           "min_abs_uv_det": 1.434545326972625e-07,
           "min_sin_angle_T_B": 0.03494275709931059,
           "tris_area_lt_1e4": 0,
+          "tris_exact_zero_uv_det_f64": 0,
+          "tris_exact_zero_uv_det_f32": 0,
+          "tris_exact_zero_raw_tangent": 0,
+          "tris_exact_zero_raw_binormal": 0,
+          "tris_nonzero_uv_det_le_1e8": 0,
+          "tris_nonzero_uv_det_f32_le_flt_eps": 0,
           "tris_uv_det_le_1e8": 0,
           "tris_uv_det_f32_le_flt_eps": 0,
           "tris_uv_det_lt_1e6": 1399,
-          "ue_formula_near_zero_tangent_corners": 0,
-          "ue_formula_near_zero_binormal_corners": 0,
-          "ue_formula_affected_polys": 0,
-          "mikkt_cut_near_zero_tangent_corners": 0,
-          "mikkt_cut_near_zero_binormal_corners": 0,
-          "mikkt_cut_affected_polys": 0
+          "tris_solved_deriv_t_lt_1e4": 0,
+          "tris_solved_deriv_b_lt_1e4": 0,
+          "min_solved_deriv_t_len_cm_per_uv": 399.9960589737212,
+          "min_solved_deriv_b_len_cm_per_uv": 399.97852169877484,
+          "min_solved_deriv_len_among_1e8_flagged_cm_per_uv": null,
+          "min_solved_deriv_len_among_flt_eps_flagged_cm_per_uv": null,
+          "heuristic_1e8_cutoff_forced_zero_tangent_corners": 0,
+          "heuristic_1e8_cutoff_forced_zero_binormal_corners": 0,
+          "heuristic_1e8_cutoff_affected_polys": 0,
+          "heuristic_flt_eps_cutoff_forced_zero_tangent_corners": 0,
+          "heuristic_flt_eps_cutoff_forced_zero_binormal_corners": 0,
+          "heuristic_flt_eps_cutoff_affected_polys": 0
         },
         "shortest_diag": {
           "tri_count": 35768,
@@ -979,20 +1220,32 @@
           "min_abs_uv_det": 1.769369877280269e-07,
           "min_sin_angle_T_B": 0.03600820216292148,
           "tris_area_lt_1e4": 0,
+          "tris_exact_zero_uv_det_f64": 0,
+          "tris_exact_zero_uv_det_f32": 0,
+          "tris_exact_zero_raw_tangent": 0,
+          "tris_exact_zero_raw_binormal": 0,
+          "tris_nonzero_uv_det_le_1e8": 0,
+          "tris_nonzero_uv_det_f32_le_flt_eps": 0,
           "tris_uv_det_le_1e8": 0,
           "tris_uv_det_f32_le_flt_eps": 0,
           "tris_uv_det_lt_1e6": 1404,
-          "ue_formula_near_zero_tangent_corners": 0,
-          "ue_formula_near_zero_binormal_corners": 0,
-          "ue_formula_affected_polys": 0,
-          "mikkt_cut_near_zero_tangent_corners": 0,
-          "mikkt_cut_near_zero_binormal_corners": 0,
-          "mikkt_cut_affected_polys": 0
+          "tris_solved_deriv_t_lt_1e4": 0,
+          "tris_solved_deriv_b_lt_1e4": 0,
+          "min_solved_deriv_t_len_cm_per_uv": 399.994686201418,
+          "min_solved_deriv_b_len_cm_per_uv": 399.97852169877484,
+          "min_solved_deriv_len_among_1e8_flagged_cm_per_uv": null,
+          "min_solved_deriv_len_among_flt_eps_flagged_cm_per_uv": null,
+          "heuristic_1e8_cutoff_forced_zero_tangent_corners": 0,
+          "heuristic_1e8_cutoff_forced_zero_binormal_corners": 0,
+          "heuristic_1e8_cutoff_affected_polys": 0,
+          "heuristic_flt_eps_cutoff_forced_zero_tangent_corners": 0,
+          "heuristic_flt_eps_cutoff_forced_zero_binormal_corners": 0,
+          "heuristic_flt_eps_cutoff_affected_polys": 0
         }
       },
       "traceable_face": {
-        "classification": "structural_uv_risk_no_offline_1e4_repro",
-        "note": "No triangle has |uv_det| <= 1e-8 or <= FLT_EPSILON offline; localized self-intersecting UV0 bowtie quad (det1*det2 <= 0 in BOTH diagonal splits) on soft-subdivided _frame.",
+        "classification": "structural_uv_risk_no_offline_cutoff_repro",
+        "note": "No triangle has exact zero UV determinant or hits the <= 1e-8 / <= FLT_EPSILON offline cutoffs; localized self-intersecting UV0 bowtie quad (det1*det2 <= 0 in BOTH diagonal splits) on soft-subdivided _frame.",
         "poly_index": 15452,
         "valence": 4,
         "smoothing": 1,
@@ -1097,9 +1350,23 @@
                   1,
                   2
                 ],
+                "mesh_corner_indices": [
+                  61820,
+                  61821,
+                  61822
+                ],
                 "area_cm2": 2.512904252437998,
                 "uv_det_f64": 2.8264179647408127e-05,
-                "uv_det_f32": 2.8264177672099322e-05
+                "uv_det_f32": 2.8264177672099322e-05,
+                "uv_det_exact_zero_f64": false,
+                "uv_det_exact_zero_f32": false,
+                "raw_dP_du_numerator_norm": 0.011485561916388306,
+                "raw_dP_dv_numerator_norm": 0.012400293573564865,
+                "solved_dP_du_len_cm_per_uv": 406.36459503403813,
+                "solved_dP_dv_len_cm_per_uv": 438.7282322804651,
+                "solved_derivatives_nonzero_before_cutoff": true,
+                "flagged_by_1e8_cutoff": false,
+                "flagged_by_flt_eps_cutoff": false
               },
               {
                 "corners": [
@@ -1107,9 +1374,23 @@
                   2,
                   3
                 ],
+                "mesh_corner_indices": [
+                  61820,
+                  61822,
+                  61823
+                ],
                 "area_cm2": 0.6127328962095369,
                 "uv_det_f64": -1.556533701929652e-07,
-                "uv_det_f32": -1.5564728528261185e-07
+                "uv_det_f32": -1.5564728528261185e-07,
+                "uv_det_exact_zero_f64": false,
+                "uv_det_exact_zero_f32": false,
+                "raw_dP_du_numerator_norm": 0.002047209929524124,
+                "raw_dP_dv_numerator_norm": 0.0022801476550012908,
+                "solved_dP_du_len_cm_per_uv": 13152.364943888944,
+                "solved_dP_dv_len_cm_per_uv": 14648.880728856475,
+                "solved_derivatives_nonzero_before_cutoff": true,
+                "flagged_by_1e8_cutoff": false,
+                "flagged_by_flt_eps_cutoff": false
               }
             ],
             "normal_cos": 0.39087839971093824
@@ -1122,9 +1403,23 @@
                   2,
                   3
                 ],
+                "mesh_corner_indices": [
+                  61821,
+                  61822,
+                  61823
+                ],
                 "area_cm2": 0.5418234569089889,
                 "uv_det_f64": -1.769369877280269e-07,
-                "uv_det_f32": -1.7692218534648418e-07
+                "uv_det_f32": -1.7692218534648418e-07,
+                "uv_det_exact_zero_f64": false,
+                "uv_det_exact_zero_f32": false,
+                "raw_dP_du_numerator_norm": 0.001875745990043918,
+                "raw_dP_dv_numerator_norm": 0.0019560380615114207,
+                "solved_dP_du_len_cm_per_uv": 10601.209018699707,
+                "solved_dP_dv_len_cm_per_uv": 11054.998090721896,
+                "solved_derivatives_nonzero_before_cutoff": true,
+                "flagged_by_1e8_cutoff": false,
+                "flagged_by_flt_eps_cutoff": false
               },
               {
                 "corners": [
@@ -1132,15 +1427,30 @@
                   3,
                   0
                 ],
+                "mesh_corner_indices": [
+                  61821,
+                  61823,
+                  61820
+                ],
                 "area_cm2": 2.5471261963304035,
                 "uv_det_f64": 2.828546326494319e-05,
-                "uv_det_f32": 2.828545984812081e-05
+                "uv_det_f32": 2.828545984812081e-05,
+                "uv_det_exact_zero_f64": false,
+                "uv_det_exact_zero_f32": false,
+                "raw_dP_du_numerator_norm": 0.011525437720644661,
+                "raw_dP_dv_numerator_norm": 0.01254477568478287,
+                "solved_dP_du_len_cm_per_uv": 407.46858599021823,
+                "solved_dP_dv_len_cm_per_uv": 443.50610655653577,
+                "solved_derivatives_nonzero_before_cutoff": true,
+                "flagged_by_1e8_cutoff": false,
+                "flagged_by_flt_eps_cutoff": false
               }
             ],
             "normal_cos": 0.40301871020913776
           }
         }
       },
+      "ue_asset_name": "SM_SB_Kit_KeelShell_WallBayWindow",
       "file": {
         "relative_path": "Art/Export/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.fbx",
         "size_bytes": 863388,
@@ -1149,7 +1459,10 @@
     },
     "CatwalkTruss": {
       "label": "CatwalkTruss",
-      "warned_in_ue_import_log": false,
+      "preset_expected_warned_in_ue_import_log": false,
+      "observed_in_supplied_warnings_log": false,
+      "observed_warning_kinds_in_supplied_log": [],
+      "preset_matches_supplied_warnings_log": true,
       "audit_status": "clean_control",
       "fbx_metadata": {
         "fbx_version": 7400,
@@ -1261,15 +1574,27 @@
           "min_abs_uv_det": 6.249988079076729e-06,
           "min_sin_angle_T_B": 0.8660254037844386,
           "tris_area_lt_1e4": 0,
+          "tris_exact_zero_uv_det_f64": 0,
+          "tris_exact_zero_uv_det_f32": 0,
+          "tris_exact_zero_raw_tangent": 0,
+          "tris_exact_zero_raw_binormal": 0,
+          "tris_nonzero_uv_det_le_1e8": 0,
+          "tris_nonzero_uv_det_f32_le_flt_eps": 0,
           "tris_uv_det_le_1e8": 0,
           "tris_uv_det_f32_le_flt_eps": 0,
           "tris_uv_det_lt_1e6": 0,
-          "ue_formula_near_zero_tangent_corners": 0,
-          "ue_formula_near_zero_binormal_corners": 0,
-          "ue_formula_affected_polys": 0,
-          "mikkt_cut_near_zero_tangent_corners": 0,
-          "mikkt_cut_near_zero_binormal_corners": 0,
-          "mikkt_cut_affected_polys": 0
+          "tris_solved_deriv_t_lt_1e4": 0,
+          "tris_solved_deriv_b_lt_1e4": 0,
+          "min_solved_deriv_t_len_cm_per_uv": 399.99847412691446,
+          "min_solved_deriv_b_len_cm_per_uv": 399.99847412691446,
+          "min_solved_deriv_len_among_1e8_flagged_cm_per_uv": null,
+          "min_solved_deriv_len_among_flt_eps_flagged_cm_per_uv": null,
+          "heuristic_1e8_cutoff_forced_zero_tangent_corners": 0,
+          "heuristic_1e8_cutoff_forced_zero_binormal_corners": 0,
+          "heuristic_1e8_cutoff_affected_polys": 0,
+          "heuristic_flt_eps_cutoff_forced_zero_tangent_corners": 0,
+          "heuristic_flt_eps_cutoff_forced_zero_binormal_corners": 0,
+          "heuristic_flt_eps_cutoff_affected_polys": 0
         },
         "splitB": {
           "tri_count": 2212,
@@ -1277,15 +1602,27 @@
           "min_abs_uv_det": 6.249988079076729e-06,
           "min_sin_angle_T_B": 0.8660254037844386,
           "tris_area_lt_1e4": 0,
+          "tris_exact_zero_uv_det_f64": 0,
+          "tris_exact_zero_uv_det_f32": 0,
+          "tris_exact_zero_raw_tangent": 0,
+          "tris_exact_zero_raw_binormal": 0,
+          "tris_nonzero_uv_det_le_1e8": 0,
+          "tris_nonzero_uv_det_f32_le_flt_eps": 0,
           "tris_uv_det_le_1e8": 0,
           "tris_uv_det_f32_le_flt_eps": 0,
           "tris_uv_det_lt_1e6": 0,
-          "ue_formula_near_zero_tangent_corners": 0,
-          "ue_formula_near_zero_binormal_corners": 0,
-          "ue_formula_affected_polys": 0,
-          "mikkt_cut_near_zero_tangent_corners": 0,
-          "mikkt_cut_near_zero_binormal_corners": 0,
-          "mikkt_cut_affected_polys": 0
+          "tris_solved_deriv_t_lt_1e4": 0,
+          "tris_solved_deriv_b_lt_1e4": 0,
+          "min_solved_deriv_t_len_cm_per_uv": 399.99847412691446,
+          "min_solved_deriv_b_len_cm_per_uv": 399.99847412691446,
+          "min_solved_deriv_len_among_1e8_flagged_cm_per_uv": null,
+          "min_solved_deriv_len_among_flt_eps_flagged_cm_per_uv": null,
+          "heuristic_1e8_cutoff_forced_zero_tangent_corners": 0,
+          "heuristic_1e8_cutoff_forced_zero_binormal_corners": 0,
+          "heuristic_1e8_cutoff_affected_polys": 0,
+          "heuristic_flt_eps_cutoff_forced_zero_tangent_corners": 0,
+          "heuristic_flt_eps_cutoff_forced_zero_binormal_corners": 0,
+          "heuristic_flt_eps_cutoff_affected_polys": 0
         },
         "shortest_diag": {
           "tri_count": 2212,
@@ -1293,24 +1630,138 @@
           "min_abs_uv_det": 6.249988079076729e-06,
           "min_sin_angle_T_B": 0.8660254037844386,
           "tris_area_lt_1e4": 0,
+          "tris_exact_zero_uv_det_f64": 0,
+          "tris_exact_zero_uv_det_f32": 0,
+          "tris_exact_zero_raw_tangent": 0,
+          "tris_exact_zero_raw_binormal": 0,
+          "tris_nonzero_uv_det_le_1e8": 0,
+          "tris_nonzero_uv_det_f32_le_flt_eps": 0,
           "tris_uv_det_le_1e8": 0,
           "tris_uv_det_f32_le_flt_eps": 0,
           "tris_uv_det_lt_1e6": 0,
-          "ue_formula_near_zero_tangent_corners": 0,
-          "ue_formula_near_zero_binormal_corners": 0,
-          "ue_formula_affected_polys": 0,
-          "mikkt_cut_near_zero_tangent_corners": 0,
-          "mikkt_cut_near_zero_binormal_corners": 0,
-          "mikkt_cut_affected_polys": 0
+          "tris_solved_deriv_t_lt_1e4": 0,
+          "tris_solved_deriv_b_lt_1e4": 0,
+          "min_solved_deriv_t_len_cm_per_uv": 399.99847412691446,
+          "min_solved_deriv_b_len_cm_per_uv": 399.99847412691446,
+          "min_solved_deriv_len_among_1e8_flagged_cm_per_uv": null,
+          "min_solved_deriv_len_among_flt_eps_flagged_cm_per_uv": null,
+          "heuristic_1e8_cutoff_forced_zero_tangent_corners": 0,
+          "heuristic_1e8_cutoff_forced_zero_binormal_corners": 0,
+          "heuristic_1e8_cutoff_affected_polys": 0,
+          "heuristic_flt_eps_cutoff_forced_zero_tangent_corners": 0,
+          "heuristic_flt_eps_cutoff_forced_zero_binormal_corners": 0,
+          "heuristic_flt_eps_cutoff_affected_polys": 0
         }
       },
       "traceable_face": null,
+      "ue_asset_name": "SM_SB_Kit_KeelShell_CatwalkTruss",
       "file": {
         "relative_path": "Art/Export/MapKit/SM_SB_Kit_KeelShell_CatwalkTruss.fbx",
         "size_bytes": 62940,
         "sha256": "14de8d22c57b61aaae73c23b36cd93c0b67e5c988a85c7dd1af4d2e9cc3b1a53"
       }
     }
+  },
+  "regression_witnesses": {
+    "all_passed": true,
+    "tornrib_1703_standalone_witness": {
+      "name": "tornrib_1703_standalone_fbx_witness",
+      "source_face": "SM_SB_Kit_KeelShell_TornRib.fbx poly_index=1703 mesh_corners=6572..6575",
+      "audit_status": "offline_cutoff_risk",
+      "status_and_nonzero_counts_ok": true,
+      "passed": true,
+      "assertions": {
+        "splitA_023_det_matches_expected_nonzero": true,
+        "splitA_023_solved_derivs_nonzero_before_cutoff": true,
+        "splitA_023_flagged_by_both_heuristic_cutoffs": true,
+        "splitB_130_det_matches_expected_nonzero": true,
+        "splitB_130_solved_derivs_nonzero_before_cutoff": true,
+        "splitB_130_flagged_by_both_heuristic_cutoffs": true,
+        "both_diagonals_opposite_uv_sign_crossing": true,
+        "all_four_diagonal_triangles_nonzero_before_cutoff": true
+      },
+      "splitA_0_2_3": {
+        "corners": [
+          0,
+          2,
+          3
+        ],
+        "uv_det_f64": 7.036892735179379e-10,
+        "uv_det_f32": 7.036892735179379e-10,
+        "solved_dP_du_len_cm_per_uv": 522.6829153467655,
+        "solved_dP_dv_len_cm_per_uv": 556.7275152518687,
+        "solved_derivatives_nonzero_before_cutoff": true,
+        "flagged_by_1e8_cutoff": true,
+        "flagged_by_flt_eps_cutoff": true
+      },
+      "splitB_1_3_0": {
+        "corners": [
+          1,
+          3,
+          0
+        ],
+        "uv_det_f64": 6.913359884563874e-10,
+        "uv_det_f32": 6.912159733474255e-10,
+        "solved_dP_du_len_cm_per_uv": 525.9796161114921,
+        "solved_dP_dv_len_cm_per_uv": 542.3681542213941,
+        "solved_derivatives_nonzero_before_cutoff": true,
+        "flagged_by_1e8_cutoff": true,
+        "flagged_by_flt_eps_cutoff": true
+      }
+    },
+    "tornrib_1703_live_witness": {
+      "name": "tornrib_1703_live_fbx_witness",
+      "poly_index": 1703,
+      "mesh_corner_indices": [
+        6572,
+        6573,
+        6574,
+        6575
+      ],
+      "corners_6572_to_6575_ok": true,
+      "tornrib_counts_and_status_ok": true,
+      "passed": true,
+      "assertions": {
+        "splitA_023_det_matches_expected_nonzero": true,
+        "splitA_023_solved_derivs_nonzero_before_cutoff": true,
+        "splitA_023_flagged_by_both_heuristic_cutoffs": true,
+        "splitB_130_det_matches_expected_nonzero": true,
+        "splitB_130_solved_derivs_nonzero_before_cutoff": true,
+        "splitB_130_flagged_by_both_heuristic_cutoffs": true,
+        "both_diagonals_opposite_uv_sign_crossing": true,
+        "all_four_diagonal_triangles_nonzero_before_cutoff": true
+      },
+      "splitA_0_2_3": {
+        "corners": [
+          0,
+          2,
+          3
+        ],
+        "uv_det_f64": 7.036892735179379e-10,
+        "uv_det_f32": 7.036892735179379e-10,
+        "solved_dP_du_len_cm_per_uv": 522.6829153467655,
+        "solved_dP_dv_len_cm_per_uv": 556.7275152518687,
+        "solved_derivatives_nonzero_before_cutoff": true,
+        "flagged_by_1e8_cutoff": true,
+        "flagged_by_flt_eps_cutoff": true
+      },
+      "splitB_1_3_0": {
+        "corners": [
+          1,
+          3,
+          0
+        ],
+        "uv_det_f64": 6.913359884563874e-10,
+        "uv_det_f32": 6.912159733474255e-10,
+        "solved_dP_du_len_cm_per_uv": 525.9796161114921,
+        "solved_dP_dv_len_cm_per_uv": 542.3681542213941,
+        "solved_derivatives_nonzero_before_cutoff": true,
+        "flagged_by_1e8_cutoff": true,
+        "flagged_by_flt_eps_cutoff": true
+      }
+    },
+    "catwalk_truss_clean_both_diagonals": true,
+    "vent_and_window_crossings_and_no_cutoff_repro": true
   },
   "real_control_passed": true
 }
