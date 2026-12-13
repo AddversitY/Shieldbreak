@@ -1,0 +1,25 @@
+FBX SHA256: 7ffa382b2ddafb352a7199e43e469290d645f8939ecca4db34cf6410f5079ff3 (320268 bytes, FBX 7400)
+Mesh: 7460v / 7328p / 14752t, 7 slots; plinth comp 0: 754v / 752p / 1504t (['M_ShellSteel'])
+Invariants: non_plinth_changed=0, base_z<=8.5_changed=0, top_z>=54.5_changed=0, euler=2, non_manifold=0, orient_bad=0, flipped=0, max_xy_delta=5.845813 cm
+4-side max spread (cm): {'stock': 0.0, 'proposed': 0.0, 'control_offset_high': 0.0}
+
++X Swept Penetration (+ = inside R40 HH92 capsule, - = clear outside):
+  gap  lift |  stock_plinth   prop_plinth     prop_full   ctrl_offset
+  0.0   0.0 |     +2.825837     -0.154248     -0.016609     +2.544114
+  0.0   1.9 |     +2.103967     -0.794380     -0.016609     +1.718922
+  0.0   2.4 |     +1.947424     -0.832957     -0.016609     +1.501767
+  0.5   0.0 |     +2.363330     -0.536312     -0.516609     +2.093732
+  0.5   1.9 |     +1.641460     -1.292890     -0.516609     +1.268541
+  0.5   2.4 |     +1.466218     -1.331467     -0.516609     +1.051385
+  1.0   0.0 |     +1.900823     -0.920919     -0.920919     +1.643351
+  1.0   1.9 |     +1.178953     -1.791399     -1.016609     +0.818159
+  1.0   2.4 |     +0.988987     -1.829976     -1.016609     +0.601004
+ 13.0   0.0 |     -9.051136    -10.722391    -10.722391     -9.051136
+ 13.0   1.9 |     -9.921222    -11.757319    -11.757319     -9.949785
+ 13.0   2.4 |    -10.111188    -12.029765    -12.029765    -10.186271
+
+Method 1 vs Method 2 max abs diff: 0.000000000 cm
+Wrong flat-cylinder control (+X gap=0 lift=0): stock=+11.887482 cm, proposed=+11.887482 cm
+45-deg corner (+1,+1 gap=0 lift=0): stock=-8.350680 cm, proposed=-8.350680 cm
+Lead #61 replay: exit=0, exact_except_final_lf=True, p561(0.5,2.4)=+1.395201 cm
+Wrote: docs/playtests/keel-reactor-lip/reactor_plinth_study.json & docs/playtests/keel-reactor-lip/plinth_section_before_after.svg
