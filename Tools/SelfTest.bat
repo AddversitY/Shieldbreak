@@ -20,6 +20,7 @@ set "CODE=%ERRORLEVEL%"
 echo BUILDCODE=%CODE% >> "%LOG%"
 if not "%CODE%"=="0" goto :done
 echo === Run === >> "%LOG%"
+if exist "%REPORT%" goto :reappeared
 "%UE%\Engine\Binaries\Win64\UnrealEditor.exe" "%PROJ%" -game -windowed -ResX=1280 -ResY=720 -log -SBSelfTest >> "%LOG%" 2>&1
 set "CODE=%ERRORLEVEL%"
 echo RUNCODE=%CODE% >> "%LOG%"
@@ -34,6 +35,10 @@ if not "%CODE%"=="0" set "CODE=1"
 goto :done
 :stale
 echo REPORT=FAIL old SelfTest.txt survived deletion >> "%LOG%"
+set "CODE=1"
+goto :done
+:reappeared
+echo REPORT=FAIL a SelfTest.txt appeared before the editor started, left in place >> "%LOG%"
 set "CODE=1"
 goto :done
 :nopython
