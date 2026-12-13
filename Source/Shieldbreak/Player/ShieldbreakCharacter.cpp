@@ -1754,6 +1754,9 @@ void AShieldbreakCharacter::UpdateDeathCamera(float DeltaSeconds)
 		// carried the eye through the pillar for ~0.25 s. Sweep that path once, on the frame the side changes, and
 		// cut to the new spot if anything solid is in the way. Soldiers are left to InsideSoldier below. Any side
 		// change counts, not just one a soldier forced: a ragdoll sliding past a wall drives the same turn.
+		// The pillar that cost us the old side can also sit inside the turn without touching the path, and then hides
+		// the body for the first frames of the ease. If the path is clear, sweep once more from the pivot a quarter of
+		// the way along it (about where the first frames of the ease look from) and cut on a hit too.
 		FCollisionQueryParams PathParams = Params;
 		for (TActorIterator<AShieldbreakCharacter> It(GetWorld()); It; ++It)
 		{
@@ -1763,7 +1766,8 @@ void AShieldbreakCharacter::UpdateDeathCamera(float DeltaSeconds)
 			}
 		}
 		FHitResult PathHit;
-		if (GetWorld()->SweepSingleByChannel(PathHit, Current, Desired, FQuat::Identity, ECC_Camera, Sphere, PathParams))
+		if (GetWorld()->SweepSingleByChannel(PathHit, Current, Desired, FQuat::Identity, ECC_Camera, Sphere, PathParams)
+			|| GetWorld()->SweepSingleByChannel(PathHit, Pivot, Current + (Desired - Current) * 0.25f, FQuat::Identity, ECC_Camera, Sphere, PathParams))
 		{
 			Location = Desired;
 		}
