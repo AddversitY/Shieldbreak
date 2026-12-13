@@ -1,0 +1,723 @@
+PASS working tree has no uncommitted changes (HEAD 85a43e7b9436efaf922db6737f8b58fd90f04980)
+PASS frozen old static suite at 40af613: exit 0, 'checks=135 failed=0' (want checks=135 failed=0)
+PASS frozen old wall suite at 40af613: exit 0, 'checks=260 failed=0' (want checks=260 failed=0)
+PASS mut_sight (only the new sweep removed) reproduces base byte for byte: 11802 raw lines
+PASS mode=main case=both hz=30 on=0 base: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=both hz=30 on=0 cand: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=both hz=30 on=0 mut_always: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=both hz=30 on=0 sampled and exact sight agree on every frame (base 4/4, cand 4/4)
+PASS mode=main case=both hz=30 on=0 cand identical to base, every raw frame (sight exact 4, eye 3, turn sweeps 3)
+PASS mode=main case=clear hz=30 on=0 base: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=clear hz=30 on=0 cand: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=clear hz=30 on=0 mut_always: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=clear hz=30 on=0 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=main case=clear hz=30 on=0 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 3)
+PASS mode=main case=disp hz=30 on=0 base: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=disp hz=30 on=0 cand: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=disp hz=30 on=0 mut_always: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=disp hz=30 on=0 sampled and exact sight agree on every frame (base 2/2, cand 2/2)
+PASS mode=main case=disp hz=30 on=0 cand identical to base, every raw frame (sight exact 2, eye 0, turn sweeps 3)
+PASS mode=main case=disp hz=30 on=0 CVar off unchanged: near-line occlusion 2 stays
+PASS mode=main case=far hz=30 on=0 base: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=far hz=30 on=0 cand: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=far hz=30 on=0 mut_always: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=far hz=30 on=0 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=main case=far hz=30 on=0 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 0)
+PASS mode=main case=near hz=30 on=0 base: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=near hz=30 on=0 cand: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=near hz=30 on=0 mut_always: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=near hz=30 on=0 sampled and exact sight agree on every frame (base 2/2, cand 2/2)
+PASS mode=main case=near hz=30 on=0 cand identical to base, every raw frame (sight exact 2, eye 0, turn sweeps 3)
+PASS mode=main case=near hz=30 on=0 CVar off unchanged: near-line occlusion 2 stays
+PASS mode=main case=none hz=30 on=0 base: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=none hz=30 on=0 cand: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=none hz=30 on=0 mut_always: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=none hz=30 on=0 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=main case=none hz=30 on=0 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 0)
+PASS mode=main case=shifted hz=30 on=0 base: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=shifted hz=30 on=0 cand: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=shifted hz=30 on=0 mut_always: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=shifted hz=30 on=0 sampled and exact sight agree on every frame (base 4/4, cand 4/4)
+PASS mode=main case=shifted hz=30 on=0 cand identical to base, every raw frame (sight exact 4, eye 2, turn sweeps 3)
+PASS mode=main case=both hz=30 on=1 base: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=both hz=30 on=1 cand: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=both hz=30 on=1 mut_always: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=both hz=30 on=1 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=main case=both hz=30 on=1 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 4)
+PASS mode=main case=both hz=30 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=main case=clear hz=30 on=1 base: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=clear hz=30 on=1 cand: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=clear hz=30 on=1 mut_always: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=clear hz=30 on=1 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=main case=clear hz=30 on=1 same single 0->1 turn at tick 7
+PASS mode=main case=clear hz=30 on=1 exactly one extra query, on the turn frame (turn 4->5, steady 59, max/frame 4->5)
+PASS mode=main case=clear hz=30 on=1 clear control is genuinely clear on base: eye, radius-20, exact and sampled sight all 0
+PASS mode=main case=clear hz=30 on=1 clear turn still eases: path and every raw frame equal base except the turn-frame count (max step 34.39 cm)
+PASS mode=main case=clear hz=30 on=1 mut_always (unconditional cut) is caught: step 206.34 cm vs eased 34.39 cm
+PASS mode=main case=clear hz=30 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=main case=disp hz=30 on=1 base: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=disp hz=30 on=1 cand: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=disp hz=30 on=1 mut_always: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=disp hz=30 on=1 sampled and exact sight agree on every frame (base 2/2, cand 0/0)
+PASS mode=main case=disp hz=30 on=1 same single 0->1 turn at tick 8
+PASS mode=main case=disp hz=30 on=1 exactly one extra query, on the turn frame (turn 4->5, steady 59, max/frame 4->5)
+PASS mode=main case=disp hz=30 on=1 base RED: near-line occlusion exact 2, sampled 2 (Lead 2), eye 0, radius-20 0
+PASS mode=main case=disp hz=30 on=1 cand: sight exact 0, sampled 0, eye 0, radius-20 0 (path differs: cut taken)
+PASS mode=main case=disp hz=30 on=1 largest displacement is the turn-frame cut 222.84 cm (bound 230; eased base max 37.14)
+PASS mode=main case=disp hz=30 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=main case=far hz=30 on=1 base: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=far hz=30 on=1 cand: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=far hz=30 on=1 mut_always: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=far hz=30 on=1 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=main case=far hz=30 on=1 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 0)
+PASS mode=main case=far hz=30 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=main case=near hz=30 on=1 base: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=near hz=30 on=1 cand: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=near hz=30 on=1 mut_always: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=near hz=30 on=1 sampled and exact sight agree on every frame (base 2/2, cand 0/0)
+PASS mode=main case=near hz=30 on=1 same single 0->1 turn at tick 8
+PASS mode=main case=near hz=30 on=1 exactly one extra query, on the turn frame (turn 4->5, steady 59, max/frame 4->5)
+PASS mode=main case=near hz=30 on=1 base RED: near-line occlusion exact 2, sampled 2 (Lead 2), eye 0, radius-20 0
+PASS mode=main case=near hz=30 on=1 cand: sight exact 0, sampled 0, eye 0, radius-20 0 (path differs: cut taken)
+PASS mode=main case=near hz=30 on=1 largest displacement is the turn-frame cut 222.84 cm (bound 230; eased base max 37.14)
+PASS mode=main case=near hz=30 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=main case=none hz=30 on=1 base: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=none hz=30 on=1 cand: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=none hz=30 on=1 mut_always: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=none hz=30 on=1 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=main case=none hz=30 on=1 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 0)
+PASS mode=main case=none hz=30 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=main case=shifted hz=30 on=1 base: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=shifted hz=30 on=1 cand: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=shifted hz=30 on=1 mut_always: settles on side 0 with base settle sweeps 31, view owned on every scored frame
+PASS mode=main case=shifted hz=30 on=1 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=main case=shifted hz=30 on=1 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 4)
+PASS mode=main case=shifted hz=30 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=main case=both hz=60 on=0 base: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=both hz=60 on=0 cand: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=both hz=60 on=0 mut_always: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=both hz=60 on=0 sampled and exact sight agree on every frame (base 8/8, cand 8/8)
+PASS mode=main case=both hz=60 on=0 cand identical to base, every raw frame (sight exact 8, eye 6, turn sweeps 3)
+PASS mode=main case=clear hz=60 on=0 base: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=clear hz=60 on=0 cand: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=clear hz=60 on=0 mut_always: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=clear hz=60 on=0 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=main case=clear hz=60 on=0 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 3)
+PASS mode=main case=disp hz=60 on=0 base: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=disp hz=60 on=0 cand: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=disp hz=60 on=0 mut_always: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=disp hz=60 on=0 sampled and exact sight agree on every frame (base 5/5, cand 5/5)
+PASS mode=main case=disp hz=60 on=0 cand identical to base, every raw frame (sight exact 5, eye 0, turn sweeps 3)
+PASS mode=main case=disp hz=60 on=0 CVar off unchanged: near-line occlusion 5 stays
+PASS mode=main case=far hz=60 on=0 base: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=far hz=60 on=0 cand: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=far hz=60 on=0 mut_always: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=far hz=60 on=0 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=main case=far hz=60 on=0 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 0)
+PASS mode=main case=near hz=60 on=0 base: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=near hz=60 on=0 cand: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=near hz=60 on=0 mut_always: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=near hz=60 on=0 sampled and exact sight agree on every frame (base 5/5, cand 5/5)
+PASS mode=main case=near hz=60 on=0 cand identical to base, every raw frame (sight exact 5, eye 0, turn sweeps 3)
+PASS mode=main case=near hz=60 on=0 CVar off unchanged: near-line occlusion 5 stays
+PASS mode=main case=none hz=60 on=0 base: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=none hz=60 on=0 cand: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=none hz=60 on=0 mut_always: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=none hz=60 on=0 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=main case=none hz=60 on=0 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 0)
+PASS mode=main case=shifted hz=60 on=0 base: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=shifted hz=60 on=0 cand: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=shifted hz=60 on=0 mut_always: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=shifted hz=60 on=0 sampled and exact sight agree on every frame (base 8/8, cand 8/8)
+PASS mode=main case=shifted hz=60 on=0 cand identical to base, every raw frame (sight exact 8, eye 3, turn sweeps 3)
+PASS mode=main case=both hz=60 on=1 base: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=both hz=60 on=1 cand: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=both hz=60 on=1 mut_always: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=both hz=60 on=1 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=main case=both hz=60 on=1 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 4)
+PASS mode=main case=both hz=60 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=main case=clear hz=60 on=1 base: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=clear hz=60 on=1 cand: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=clear hz=60 on=1 mut_always: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=clear hz=60 on=1 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=main case=clear hz=60 on=1 same single 0->1 turn at tick 14
+PASS mode=main case=clear hz=60 on=1 exactly one extra query, on the turn frame (turn 4->5, steady 119, max/frame 4->5)
+PASS mode=main case=clear hz=60 on=1 clear control is genuinely clear on base: eye, radius-20, exact and sampled sight all 0
+PASS mode=main case=clear hz=60 on=1 clear turn still eases: path and every raw frame equal base except the turn-frame count (max step 17.21 cm)
+PASS mode=main case=clear hz=60 on=1 mut_always (unconditional cut) is caught: step 206.52 cm vs eased 17.21 cm
+PASS mode=main case=clear hz=60 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=main case=disp hz=60 on=1 base: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=disp hz=60 on=1 cand: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=disp hz=60 on=1 mut_always: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=disp hz=60 on=1 sampled and exact sight agree on every frame (base 5/5, cand 0/0)
+PASS mode=main case=disp hz=60 on=1 same single 0->1 turn at tick 15
+PASS mode=main case=disp hz=60 on=1 exactly one extra query, on the turn frame (turn 4->5, steady 119, max/frame 4->5)
+PASS mode=main case=disp hz=60 on=1 base RED: near-line occlusion exact 5, sampled 5 (Lead 5), eye 0, radius-20 0
+PASS mode=main case=disp hz=60 on=1 cand: sight exact 0, sampled 0, eye 0, radius-20 0 (path differs: cut taken)
+PASS mode=main case=disp hz=60 on=1 largest displacement is the turn-frame cut 222.41 cm (bound 230; eased base max 18.53)
+PASS mode=main case=disp hz=60 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=main case=far hz=60 on=1 base: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=far hz=60 on=1 cand: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=far hz=60 on=1 mut_always: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=far hz=60 on=1 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=main case=far hz=60 on=1 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 0)
+PASS mode=main case=far hz=60 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=main case=near hz=60 on=1 base: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=near hz=60 on=1 cand: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=near hz=60 on=1 mut_always: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=near hz=60 on=1 sampled and exact sight agree on every frame (base 5/5, cand 0/0)
+PASS mode=main case=near hz=60 on=1 same single 0->1 turn at tick 15
+PASS mode=main case=near hz=60 on=1 exactly one extra query, on the turn frame (turn 4->5, steady 119, max/frame 4->5)
+PASS mode=main case=near hz=60 on=1 base RED: near-line occlusion exact 5, sampled 5 (Lead 5), eye 0, radius-20 0
+PASS mode=main case=near hz=60 on=1 cand: sight exact 0, sampled 0, eye 0, radius-20 0 (path differs: cut taken)
+PASS mode=main case=near hz=60 on=1 largest displacement is the turn-frame cut 222.41 cm (bound 230; eased base max 18.53)
+PASS mode=main case=near hz=60 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=main case=none hz=60 on=1 base: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=none hz=60 on=1 cand: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=none hz=60 on=1 mut_always: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=none hz=60 on=1 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=main case=none hz=60 on=1 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 0)
+PASS mode=main case=none hz=60 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=main case=shifted hz=60 on=1 base: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=shifted hz=60 on=1 cand: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=shifted hz=60 on=1 mut_always: settles on side 0 with base settle sweeps 61, view owned on every scored frame
+PASS mode=main case=shifted hz=60 on=1 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=main case=shifted hz=60 on=1 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 4)
+PASS mode=main case=shifted hz=60 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=main case=both hz=120 on=0 base: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=both hz=120 on=0 cand: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=both hz=120 on=0 mut_always: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=both hz=120 on=0 sampled and exact sight agree on every frame (base 17/17, cand 17/17)
+PASS mode=main case=both hz=120 on=0 cand identical to base, every raw frame (sight exact 17, eye 12, turn sweeps 3)
+PASS mode=main case=clear hz=120 on=0 base: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=clear hz=120 on=0 cand: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=clear hz=120 on=0 mut_always: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=clear hz=120 on=0 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=main case=clear hz=120 on=0 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 3)
+PASS mode=main case=disp hz=120 on=0 base: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=disp hz=120 on=0 cand: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=disp hz=120 on=0 mut_always: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=disp hz=120 on=0 sampled and exact sight agree on every frame (base 9/9, cand 9/9)
+PASS mode=main case=disp hz=120 on=0 cand identical to base, every raw frame (sight exact 9, eye 0, turn sweeps 3)
+PASS mode=main case=disp hz=120 on=0 CVar off unchanged: near-line occlusion 9 stays
+PASS mode=main case=far hz=120 on=0 base: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=far hz=120 on=0 cand: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=far hz=120 on=0 mut_always: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=far hz=120 on=0 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=main case=far hz=120 on=0 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 0)
+PASS mode=main case=near hz=120 on=0 base: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=near hz=120 on=0 cand: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=near hz=120 on=0 mut_always: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=near hz=120 on=0 sampled and exact sight agree on every frame (base 9/9, cand 9/9)
+PASS mode=main case=near hz=120 on=0 cand identical to base, every raw frame (sight exact 9, eye 0, turn sweeps 3)
+PASS mode=main case=near hz=120 on=0 CVar off unchanged: near-line occlusion 9 stays
+PASS mode=main case=none hz=120 on=0 base: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=none hz=120 on=0 cand: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=none hz=120 on=0 mut_always: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=none hz=120 on=0 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=main case=none hz=120 on=0 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 0)
+PASS mode=main case=shifted hz=120 on=0 base: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=shifted hz=120 on=0 cand: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=shifted hz=120 on=0 mut_always: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=shifted hz=120 on=0 sampled and exact sight agree on every frame (base 16/16, cand 16/16)
+PASS mode=main case=shifted hz=120 on=0 cand identical to base, every raw frame (sight exact 16, eye 7, turn sweeps 3)
+PASS mode=main case=both hz=120 on=1 base: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=both hz=120 on=1 cand: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=both hz=120 on=1 mut_always: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=both hz=120 on=1 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=main case=both hz=120 on=1 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 4)
+PASS mode=main case=both hz=120 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=main case=clear hz=120 on=1 base: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=clear hz=120 on=1 cand: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=clear hz=120 on=1 mut_always: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=clear hz=120 on=1 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=main case=clear hz=120 on=1 same single 0->1 turn at tick 28
+PASS mode=main case=clear hz=120 on=1 exactly one extra query, on the turn frame (turn 4->5, steady 239, max/frame 4->5)
+PASS mode=main case=clear hz=120 on=1 clear control is genuinely clear on base: eye, radius-20, exact and sampled sight all 0
+PASS mode=main case=clear hz=120 on=1 clear turn still eases: path and every raw frame equal base except the turn-frame count (max step 8.61 cm)
+PASS mode=main case=clear hz=120 on=1 mut_always (unconditional cut) is caught: step 206.61 cm vs eased 8.61 cm
+PASS mode=main case=clear hz=120 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=main case=disp hz=120 on=1 base: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=disp hz=120 on=1 cand: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=disp hz=120 on=1 mut_always: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=disp hz=120 on=1 sampled and exact sight agree on every frame (base 9/9, cand 0/0)
+PASS mode=main case=disp hz=120 on=1 same single 0->1 turn at tick 29
+PASS mode=main case=disp hz=120 on=1 exactly one extra query, on the turn frame (turn 4->5, steady 239, max/frame 4->5)
+PASS mode=main case=disp hz=120 on=1 base RED: near-line occlusion exact 9, sampled 9 (Lead 9), eye 0, radius-20 0
+PASS mode=main case=disp hz=120 on=1 cand: sight exact 0, sampled 0, eye 0, radius-20 0 (path differs: cut taken)
+PASS mode=main case=disp hz=120 on=1 largest displacement is the turn-frame cut 222.19 cm (bound 230; eased base max 9.26)
+PASS mode=main case=disp hz=120 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=main case=far hz=120 on=1 base: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=far hz=120 on=1 cand: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=far hz=120 on=1 mut_always: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=far hz=120 on=1 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=main case=far hz=120 on=1 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 0)
+PASS mode=main case=far hz=120 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=main case=near hz=120 on=1 base: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=near hz=120 on=1 cand: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=near hz=120 on=1 mut_always: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=near hz=120 on=1 sampled and exact sight agree on every frame (base 9/9, cand 0/0)
+PASS mode=main case=near hz=120 on=1 same single 0->1 turn at tick 29
+PASS mode=main case=near hz=120 on=1 exactly one extra query, on the turn frame (turn 4->5, steady 239, max/frame 4->5)
+PASS mode=main case=near hz=120 on=1 base RED: near-line occlusion exact 9, sampled 9 (Lead 9), eye 0, radius-20 0
+PASS mode=main case=near hz=120 on=1 cand: sight exact 0, sampled 0, eye 0, radius-20 0 (path differs: cut taken)
+PASS mode=main case=near hz=120 on=1 largest displacement is the turn-frame cut 222.19 cm (bound 230; eased base max 9.26)
+PASS mode=main case=near hz=120 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=main case=none hz=120 on=1 base: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=none hz=120 on=1 cand: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=none hz=120 on=1 mut_always: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=none hz=120 on=1 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=main case=none hz=120 on=1 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 0)
+PASS mode=main case=none hz=120 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=main case=shifted hz=120 on=1 base: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=shifted hz=120 on=1 cand: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=shifted hz=120 on=1 mut_always: settles on side 0 with base settle sweeps 121, view owned on every scored frame
+PASS mode=main case=shifted hz=120 on=1 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=main case=shifted hz=120 on=1 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 4)
+PASS mode=main case=shifted hz=120 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=own case=both hz=30 on=0 base: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=both hz=30 on=0 cand: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=both hz=30 on=0 mut_always: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=both hz=30 on=0 sampled and exact sight agree on every frame (base 4/4, cand 4/4)
+PASS mode=own case=both hz=30 on=0 cand identical to base, every raw frame (sight exact 4, eye 2, turn sweeps 3)
+PASS mode=own case=clear hz=30 on=0 base: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=clear hz=30 on=0 cand: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=clear hz=30 on=0 mut_always: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=clear hz=30 on=0 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=own case=clear hz=30 on=0 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 3)
+PASS mode=own case=disp hz=30 on=0 base: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=disp hz=30 on=0 cand: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=disp hz=30 on=0 mut_always: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=disp hz=30 on=0 sampled and exact sight agree on every frame (base 2/2, cand 2/2)
+PASS mode=own case=disp hz=30 on=0 cand identical to base, every raw frame (sight exact 2, eye 0, turn sweeps 3)
+PASS mode=own case=far hz=30 on=0 base: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=far hz=30 on=0 cand: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=far hz=30 on=0 mut_always: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=far hz=30 on=0 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=own case=far hz=30 on=0 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 0)
+PASS mode=own case=near hz=30 on=0 base: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=near hz=30 on=0 cand: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=near hz=30 on=0 mut_always: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=near hz=30 on=0 sampled and exact sight agree on every frame (base 2/2, cand 2/2)
+PASS mode=own case=near hz=30 on=0 cand identical to base, every raw frame (sight exact 2, eye 0, turn sweeps 3)
+PASS mode=own case=none hz=30 on=0 base: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=none hz=30 on=0 cand: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=none hz=30 on=0 mut_always: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=none hz=30 on=0 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=own case=none hz=30 on=0 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 0)
+PASS mode=own case=shifted hz=30 on=0 base: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=shifted hz=30 on=0 cand: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=shifted hz=30 on=0 mut_always: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=shifted hz=30 on=0 sampled and exact sight agree on every frame (base 4/4, cand 4/4)
+PASS mode=own case=shifted hz=30 on=0 cand identical to base, every raw frame (sight exact 4, eye 2, turn sweeps 3)
+PASS mode=own case=both hz=30 on=1 base: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=both hz=30 on=1 cand: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=both hz=30 on=1 mut_always: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=both hz=30 on=1 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=own case=both hz=30 on=1 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 4)
+PASS mode=own case=both hz=30 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=own case=clear hz=30 on=1 base: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=clear hz=30 on=1 cand: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=clear hz=30 on=1 mut_always: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=clear hz=30 on=1 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=own case=clear hz=30 on=1 same single 0->1 turn at tick 7
+PASS mode=own case=clear hz=30 on=1 exactly one extra query, on the turn frame (turn 4->5, steady 57, max/frame 4->5)
+PASS mode=own case=clear hz=30 on=1 clear control is genuinely clear on base: eye, radius-20, exact and sampled sight all 0
+PASS mode=own case=clear hz=30 on=1 clear turn still eases: path and every raw frame equal base except the turn-frame count (max step 34.19 cm)
+PASS mode=own case=clear hz=30 on=1 mut_always (unconditional cut) is caught: step 205.14 cm vs eased 34.19 cm
+PASS mode=own case=clear hz=30 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=own case=disp hz=30 on=1 base: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=disp hz=30 on=1 cand: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=disp hz=30 on=1 mut_always: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=disp hz=30 on=1 sampled and exact sight agree on every frame (base 2/2, cand 0/0)
+PASS mode=own case=disp hz=30 on=1 same single 0->1 turn at tick 8
+PASS mode=own case=disp hz=30 on=1 exactly one extra query, on the turn frame (turn 4->5, steady 57, max/frame 4->5)
+PASS mode=own case=disp hz=30 on=1 base RED with view takeovers: exact 2
+PASS mode=own case=disp hz=30 on=1 cand: sight exact 0, sampled 0, eye 0, radius-20 0 (path differs: cut taken)
+PASS mode=own case=disp hz=30 on=1 largest displacement is the turn-frame cut 223.85 cm (bound 230; eased base max 37.31)
+PASS mode=own case=disp hz=30 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=own case=far hz=30 on=1 base: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=far hz=30 on=1 cand: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=far hz=30 on=1 mut_always: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=far hz=30 on=1 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=own case=far hz=30 on=1 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 0)
+PASS mode=own case=far hz=30 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=own case=near hz=30 on=1 base: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=near hz=30 on=1 cand: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=near hz=30 on=1 mut_always: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=near hz=30 on=1 sampled and exact sight agree on every frame (base 2/2, cand 0/0)
+PASS mode=own case=near hz=30 on=1 same single 0->1 turn at tick 8
+PASS mode=own case=near hz=30 on=1 exactly one extra query, on the turn frame (turn 4->5, steady 57, max/frame 4->5)
+PASS mode=own case=near hz=30 on=1 base RED with view takeovers: exact 2
+PASS mode=own case=near hz=30 on=1 cand: sight exact 0, sampled 0, eye 0, radius-20 0 (path differs: cut taken)
+PASS mode=own case=near hz=30 on=1 largest displacement is the turn-frame cut 223.85 cm (bound 230; eased base max 37.31)
+PASS mode=own case=near hz=30 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=own case=none hz=30 on=1 base: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=none hz=30 on=1 cand: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=none hz=30 on=1 mut_always: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=none hz=30 on=1 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=own case=none hz=30 on=1 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 0)
+PASS mode=own case=none hz=30 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=own case=shifted hz=30 on=1 base: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=shifted hz=30 on=1 cand: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=shifted hz=30 on=1 mut_always: settles on side 0 with base settle sweeps 31, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=shifted hz=30 on=1 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=own case=shifted hz=30 on=1 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 4)
+PASS mode=own case=shifted hz=30 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=own case=both hz=60 on=0 base: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=both hz=60 on=0 cand: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=both hz=60 on=0 mut_always: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=both hz=60 on=0 sampled and exact sight agree on every frame (base 8/8, cand 8/8)
+PASS mode=own case=both hz=60 on=0 cand identical to base, every raw frame (sight exact 8, eye 6, turn sweeps 3)
+PASS mode=own case=clear hz=60 on=0 base: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=clear hz=60 on=0 cand: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=clear hz=60 on=0 mut_always: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=clear hz=60 on=0 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=own case=clear hz=60 on=0 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 3)
+PASS mode=own case=disp hz=60 on=0 base: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=disp hz=60 on=0 cand: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=disp hz=60 on=0 mut_always: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=disp hz=60 on=0 sampled and exact sight agree on every frame (base 5/5, cand 5/5)
+PASS mode=own case=disp hz=60 on=0 cand identical to base, every raw frame (sight exact 5, eye 0, turn sweeps 3)
+PASS mode=own case=far hz=60 on=0 base: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=far hz=60 on=0 cand: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=far hz=60 on=0 mut_always: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=far hz=60 on=0 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=own case=far hz=60 on=0 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 0)
+PASS mode=own case=near hz=60 on=0 base: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=near hz=60 on=0 cand: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=near hz=60 on=0 mut_always: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=near hz=60 on=0 sampled and exact sight agree on every frame (base 5/5, cand 5/5)
+PASS mode=own case=near hz=60 on=0 cand identical to base, every raw frame (sight exact 5, eye 0, turn sweeps 3)
+PASS mode=own case=none hz=60 on=0 base: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=none hz=60 on=0 cand: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=none hz=60 on=0 mut_always: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=none hz=60 on=0 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=own case=none hz=60 on=0 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 0)
+PASS mode=own case=shifted hz=60 on=0 base: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=shifted hz=60 on=0 cand: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=shifted hz=60 on=0 mut_always: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=shifted hz=60 on=0 sampled and exact sight agree on every frame (base 8/8, cand 8/8)
+PASS mode=own case=shifted hz=60 on=0 cand identical to base, every raw frame (sight exact 8, eye 3, turn sweeps 3)
+PASS mode=own case=both hz=60 on=1 base: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=both hz=60 on=1 cand: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=both hz=60 on=1 mut_always: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=both hz=60 on=1 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=own case=both hz=60 on=1 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 4)
+PASS mode=own case=both hz=60 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=own case=clear hz=60 on=1 base: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=clear hz=60 on=1 cand: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=clear hz=60 on=1 mut_always: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=clear hz=60 on=1 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=own case=clear hz=60 on=1 same single 0->1 turn at tick 14
+PASS mode=own case=clear hz=60 on=1 exactly one extra query, on the turn frame (turn 4->5, steady 117, max/frame 4->5)
+PASS mode=own case=clear hz=60 on=1 clear control is genuinely clear on base: eye, radius-20, exact and sampled sight all 0
+PASS mode=own case=clear hz=60 on=1 clear turn still eases: path and every raw frame equal base except the turn-frame count (max step 17.19 cm)
+PASS mode=own case=clear hz=60 on=1 mut_always (unconditional cut) is caught: step 206.30 cm vs eased 17.19 cm
+PASS mode=own case=clear hz=60 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=own case=disp hz=60 on=1 base: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=disp hz=60 on=1 cand: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=disp hz=60 on=1 mut_always: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=disp hz=60 on=1 sampled and exact sight agree on every frame (base 5/5, cand 0/0)
+PASS mode=own case=disp hz=60 on=1 same single 0->1 turn at tick 15
+PASS mode=own case=disp hz=60 on=1 exactly one extra query, on the turn frame (turn 4->5, steady 117, max/frame 4->5)
+PASS mode=own case=disp hz=60 on=1 base RED with view takeovers: exact 5
+PASS mode=own case=disp hz=60 on=1 cand: sight exact 0, sampled 0, eye 0, radius-20 0 (path differs: cut taken)
+PASS mode=own case=disp hz=60 on=1 largest displacement is the turn-frame cut 222.61 cm (bound 230; eased base max 18.55)
+PASS mode=own case=disp hz=60 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=own case=far hz=60 on=1 base: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=far hz=60 on=1 cand: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=far hz=60 on=1 mut_always: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=far hz=60 on=1 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=own case=far hz=60 on=1 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 0)
+PASS mode=own case=far hz=60 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=own case=near hz=60 on=1 base: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=near hz=60 on=1 cand: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=near hz=60 on=1 mut_always: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=near hz=60 on=1 sampled and exact sight agree on every frame (base 5/5, cand 0/0)
+PASS mode=own case=near hz=60 on=1 same single 0->1 turn at tick 15
+PASS mode=own case=near hz=60 on=1 exactly one extra query, on the turn frame (turn 4->5, steady 117, max/frame 4->5)
+PASS mode=own case=near hz=60 on=1 base RED with view takeovers: exact 5
+PASS mode=own case=near hz=60 on=1 cand: sight exact 0, sampled 0, eye 0, radius-20 0 (path differs: cut taken)
+PASS mode=own case=near hz=60 on=1 largest displacement is the turn-frame cut 222.61 cm (bound 230; eased base max 18.55)
+PASS mode=own case=near hz=60 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=own case=none hz=60 on=1 base: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=none hz=60 on=1 cand: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=none hz=60 on=1 mut_always: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=none hz=60 on=1 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=own case=none hz=60 on=1 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 0)
+PASS mode=own case=none hz=60 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=own case=shifted hz=60 on=1 base: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=shifted hz=60 on=1 cand: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=shifted hz=60 on=1 mut_always: settles on side 0 with base settle sweeps 61, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=shifted hz=60 on=1 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=own case=shifted hz=60 on=1 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 4)
+PASS mode=own case=shifted hz=60 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=own case=both hz=120 on=0 base: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=both hz=120 on=0 cand: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=both hz=120 on=0 mut_always: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=both hz=120 on=0 sampled and exact sight agree on every frame (base 17/17, cand 17/17)
+PASS mode=own case=both hz=120 on=0 cand identical to base, every raw frame (sight exact 17, eye 12, turn sweeps 3)
+PASS mode=own case=clear hz=120 on=0 base: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=clear hz=120 on=0 cand: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=clear hz=120 on=0 mut_always: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=clear hz=120 on=0 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=own case=clear hz=120 on=0 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 3)
+PASS mode=own case=disp hz=120 on=0 base: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=disp hz=120 on=0 cand: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=disp hz=120 on=0 mut_always: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=disp hz=120 on=0 sampled and exact sight agree on every frame (base 9/9, cand 9/9)
+PASS mode=own case=disp hz=120 on=0 cand identical to base, every raw frame (sight exact 9, eye 0, turn sweeps 3)
+PASS mode=own case=far hz=120 on=0 base: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=far hz=120 on=0 cand: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=far hz=120 on=0 mut_always: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=far hz=120 on=0 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=own case=far hz=120 on=0 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 0)
+PASS mode=own case=near hz=120 on=0 base: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=near hz=120 on=0 cand: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=near hz=120 on=0 mut_always: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=near hz=120 on=0 sampled and exact sight agree on every frame (base 9/9, cand 9/9)
+PASS mode=own case=near hz=120 on=0 cand identical to base, every raw frame (sight exact 9, eye 0, turn sweeps 3)
+PASS mode=own case=none hz=120 on=0 base: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=none hz=120 on=0 cand: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=none hz=120 on=0 mut_always: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=none hz=120 on=0 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=own case=none hz=120 on=0 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 0)
+PASS mode=own case=shifted hz=120 on=0 base: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=shifted hz=120 on=0 cand: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=shifted hz=120 on=0 mut_always: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=shifted hz=120 on=0 sampled and exact sight agree on every frame (base 16/16, cand 16/16)
+PASS mode=own case=shifted hz=120 on=0 cand identical to base, every raw frame (sight exact 16, eye 7, turn sweeps 3)
+PASS mode=own case=both hz=120 on=1 base: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=both hz=120 on=1 cand: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=both hz=120 on=1 mut_always: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=both hz=120 on=1 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=own case=both hz=120 on=1 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 4)
+PASS mode=own case=both hz=120 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=own case=clear hz=120 on=1 base: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=clear hz=120 on=1 cand: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=clear hz=120 on=1 mut_always: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=clear hz=120 on=1 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=own case=clear hz=120 on=1 same single 0->1 turn at tick 28
+PASS mode=own case=clear hz=120 on=1 exactly one extra query, on the turn frame (turn 4->5, steady 237, max/frame 4->5)
+PASS mode=own case=clear hz=120 on=1 clear control is genuinely clear on base: eye, radius-20, exact and sampled sight all 0
+PASS mode=own case=clear hz=120 on=1 clear turn still eases: path and every raw frame equal base except the turn-frame count (max step 8.61 cm)
+PASS mode=own case=clear hz=120 on=1 mut_always (unconditional cut) is caught: step 206.56 cm vs eased 8.61 cm
+PASS mode=own case=clear hz=120 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=own case=disp hz=120 on=1 base: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=disp hz=120 on=1 cand: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=disp hz=120 on=1 mut_always: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=disp hz=120 on=1 sampled and exact sight agree on every frame (base 9/9, cand 0/0)
+PASS mode=own case=disp hz=120 on=1 same single 0->1 turn at tick 29
+PASS mode=own case=disp hz=120 on=1 exactly one extra query, on the turn frame (turn 4->5, steady 237, max/frame 4->5)
+PASS mode=own case=disp hz=120 on=1 base RED with view takeovers: exact 9
+PASS mode=own case=disp hz=120 on=1 cand: sight exact 0, sampled 0, eye 0, radius-20 0 (path differs: cut taken)
+PASS mode=own case=disp hz=120 on=1 largest displacement is the turn-frame cut 222.23 cm (bound 230; eased base max 9.26)
+PASS mode=own case=disp hz=120 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=own case=far hz=120 on=1 base: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=far hz=120 on=1 cand: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=far hz=120 on=1 mut_always: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=far hz=120 on=1 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=own case=far hz=120 on=1 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 0)
+PASS mode=own case=far hz=120 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=own case=near hz=120 on=1 base: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=near hz=120 on=1 cand: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=near hz=120 on=1 mut_always: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=near hz=120 on=1 sampled and exact sight agree on every frame (base 9/9, cand 0/0)
+PASS mode=own case=near hz=120 on=1 same single 0->1 turn at tick 29
+PASS mode=own case=near hz=120 on=1 exactly one extra query, on the turn frame (turn 4->5, steady 237, max/frame 4->5)
+PASS mode=own case=near hz=120 on=1 base RED with view takeovers: exact 9
+PASS mode=own case=near hz=120 on=1 cand: sight exact 0, sampled 0, eye 0, radius-20 0 (path differs: cut taken)
+PASS mode=own case=near hz=120 on=1 largest displacement is the turn-frame cut 222.23 cm (bound 230; eased base max 9.26)
+PASS mode=own case=near hz=120 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=own case=none hz=120 on=1 base: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=none hz=120 on=1 cand: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=none hz=120 on=1 mut_always: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=none hz=120 on=1 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=own case=none hz=120 on=1 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 0)
+PASS mode=own case=none hz=120 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS mode=own case=shifted hz=120 on=1 base: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=shifted hz=120 on=1 cand: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=shifted hz=120 on=1 mut_always: settles on side 0 with base settle sweeps 121, view owned on every scored frame, retakes from the controller, leaves a foreign view untouched
+PASS mode=own case=shifted hz=120 on=1 sampled and exact sight agree on every frame (base 0/0, cand 0/0)
+PASS mode=own case=shifted hz=120 on=1 cand identical to base, every raw frame (sight exact 0, eye 0, turn sweeps 4)
+PASS mode=own case=shifted hz=120 on=1 cand default: blocked sight (exact and sampled), eye and radius-20 probe all 0
+PASS intentional differences confined to on=1 near/disp/clear in both modes: 18 rows (want 18)
+PASS old static model: 24 rows, mut_sight output equals base byte for byte
+PASS old static model hz=30 on=0 near=0 far=0 identical to old head (sight 0, eye 0, run sweeps 60)
+PASS old static model hz=30 on=0 near=0 far=1 identical to old head (sight 0, eye 0, run sweeps 60)
+PASS old static model hz=30 on=0 near=1 far=0 identical to old head (sight 2, eye 0, run sweeps 62)
+PASS old static model hz=30 on=0 near=1 far=1 identical to old head (sight 4, eye 3, run sweeps 62)
+PASS old static model hz=30 on=1 near=0 far=0 identical to old head (sight 0, eye 0, run sweeps 60)
+PASS old static model hz=30 on=1 near=0 far=1 identical to old head (sight 0, eye 0, run sweeps 60)
+PASS old static model hz=30 on=1 near=1 far=0 INTENTIONAL: old '2/5/9 unchanged' expectation replaced; sampled near sight 2->0, one extra sweep (hits the near pillar), cut taken; other fields equal (end,max_frame_sweeps,path,run_sweeps,sight_blocked,sight_near,sweep_hits)
+PASS old static model hz=30 on=1 near=1 far=1 identical to old head (sight 0, eye 0, run sweeps 63)
+PASS old static model hz=60 on=0 near=0 far=0 identical to old head (sight 0, eye 0, run sweeps 120)
+PASS old static model hz=60 on=0 near=0 far=1 identical to old head (sight 0, eye 0, run sweeps 120)
+PASS old static model hz=60 on=0 near=1 far=0 identical to old head (sight 5, eye 0, run sweeps 122)
+PASS old static model hz=60 on=0 near=1 far=1 identical to old head (sight 8, eye 6, run sweeps 122)
+PASS old static model hz=60 on=1 near=0 far=0 identical to old head (sight 0, eye 0, run sweeps 120)
+PASS old static model hz=60 on=1 near=0 far=1 identical to old head (sight 0, eye 0, run sweeps 120)
+PASS old static model hz=60 on=1 near=1 far=0 INTENTIONAL: old '2/5/9 unchanged' expectation replaced; sampled near sight 5->0, one extra sweep (hits the near pillar), cut taken; other fields equal (end,max_frame_sweeps,path,run_sweeps,sight_blocked,sight_near,sweep_hits)
+PASS old static model hz=60 on=1 near=1 far=1 identical to old head (sight 0, eye 0, run sweeps 123)
+PASS old static model hz=120 on=0 near=0 far=0 identical to old head (sight 0, eye 0, run sweeps 240)
+PASS old static model hz=120 on=0 near=0 far=1 identical to old head (sight 0, eye 0, run sweeps 240)
+PASS old static model hz=120 on=0 near=1 far=0 identical to old head (sight 9, eye 0, run sweeps 242)
+PASS old static model hz=120 on=0 near=1 far=1 identical to old head (sight 17, eye 12, run sweeps 242)
+PASS old static model hz=120 on=1 near=0 far=0 identical to old head (sight 0, eye 0, run sweeps 240)
+PASS old static model hz=120 on=1 near=0 far=1 identical to old head (sight 0, eye 0, run sweeps 240)
+PASS old static model hz=120 on=1 near=1 far=0 INTENTIONAL: old '2/5/9 unchanged' expectation replaced; sampled near sight 9->0, one extra sweep (hits the near pillar), cut taken; other fields equal (end,max_frame_sweeps,path,run_sweeps,sight_blocked,sight_near,sweep_hits)
+PASS old static model hz=120 on=1 near=1 far=1 identical to old head (sight 0, eye 0, run sweeps 243)
+PASS old wall model: 36 rows, mut_sight output equals base byte for byte
+PASS old wall model hz=30 on=0 wall=0 pawn=0 eye_in_box unchanged 0
+PASS old wall model hz=30 on=0 wall=0 pawn=0 sphere_overlap unchanged 0
+PASS old wall model hz=30 on=0 wall=0 pawn=0 eye_in_pawn unchanged 0
+PASS old wall model hz=30 on=0 wall=0 pawn=0 identical to old head (path f0b2ee94f07add83, sight 0)
+PASS old wall model hz=30 on=0 wall=0 pawn=1 eye_in_box unchanged 0
+PASS old wall model hz=30 on=0 wall=0 pawn=1 sphere_overlap unchanged 0
+PASS old wall model hz=30 on=0 wall=0 pawn=1 eye_in_pawn unchanged 0
+PASS old wall model hz=30 on=0 wall=0 pawn=1 identical to old head (path f0b2ee94f07add83, sight 0)
+PASS old wall model hz=30 on=0 wall=1 pawn=0 eye_in_box unchanged 0
+PASS old wall model hz=30 on=0 wall=1 pawn=0 sphere_overlap unchanged 0
+PASS old wall model hz=30 on=0 wall=1 pawn=0 eye_in_pawn unchanged 0
+PASS old wall model hz=30 on=0 wall=1 pawn=0 identical to old head (path f0b2ee94f07add83, sight 0)
+PASS old wall model hz=30 on=0 wall=1 pawn=1 eye_in_box unchanged 0
+PASS old wall model hz=30 on=0 wall=1 pawn=1 sphere_overlap unchanged 0
+PASS old wall model hz=30 on=0 wall=1 pawn=1 eye_in_pawn unchanged 0
+PASS old wall model hz=30 on=0 wall=1 pawn=1 identical to old head (path f0b2ee94f07add83, sight 0)
+PASS old wall model hz=30 on=0 wall=2 pawn=0 eye_in_box unchanged 0
+PASS old wall model hz=30 on=0 wall=2 pawn=0 sphere_overlap unchanged 0
+PASS old wall model hz=30 on=0 wall=2 pawn=0 eye_in_pawn unchanged 0
+PASS old wall model hz=30 on=0 wall=2 pawn=0 identical to old head (path f0b2ee94f07add83, sight 0)
+PASS old wall model hz=30 on=0 wall=2 pawn=1 eye_in_box unchanged 0
+PASS old wall model hz=30 on=0 wall=2 pawn=1 sphere_overlap unchanged 0
+PASS old wall model hz=30 on=0 wall=2 pawn=1 eye_in_pawn unchanged 0
+PASS old wall model hz=30 on=0 wall=2 pawn=1 identical to old head (path f0b2ee94f07add83, sight 0)
+PASS old wall model hz=30 on=1 wall=0 pawn=0 eye_in_box unchanged 0
+PASS old wall model hz=30 on=1 wall=0 pawn=0 sphere_overlap unchanged 0
+PASS old wall model hz=30 on=1 wall=0 pawn=0 eye_in_pawn unchanged 0
+PASS old wall model hz=30 on=1 wall=0 pawn=0 identical to old head (path f0b2ee94f07add83, sight 0)
+PASS old wall model hz=30 on=1 wall=0 pawn=1 eye_in_box unchanged 0
+PASS old wall model hz=30 on=1 wall=0 pawn=1 sphere_overlap unchanged 0
+PASS old wall model hz=30 on=1 wall=0 pawn=1 eye_in_pawn unchanged 0
+PASS old wall model hz=30 on=1 wall=0 pawn=1 INTENTIONAL: soldier-driven turn with a clear path takes the one extra pivot sweep (63->64); path, sight and every other field identical
+PASS old wall model hz=30 on=1 wall=1 pawn=0 eye_in_box unchanged 0
+PASS old wall model hz=30 on=1 wall=1 pawn=0 sphere_overlap unchanged 0
+PASS old wall model hz=30 on=1 wall=1 pawn=0 eye_in_pawn unchanged 0
+PASS old wall model hz=30 on=1 wall=1 pawn=0 identical to old head (path f0b2ee94f07add83, sight 0)
+PASS old wall model hz=30 on=1 wall=1 pawn=1 eye_in_box unchanged 0
+PASS old wall model hz=30 on=1 wall=1 pawn=1 sphere_overlap unchanged 0
+PASS old wall model hz=30 on=1 wall=1 pawn=1 eye_in_pawn unchanged 0
+PASS old wall model hz=30 on=1 wall=1 pawn=1 identical to old head (path f81cfa09d4230bc3, sight 0)
+PASS old wall model hz=30 on=1 wall=2 pawn=0 eye_in_box unchanged 0
+PASS old wall model hz=30 on=1 wall=2 pawn=0 sphere_overlap unchanged 0
+PASS old wall model hz=30 on=1 wall=2 pawn=0 eye_in_pawn unchanged 0
+PASS old wall model hz=30 on=1 wall=2 pawn=0 identical to old head (path f0b2ee94f07add83, sight 0)
+PASS old wall model hz=30 on=1 wall=2 pawn=1 eye_in_box unchanged 0
+PASS old wall model hz=30 on=1 wall=2 pawn=1 sphere_overlap unchanged 0
+PASS old wall model hz=30 on=1 wall=2 pawn=1 eye_in_pawn unchanged 0
+PASS old wall model hz=30 on=1 wall=2 pawn=1 INTENTIONAL: soldier-driven turn with a clear path takes the one extra pivot sweep (63->64); path, sight and every other field identical
+PASS old wall model hz=60 on=0 wall=0 pawn=0 eye_in_box unchanged 0
+PASS old wall model hz=60 on=0 wall=0 pawn=0 sphere_overlap unchanged 0
+PASS old wall model hz=60 on=0 wall=0 pawn=0 eye_in_pawn unchanged 0
+PASS old wall model hz=60 on=0 wall=0 pawn=0 identical to old head (path d125f1789d561783, sight 0)
+PASS old wall model hz=60 on=0 wall=0 pawn=1 eye_in_box unchanged 0
+PASS old wall model hz=60 on=0 wall=0 pawn=1 sphere_overlap unchanged 0
+PASS old wall model hz=60 on=0 wall=0 pawn=1 eye_in_pawn unchanged 0
+PASS old wall model hz=60 on=0 wall=0 pawn=1 identical to old head (path d125f1789d561783, sight 0)
+PASS old wall model hz=60 on=0 wall=1 pawn=0 eye_in_box unchanged 0
+PASS old wall model hz=60 on=0 wall=1 pawn=0 sphere_overlap unchanged 0
+PASS old wall model hz=60 on=0 wall=1 pawn=0 eye_in_pawn unchanged 0
+PASS old wall model hz=60 on=0 wall=1 pawn=0 identical to old head (path d125f1789d561783, sight 0)
+PASS old wall model hz=60 on=0 wall=1 pawn=1 eye_in_box unchanged 0
+PASS old wall model hz=60 on=0 wall=1 pawn=1 sphere_overlap unchanged 0
+PASS old wall model hz=60 on=0 wall=1 pawn=1 eye_in_pawn unchanged 0
+PASS old wall model hz=60 on=0 wall=1 pawn=1 identical to old head (path d125f1789d561783, sight 0)
+PASS old wall model hz=60 on=0 wall=2 pawn=0 eye_in_box unchanged 0
+PASS old wall model hz=60 on=0 wall=2 pawn=0 sphere_overlap unchanged 0
+PASS old wall model hz=60 on=0 wall=2 pawn=0 eye_in_pawn unchanged 0
+PASS old wall model hz=60 on=0 wall=2 pawn=0 identical to old head (path d125f1789d561783, sight 0)
+PASS old wall model hz=60 on=0 wall=2 pawn=1 eye_in_box unchanged 0
+PASS old wall model hz=60 on=0 wall=2 pawn=1 sphere_overlap unchanged 0
+PASS old wall model hz=60 on=0 wall=2 pawn=1 eye_in_pawn unchanged 0
+PASS old wall model hz=60 on=0 wall=2 pawn=1 identical to old head (path d125f1789d561783, sight 0)
+PASS old wall model hz=60 on=1 wall=0 pawn=0 eye_in_box unchanged 0
+PASS old wall model hz=60 on=1 wall=0 pawn=0 sphere_overlap unchanged 0
+PASS old wall model hz=60 on=1 wall=0 pawn=0 eye_in_pawn unchanged 0
+PASS old wall model hz=60 on=1 wall=0 pawn=0 identical to old head (path d125f1789d561783, sight 0)
+PASS old wall model hz=60 on=1 wall=0 pawn=1 eye_in_box unchanged 0
+PASS old wall model hz=60 on=1 wall=0 pawn=1 sphere_overlap unchanged 0
+PASS old wall model hz=60 on=1 wall=0 pawn=1 eye_in_pawn unchanged 0
+PASS old wall model hz=60 on=1 wall=0 pawn=1 INTENTIONAL: soldier-driven turn with a clear path takes the one extra pivot sweep (123->124); path, sight and every other field identical
+PASS old wall model hz=60 on=1 wall=1 pawn=0 eye_in_box unchanged 0
+PASS old wall model hz=60 on=1 wall=1 pawn=0 sphere_overlap unchanged 0
+PASS old wall model hz=60 on=1 wall=1 pawn=0 eye_in_pawn unchanged 0
+PASS old wall model hz=60 on=1 wall=1 pawn=0 identical to old head (path d125f1789d561783, sight 0)
+PASS old wall model hz=60 on=1 wall=1 pawn=1 eye_in_box unchanged 0
+PASS old wall model hz=60 on=1 wall=1 pawn=1 sphere_overlap unchanged 0
+PASS old wall model hz=60 on=1 wall=1 pawn=1 eye_in_pawn unchanged 0
+PASS old wall model hz=60 on=1 wall=1 pawn=1 identical to old head (path 07c4af7d9d0ce678, sight 0)
+PASS old wall model hz=60 on=1 wall=2 pawn=0 eye_in_box unchanged 0
+PASS old wall model hz=60 on=1 wall=2 pawn=0 sphere_overlap unchanged 0
+PASS old wall model hz=60 on=1 wall=2 pawn=0 eye_in_pawn unchanged 0
+PASS old wall model hz=60 on=1 wall=2 pawn=0 identical to old head (path d125f1789d561783, sight 0)
+PASS old wall model hz=60 on=1 wall=2 pawn=1 eye_in_box unchanged 0
+PASS old wall model hz=60 on=1 wall=2 pawn=1 sphere_overlap unchanged 0
+PASS old wall model hz=60 on=1 wall=2 pawn=1 eye_in_pawn unchanged 0
+PASS old wall model hz=60 on=1 wall=2 pawn=1 INTENTIONAL: soldier-driven turn with a clear path takes the one extra pivot sweep (123->124); path, sight and every other field identical
+PASS old wall model hz=120 on=0 wall=0 pawn=0 eye_in_box unchanged 0
+PASS old wall model hz=120 on=0 wall=0 pawn=0 sphere_overlap unchanged 0
+PASS old wall model hz=120 on=0 wall=0 pawn=0 eye_in_pawn unchanged 0
+PASS old wall model hz=120 on=0 wall=0 pawn=0 identical to old head (path 165727ff064cab83, sight 0)
+PASS old wall model hz=120 on=0 wall=0 pawn=1 eye_in_box unchanged 0
+PASS old wall model hz=120 on=0 wall=0 pawn=1 sphere_overlap unchanged 0
+PASS old wall model hz=120 on=0 wall=0 pawn=1 eye_in_pawn unchanged 0
+PASS old wall model hz=120 on=0 wall=0 pawn=1 identical to old head (path 165727ff064cab83, sight 0)
+PASS old wall model hz=120 on=0 wall=1 pawn=0 eye_in_box unchanged 0
+PASS old wall model hz=120 on=0 wall=1 pawn=0 sphere_overlap unchanged 0
+PASS old wall model hz=120 on=0 wall=1 pawn=0 eye_in_pawn unchanged 0
+PASS old wall model hz=120 on=0 wall=1 pawn=0 identical to old head (path 165727ff064cab83, sight 0)
+PASS old wall model hz=120 on=0 wall=1 pawn=1 eye_in_box unchanged 0
+PASS old wall model hz=120 on=0 wall=1 pawn=1 sphere_overlap unchanged 0
+PASS old wall model hz=120 on=0 wall=1 pawn=1 eye_in_pawn unchanged 0
+PASS old wall model hz=120 on=0 wall=1 pawn=1 identical to old head (path 165727ff064cab83, sight 0)
+PASS old wall model hz=120 on=0 wall=2 pawn=0 eye_in_box unchanged 0
+PASS old wall model hz=120 on=0 wall=2 pawn=0 sphere_overlap unchanged 0
+PASS old wall model hz=120 on=0 wall=2 pawn=0 eye_in_pawn unchanged 0
+PASS old wall model hz=120 on=0 wall=2 pawn=0 identical to old head (path 165727ff064cab83, sight 0)
+PASS old wall model hz=120 on=0 wall=2 pawn=1 eye_in_box unchanged 0
+PASS old wall model hz=120 on=0 wall=2 pawn=1 sphere_overlap unchanged 0
+PASS old wall model hz=120 on=0 wall=2 pawn=1 eye_in_pawn unchanged 0
+PASS old wall model hz=120 on=0 wall=2 pawn=1 identical to old head (path 165727ff064cab83, sight 0)
+PASS old wall model hz=120 on=1 wall=0 pawn=0 eye_in_box unchanged 0
+PASS old wall model hz=120 on=1 wall=0 pawn=0 sphere_overlap unchanged 0
+PASS old wall model hz=120 on=1 wall=0 pawn=0 eye_in_pawn unchanged 0
+PASS old wall model hz=120 on=1 wall=0 pawn=0 identical to old head (path 165727ff064cab83, sight 0)
+PASS old wall model hz=120 on=1 wall=0 pawn=1 eye_in_box unchanged 0
+PASS old wall model hz=120 on=1 wall=0 pawn=1 sphere_overlap unchanged 0
+PASS old wall model hz=120 on=1 wall=0 pawn=1 eye_in_pawn unchanged 0
+PASS old wall model hz=120 on=1 wall=0 pawn=1 INTENTIONAL: soldier-driven turn with a clear path takes the one extra pivot sweep (243->244); path, sight and every other field identical
+PASS old wall model hz=120 on=1 wall=1 pawn=0 eye_in_box unchanged 0
+PASS old wall model hz=120 on=1 wall=1 pawn=0 sphere_overlap unchanged 0
+PASS old wall model hz=120 on=1 wall=1 pawn=0 eye_in_pawn unchanged 0
+PASS old wall model hz=120 on=1 wall=1 pawn=0 identical to old head (path 165727ff064cab83, sight 0)
+PASS old wall model hz=120 on=1 wall=1 pawn=1 eye_in_box unchanged 0
+PASS old wall model hz=120 on=1 wall=1 pawn=1 sphere_overlap unchanged 0
+PASS old wall model hz=120 on=1 wall=1 pawn=1 eye_in_pawn unchanged 0
+PASS old wall model hz=120 on=1 wall=1 pawn=1 identical to old head (path 707e772df473be90, sight 0)
+PASS old wall model hz=120 on=1 wall=2 pawn=0 eye_in_box unchanged 0
+PASS old wall model hz=120 on=1 wall=2 pawn=0 sphere_overlap unchanged 0
+PASS old wall model hz=120 on=1 wall=2 pawn=0 eye_in_pawn unchanged 0
+PASS old wall model hz=120 on=1 wall=2 pawn=0 identical to old head (path 165727ff064cab83, sight 0)
+PASS old wall model hz=120 on=1 wall=2 pawn=1 eye_in_box unchanged 0
+PASS old wall model hz=120 on=1 wall=2 pawn=1 sphere_overlap unchanged 0
+PASS old wall model hz=120 on=1 wall=2 pawn=1 eye_in_pawn unchanged 0
+PASS old wall model hz=120 on=1 wall=2 pawn=1 INTENTIONAL: soldier-driven turn with a clear path takes the one extra pivot sweep (243->244); path, sight and every other field identical
+PASS old walk-through/stand-over harness: base, cand and mut_sight byte-identical to archived harness_out.txt
+PASS sensitivity fraction 0.25: runs 3024 (with turn 3024, two or more turns 144), base blocked runs 924 (4752 frames); fixed 924, missed 0 (residual 0 frames); clear turns still eased 2028, unneeded cuts 72; worse 0; side-change diffs 0; steady-count diffs 0; runs with more than one extra query per turn 0; largest step 528.26 cm (base 403.45; bound 2*280+10); runs with a step over 230 cm 114 (base 18)
+INFO sensitivity fraction 0.15: runs 3024 (with turn 3024, two or more turns 144), base blocked runs 924 (4752 frames); fixed 924, missed 0 (residual 0 frames); clear turns still eased 2022, unneeded cuts 78; worse 0; side-change diffs 0; steady-count diffs 0; runs with more than one extra query per turn 0; largest step 528.26 cm (base 403.45; bound 2*280+10); runs with a step over 230 cm 120 (base 18)
+INFO sensitivity fraction 0.2: runs 3024 (with turn 3024, two or more turns 144), base blocked runs 924 (4752 frames); fixed 924, missed 0 (residual 0 frames); clear turns still eased 2022, unneeded cuts 78; worse 0; side-change diffs 0; steady-count diffs 0; runs with more than one extra query per turn 0; largest step 528.26 cm (base 403.45; bound 2*280+10); runs with a step over 230 cm 120 (base 18)
+INFO sensitivity fraction 0.3: runs 3024 (with turn 3024, two or more turns 144), base blocked runs 924 (4752 frames); fixed 924, missed 0 (residual 0 frames); clear turns still eased 2046, unneeded cuts 54; worse 0; side-change diffs 0; steady-count diffs 0; runs with more than one extra query per turn 0; largest step 528.26 cm (base 403.45; bound 2*280+10); runs with a step over 230 cm 102 (base 18)
+INFO sensitivity fraction 0.35: runs 3024 (with turn 3024, two or more turns 144), base blocked runs 924 (4752 frames); fixed 900, missed 24 (residual 32 frames); clear turns still eased 2048, unneeded cuts 52; worse 0; side-change diffs 0; steady-count diffs 0; runs with more than one extra query per turn 0; largest step 528.26 cm (base 403.45; bound 2*280+10); runs with a step over 230 cm 100 (base 18)
+INFO sensitivity fraction 0.5: runs 3024 (with turn 3024, two or more turns 144), base blocked runs 924 (4752 frames); fixed 730, missed 194 (residual 481 frames); clear turns still eased 2096, unneeded cuts 4; worse 0; side-change diffs 0; steady-count diffs 0; runs with more than one extra query per turn 0; largest step 528.26 cm (base 403.45; bound 2*280+10); runs with a step over 230 cm 80 (base 18)
+checks=717 failed=0 head=85a43e7b9436efaf922db6737f8b58fd90f04980 base=40af613d8f960ec68790ff2d70ea15ef248a5f6f

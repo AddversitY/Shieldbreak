@@ -1,0 +1,261 @@
+PASS hz=120 on=0 wall=0 pawn=0 cand path identical to base
+PASS hz=120 on=0 wall=0 pawn=0 cand eye_in_box=0 (base 0)
+PASS hz=120 on=0 wall=0 pawn=0 cand sphere_overlap=0 (base 0)
+PASS hz=120 on=0 wall=0 pawn=0 cand eye_in_pawn=0 (base 0)
+PASS hz=120 on=0 wall=0 pawn=0 cand sight_blocked 0 <= base 0
+PASS hz=120 on=0 wall=0 pawn=0 settle sweeps identical 121
+PASS hz=120 on=0 wall=0 pawn=0 extra sweeps 0 (want 0; side changes base 0 cand 0)
+PASS hz=120 on=0 wall=0 pawn=1 cand path identical to base
+PASS hz=120 on=0 wall=0 pawn=1 cand eye_in_box=0 (base 0)
+PASS hz=120 on=0 wall=0 pawn=1 cand sphere_overlap=0 (base 0)
+PASS hz=120 on=0 wall=0 pawn=1 cand eye_in_pawn=0 (base 0)
+PASS hz=120 on=0 wall=0 pawn=1 cand sight_blocked 0 <= base 0
+PASS hz=120 on=0 wall=0 pawn=1 settle sweeps identical 121
+PASS hz=120 on=0 wall=0 pawn=1 extra sweeps 0 (want 0; side changes base 0 cand 0)
+PASS hz=120 on=0 wall=1 pawn=0 cand path identical to base
+PASS hz=120 on=0 wall=1 pawn=0 cand eye_in_box=0 (base 0)
+PASS hz=120 on=0 wall=1 pawn=0 cand sphere_overlap=0 (base 0)
+PASS hz=120 on=0 wall=1 pawn=0 cand eye_in_pawn=0 (base 0)
+PASS hz=120 on=0 wall=1 pawn=0 cand sight_blocked 0 <= base 0
+PASS hz=120 on=0 wall=1 pawn=0 settle sweeps identical 121
+PASS hz=120 on=0 wall=1 pawn=0 extra sweeps 0 (want 0; side changes base 0 cand 0)
+PASS hz=120 on=0 wall=1 pawn=1 cand path identical to base
+PASS hz=120 on=0 wall=1 pawn=1 cand eye_in_box=0 (base 0)
+PASS hz=120 on=0 wall=1 pawn=1 cand sphere_overlap=0 (base 0)
+PASS hz=120 on=0 wall=1 pawn=1 cand eye_in_pawn=0 (base 0)
+PASS hz=120 on=0 wall=1 pawn=1 cand sight_blocked 0 <= base 0
+PASS hz=120 on=0 wall=1 pawn=1 settle sweeps identical 121
+PASS hz=120 on=0 wall=1 pawn=1 extra sweeps 0 (want 0; side changes base 0 cand 0)
+PASS hz=120 on=0 wall=2 pawn=0 cand path identical to base
+PASS hz=120 on=0 wall=2 pawn=0 cand eye_in_box=0 (base 0)
+PASS hz=120 on=0 wall=2 pawn=0 cand sphere_overlap=0 (base 0)
+PASS hz=120 on=0 wall=2 pawn=0 cand eye_in_pawn=0 (base 0)
+PASS hz=120 on=0 wall=2 pawn=0 cand sight_blocked 0 <= base 0
+PASS hz=120 on=0 wall=2 pawn=0 settle sweeps identical 121
+PASS hz=120 on=0 wall=2 pawn=0 extra sweeps 0 (want 0; side changes base 0 cand 0)
+PASS hz=120 on=0 wall=2 pawn=1 cand path identical to base
+PASS hz=120 on=0 wall=2 pawn=1 cand eye_in_box=0 (base 0)
+PASS hz=120 on=0 wall=2 pawn=1 cand sphere_overlap=0 (base 0)
+PASS hz=120 on=0 wall=2 pawn=1 cand eye_in_pawn=0 (base 0)
+PASS hz=120 on=0 wall=2 pawn=1 cand sight_blocked 0 <= base 0
+PASS hz=120 on=0 wall=2 pawn=1 settle sweeps identical 121
+PASS hz=120 on=0 wall=2 pawn=1 extra sweeps 0 (want 0; side changes base 0 cand 0)
+PASS hz=120 on=1 wall=0 pawn=0 cand path identical to base
+PASS hz=120 on=1 wall=0 pawn=0 cand eye_in_box=0 (base 0)
+PASS hz=120 on=1 wall=0 pawn=0 cand sphere_overlap=0 (base 0)
+PASS hz=120 on=1 wall=0 pawn=0 cand eye_in_pawn=0 (base 0)
+PASS hz=120 on=1 wall=0 pawn=0 cand sight_blocked 0 <= base 0
+PASS hz=120 on=1 wall=0 pawn=0 settle sweeps identical 121
+PASS hz=120 on=1 wall=0 pawn=0 extra sweeps 0 (want 0; side changes base 0 cand 0)
+PASS hz=120 on=1 wall=0 pawn=1 cand path identical to base
+PASS hz=120 on=1 wall=0 pawn=1 cand eye_in_box=0 (base 0)
+PASS hz=120 on=1 wall=0 pawn=1 cand sphere_overlap=0 (base 0)
+PASS hz=120 on=1 wall=0 pawn=1 cand eye_in_pawn=0 (base 0)
+PASS hz=120 on=1 wall=0 pawn=1 cand sight_blocked 0 <= base 0
+PASS hz=120 on=1 wall=0 pawn=1 settle sweeps identical 121
+PASS hz=120 on=1 wall=0 pawn=1 extra sweeps 1 (want 1; side changes base 1 cand 1)
+PASS hz=120 on=1 wall=1 pawn=0 cand path identical to base
+PASS hz=120 on=1 wall=1 pawn=0 cand eye_in_box=0 (base 0)
+PASS hz=120 on=1 wall=1 pawn=0 cand sphere_overlap=0 (base 0)
+PASS hz=120 on=1 wall=1 pawn=0 cand eye_in_pawn=0 (base 0)
+PASS hz=120 on=1 wall=1 pawn=0 cand sight_blocked 0 <= base 0
+PASS hz=120 on=1 wall=1 pawn=0 settle sweeps identical 121
+PASS hz=120 on=1 wall=1 pawn=0 extra sweeps 0 (want 0; side changes base 0 cand 0)
+PASS hz=120 on=1 wall=1 pawn=1 base RED eye_in_box=15 sphere_overlap=27
+PASS hz=120 on=1 wall=1 pawn=1 mutant (cut removed) RED again eye_in_box=15
+PASS hz=120 on=1 wall=1 pawn=1 cand path differs from base (cut taken)
+PASS hz=120 on=1 wall=1 pawn=1 cand eye_in_box=0 (base 15)
+PASS hz=120 on=1 wall=1 pawn=1 cand sphere_overlap=0 (base 27)
+PASS hz=120 on=1 wall=1 pawn=1 cand eye_in_pawn=0 (base 0)
+PASS hz=120 on=1 wall=1 pawn=1 cand sight_blocked 0 <= base 16
+PASS hz=120 on=1 wall=1 pawn=1 settle sweeps identical 121
+PASS hz=120 on=1 wall=1 pawn=1 extra sweeps 1 (want 1; side changes base 1 cand 1)
+PASS hz=120 on=1 wall=2 pawn=0 cand path identical to base
+PASS hz=120 on=1 wall=2 pawn=0 cand eye_in_box=0 (base 0)
+PASS hz=120 on=1 wall=2 pawn=0 cand sphere_overlap=0 (base 0)
+PASS hz=120 on=1 wall=2 pawn=0 cand eye_in_pawn=0 (base 0)
+PASS hz=120 on=1 wall=2 pawn=0 cand sight_blocked 0 <= base 0
+PASS hz=120 on=1 wall=2 pawn=0 settle sweeps identical 121
+PASS hz=120 on=1 wall=2 pawn=0 extra sweeps 0 (want 0; side changes base 0 cand 0)
+PASS hz=120 on=1 wall=2 pawn=1 cand path identical to base
+PASS hz=120 on=1 wall=2 pawn=1 cand eye_in_box=0 (base 0)
+PASS hz=120 on=1 wall=2 pawn=1 cand sphere_overlap=0 (base 0)
+PASS hz=120 on=1 wall=2 pawn=1 cand eye_in_pawn=0 (base 0)
+PASS hz=120 on=1 wall=2 pawn=1 cand sight_blocked 0 <= base 0
+PASS hz=120 on=1 wall=2 pawn=1 settle sweeps identical 121
+PASS hz=120 on=1 wall=2 pawn=1 extra sweeps 1 (want 1; side changes base 1 cand 1)
+PASS hz=30 on=0 wall=0 pawn=0 cand path identical to base
+PASS hz=30 on=0 wall=0 pawn=0 cand eye_in_box=0 (base 0)
+PASS hz=30 on=0 wall=0 pawn=0 cand sphere_overlap=0 (base 0)
+PASS hz=30 on=0 wall=0 pawn=0 cand eye_in_pawn=0 (base 0)
+PASS hz=30 on=0 wall=0 pawn=0 cand sight_blocked 0 <= base 0
+PASS hz=30 on=0 wall=0 pawn=0 settle sweeps identical 31
+PASS hz=30 on=0 wall=0 pawn=0 extra sweeps 0 (want 0; side changes base 0 cand 0)
+PASS hz=30 on=0 wall=0 pawn=1 cand path identical to base
+PASS hz=30 on=0 wall=0 pawn=1 cand eye_in_box=0 (base 0)
+PASS hz=30 on=0 wall=0 pawn=1 cand sphere_overlap=0 (base 0)
+PASS hz=30 on=0 wall=0 pawn=1 cand eye_in_pawn=0 (base 0)
+PASS hz=30 on=0 wall=0 pawn=1 cand sight_blocked 0 <= base 0
+PASS hz=30 on=0 wall=0 pawn=1 settle sweeps identical 31
+PASS hz=30 on=0 wall=0 pawn=1 extra sweeps 0 (want 0; side changes base 0 cand 0)
+PASS hz=30 on=0 wall=1 pawn=0 cand path identical to base
+PASS hz=30 on=0 wall=1 pawn=0 cand eye_in_box=0 (base 0)
+PASS hz=30 on=0 wall=1 pawn=0 cand sphere_overlap=0 (base 0)
+PASS hz=30 on=0 wall=1 pawn=0 cand eye_in_pawn=0 (base 0)
+PASS hz=30 on=0 wall=1 pawn=0 cand sight_blocked 0 <= base 0
+PASS hz=30 on=0 wall=1 pawn=0 settle sweeps identical 31
+PASS hz=30 on=0 wall=1 pawn=0 extra sweeps 0 (want 0; side changes base 0 cand 0)
+PASS hz=30 on=0 wall=1 pawn=1 cand path identical to base
+PASS hz=30 on=0 wall=1 pawn=1 cand eye_in_box=0 (base 0)
+PASS hz=30 on=0 wall=1 pawn=1 cand sphere_overlap=0 (base 0)
+PASS hz=30 on=0 wall=1 pawn=1 cand eye_in_pawn=0 (base 0)
+PASS hz=30 on=0 wall=1 pawn=1 cand sight_blocked 0 <= base 0
+PASS hz=30 on=0 wall=1 pawn=1 settle sweeps identical 31
+PASS hz=30 on=0 wall=1 pawn=1 extra sweeps 0 (want 0; side changes base 0 cand 0)
+PASS hz=30 on=0 wall=2 pawn=0 cand path identical to base
+PASS hz=30 on=0 wall=2 pawn=0 cand eye_in_box=0 (base 0)
+PASS hz=30 on=0 wall=2 pawn=0 cand sphere_overlap=0 (base 0)
+PASS hz=30 on=0 wall=2 pawn=0 cand eye_in_pawn=0 (base 0)
+PASS hz=30 on=0 wall=2 pawn=0 cand sight_blocked 0 <= base 0
+PASS hz=30 on=0 wall=2 pawn=0 settle sweeps identical 31
+PASS hz=30 on=0 wall=2 pawn=0 extra sweeps 0 (want 0; side changes base 0 cand 0)
+PASS hz=30 on=0 wall=2 pawn=1 cand path identical to base
+PASS hz=30 on=0 wall=2 pawn=1 cand eye_in_box=0 (base 0)
+PASS hz=30 on=0 wall=2 pawn=1 cand sphere_overlap=0 (base 0)
+PASS hz=30 on=0 wall=2 pawn=1 cand eye_in_pawn=0 (base 0)
+PASS hz=30 on=0 wall=2 pawn=1 cand sight_blocked 0 <= base 0
+PASS hz=30 on=0 wall=2 pawn=1 settle sweeps identical 31
+PASS hz=30 on=0 wall=2 pawn=1 extra sweeps 0 (want 0; side changes base 0 cand 0)
+PASS hz=30 on=1 wall=0 pawn=0 cand path identical to base
+PASS hz=30 on=1 wall=0 pawn=0 cand eye_in_box=0 (base 0)
+PASS hz=30 on=1 wall=0 pawn=0 cand sphere_overlap=0 (base 0)
+PASS hz=30 on=1 wall=0 pawn=0 cand eye_in_pawn=0 (base 0)
+PASS hz=30 on=1 wall=0 pawn=0 cand sight_blocked 0 <= base 0
+PASS hz=30 on=1 wall=0 pawn=0 settle sweeps identical 31
+PASS hz=30 on=1 wall=0 pawn=0 extra sweeps 0 (want 0; side changes base 0 cand 0)
+PASS hz=30 on=1 wall=0 pawn=1 cand path identical to base
+PASS hz=30 on=1 wall=0 pawn=1 cand eye_in_box=0 (base 0)
+PASS hz=30 on=1 wall=0 pawn=1 cand sphere_overlap=0 (base 0)
+PASS hz=30 on=1 wall=0 pawn=1 cand eye_in_pawn=0 (base 0)
+PASS hz=30 on=1 wall=0 pawn=1 cand sight_blocked 0 <= base 0
+PASS hz=30 on=1 wall=0 pawn=1 settle sweeps identical 31
+PASS hz=30 on=1 wall=0 pawn=1 extra sweeps 1 (want 1; side changes base 1 cand 1)
+PASS hz=30 on=1 wall=1 pawn=0 cand path identical to base
+PASS hz=30 on=1 wall=1 pawn=0 cand eye_in_box=0 (base 0)
+PASS hz=30 on=1 wall=1 pawn=0 cand sphere_overlap=0 (base 0)
+PASS hz=30 on=1 wall=1 pawn=0 cand eye_in_pawn=0 (base 0)
+PASS hz=30 on=1 wall=1 pawn=0 cand sight_blocked 0 <= base 0
+PASS hz=30 on=1 wall=1 pawn=0 settle sweeps identical 31
+PASS hz=30 on=1 wall=1 pawn=0 extra sweeps 0 (want 0; side changes base 0 cand 0)
+PASS hz=30 on=1 wall=1 pawn=1 base RED eye_in_box=3 sphere_overlap=6
+PASS hz=30 on=1 wall=1 pawn=1 mutant (cut removed) RED again eye_in_box=3
+PASS hz=30 on=1 wall=1 pawn=1 cand path differs from base (cut taken)
+PASS hz=30 on=1 wall=1 pawn=1 cand eye_in_box=0 (base 3)
+PASS hz=30 on=1 wall=1 pawn=1 cand sphere_overlap=0 (base 6)
+PASS hz=30 on=1 wall=1 pawn=1 cand eye_in_pawn=0 (base 0)
+PASS hz=30 on=1 wall=1 pawn=1 cand sight_blocked 0 <= base 4
+PASS hz=30 on=1 wall=1 pawn=1 settle sweeps identical 31
+PASS hz=30 on=1 wall=1 pawn=1 extra sweeps 1 (want 1; side changes base 1 cand 1)
+PASS hz=30 on=1 wall=2 pawn=0 cand path identical to base
+PASS hz=30 on=1 wall=2 pawn=0 cand eye_in_box=0 (base 0)
+PASS hz=30 on=1 wall=2 pawn=0 cand sphere_overlap=0 (base 0)
+PASS hz=30 on=1 wall=2 pawn=0 cand eye_in_pawn=0 (base 0)
+PASS hz=30 on=1 wall=2 pawn=0 cand sight_blocked 0 <= base 0
+PASS hz=30 on=1 wall=2 pawn=0 settle sweeps identical 31
+PASS hz=30 on=1 wall=2 pawn=0 extra sweeps 0 (want 0; side changes base 0 cand 0)
+PASS hz=30 on=1 wall=2 pawn=1 cand path identical to base
+PASS hz=30 on=1 wall=2 pawn=1 cand eye_in_box=0 (base 0)
+PASS hz=30 on=1 wall=2 pawn=1 cand sphere_overlap=0 (base 0)
+PASS hz=30 on=1 wall=2 pawn=1 cand eye_in_pawn=0 (base 0)
+PASS hz=30 on=1 wall=2 pawn=1 cand sight_blocked 0 <= base 0
+PASS hz=30 on=1 wall=2 pawn=1 settle sweeps identical 31
+PASS hz=30 on=1 wall=2 pawn=1 extra sweeps 1 (want 1; side changes base 1 cand 1)
+PASS hz=60 on=0 wall=0 pawn=0 cand path identical to base
+PASS hz=60 on=0 wall=0 pawn=0 cand eye_in_box=0 (base 0)
+PASS hz=60 on=0 wall=0 pawn=0 cand sphere_overlap=0 (base 0)
+PASS hz=60 on=0 wall=0 pawn=0 cand eye_in_pawn=0 (base 0)
+PASS hz=60 on=0 wall=0 pawn=0 cand sight_blocked 0 <= base 0
+PASS hz=60 on=0 wall=0 pawn=0 settle sweeps identical 61
+PASS hz=60 on=0 wall=0 pawn=0 extra sweeps 0 (want 0; side changes base 0 cand 0)
+PASS hz=60 on=0 wall=0 pawn=1 cand path identical to base
+PASS hz=60 on=0 wall=0 pawn=1 cand eye_in_box=0 (base 0)
+PASS hz=60 on=0 wall=0 pawn=1 cand sphere_overlap=0 (base 0)
+PASS hz=60 on=0 wall=0 pawn=1 cand eye_in_pawn=0 (base 0)
+PASS hz=60 on=0 wall=0 pawn=1 cand sight_blocked 0 <= base 0
+PASS hz=60 on=0 wall=0 pawn=1 settle sweeps identical 61
+PASS hz=60 on=0 wall=0 pawn=1 extra sweeps 0 (want 0; side changes base 0 cand 0)
+PASS hz=60 on=0 wall=1 pawn=0 cand path identical to base
+PASS hz=60 on=0 wall=1 pawn=0 cand eye_in_box=0 (base 0)
+PASS hz=60 on=0 wall=1 pawn=0 cand sphere_overlap=0 (base 0)
+PASS hz=60 on=0 wall=1 pawn=0 cand eye_in_pawn=0 (base 0)
+PASS hz=60 on=0 wall=1 pawn=0 cand sight_blocked 0 <= base 0
+PASS hz=60 on=0 wall=1 pawn=0 settle sweeps identical 61
+PASS hz=60 on=0 wall=1 pawn=0 extra sweeps 0 (want 0; side changes base 0 cand 0)
+PASS hz=60 on=0 wall=1 pawn=1 cand path identical to base
+PASS hz=60 on=0 wall=1 pawn=1 cand eye_in_box=0 (base 0)
+PASS hz=60 on=0 wall=1 pawn=1 cand sphere_overlap=0 (base 0)
+PASS hz=60 on=0 wall=1 pawn=1 cand eye_in_pawn=0 (base 0)
+PASS hz=60 on=0 wall=1 pawn=1 cand sight_blocked 0 <= base 0
+PASS hz=60 on=0 wall=1 pawn=1 settle sweeps identical 61
+PASS hz=60 on=0 wall=1 pawn=1 extra sweeps 0 (want 0; side changes base 0 cand 0)
+PASS hz=60 on=0 wall=2 pawn=0 cand path identical to base
+PASS hz=60 on=0 wall=2 pawn=0 cand eye_in_box=0 (base 0)
+PASS hz=60 on=0 wall=2 pawn=0 cand sphere_overlap=0 (base 0)
+PASS hz=60 on=0 wall=2 pawn=0 cand eye_in_pawn=0 (base 0)
+PASS hz=60 on=0 wall=2 pawn=0 cand sight_blocked 0 <= base 0
+PASS hz=60 on=0 wall=2 pawn=0 settle sweeps identical 61
+PASS hz=60 on=0 wall=2 pawn=0 extra sweeps 0 (want 0; side changes base 0 cand 0)
+PASS hz=60 on=0 wall=2 pawn=1 cand path identical to base
+PASS hz=60 on=0 wall=2 pawn=1 cand eye_in_box=0 (base 0)
+PASS hz=60 on=0 wall=2 pawn=1 cand sphere_overlap=0 (base 0)
+PASS hz=60 on=0 wall=2 pawn=1 cand eye_in_pawn=0 (base 0)
+PASS hz=60 on=0 wall=2 pawn=1 cand sight_blocked 0 <= base 0
+PASS hz=60 on=0 wall=2 pawn=1 settle sweeps identical 61
+PASS hz=60 on=0 wall=2 pawn=1 extra sweeps 0 (want 0; side changes base 0 cand 0)
+PASS hz=60 on=1 wall=0 pawn=0 cand path identical to base
+PASS hz=60 on=1 wall=0 pawn=0 cand eye_in_box=0 (base 0)
+PASS hz=60 on=1 wall=0 pawn=0 cand sphere_overlap=0 (base 0)
+PASS hz=60 on=1 wall=0 pawn=0 cand eye_in_pawn=0 (base 0)
+PASS hz=60 on=1 wall=0 pawn=0 cand sight_blocked 0 <= base 0
+PASS hz=60 on=1 wall=0 pawn=0 settle sweeps identical 61
+PASS hz=60 on=1 wall=0 pawn=0 extra sweeps 0 (want 0; side changes base 0 cand 0)
+PASS hz=60 on=1 wall=0 pawn=1 cand path identical to base
+PASS hz=60 on=1 wall=0 pawn=1 cand eye_in_box=0 (base 0)
+PASS hz=60 on=1 wall=0 pawn=1 cand sphere_overlap=0 (base 0)
+PASS hz=60 on=1 wall=0 pawn=1 cand eye_in_pawn=0 (base 0)
+PASS hz=60 on=1 wall=0 pawn=1 cand sight_blocked 0 <= base 0
+PASS hz=60 on=1 wall=0 pawn=1 settle sweeps identical 61
+PASS hz=60 on=1 wall=0 pawn=1 extra sweeps 1 (want 1; side changes base 1 cand 1)
+PASS hz=60 on=1 wall=1 pawn=0 cand path identical to base
+PASS hz=60 on=1 wall=1 pawn=0 cand eye_in_box=0 (base 0)
+PASS hz=60 on=1 wall=1 pawn=0 cand sphere_overlap=0 (base 0)
+PASS hz=60 on=1 wall=1 pawn=0 cand eye_in_pawn=0 (base 0)
+PASS hz=60 on=1 wall=1 pawn=0 cand sight_blocked 0 <= base 0
+PASS hz=60 on=1 wall=1 pawn=0 settle sweeps identical 61
+PASS hz=60 on=1 wall=1 pawn=0 extra sweeps 0 (want 0; side changes base 0 cand 0)
+PASS hz=60 on=1 wall=1 pawn=1 base RED eye_in_box=7 sphere_overlap=13
+PASS hz=60 on=1 wall=1 pawn=1 mutant (cut removed) RED again eye_in_box=7
+PASS hz=60 on=1 wall=1 pawn=1 cand path differs from base (cut taken)
+PASS hz=60 on=1 wall=1 pawn=1 cand eye_in_box=0 (base 7)
+PASS hz=60 on=1 wall=1 pawn=1 cand sphere_overlap=0 (base 13)
+PASS hz=60 on=1 wall=1 pawn=1 cand eye_in_pawn=0 (base 0)
+PASS hz=60 on=1 wall=1 pawn=1 cand sight_blocked 0 <= base 7
+PASS hz=60 on=1 wall=1 pawn=1 settle sweeps identical 61
+PASS hz=60 on=1 wall=1 pawn=1 extra sweeps 1 (want 1; side changes base 1 cand 1)
+PASS hz=60 on=1 wall=2 pawn=0 cand path identical to base
+PASS hz=60 on=1 wall=2 pawn=0 cand eye_in_box=0 (base 0)
+PASS hz=60 on=1 wall=2 pawn=0 cand sphere_overlap=0 (base 0)
+PASS hz=60 on=1 wall=2 pawn=0 cand eye_in_pawn=0 (base 0)
+PASS hz=60 on=1 wall=2 pawn=0 cand sight_blocked 0 <= base 0
+PASS hz=60 on=1 wall=2 pawn=0 settle sweeps identical 61
+PASS hz=60 on=1 wall=2 pawn=0 extra sweeps 0 (want 0; side changes base 0 cand 0)
+PASS hz=60 on=1 wall=2 pawn=1 cand path identical to base
+PASS hz=60 on=1 wall=2 pawn=1 cand eye_in_box=0 (base 0)
+PASS hz=60 on=1 wall=2 pawn=1 cand sphere_overlap=0 (base 0)
+PASS hz=60 on=1 wall=2 pawn=1 cand eye_in_pawn=0 (base 0)
+PASS hz=60 on=1 wall=2 pawn=1 cand sight_blocked 0 <= base 0
+PASS hz=60 on=1 wall=2 pawn=1 settle sweeps identical 61
+PASS hz=60 on=1 wall=2 pawn=1 extra sweeps 1 (want 1; side changes base 1 cand 1)
+PASS old walk-through/stand-over harness output byte-identical base vs cand
+PASS base old harness output equals archived harness_out.txt
+checks=260 failed=0

@@ -1,0 +1,100 @@
+runner start 2026-12-13T05:54:23.409121Z, cwd /home/addversity/projects/Shieldbreak-fps-precision/death-sight, base 40af613d8f960ec68790ff2d70ea15ef248a5f6f
+[2026-12-13T05:54:23.409145Z .. 2026-12-13T05:54:23.410817Z] $ git rev-parse HEAD
+exit=0
+[2026-12-13T05:54:23.410847Z .. 2026-12-13T05:54:23.412407Z] $ git rev-parse --git-common-dir
+exit=0
+[2026-12-13T05:54:23.412436Z .. 2026-12-13T05:54:23.414140Z] $ git rev-parse 40af613d8f960ec68790ff2d70ea15ef248a5f6f
+exit=0
+[2026-12-13T05:54:23.414162Z .. 2026-12-13T05:54:23.437939Z] $ git status --porcelain
+exit=0
+[2026-12-13T05:54:23.438335Z .. 2026-12-13T05:54:25.668842Z] $ git archive --format=tar -o /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/frozen.tar 40af613d8f960ec68790ff2d70ea15ef248a5f6f Source/Shieldbreak/Player/ShieldbreakCharacter.cpp docs/playtests/death-static-turn docs/playtests/death-wall-easing docs/playtests/2026-12-10_deathcam_soldiers
+exit=0
+[2026-12-13T05:54:25.668894Z .. 2026-12-13T05:54:25.674031Z] $ tar -xf /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/frozen.tar -C /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/frozen
+exit=0
+[2026-12-13T05:54:25.674204Z .. 2026-12-13T05:54:30.973282Z] (cwd=/home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/frozen) $ nice -n 19 timeout -k 2 300 /home/addversity/.hermes/installs/86d9b35b8ba530cd/environments/412592d258bf467694799aa06c3ee6a8/venv/bin/python3 -I -B docs/playtests/death-static-turn/run.py /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/frozen-static
+exit=0
+[2026-12-13T05:54:30.973431Z .. 2026-12-13T05:54:38.498491Z] (cwd=/home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/frozen) $ nice -n 19 timeout -k 2 300 /home/addversity/.hermes/installs/86d9b35b8ba530cd/environments/412592d258bf467694799aa06c3ee6a8/venv/bin/python3 -I -B docs/playtests/death-wall-easing/run.py /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/frozen-wall
+exit=0
+[2026-12-13T05:54:38.498705Z .. 2026-12-13T05:54:38.520967Z] $ git show 40af613d8f960ec68790ff2d70ea15ef248a5f6f:Source/Shieldbreak/Player/ShieldbreakCharacter.cpp
+exit=0
+[2026-12-13T05:54:38.522619Z .. 2026-12-13T05:54:39.609964Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O0 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/base/sight.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/base/sight
+exit=0
+[2026-12-13T05:54:39.610064Z .. 2026-12-13T05:54:43.168168Z] $ nice -n 19 timeout -k 2 120 /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/base/sight
+exit=0
+[2026-12-13T05:54:43.169011Z .. 2026-12-13T05:54:44.069395Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O0 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/base/static.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/base/static
+exit=0
+[2026-12-13T05:54:44.069535Z .. 2026-12-13T05:54:44.528336Z] $ nice -n 19 timeout -k 2 120 /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/base/static
+exit=0
+[2026-12-13T05:54:44.528597Z .. 2026-12-13T05:54:45.433098Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O0 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/base/wall.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/base/wall
+exit=0
+[2026-12-13T05:54:45.433201Z .. 2026-12-13T05:54:46.036684Z] $ nice -n 19 timeout -k 2 120 /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/base/wall
+exit=0
+[2026-12-13T05:54:46.036895Z .. 2026-12-13T05:54:46.908091Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O0 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/base/harness.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/base/harness
+exit=0
+[2026-12-13T05:54:46.908199Z .. 2026-12-13T05:54:47.018557Z] $ nice -n 19 timeout -k 2 120 /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/base/harness
+exit=0
+[2026-12-13T05:54:47.018753Z .. 2026-12-13T05:54:48.009617Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O1 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/base/sens.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/base/sens
+exit=0
+[2026-12-13T05:54:48.009731Z .. 2026-12-13T05:54:55.122434Z] $ nice -n 19 timeout -k 2 120 /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/base/sens
+exit=0
+[2026-12-13T05:54:55.123595Z .. 2026-12-13T05:54:56.310635Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O0 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/cand/sight.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/cand/sight
+exit=0
+[2026-12-13T05:54:56.310730Z .. 2026-12-13T05:55:00.015277Z] $ nice -n 19 timeout -k 2 120 /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/cand/sight
+exit=0
+[2026-12-13T05:55:00.016073Z .. 2026-12-13T05:55:00.962361Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O0 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/cand/static.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/cand/static
+exit=0
+[2026-12-13T05:55:00.962454Z .. 2026-12-13T05:55:01.435187Z] $ nice -n 19 timeout -k 2 120 /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/cand/static
+exit=0
+[2026-12-13T05:55:01.435437Z .. 2026-12-13T05:55:02.341330Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O0 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/cand/wall.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/cand/wall
+exit=0
+[2026-12-13T05:55:02.341446Z .. 2026-12-13T05:55:02.958572Z] $ nice -n 19 timeout -k 2 120 /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/cand/wall
+exit=0
+[2026-12-13T05:55:02.958808Z .. 2026-12-13T05:55:03.814880Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O0 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/cand/harness.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/cand/harness
+exit=0
+[2026-12-13T05:55:03.814988Z .. 2026-12-13T05:55:03.924188Z] $ nice -n 19 timeout -k 2 120 /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/cand/harness
+exit=0
+[2026-12-13T05:55:03.924384Z .. 2026-12-13T05:55:04.890948Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O1 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/cand/sens.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/cand/sens
+exit=0
+[2026-12-13T05:55:04.891060Z .. 2026-12-13T05:55:11.561427Z] $ nice -n 19 timeout -k 2 120 /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/cand/sens
+exit=0
+[2026-12-13T05:55:11.562661Z .. 2026-12-13T05:55:12.639993Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O0 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/mut_sight/sight.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/mut_sight/sight
+exit=0
+[2026-12-13T05:55:12.640094Z .. 2026-12-13T05:55:16.246054Z] $ nice -n 19 timeout -k 2 120 /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/mut_sight/sight
+exit=0
+[2026-12-13T05:55:16.246974Z .. 2026-12-13T05:55:17.121527Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O0 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/mut_sight/static.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/mut_sight/static
+exit=0
+[2026-12-13T05:55:17.121622Z .. 2026-12-13T05:55:17.546242Z] $ nice -n 19 timeout -k 2 120 /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/mut_sight/static
+exit=0
+[2026-12-13T05:55:17.546440Z .. 2026-12-13T05:55:18.464805Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O0 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/mut_sight/wall.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/mut_sight/wall
+exit=0
+[2026-12-13T05:55:18.464901Z .. 2026-12-13T05:55:19.069579Z] $ nice -n 19 timeout -k 2 120 /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/mut_sight/wall
+exit=0
+[2026-12-13T05:55:19.069792Z .. 2026-12-13T05:55:19.938001Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O0 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/mut_sight/harness.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/mut_sight/harness
+exit=0
+[2026-12-13T05:55:19.938109Z .. 2026-12-13T05:55:20.047270Z] $ nice -n 19 timeout -k 2 120 /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/mut_sight/harness
+exit=0
+[2026-12-13T05:55:20.048309Z .. 2026-12-13T05:55:21.126742Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O0 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/mut_always/sight.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/mut_always/sight
+exit=0
+[2026-12-13T05:55:21.126873Z .. 2026-12-13T05:55:24.691677Z] $ nice -n 19 timeout -k 2 120 /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/mut_always/sight
+exit=0
+[2026-12-13T05:55:24.693355Z .. 2026-12-13T05:55:25.661456Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O1 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/f015/sens.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/f015/sens
+exit=0
+[2026-12-13T05:55:25.661574Z .. 2026-12-13T05:55:32.578708Z] $ nice -n 19 timeout -k 2 120 /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/f015/sens
+exit=0
+[2026-12-13T05:55:32.579806Z .. 2026-12-13T05:55:33.637896Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O1 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/f020/sens.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/f020/sens
+exit=0
+[2026-12-13T05:55:33.637996Z .. 2026-12-13T05:55:40.598950Z] $ nice -n 19 timeout -k 2 120 /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/f020/sens
+exit=0
+[2026-12-13T05:55:40.600074Z .. 2026-12-13T05:55:41.613147Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O1 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/f030/sens.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/f030/sens
+exit=0
+[2026-12-13T05:55:41.613249Z .. 2026-12-13T05:55:48.465654Z] $ nice -n 19 timeout -k 2 120 /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/f030/sens
+exit=0
+[2026-12-13T05:55:48.466739Z .. 2026-12-13T05:55:49.474924Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O1 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/f035/sens.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/f035/sens
+exit=0
+[2026-12-13T05:55:49.475029Z .. 2026-12-13T05:55:56.122649Z] $ nice -n 19 timeout -k 2 120 /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/f035/sens
+exit=0
+[2026-12-13T05:55:56.124094Z .. 2026-12-13T05:55:57.132927Z] $ nice -n 19 timeout -k 2 120 g++ -std=c++20 -Wall -Wextra -Wshadow -Werror -O1 -fsanitize=undefined -fno-sanitize-recover=undefined -I docs/playtests/2026-12-10_deathcam_soldiers/harness /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/f050/sens.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/f050/sens
+exit=0
+[2026-12-13T05:55:57.133081Z .. 2026-12-13T05:56:04.083871Z] $ nice -n 19 timeout -k 2 120 /home/addversity/projects/Shieldbreak-fps-precision/death-sight/Saved/Engine/t_00ff2e28/85a43e7/run1/f050/sens
+exit=0
+runner end 2026-12-13T05:56:04.084050Z
