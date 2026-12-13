@@ -1,0 +1,4271 @@
+{
+  "schema_version": "keel_rib_profile_v1",
+  "purpose": "Offline map-art inspection aid locating TornRib suspect plates (audit v2 components 32..43 and witness 1703) in existing 1280x720 Keel hero views 22_hero_ribs and 11_hero_breach.",
+  "non_claims": [
+    "Does NOT infer occlusion by TornRib spine/collars, TallColumns, CatwalkTruss, ceiling, or walls; QA must verify actual rendered PNG visibility and mark occluded regions 'not visible / unresolved'.",
+    "Does NOT infer UE 5.8 MikkTSpace/tangent shading behavior, shading defects, UE root cause, visual quality, or FPS/performance.",
+    "Does NOT assert exact live pixels: nominal HFOV=90.0 deg (MaintainXFOV at 1280x720) is derived from stock ACameraActor/UCameraComponent defaults and Art/blender/build_keel_breach_rib_bay.py:764, not runtime-measured; FOV sensitivity bounds (78..106.26 deg) are reported alongside nominal boxes."
+  ],
+  "inputs": {
+    "tornrib_fbx": {
+      "relative_path": "Art/Export/MapKit/SM_SB_Kit_KeelShell_TornRib.fbx",
+      "size_bytes": 206620,
+      "sha256": "acb33e561c73ec9a609307ece6613b89f0da08cb0f98bce41d31eba98f8615ea",
+      "fbx_version": 7400,
+      "vertices": 3336,
+      "polygons": 3302
+    },
+    "source_files": {
+      "Source/Shieldbreak/Game/ShieldbreakArena.cpp": {
+        "size_bytes": 266096,
+        "sha256": "45e6cedaa7734b094a26f7ce1eef3092aa714c322154e6fef65228e2641adde8"
+      },
+      "Source/Shieldbreak/Game/ShieldbreakMapsData.cpp": {
+        "size_bytes": 118402,
+        "sha256": "c7bca64da0535ea8fcb32b0148c928ba547a74823f093678663cb09a1b2f51a2"
+      },
+      "Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp": {
+        "size_bytes": 223790,
+        "sha256": "3c28165e646b091422c9635570f31ca05adf57c8c0ce78fcb8a1e6eceaa90486"
+      },
+      "Art/blender/sb_kit.py": {
+        "size_bytes": 12473,
+        "sha256": "d7870f6043930279d9e004dd05fa03eda8760647a36a26cb4ed9878808be563e"
+      },
+      "Tools/import_map_art.py": {
+        "size_bytes": 9443,
+        "sha256": "bc4bee3d672fdf659c84b892dd9d6e98cb509b94ed2e6eeb5c596c9f4bcba4e2"
+      },
+      "Art/blender/build_keel_depth.py": {
+        "size_bytes": 54707,
+        "sha256": "18b63b2f367a9de02cc62f88f3c6332848665a7151e90f9a15a73cf34bdf557b"
+      },
+      "Tools/KeelShellShots.bat": {
+        "size_bytes": 1169,
+        "sha256": "4486c918abcbe621a998f42d13168bae61b6036e48c0c6d5377a378e74f5e77e"
+      },
+      "docs/playtests/keel_tangent_audit/keel_tangent_audit_report.json": {
+        "size_bytes": 62497,
+        "sha256": "58353c581b7cc8778d62520e8850e88a050b947a85a117b0c4ca98a3912d2acd"
+      }
+    }
+  },
+  "conventions": {
+    "fbx_to_ue_conversion": {
+      "global_settings": {
+        "UpAxis": 2,
+        "UpAxisSign": 1,
+        "FrontAxis": 1,
+        "FrontAxisSign": 1,
+        "CoordAxis": 0,
+        "CoordAxisSign": -1,
+        "UnitScaleFactor": 0.9999999776482582
+      },
+      "model_name": "SM_SB_Kit_KeelShell_TornRib",
+      "lcl_translation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "lcl_rotation_deg": [
+        180.00000500895632,
+        -0.0,
+        -0.0
+      ],
+      "lcl_scaling": [
+        -1.0,
+        -1.0,
+        -1.0
+      ],
+      "m_model": [
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "m_model_det": -1.0,
+      "m_axis_convert": [
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "m_axis_convert_det": 1.0,
+      "m_ue_rh": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "m_rh_to_lh": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "m_rh_to_lh_det": -1.0,
+      "m_fbx_to_ue_raw": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          -9e-08
+        ],
+        [
+          0.0,
+          9e-08,
+          1.0
+        ]
+      ],
+      "m_fbx_to_ue_max_err_vs_identity": 8.742278000372475e-08,
+      "m_fbx_to_ue_det": 1.0,
+      "unit_scale_cm_per_fbx_unit": 1.0,
+      "assumptions": [
+        "UE 5.8 legacy FBX importer (Interchange.FeatureFlags.Import.FBX 0 per Tools/import_map_art.py:145) uses stock bConvertScene=true, bForceFrontXAxis=false, import_uniform_scale=1.0, and FFbxDataConverter::ConvertPos Y-negation.",
+        "Raw Geometry.Vertices match Art/blender/build_keel_depth.py authored cm coordinates directly (cross-checked via asymmetric tear shards comp 55/56/57 and dorsal/belly plates comp 32..43)."
+      ]
+    },
+    "camera_model": {
+      "handedness": "UE left-handed Z-up (+X forward at Yaw=0, +Y right at Yaw=+90, +Z up; Right = WorldUp x_alg Forward)",
+      "camera_source": "Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp:4102-4105,4130,4148,4191-4200 (bare ACameraActor::StaticClass(), no SetFieldOfView or bConstrainAspectRatio override)",
+      "resolution": {
+        "width": 1280,
+        "height": 720,
+        "source": "Tools/KeelShellShots.bat"
+      },
+      "nominal_hfov_deg": 90.0,
+      "nominal_vfov_deg": 58.7155,
+      "fov_assumption_status": "assumed_from_stock_ue_and_blender_scene_not_runtime_verified",
+      "fov_sensitivity_degs": [
+        78.0,
+        85.0,
+        90.0,
+        95.0,
+        106.2602
+      ],
+      "near_clip_cm": 10.0,
+      "far_clip_cm": 1000000.0
+    }
+  },
+  "suspect_geometry": {
+    "component_count_total": 78,
+    "suspect_component_ids": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+    ],
+    "dorsal_component_ids": [
+      32,
+      35,
+      38,
+      41
+    ],
+    "belly_west_component_ids": [
+      33,
+      36,
+      39,
+      42
+    ],
+    "belly_east_component_ids": [
+      34,
+      37,
+      40,
+      43
+    ],
+    "suspect_plates_poly_count": 792,
+    "affected_flt_poly_count": 144,
+    "affected_1e8_splitA_poly_count": 63,
+    "uv_bowtie_poly_count": 32,
+    "fold_both_poly_count": 32,
+    "corner_quad_poly_count": 96,
+    "bevel_ribbon_poly_count": 48,
+    "witness_1703": {
+      "poly_index": 1703,
+      "component_id": 32,
+      "mesh_corner_indices": [
+        6572,
+        6573,
+        6574,
+        6575
+      ],
+      "vertex_indices": [
+        1645,
+        1643,
+        1646,
+        1647
+      ],
+      "pinched_edge_verts": [
+        1645,
+        1647
+      ],
+      "pinched_edge_local_cm": 0.00010694767584896993,
+      "pinched_edge_world_cm_1p6x": 0.0001711162813583519
+    }
+  },
+  "verification": {
+    "all_passed": true,
+    "checks": {
+      "known_point_center": {
+        "passed": true,
+        "px": [
+          640.0,
+          360.0
+        ],
+        "error_px": 0.0
+      },
+      "chirality_known_offset": {
+        "passed": true,
+        "ue_lh_px": [
+          960.0,
+          180.0
+        ],
+        "wrong_rh_px": [
+          320.0,
+          180.0
+        ],
+        "error_px": 0.0
+      },
+      "synthetic_behind_camera": {
+        "passed": true,
+        "status": "behind_camera"
+      },
+      "synthetic_offscreen_front": {
+        "passed": true,
+        "status": "offscreen"
+      },
+      "synthetic_near_plane_straddle_clip": {
+        "passed": true,
+        "bbox_px": [
+          320.0,
+          232.0,
+          960.0,
+          488.0
+        ],
+        "status": "in_frame_clipped"
+      },
+      "synthetic_viewport_edge_clip": {
+        "passed": true,
+        "bbox_px": [
+          960.0,
+          0.0,
+          1280.0,
+          360.0
+        ],
+        "area_px2": 115200.0
+      },
+      "repo_known_point_view28_starlight_mirror": {
+        "passed": true,
+        "source": "docs/COORDINATION.md line 3 (3D mirror projection View 28 X=37.2%, Y=50.0%) & ShieldbreakSelfTest.cpp:4161",
+        "ue_lh_pct": [
+          37.67,
+          49.86
+        ],
+        "wrong_rh_x_pct": 62.33
+      },
+      "known_point_lookat_22_hero_ribs": {
+        "passed": true,
+        "px": [
+          640.0,
+          360.0
+        ],
+        "error_px": 0.0
+      },
+      "known_point_lookat_11_hero_breach": {
+        "passed": true,
+        "px": [
+          640.0,
+          360.0
+        ],
+        "error_px": 1.1368683772161603e-13
+      },
+      "fbx_chirality_and_winding": {
+        "passed": true,
+        "raw_fbx_signed_volume_m3": -2.9471,
+        "ue_outward_signed_volume_m3": 2.9471,
+        "net_matrix_det": 1.0,
+        "note": "sb_kit.export_fbx flips normals before export (negative raw volume); UE RH->LH winding reversal restores outward +2.9471 m^3."
+      },
+      "control_wrong_mirror_y_and_x": {
+        "passed": true,
+        "bay3_w1703_view22_nominal_px": [
+          563.69,
+          204.41
+        ],
+        "bay3_w1703_view22_wrong_Y_mirror_px": [
+          524.5,
+          203.68
+        ],
+        "bay3_w1703_view22_wrong_Y_shift_px": 39.19,
+        "bay3_w1703_view22_wrong_X_mirror_px": [
+          565.38,
+          216.59
+        ],
+        "bay3_w1703_view22_wrong_X_shift_px": 12.3,
+        "bay2_comp38_view11_nominal_bbox_px": [
+          483.56,
+          79.8,
+          513.29,
+          171.46
+        ],
+        "bay2_comp38_view11_wrong_Y_mirror_bbox_px": [
+          256.45,
+          26.43,
+          290.79,
+          132.28
+        ],
+        "bay2_comp38_view11_wrong_Y_center_x_shift_px": 224.8,
+        "interpretation": "Wrong-Y-mirror flips dorsal/belly across Y=2600 (~225 px shift on Bay2 comp 38 in View 11, ~39 px on Bay3 w1703 in View 22); wrong-X-mirror swaps west/east cheek plates and shifts witness 1703 by ~12 px."
+      },
+      "control_stale_cameras_22": {
+        "passed": true,
+        "current_22_source": "Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp:4148",
+        "current_22_bay2_plates_visible": false,
+        "current_22_bay3_plates_bbox_px": [
+          536.09,
+          203.81,
+          581.45,
+          318.09
+        ],
+        "stale_controls": [
+          {
+            "name": "legacy_c6e0009_column_occluded",
+            "source": "Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp:4147 comment",
+            "eye_cm": [
+              -2000.0,
+              2300.0,
+              250.0
+            ],
+            "look_at_cm": [
+              0.0,
+              2700.0,
+              1250.0
+            ],
+            "eye_delta_cm_vs_current": 1425.2,
+            "look_at_delta_cm_vs_current": 1322.0,
+            "bay2_plates_visible_in_stale": true,
+            "bay2_plates_bbox_px_in_stale": [
+              605.09,
+              314.38,
+              651.0,
+              422.14
+            ],
+            "bay3_plates_visible_in_stale": true,
+            "bay3_plates_bbox_px_in_stale": [
+              568.96,
+              433.02,
+              597.77,
+              508.15
+            ],
+            "rejected_as_stale": true
+          },
+          {
+            "name": "legacy_81f21a2_older_ribs",
+            "source": "docs/COORDINATION.md line 4 (81f21a2 older 22_hero_ribs)",
+            "eye_cm": [
+              -550.0,
+              2200.0,
+              170.0
+            ],
+            "look_at_cm": [
+              0.0,
+              2600.0,
+              1150.0
+            ],
+            "eye_delta_cm_vs_current": 202.5,
+            "look_at_delta_cm_vs_current": 1318.3,
+            "bay2_plates_visible_in_stale": true,
+            "bay2_plates_bbox_px_in_stale": [
+              620.03,
+              277.09,
+              712.14,
+              440.08
+            ],
+            "bay3_plates_visible_in_stale": true,
+            "bay3_plates_bbox_px_in_stale": [
+              367.53,
+              584.52,
+              421.97,
+              720.0
+            ],
+            "rejected_as_stale": true
+          }
+        ]
+      }
+    }
+  },
+  "analysis": {
+    "views": {
+      "11_hero_breach": {
+        "source_line": "Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp:4130",
+        "eye_cm": [
+          -700.0,
+          2500.0,
+          820.0
+        ],
+        "look_at_cm": [
+          1200.0,
+          3600.0,
+          1050.0
+        ],
+        "yaw_deg": 30.0686,
+        "pitch_deg": 5.9806,
+        "nominal_hfov_deg": 90.0,
+        "nominal_vfov_deg": 58.7155,
+        "basis_ue_lh": {
+          "forward": [
+            0.860716,
+            0.498309,
+            0.104192
+          ],
+          "right": [
+            -0.501036,
+            0.865426,
+            0.0
+          ],
+          "up": [
+            -0.09017,
+            -0.052204,
+            0.994557
+          ]
+        },
+        "bays": [
+          {
+            "bay_name": "Bay0_W28",
+            "bay_index": 0,
+            "location_cm": [
+              -2800.0,
+              2600.0,
+              1500.0
+            ],
+            "yaw_deg": 8.0,
+            "whole_rib_nominal": {
+              "status": "behind_camera",
+              "bbox_px": null,
+              "size_px": [
+                0.0,
+                0.0
+              ],
+              "z_range_m": null
+            },
+            "plates_32_43_union_nominal": {
+              "status": "behind_camera",
+              "visible_plate_count": 0,
+              "visible_component_ids": [],
+              "clipped_component_ids": [],
+              "bbox_px": null,
+              "size_px": [
+                0.0,
+                0.0
+              ],
+              "z_range_m": null,
+              "individual_plate_width_px_range": null,
+              "individual_plate_height_px_range": null
+            },
+            "affected_faces_nominal": {
+              "union_bbox_px": null,
+              "visible_affected_polys_of_144": 0,
+              "corner_quads_visible_of_96": 0,
+              "corner_quad_median_max_dim_px": 0.0,
+              "corner_quad_max_dim_px": 0.0,
+              "bevel_ribbons_visible_of_48": 0,
+              "bevel_ribbon_max_len_px": 0.0,
+              "bevel_ribbon_max_eff_thickness_px": 0.0,
+              "witness_1703": {
+                "visible_in_frustum": false,
+                "status": "behind_camera",
+                "bbox_px": null,
+                "size_px": [
+                  0.0,
+                  0.0
+                ],
+                "pinched_edge_px": null
+              }
+            },
+            "fov_sensitivity": {
+              "core_78_to_95_plates_union_bbox_px": null,
+              "full_78_to_106_plates_union_bbox_px": null,
+              "sweep": [
+                {
+                  "hfov_deg": 78.0,
+                  "plates_status": "behind_camera",
+                  "plates_bbox_px": null,
+                  "plates_size_px": [
+                    0.0,
+                    0.0
+                  ],
+                  "witness_1703_visible": false
+                },
+                {
+                  "hfov_deg": 85.0,
+                  "plates_status": "behind_camera",
+                  "plates_bbox_px": null,
+                  "plates_size_px": [
+                    0.0,
+                    0.0
+                  ],
+                  "witness_1703_visible": false
+                },
+                {
+                  "hfov_deg": 90.0,
+                  "plates_status": "behind_camera",
+                  "plates_bbox_px": null,
+                  "plates_size_px": [
+                    0.0,
+                    0.0
+                  ],
+                  "witness_1703_visible": false
+                },
+                {
+                  "hfov_deg": 95.0,
+                  "plates_status": "behind_camera",
+                  "plates_bbox_px": null,
+                  "plates_size_px": [
+                    0.0,
+                    0.0
+                  ],
+                  "witness_1703_visible": false
+                },
+                {
+                  "hfov_deg": 106.26,
+                  "plates_status": "behind_camera",
+                  "plates_bbox_px": null,
+                  "plates_size_px": [
+                    0.0,
+                    0.0
+                  ],
+                  "witness_1703_visible": false
+                }
+              ]
+            },
+            "plates": [
+              {
+                "component_id": 32,
+                "plate_kind": "dorsal",
+                "band_index": 0,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 33,
+                "plate_kind": "belly_west",
+                "band_index": 0,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 34,
+                "plate_kind": "belly_east",
+                "band_index": 0,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 35,
+                "plate_kind": "dorsal",
+                "band_index": 1,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 36,
+                "plate_kind": "belly_west",
+                "band_index": 1,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 37,
+                "plate_kind": "belly_east",
+                "band_index": 1,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 38,
+                "plate_kind": "dorsal",
+                "band_index": 2,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 39,
+                "plate_kind": "belly_west",
+                "band_index": 2,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 40,
+                "plate_kind": "belly_east",
+                "band_index": 2,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 41,
+                "plate_kind": "dorsal",
+                "band_index": 3,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 42,
+                "plate_kind": "belly_west",
+                "band_index": 3,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 43,
+                "plate_kind": "belly_east",
+                "band_index": 3,
+                "status": "behind_camera",
+                "bbox_px": null
+              }
+            ]
+          },
+          {
+            "bay_name": "Bay1_W13",
+            "bay_index": 1,
+            "location_cm": [
+              -1300.0,
+              2600.0,
+              1500.0
+            ],
+            "yaw_deg": -14.0,
+            "whole_rib_nominal": {
+              "status": "behind_camera",
+              "bbox_px": null,
+              "size_px": [
+                0.0,
+                0.0
+              ],
+              "z_range_m": null
+            },
+            "plates_32_43_union_nominal": {
+              "status": "behind_camera",
+              "visible_plate_count": 0,
+              "visible_component_ids": [],
+              "clipped_component_ids": [],
+              "bbox_px": null,
+              "size_px": [
+                0.0,
+                0.0
+              ],
+              "z_range_m": null,
+              "individual_plate_width_px_range": null,
+              "individual_plate_height_px_range": null
+            },
+            "affected_faces_nominal": {
+              "union_bbox_px": null,
+              "visible_affected_polys_of_144": 0,
+              "corner_quads_visible_of_96": 0,
+              "corner_quad_median_max_dim_px": 0.0,
+              "corner_quad_max_dim_px": 0.0,
+              "bevel_ribbons_visible_of_48": 0,
+              "bevel_ribbon_max_len_px": 0.0,
+              "bevel_ribbon_max_eff_thickness_px": 0.0,
+              "witness_1703": {
+                "visible_in_frustum": false,
+                "status": "behind_camera",
+                "bbox_px": null,
+                "size_px": [
+                  0.0,
+                  0.0
+                ],
+                "pinched_edge_px": null
+              }
+            },
+            "fov_sensitivity": {
+              "core_78_to_95_plates_union_bbox_px": null,
+              "full_78_to_106_plates_union_bbox_px": null,
+              "sweep": [
+                {
+                  "hfov_deg": 78.0,
+                  "plates_status": "behind_camera",
+                  "plates_bbox_px": null,
+                  "plates_size_px": [
+                    0.0,
+                    0.0
+                  ],
+                  "witness_1703_visible": false
+                },
+                {
+                  "hfov_deg": 85.0,
+                  "plates_status": "behind_camera",
+                  "plates_bbox_px": null,
+                  "plates_size_px": [
+                    0.0,
+                    0.0
+                  ],
+                  "witness_1703_visible": false
+                },
+                {
+                  "hfov_deg": 90.0,
+                  "plates_status": "behind_camera",
+                  "plates_bbox_px": null,
+                  "plates_size_px": [
+                    0.0,
+                    0.0
+                  ],
+                  "witness_1703_visible": false
+                },
+                {
+                  "hfov_deg": 95.0,
+                  "plates_status": "behind_camera",
+                  "plates_bbox_px": null,
+                  "plates_size_px": [
+                    0.0,
+                    0.0
+                  ],
+                  "witness_1703_visible": false
+                },
+                {
+                  "hfov_deg": 106.26,
+                  "plates_status": "behind_camera",
+                  "plates_bbox_px": null,
+                  "plates_size_px": [
+                    0.0,
+                    0.0
+                  ],
+                  "witness_1703_visible": false
+                }
+              ]
+            },
+            "plates": [
+              {
+                "component_id": 32,
+                "plate_kind": "dorsal",
+                "band_index": 0,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 33,
+                "plate_kind": "belly_west",
+                "band_index": 0,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 34,
+                "plate_kind": "belly_east",
+                "band_index": 0,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 35,
+                "plate_kind": "dorsal",
+                "band_index": 1,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 36,
+                "plate_kind": "belly_west",
+                "band_index": 1,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 37,
+                "plate_kind": "belly_east",
+                "band_index": 1,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 38,
+                "plate_kind": "dorsal",
+                "band_index": 2,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 39,
+                "plate_kind": "belly_west",
+                "band_index": 2,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 40,
+                "plate_kind": "belly_east",
+                "band_index": 2,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 41,
+                "plate_kind": "dorsal",
+                "band_index": 3,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 42,
+                "plate_kind": "belly_west",
+                "band_index": 3,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 43,
+                "plate_kind": "belly_east",
+                "band_index": 3,
+                "status": "behind_camera",
+                "bbox_px": null
+              }
+            ]
+          },
+          {
+            "bay_name": "Bay2_C00",
+            "bay_index": 2,
+            "location_cm": [
+              0.0,
+              2600.0,
+              1500.0
+            ],
+            "yaw_deg": 4.0,
+            "whole_rib_nominal": {
+              "status": "in_frame_clipped",
+              "bbox_px": [
+                387.01,
+                0.0,
+                527.82,
+                524.76
+              ],
+              "size_px": [
+                140.81,
+                524.76
+              ],
+              "z_range_m": [
+                6.34,
+                7.933
+              ]
+            },
+            "plates_32_43_union_nominal": {
+              "status": "in_frame_clipped",
+              "visible_plate_count": 11,
+              "visible_component_ids": [
+                32,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42,
+                43
+              ],
+              "clipped_component_ids": [
+                32,
+                34,
+                35,
+                36
+              ],
+              "bbox_px": [
+                392.45,
+                0.0,
+                519.46,
+                247.35
+              ],
+              "size_px": [
+                127.01,
+                247.35
+              ],
+              "z_range_m": [
+                6.645,
+                7.764
+              ],
+              "individual_plate_width_px_range": [
+                5.68,
+                32.05
+              ],
+              "individual_plate_height_px_range": [
+                0.58,
+                91.66
+              ]
+            },
+            "affected_faces_nominal": {
+              "union_bbox_px": [
+                392.45,
+                0.0,
+                519.07,
+                247.35
+              ],
+              "visible_affected_polys_of_144": 107,
+              "corner_quads_visible_of_96": 70,
+              "corner_quad_median_max_dim_px": 2.08,
+              "corner_quad_max_dim_px": 2.73,
+              "bevel_ribbons_visible_of_48": 37,
+              "bevel_ribbon_max_len_px": 36.74,
+              "bevel_ribbon_max_eff_thickness_px": 0.001704,
+              "witness_1703": {
+                "visible_in_frustum": false,
+                "status": "offscreen",
+                "bbox_px": null,
+                "size_px": [
+                  0.0,
+                  0.0
+                ],
+                "pinched_edge_px": null
+              }
+            },
+            "fov_sensitivity": {
+              "core_78_to_95_plates_union_bbox_px": [
+                349.39,
+                0.0,
+                529.55,
+                256.78
+              ],
+              "full_78_to_106_plates_union_bbox_px": [
+                349.39,
+                0.0,
+                549.6,
+                275.51
+              ],
+              "sweep": [
+                {
+                  "hfov_deg": 78.0,
+                  "plates_status": "in_frame_clipped",
+                  "plates_bbox_px": [
+                    349.39,
+                    0.0,
+                    491.15,
+                    220.89
+                  ],
+                  "plates_size_px": [
+                    141.76,
+                    220.89
+                  ],
+                  "witness_1703_visible": false
+                },
+                {
+                  "hfov_deg": 85.0,
+                  "plates_status": "in_frame_clipped",
+                  "plates_bbox_px": [
+                    374.73,
+                    0.0,
+                    508.46,
+                    237.07
+                  ],
+                  "plates_size_px": [
+                    133.73,
+                    237.07
+                  ],
+                  "witness_1703_visible": false
+                },
+                {
+                  "hfov_deg": 90.0,
+                  "plates_status": "in_frame_clipped",
+                  "plates_bbox_px": [
+                    392.45,
+                    0.0,
+                    519.46,
+                    247.35
+                  ],
+                  "plates_size_px": [
+                    127.01,
+                    247.35
+                  ],
+                  "witness_1703_visible": false
+                },
+                {
+                  "hfov_deg": 95.0,
+                  "plates_status": "in_frame_clipped",
+                  "plates_bbox_px": [
+                    404.71,
+                    0.0,
+                    529.55,
+                    256.78
+                  ],
+                  "plates_size_px": [
+                    124.83,
+                    256.78
+                  ],
+                  "witness_1703_visible": false
+                },
+                {
+                  "hfov_deg": 106.26,
+                  "plates_status": "in_frame_clipped",
+                  "plates_bbox_px": [
+                    441.61,
+                    0.0,
+                    549.6,
+                    275.51
+                  ],
+                  "plates_size_px": [
+                    107.98,
+                    275.51
+                  ],
+                  "witness_1703_visible": true
+                }
+              ]
+            },
+            "plates": [
+              {
+                "component_id": 32,
+                "plate_kind": "dorsal",
+                "band_index": 0,
+                "status": "in_frame_clipped",
+                "bbox_px": [
+                  466.86,
+                  0.0,
+                  477.23,
+                  3.71
+                ],
+                "size_px": [
+                  10.37,
+                  3.71
+                ],
+                "z_min_m": 7.659,
+                "corner_quads_vis": 2,
+                "corner_quad_max_dim_px": 2.14,
+                "corner_quad_max_area_px2": 0.396,
+                "bevel_ribbons_vis": 1,
+                "bevel_ribbon_max_len_px": 1.98,
+                "bevel_ribbon_max_eff_thick_px": 0.0003569,
+                "bevel_ribbon_max_area_px2": 0.0007066,
+                "resolution_class": "macro_plate_small_affected_faces_subpixel"
+              },
+              {
+                "component_id": 33,
+                "plate_kind": "belly_west",
+                "band_index": 0,
+                "status": "offscreen",
+                "bbox_px": null
+              },
+              {
+                "component_id": 34,
+                "plate_kind": "belly_east",
+                "band_index": 0,
+                "status": "in_frame_clipped",
+                "bbox_px": [
+                  392.45,
+                  0.0,
+                  398.13,
+                  0.58
+                ],
+                "size_px": [
+                  5.68,
+                  0.58
+                ],
+                "z_min_m": 7.387,
+                "corner_quads_vis": 2,
+                "corner_quad_max_dim_px": 1.33,
+                "corner_quad_max_area_px2": 0.156,
+                "bevel_ribbons_vis": 0,
+                "bevel_ribbon_max_len_px": 0.0,
+                "bevel_ribbon_max_eff_thick_px": 0.0,
+                "bevel_ribbon_max_area_px2": 0.0,
+                "resolution_class": "edge_sliver_or_marginal"
+              },
+              {
+                "component_id": 35,
+                "plate_kind": "dorsal",
+                "band_index": 1,
+                "status": "in_frame_clipped",
+                "bbox_px": [
+                  470.62,
+                  0.0,
+                  502.67,
+                  87.16
+                ],
+                "size_px": [
+                  32.05,
+                  87.16
+                ],
+                "z_min_m": 7.081,
+                "corner_quads_vis": 6,
+                "corner_quad_max_dim_px": 2.73,
+                "corner_quad_max_area_px2": 2.468,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 34.81,
+                "bevel_ribbon_max_eff_thick_px": 0.000807,
+                "bevel_ribbon_max_area_px2": 0.0281,
+                "resolution_class": "macro_plate_resolvable_corner_borderline_pinch_subpixel"
+              },
+              {
+                "component_id": 36,
+                "plate_kind": "belly_west",
+                "band_index": 1,
+                "status": "in_frame_clipped",
+                "bbox_px": [
+                  403.34,
+                  0.0,
+                  425.87,
+                  59.11
+                ],
+                "size_px": [
+                  22.53,
+                  59.11
+                ],
+                "z_min_m": 6.645,
+                "corner_quads_vis": 4,
+                "corner_quad_max_dim_px": 2.55,
+                "corner_quad_max_area_px2": 2.124,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 36.74,
+                "bevel_ribbon_max_eff_thick_px": 0.0009134,
+                "bevel_ribbon_max_area_px2": 0.02326,
+                "resolution_class": "macro_plate_resolvable_corner_borderline_pinch_subpixel"
+              },
+              {
+                "component_id": 37,
+                "plate_kind": "belly_east",
+                "band_index": 1,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  394.67,
+                  9.64,
+                  418.44,
+                  85.77
+                ],
+                "size_px": [
+                  23.77,
+                  76.13
+                ],
+                "z_min_m": 7.189,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 2.32,
+                "corner_quad_max_area_px2": 1.744,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 33.52,
+                "bevel_ribbon_max_eff_thick_px": 0.00144,
+                "bevel_ribbon_max_area_px2": 0.04826,
+                "resolution_class": "macro_plate_resolvable_corner_borderline_pinch_subpixel"
+              },
+              {
+                "component_id": 38,
+                "plate_kind": "dorsal",
+                "band_index": 2,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  483.56,
+                  79.8,
+                  513.29,
+                  171.46
+                ],
+                "size_px": [
+                  29.73,
+                  91.66
+                ],
+                "z_min_m": 7.061,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 2.47,
+                "corner_quad_max_area_px2": 2.231,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 34.67,
+                "bevel_ribbon_max_eff_thick_px": 0.001086,
+                "bevel_ribbon_max_area_px2": 0.03757,
+                "resolution_class": "macro_plate_resolvable_corner_borderline_pinch_subpixel"
+              },
+              {
+                "component_id": 39,
+                "plate_kind": "belly_west",
+                "band_index": 2,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  418.21,
+                  71.49,
+                  440.97,
+                  152.36
+                ],
+                "size_px": [
+                  22.76,
+                  80.87
+                ],
+                "z_min_m": 6.656,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 2.39,
+                "corner_quad_max_area_px2": 1.929,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 36.27,
+                "bevel_ribbon_max_eff_thick_px": 0.001163,
+                "bevel_ribbon_max_area_px2": 0.04101,
+                "resolution_class": "macro_plate_resolvable_corner_borderline_pinch_subpixel"
+              },
+              {
+                "component_id": 40,
+                "plate_kind": "belly_east",
+                "band_index": 2,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  411.53,
+                  97.49,
+                  433.01,
+                  170.95
+                ],
+                "size_px": [
+                  21.48,
+                  73.46
+                ],
+                "z_min_m": 7.155,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 2.13,
+                "corner_quad_max_area_px2": 1.595,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 33.14,
+                "bevel_ribbon_max_eff_thick_px": 0.001671,
+                "bevel_ribbon_max_area_px2": 0.05538,
+                "resolution_class": "macro_plate_resolvable_corner_borderline_pinch_subpixel"
+              },
+              {
+                "component_id": 41,
+                "plate_kind": "dorsal",
+                "band_index": 3,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  493.5,
+                  172.6,
+                  519.46,
+                  247.35
+                ],
+                "size_px": [
+                  25.96,
+                  74.75
+                ],
+                "z_min_m": 7.026,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 2.26,
+                "corner_quad_max_area_px2": 2.036,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 29.39,
+                "bevel_ribbon_max_eff_thick_px": 0.001113,
+                "bevel_ribbon_max_area_px2": 0.03272,
+                "resolution_class": "macro_plate_resolvable_corner_borderline_pinch_subpixel"
+              },
+              {
+                "component_id": 42,
+                "plate_kind": "belly_west",
+                "band_index": 3,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  432.31,
+                  167.39,
+                  450.78,
+                  234.89
+                ],
+                "size_px": [
+                  18.47,
+                  67.49
+                ],
+                "z_min_m": 6.647,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 2.16,
+                "corner_quad_max_area_px2": 1.727,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 30.4,
+                "bevel_ribbon_max_eff_thick_px": 0.001225,
+                "bevel_ribbon_max_area_px2": 0.0363,
+                "resolution_class": "macro_plate_resolvable_corner_borderline_pinch_subpixel"
+              },
+              {
+                "component_id": 43,
+                "plate_kind": "belly_east",
+                "band_index": 3,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  425.13,
+                  185.08,
+                  442.69,
+                  247.09
+                ],
+                "size_px": [
+                  17.55,
+                  62.01
+                ],
+                "z_min_m": 7.11,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 1.96,
+                "corner_quad_max_area_px2": 1.455,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 28.04,
+                "bevel_ribbon_max_eff_thick_px": 0.001704,
+                "bevel_ribbon_max_area_px2": 0.04777,
+                "resolution_class": "macro_plate_resolvable_corner_borderline_pinch_subpixel"
+              }
+            ]
+          },
+          {
+            "bay_name": "Bay3_E13",
+            "bay_index": 3,
+            "location_cm": [
+              1300.0,
+              2600.0,
+              1500.0
+            ],
+            "yaw_deg": 14.0,
+            "whole_rib_nominal": {
+              "status": "in_frame_full",
+              "bbox_px": [
+                257.72,
+                170.99,
+                378.47,
+                464.79
+              ],
+              "size_px": [
+                120.74,
+                293.81
+              ],
+              "z_range_m": [
+                17.041,
+                19.778
+              ]
+            },
+            "plates_32_43_union_nominal": {
+              "status": "in_frame_full",
+              "visible_plate_count": 12,
+              "visible_component_ids": [
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42,
+                43
+              ],
+              "clipped_component_ids": [],
+              "bbox_px": [
+                307.03,
+                218.29,
+                365.66,
+                355.99
+              ],
+              "size_px": [
+                58.63,
+                137.71
+              ],
+              "z_range_m": [
+                17.733,
+                18.889
+              ],
+              "individual_plate_width_px_range": [
+                6.87,
+                12.51
+              ],
+              "individual_plate_height_px_range": [
+                23.76,
+                34.7
+              ]
+            },
+            "affected_faces_nominal": {
+              "union_bbox_px": [
+                307.26,
+                218.29,
+                365.31,
+                355.99
+              ],
+              "visible_affected_polys_of_144": 144,
+              "corner_quads_visible_of_96": 96,
+              "corner_quad_median_max_dim_px": 0.78,
+              "corner_quad_max_dim_px": 0.95,
+              "bevel_ribbons_visible_of_48": 48,
+              "bevel_ribbon_max_len_px": 13.8,
+              "bevel_ribbon_max_eff_thickness_px": 0.0007101,
+              "witness_1703": {
+                "visible_in_frustum": true,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  342.65,
+                  218.51,
+                  343.38,
+                  219.21
+                ],
+                "size_px": [
+                  0.73,
+                  0.69
+                ],
+                "pinched_edge_px": 4.492e-05
+              }
+            },
+            "fov_sensitivity": {
+              "core_78_to_95_plates_union_bbox_px": [
+                228.81,
+                185.0,
+                388.61,
+                356.33
+              ],
+              "full_78_to_106_plates_union_bbox_px": [
+                228.81,
+                185.0,
+                434.24,
+                356.99
+              ],
+              "sweep": [
+                {
+                  "hfov_deg": 78.0,
+                  "plates_status": "in_frame_full",
+                  "plates_bbox_px": [
+                    228.81,
+                    185.0,
+                    301.22,
+                    355.05
+                  ],
+                  "plates_size_px": [
+                    72.4,
+                    170.05
+                  ],
+                  "witness_1703_visible": true
+                },
+                {
+                  "hfov_deg": 85.0,
+                  "plates_status": "in_frame_full",
+                  "plates_bbox_px": [
+                    276.62,
+                    205.35,
+                    340.61,
+                    355.63
+                  ],
+                  "plates_size_px": [
+                    63.99,
+                    150.28
+                  ],
+                  "witness_1703_visible": true
+                },
+                {
+                  "hfov_deg": 90.0,
+                  "plates_status": "in_frame_full",
+                  "plates_bbox_px": [
+                    307.03,
+                    218.29,
+                    365.66,
+                    355.99
+                  ],
+                  "plates_size_px": [
+                    58.63,
+                    137.71
+                  ],
+                  "witness_1703_visible": true
+                },
+                {
+                  "hfov_deg": 95.0,
+                  "plates_status": "in_frame_full",
+                  "plates_bbox_px": [
+                    334.89,
+                    230.14,
+                    388.61,
+                    356.33
+                  ],
+                  "plates_size_px": [
+                    53.73,
+                    126.18
+                  ],
+                  "witness_1703_visible": true
+                },
+                {
+                  "hfov_deg": 106.26,
+                  "plates_status": "in_frame_full",
+                  "plates_bbox_px": [
+                    390.27,
+                    253.72,
+                    434.24,
+                    356.99
+                  ],
+                  "plates_size_px": [
+                    43.97,
+                    103.28
+                  ],
+                  "witness_1703_visible": true
+                }
+              ]
+            },
+            "plates": [
+              {
+                "component_id": 32,
+                "plate_kind": "dorsal",
+                "band_index": 0,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  342.33,
+                  218.29,
+                  354.84,
+                  252.98
+                ],
+                "size_px": [
+                  12.51,
+                  34.7
+                ],
+                "z_min_m": 18.121,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.95,
+                "corner_quad_max_area_px2": 0.303,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 13.58,
+                "bevel_ribbon_max_eff_thick_px": 0.0001742,
+                "bevel_ribbon_max_area_px2": 0.002248,
+                "resolution_class": "macro_plate_resolvable_affected_faces_subpixel"
+              },
+              {
+                "component_id": 33,
+                "plate_kind": "belly_west",
+                "band_index": 0,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  307.03,
+                  221.7,
+                  318.12,
+                  251.76
+                ],
+                "size_px": [
+                  11.09,
+                  30.06
+                ],
+                "z_min_m": 17.803,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.89,
+                "corner_quad_max_area_px2": 0.248,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 13.8,
+                "bevel_ribbon_max_eff_thick_px": 0.0004795,
+                "bevel_ribbon_max_area_px2": 0.006511,
+                "resolution_class": "macro_plate_resolvable_affected_faces_subpixel"
+              },
+              {
+                "component_id": 34,
+                "plate_kind": "belly_east",
+                "band_index": 0,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  312.18,
+                  228.87,
+                  322.62,
+                  257.53
+                ],
+                "size_px": [
+                  10.44,
+                  28.67
+                ],
+                "z_min_m": 18.416,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.85,
+                "corner_quad_max_area_px2": 0.226,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 13.14,
+                "bevel_ribbon_max_eff_thick_px": 0.0003575,
+                "bevel_ribbon_max_area_px2": 0.004699,
+                "resolution_class": "macro_plate_resolvable_affected_faces_subpixel"
+              },
+              {
+                "component_id": 35,
+                "plate_kind": "dorsal",
+                "band_index": 1,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  348.44,
+                  254.4,
+                  359.88,
+                  287.62
+                ],
+                "size_px": [
+                  11.44,
+                  33.22
+                ],
+                "z_min_m": 18.088,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.94,
+                "corner_quad_max_area_px2": 0.29,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 13.59,
+                "bevel_ribbon_max_eff_thick_px": 0.0002879,
+                "bevel_ribbon_max_area_px2": 0.003738,
+                "resolution_class": "macro_plate_resolvable_affected_faces_subpixel"
+              },
+              {
+                "component_id": 36,
+                "plate_kind": "belly_west",
+                "band_index": 1,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  314.92,
+                  257.74,
+                  325.12,
+                  287.19
+                ],
+                "size_px": [
+                  10.2,
+                  29.45
+                ],
+                "z_min_m": 17.788,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.87,
+                "corner_quad_max_area_px2": 0.238,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 13.67,
+                "bevel_ribbon_max_eff_thick_px": 0.0005853,
+                "bevel_ribbon_max_area_px2": 0.007878,
+                "resolution_class": "macro_plate_resolvable_affected_faces_subpixel"
+              },
+              {
+                "component_id": 37,
+                "plate_kind": "belly_east",
+                "band_index": 1,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  319.49,
+                  263.28,
+                  329.12,
+                  291.5
+                ],
+                "size_px": [
+                  9.63,
+                  28.22
+                ],
+                "z_min_m": 18.361,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.84,
+                "corner_quad_max_area_px2": 0.219,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 13.07,
+                "bevel_ribbon_max_eff_thick_px": 0.0004312,
+                "bevel_ribbon_max_area_px2": 0.005635,
+                "resolution_class": "macro_plate_resolvable_affected_faces_subpixel"
+              },
+              {
+                "component_id": 38,
+                "plate_kind": "dorsal",
+                "band_index": 2,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  353.57,
+                  290.73,
+                  363.66,
+                  322.6
+                ],
+                "size_px": [
+                  10.1,
+                  31.87
+                ],
+                "z_min_m": 18.045,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.91,
+                "corner_quad_max_area_px2": 0.277,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 13.59,
+                "bevel_ribbon_max_eff_thick_px": 0.0003936,
+                "bevel_ribbon_max_area_px2": 0.005134,
+                "resolution_class": "macro_plate_resolvable_affected_faces_subpixel"
+              },
+              {
+                "component_id": 39,
+                "plate_kind": "belly_west",
+                "band_index": 2,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  321.77,
+                  293.63,
+                  330.79,
+                  322.56
+                ],
+                "size_px": [
+                  9.03,
+                  28.93
+                ],
+                "z_min_m": 17.764,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.85,
+                "corner_quad_max_area_px2": 0.228,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 13.54,
+                "bevel_ribbon_max_eff_thick_px": 0.0006885,
+                "bevel_ribbon_max_area_px2": 0.009186,
+                "resolution_class": "macro_plate_resolvable_affected_faces_subpixel"
+              },
+              {
+                "component_id": 40,
+                "plate_kind": "belly_east",
+                "band_index": 2,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  325.83,
+                  297.72,
+                  334.36,
+                  325.56
+                ],
+                "size_px": [
+                  8.53,
+                  27.84
+                ],
+                "z_min_m": 18.296,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.82,
+                "corner_quad_max_area_px2": 0.211,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 12.99,
+                "bevel_ribbon_max_eff_thick_px": 0.0005004,
+                "bevel_ribbon_max_area_px2": 0.006501,
+                "resolution_class": "macro_plate_resolvable_affected_faces_subpixel"
+              },
+              {
+                "component_id": 41,
+                "plate_kind": "dorsal",
+                "band_index": 3,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  357.27,
+                  327.25,
+                  365.66,
+                  353.98
+                ],
+                "size_px": [
+                  8.39,
+                  26.73
+                ],
+                "z_min_m": 17.996,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.89,
+                "corner_quad_max_area_px2": 0.265,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 11.56,
+                "bevel_ribbon_max_eff_thick_px": 0.0004089,
+                "bevel_ribbon_max_area_px2": 0.004559,
+                "resolution_class": "macro_plate_resolvable_affected_faces_subpixel"
+              },
+              {
+                "component_id": 42,
+                "plate_kind": "belly_west",
+                "band_index": 3,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  327.16,
+                  329.45,
+                  334.42,
+                  354.03
+                ],
+                "size_px": [
+                  7.26,
+                  24.58
+                ],
+                "z_min_m": 17.733,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.82,
+                "corner_quad_max_area_px2": 0.218,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 11.44,
+                "bevel_ribbon_max_eff_thick_px": 0.0007101,
+                "bevel_ribbon_max_area_px2": 0.008012,
+                "resolution_class": "macro_plate_resolvable_affected_faces_subpixel"
+              },
+              {
+                "component_id": 43,
+                "plate_kind": "belly_east",
+                "band_index": 3,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  330.79,
+                  332.23,
+                  337.65,
+                  355.99
+                ],
+                "size_px": [
+                  6.87,
+                  23.76
+                ],
+                "z_min_m": 18.228,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.8,
+                "corner_quad_max_area_px2": 0.203,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 11.02,
+                "bevel_ribbon_max_eff_thick_px": 0.0005084,
+                "bevel_ribbon_max_area_px2": 0.005602,
+                "resolution_class": "macro_plate_resolvable_affected_faces_subpixel"
+              }
+            ]
+          },
+          {
+            "bay_name": "Bay4_E28",
+            "bay_index": 4,
+            "location_cm": [
+              2800.0,
+              2600.0,
+              1500.0
+            ],
+            "yaw_deg": -8.0,
+            "whole_rib_nominal": {
+              "status": "in_frame_full",
+              "bbox_px": [
+                263.13,
+                280.33,
+                334.84,
+                448.76
+              ],
+              "size_px": [
+                71.71,
+                168.43
+              ],
+              "z_range_m": [
+                29.772,
+                32.868
+              ]
+            },
+            "plates_32_43_union_nominal": {
+              "status": "in_frame_full",
+              "visible_plate_count": 12,
+              "visible_component_ids": [
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42,
+                43
+              ],
+              "clipped_component_ids": [],
+              "bbox_px": [
+                290.83,
+                306.19,
+                325.34,
+                385.46
+              ],
+              "size_px": [
+                34.51,
+                79.28
+              ],
+              "z_range_m": [
+                30.719,
+                31.981
+              ],
+              "individual_plate_width_px_range": [
+                4.12,
+                8.1
+              ],
+              "individual_plate_height_px_range": [
+                13.8,
+                18.37
+              ]
+            },
+            "affected_faces_nominal": {
+              "union_bbox_px": [
+                290.98,
+                306.19,
+                325.19,
+                385.46
+              ],
+              "visible_affected_polys_of_144": 144,
+              "corner_quads_visible_of_96": 96,
+              "corner_quad_median_max_dim_px": 0.45,
+              "corner_quad_max_dim_px": 0.56,
+              "bevel_ribbons_visible_of_48": 48,
+              "bevel_ribbon_max_len_px": 8.09,
+              "bevel_ribbon_max_eff_thickness_px": 0.0004239,
+              "witness_1703": {
+                "visible_in_frustum": true,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  314.62,
+                  306.29,
+                  315.04,
+                  306.71
+                ],
+                "size_px": [
+                  0.42,
+                  0.42
+                ],
+                "pinched_edge_px": 3.359e-05
+              }
+            },
+            "fov_sensitivity": {
+              "core_78_to_95_plates_union_bbox_px": [
+                208.81,
+                293.54,
+                351.66,
+                391.44
+              ],
+              "full_78_to_106_plates_union_bbox_px": [
+                208.81,
+                293.54,
+                404.0,
+                391.44
+              ],
+              "sweep": [
+                {
+                  "hfov_deg": 78.0,
+                  "plates_status": "in_frame_full",
+                  "plates_bbox_px": [
+                    208.81,
+                    293.54,
+                    251.42,
+                    391.44
+                  ],
+                  "plates_size_px": [
+                    42.61,
+                    97.9
+                  ],
+                  "witness_1703_visible": true
+                },
+                {
+                  "hfov_deg": 85.0,
+                  "plates_status": "in_frame_full",
+                  "plates_bbox_px": [
+                    258.95,
+                    301.27,
+                    296.61,
+                    387.79
+                  ],
+                  "plates_size_px": [
+                    37.66,
+                    86.52
+                  ],
+                  "witness_1703_visible": true
+                },
+                {
+                  "hfov_deg": 90.0,
+                  "plates_status": "in_frame_full",
+                  "plates_bbox_px": [
+                    290.83,
+                    306.19,
+                    325.34,
+                    385.46
+                  ],
+                  "plates_size_px": [
+                    34.51,
+                    79.28
+                  ],
+                  "witness_1703_visible": true
+                },
+                {
+                  "hfov_deg": 95.0,
+                  "plates_status": "in_frame_full",
+                  "plates_bbox_px": [
+                    320.04,
+                    310.69,
+                    351.66,
+                    383.33
+                  ],
+                  "plates_size_px": [
+                    31.62,
+                    72.64
+                  ],
+                  "witness_1703_visible": true
+                },
+                {
+                  "hfov_deg": 106.26,
+                  "plates_status": "in_frame_full",
+                  "plates_bbox_px": [
+                    378.12,
+                    319.64,
+                    404.0,
+                    379.1
+                  ],
+                  "plates_size_px": [
+                    25.88,
+                    59.46
+                  ],
+                  "witness_1703_visible": true
+                }
+              ]
+            },
+            "plates": [
+              {
+                "component_id": 32,
+                "plate_kind": "dorsal",
+                "band_index": 0,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  311.23,
+                  306.19,
+                  319.33,
+                  324.55
+                ],
+                "size_px": [
+                  8.1,
+                  18.37
+                ],
+                "z_min_m": 31.339,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.56,
+                "corner_quad_max_area_px2": 0.094,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 7.95,
+                "bevel_ribbon_max_eff_thick_px": 0.0001164,
+                "bevel_ribbon_max_area_px2": 0.0009248,
+                "resolution_class": "macro_plate_small_affected_faces_subpixel"
+              },
+              {
+                "component_id": 33,
+                "plate_kind": "belly_west",
+                "band_index": 0,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  293.48,
+                  307.99,
+                  299.78,
+                  325.07
+                ],
+                "size_px": [
+                  6.3,
+                  17.08
+                ],
+                "z_min_m": 30.719,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.52,
+                "corner_quad_max_area_px2": 0.074,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 8.09,
+                "bevel_ribbon_max_eff_thick_px": 0.0001995,
+                "bevel_ribbon_max_area_px2": 0.001604,
+                "resolution_class": "macro_plate_small_affected_faces_subpixel"
+              },
+              {
+                "component_id": 34,
+                "plate_kind": "belly_east",
+                "band_index": 0,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  290.83,
+                  310.0,
+                  297.15,
+                  326.69
+                ],
+                "size_px": [
+                  6.32,
+                  16.7
+                ],
+                "z_min_m": 31.247,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.51,
+                "corner_quad_max_area_px2": 0.071,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 7.93,
+                "bevel_ribbon_max_eff_thick_px": 0.0002949,
+                "bevel_ribbon_max_area_px2": 0.002338,
+                "resolution_class": "macro_plate_small_affected_faces_subpixel"
+              },
+              {
+                "component_id": 35,
+                "plate_kind": "dorsal",
+                "band_index": 1,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  314.67,
+                  327.36,
+                  322.2,
+                  345.26
+                ],
+                "size_px": [
+                  7.53,
+                  17.9
+                ],
+                "z_min_m": 31.374,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.55,
+                "corner_quad_max_area_px2": 0.091,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 7.92,
+                "bevel_ribbon_max_eff_thick_px": 0.00019,
+                "bevel_ribbon_max_area_px2": 0.001502,
+                "resolution_class": "macro_plate_small_affected_faces_subpixel"
+              },
+              {
+                "component_id": 36,
+                "plate_kind": "belly_west",
+                "band_index": 1,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  297.87,
+                  329.15,
+                  303.68,
+                  345.92
+                ],
+                "size_px": [
+                  5.81,
+                  16.78
+                ],
+                "z_min_m": 30.787,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.51,
+                "corner_quad_max_area_px2": 0.072,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 7.97,
+                "bevel_ribbon_max_eff_thick_px": 0.0002418,
+                "bevel_ribbon_max_area_px2": 0.001915,
+                "resolution_class": "macro_plate_small_affected_faces_subpixel"
+              },
+              {
+                "component_id": 37,
+                "plate_kind": "belly_east",
+                "band_index": 1,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  295.32,
+                  330.69,
+                  301.17,
+                  347.13
+                ],
+                "size_px": [
+                  5.85,
+                  16.44
+                ],
+                "z_min_m": 31.281,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.5,
+                "corner_quad_max_area_px2": 0.069,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 7.82,
+                "bevel_ribbon_max_eff_thick_px": 0.0003569,
+                "bevel_ribbon_max_area_px2": 0.00279,
+                "resolution_class": "macro_plate_small_affected_faces_subpixel"
+              },
+              {
+                "component_id": 38,
+                "plate_kind": "dorsal",
+                "band_index": 2,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  317.55,
+                  348.54,
+                  324.3,
+                  366.01
+                ],
+                "size_px": [
+                  6.76,
+                  17.47
+                ],
+                "z_min_m": 31.393,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.54,
+                "corner_quad_max_area_px2": 0.089,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 7.88,
+                "bevel_ribbon_max_eff_thick_px": 0.0002564,
+                "bevel_ribbon_max_area_px2": 0.002016,
+                "resolution_class": "macro_plate_small_affected_faces_subpixel"
+              },
+              {
+                "component_id": 39,
+                "plate_kind": "belly_west",
+                "band_index": 2,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  301.63,
+                  350.1,
+                  306.76,
+                  366.62
+                ],
+                "size_px": [
+                  5.13,
+                  16.52
+                ],
+                "z_min_m": 30.838,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.5,
+                "corner_quad_max_area_px2": 0.07,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 7.86,
+                "bevel_ribbon_max_eff_thick_px": 0.0002828,
+                "bevel_ribbon_max_area_px2": 0.002206,
+                "resolution_class": "macro_plate_small_affected_faces_subpixel"
+              },
+              {
+                "component_id": 40,
+                "plate_kind": "belly_east",
+                "band_index": 2,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  299.21,
+                  351.23,
+                  304.39,
+                  367.45
+                ],
+                "size_px": [
+                  5.19,
+                  16.22
+                ],
+                "z_min_m": 31.297,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.49,
+                "corner_quad_max_area_px2": 0.067,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 7.71,
+                "bevel_ribbon_max_eff_thick_px": 0.0004154,
+                "bevel_ribbon_max_area_px2": 0.003203,
+                "resolution_class": "macro_plate_small_affected_faces_subpixel"
+              },
+              {
+                "component_id": 41,
+                "plate_kind": "dorsal",
+                "band_index": 3,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  319.6,
+                  369.71,
+                  325.34,
+                  384.48
+                ],
+                "size_px": [
+                  5.74,
+                  14.77
+                ],
+                "z_min_m": 31.373,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.52,
+                "corner_quad_max_area_px2": 0.087,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 6.67,
+                "bevel_ribbon_max_eff_thick_px": 0.000263,
+                "bevel_ribbon_max_area_px2": 0.001752,
+                "resolution_class": "macro_plate_small_affected_faces_subpixel"
+              },
+              {
+                "component_id": 42,
+                "plate_kind": "belly_west",
+                "band_index": 3,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  304.54,
+                  370.89,
+                  308.66,
+                  384.92
+                ],
+                "size_px": [
+                  4.12,
+                  14.03
+                ],
+                "z_min_m": 30.867,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.48,
+                "corner_quad_max_area_px2": 0.068,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 6.61,
+                "bevel_ribbon_max_eff_thick_px": 0.00029,
+                "bevel_ribbon_max_area_px2": 0.001902,
+                "resolution_class": "macro_plate_small_affected_faces_subpixel"
+              },
+              {
+                "component_id": 43,
+                "plate_kind": "belly_east",
+                "band_index": 3,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  302.25,
+                  371.66,
+                  306.43,
+                  385.46
+                ],
+                "size_px": [
+                  4.18,
+                  13.8
+                ],
+                "z_min_m": 31.276,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.48,
+                "corner_quad_max_area_px2": 0.066,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 6.49,
+                "bevel_ribbon_max_eff_thick_px": 0.0004239,
+                "bevel_ribbon_max_area_px2": 0.002752,
+                "resolution_class": "macro_plate_small_affected_faces_subpixel"
+              }
+            ]
+          }
+        ]
+      },
+      "22_hero_ribs": {
+        "source_line": "Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp:4148",
+        "eye_cm": [
+          -580.0,
+          2400.0,
+          180.0
+        ],
+        "look_at_cm": [
+          1250.0,
+          2920.0,
+          880.0
+        ],
+        "yaw_deg": 15.8627,
+        "pitch_deg": 20.201,
+        "nominal_hfov_deg": 90.0,
+        "nominal_vfov_deg": 58.7155,
+        "basis_ue_lh": {
+          "forward": [
+            0.902749,
+            0.256519,
+            0.345314
+          ],
+          "right": [
+            -0.273332,
+            0.96192,
+            0.0
+          ],
+          "up": [
+            -0.332164,
+            -0.094385,
+            0.938487
+          ]
+        },
+        "bays": [
+          {
+            "bay_name": "Bay0_W28",
+            "bay_index": 0,
+            "location_cm": [
+              -2800.0,
+              2600.0,
+              1500.0
+            ],
+            "yaw_deg": 8.0,
+            "whole_rib_nominal": {
+              "status": "behind_camera",
+              "bbox_px": null,
+              "size_px": [
+                0.0,
+                0.0
+              ],
+              "z_range_m": null
+            },
+            "plates_32_43_union_nominal": {
+              "status": "behind_camera",
+              "visible_plate_count": 0,
+              "visible_component_ids": [],
+              "clipped_component_ids": [],
+              "bbox_px": null,
+              "size_px": [
+                0.0,
+                0.0
+              ],
+              "z_range_m": null,
+              "individual_plate_width_px_range": null,
+              "individual_plate_height_px_range": null
+            },
+            "affected_faces_nominal": {
+              "union_bbox_px": null,
+              "visible_affected_polys_of_144": 0,
+              "corner_quads_visible_of_96": 0,
+              "corner_quad_median_max_dim_px": 0.0,
+              "corner_quad_max_dim_px": 0.0,
+              "bevel_ribbons_visible_of_48": 0,
+              "bevel_ribbon_max_len_px": 0.0,
+              "bevel_ribbon_max_eff_thickness_px": 0.0,
+              "witness_1703": {
+                "visible_in_frustum": false,
+                "status": "behind_camera",
+                "bbox_px": null,
+                "size_px": [
+                  0.0,
+                  0.0
+                ],
+                "pinched_edge_px": null
+              }
+            },
+            "fov_sensitivity": {
+              "core_78_to_95_plates_union_bbox_px": null,
+              "full_78_to_106_plates_union_bbox_px": null,
+              "sweep": [
+                {
+                  "hfov_deg": 78.0,
+                  "plates_status": "behind_camera",
+                  "plates_bbox_px": null,
+                  "plates_size_px": [
+                    0.0,
+                    0.0
+                  ],
+                  "witness_1703_visible": false
+                },
+                {
+                  "hfov_deg": 85.0,
+                  "plates_status": "behind_camera",
+                  "plates_bbox_px": null,
+                  "plates_size_px": [
+                    0.0,
+                    0.0
+                  ],
+                  "witness_1703_visible": false
+                },
+                {
+                  "hfov_deg": 90.0,
+                  "plates_status": "behind_camera",
+                  "plates_bbox_px": null,
+                  "plates_size_px": [
+                    0.0,
+                    0.0
+                  ],
+                  "witness_1703_visible": false
+                },
+                {
+                  "hfov_deg": 95.0,
+                  "plates_status": "behind_camera",
+                  "plates_bbox_px": null,
+                  "plates_size_px": [
+                    0.0,
+                    0.0
+                  ],
+                  "witness_1703_visible": false
+                },
+                {
+                  "hfov_deg": 106.26,
+                  "plates_status": "behind_camera",
+                  "plates_bbox_px": null,
+                  "plates_size_px": [
+                    0.0,
+                    0.0
+                  ],
+                  "witness_1703_visible": false
+                }
+              ]
+            },
+            "plates": [
+              {
+                "component_id": 32,
+                "plate_kind": "dorsal",
+                "band_index": 0,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 33,
+                "plate_kind": "belly_west",
+                "band_index": 0,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 34,
+                "plate_kind": "belly_east",
+                "band_index": 0,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 35,
+                "plate_kind": "dorsal",
+                "band_index": 1,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 36,
+                "plate_kind": "belly_west",
+                "band_index": 1,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 37,
+                "plate_kind": "belly_east",
+                "band_index": 1,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 38,
+                "plate_kind": "dorsal",
+                "band_index": 2,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 39,
+                "plate_kind": "belly_west",
+                "band_index": 2,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 40,
+                "plate_kind": "belly_east",
+                "band_index": 2,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 41,
+                "plate_kind": "dorsal",
+                "band_index": 3,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 42,
+                "plate_kind": "belly_west",
+                "band_index": 3,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 43,
+                "plate_kind": "belly_east",
+                "band_index": 3,
+                "status": "behind_camera",
+                "bbox_px": null
+              }
+            ]
+          },
+          {
+            "bay_name": "Bay1_W13",
+            "bay_index": 1,
+            "location_cm": [
+              -1300.0,
+              2600.0,
+              1500.0
+            ],
+            "yaw_deg": -14.0,
+            "whole_rib_nominal": {
+              "status": "behind_camera",
+              "bbox_px": null,
+              "size_px": [
+                0.0,
+                0.0
+              ],
+              "z_range_m": null
+            },
+            "plates_32_43_union_nominal": {
+              "status": "behind_camera",
+              "visible_plate_count": 0,
+              "visible_component_ids": [],
+              "clipped_component_ids": [],
+              "bbox_px": null,
+              "size_px": [
+                0.0,
+                0.0
+              ],
+              "z_range_m": null,
+              "individual_plate_width_px_range": null,
+              "individual_plate_height_px_range": null
+            },
+            "affected_faces_nominal": {
+              "union_bbox_px": null,
+              "visible_affected_polys_of_144": 0,
+              "corner_quads_visible_of_96": 0,
+              "corner_quad_median_max_dim_px": 0.0,
+              "corner_quad_max_dim_px": 0.0,
+              "bevel_ribbons_visible_of_48": 0,
+              "bevel_ribbon_max_len_px": 0.0,
+              "bevel_ribbon_max_eff_thickness_px": 0.0,
+              "witness_1703": {
+                "visible_in_frustum": false,
+                "status": "behind_camera",
+                "bbox_px": null,
+                "size_px": [
+                  0.0,
+                  0.0
+                ],
+                "pinched_edge_px": null
+              }
+            },
+            "fov_sensitivity": {
+              "core_78_to_95_plates_union_bbox_px": null,
+              "full_78_to_106_plates_union_bbox_px": null,
+              "sweep": [
+                {
+                  "hfov_deg": 78.0,
+                  "plates_status": "behind_camera",
+                  "plates_bbox_px": null,
+                  "plates_size_px": [
+                    0.0,
+                    0.0
+                  ],
+                  "witness_1703_visible": false
+                },
+                {
+                  "hfov_deg": 85.0,
+                  "plates_status": "behind_camera",
+                  "plates_bbox_px": null,
+                  "plates_size_px": [
+                    0.0,
+                    0.0
+                  ],
+                  "witness_1703_visible": false
+                },
+                {
+                  "hfov_deg": 90.0,
+                  "plates_status": "behind_camera",
+                  "plates_bbox_px": null,
+                  "plates_size_px": [
+                    0.0,
+                    0.0
+                  ],
+                  "witness_1703_visible": false
+                },
+                {
+                  "hfov_deg": 95.0,
+                  "plates_status": "behind_camera",
+                  "plates_bbox_px": null,
+                  "plates_size_px": [
+                    0.0,
+                    0.0
+                  ],
+                  "witness_1703_visible": false
+                },
+                {
+                  "hfov_deg": 106.26,
+                  "plates_status": "behind_camera",
+                  "plates_bbox_px": null,
+                  "plates_size_px": [
+                    0.0,
+                    0.0
+                  ],
+                  "witness_1703_visible": false
+                }
+              ]
+            },
+            "plates": [
+              {
+                "component_id": 32,
+                "plate_kind": "dorsal",
+                "band_index": 0,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 33,
+                "plate_kind": "belly_west",
+                "band_index": 0,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 34,
+                "plate_kind": "belly_east",
+                "band_index": 0,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 35,
+                "plate_kind": "dorsal",
+                "band_index": 1,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 36,
+                "plate_kind": "belly_west",
+                "band_index": 1,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 37,
+                "plate_kind": "belly_east",
+                "band_index": 1,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 38,
+                "plate_kind": "dorsal",
+                "band_index": 2,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 39,
+                "plate_kind": "belly_west",
+                "band_index": 2,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 40,
+                "plate_kind": "belly_east",
+                "band_index": 2,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 41,
+                "plate_kind": "dorsal",
+                "band_index": 3,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 42,
+                "plate_kind": "belly_west",
+                "band_index": 3,
+                "status": "behind_camera",
+                "bbox_px": null
+              },
+              {
+                "component_id": 43,
+                "plate_kind": "belly_east",
+                "band_index": 3,
+                "status": "behind_camera",
+                "bbox_px": null
+              }
+            ]
+          },
+          {
+            "bay_name": "Bay2_C00",
+            "bay_index": 2,
+            "location_cm": [
+              0.0,
+              2600.0,
+              1500.0
+            ],
+            "yaw_deg": 4.0,
+            "whole_rib_nominal": {
+              "status": "in_frame_clipped",
+              "bbox_px": [
+                715.82,
+                0.0,
+                777.81,
+                135.68
+              ],
+              "size_px": [
+                61.99,
+                135.68
+              ],
+              "z_range_m": [
+                7.735,
+                9.107
+              ]
+            },
+            "plates_32_43_union_nominal": {
+              "status": "offscreen",
+              "visible_plate_count": 0,
+              "visible_component_ids": [],
+              "clipped_component_ids": [],
+              "bbox_px": null,
+              "size_px": [
+                0.0,
+                0.0
+              ],
+              "z_range_m": null,
+              "individual_plate_width_px_range": null,
+              "individual_plate_height_px_range": null
+            },
+            "affected_faces_nominal": {
+              "union_bbox_px": null,
+              "visible_affected_polys_of_144": 0,
+              "corner_quads_visible_of_96": 0,
+              "corner_quad_median_max_dim_px": 0.0,
+              "corner_quad_max_dim_px": 0.0,
+              "bevel_ribbons_visible_of_48": 0,
+              "bevel_ribbon_max_len_px": 0.0,
+              "bevel_ribbon_max_eff_thickness_px": 0.0,
+              "witness_1703": {
+                "visible_in_frustum": false,
+                "status": "offscreen",
+                "bbox_px": null,
+                "size_px": [
+                  0.0,
+                  0.0
+                ],
+                "pinched_edge_px": null
+              }
+            },
+            "fov_sensitivity": {
+              "core_78_to_95_plates_union_bbox_px": null,
+              "full_78_to_106_plates_union_bbox_px": [
+                663.47,
+                0.0,
+                733.06,
+                63.23
+              ],
+              "sweep": [
+                {
+                  "hfov_deg": 78.0,
+                  "plates_status": "offscreen",
+                  "plates_bbox_px": null,
+                  "plates_size_px": [
+                    0.0,
+                    0.0
+                  ],
+                  "witness_1703_visible": false
+                },
+                {
+                  "hfov_deg": 85.0,
+                  "plates_status": "offscreen",
+                  "plates_bbox_px": null,
+                  "plates_size_px": [
+                    0.0,
+                    0.0
+                  ],
+                  "witness_1703_visible": false
+                },
+                {
+                  "hfov_deg": 90.0,
+                  "plates_status": "offscreen",
+                  "plates_bbox_px": null,
+                  "plates_size_px": [
+                    0.0,
+                    0.0
+                  ],
+                  "witness_1703_visible": false
+                },
+                {
+                  "hfov_deg": 95.0,
+                  "plates_status": "offscreen",
+                  "plates_bbox_px": null,
+                  "plates_size_px": [
+                    0.0,
+                    0.0
+                  ],
+                  "witness_1703_visible": false
+                },
+                {
+                  "hfov_deg": 106.26,
+                  "plates_status": "in_frame_clipped",
+                  "plates_bbox_px": [
+                    663.47,
+                    0.0,
+                    733.06,
+                    63.23
+                  ],
+                  "plates_size_px": [
+                    69.58,
+                    63.23
+                  ],
+                  "witness_1703_visible": false
+                }
+              ]
+            },
+            "plates": [
+              {
+                "component_id": 32,
+                "plate_kind": "dorsal",
+                "band_index": 0,
+                "status": "offscreen",
+                "bbox_px": null
+              },
+              {
+                "component_id": 33,
+                "plate_kind": "belly_west",
+                "band_index": 0,
+                "status": "offscreen",
+                "bbox_px": null
+              },
+              {
+                "component_id": 34,
+                "plate_kind": "belly_east",
+                "band_index": 0,
+                "status": "offscreen",
+                "bbox_px": null
+              },
+              {
+                "component_id": 35,
+                "plate_kind": "dorsal",
+                "band_index": 1,
+                "status": "offscreen",
+                "bbox_px": null
+              },
+              {
+                "component_id": 36,
+                "plate_kind": "belly_west",
+                "band_index": 1,
+                "status": "offscreen",
+                "bbox_px": null
+              },
+              {
+                "component_id": 37,
+                "plate_kind": "belly_east",
+                "band_index": 1,
+                "status": "offscreen",
+                "bbox_px": null
+              },
+              {
+                "component_id": 38,
+                "plate_kind": "dorsal",
+                "band_index": 2,
+                "status": "offscreen",
+                "bbox_px": null
+              },
+              {
+                "component_id": 39,
+                "plate_kind": "belly_west",
+                "band_index": 2,
+                "status": "offscreen",
+                "bbox_px": null
+              },
+              {
+                "component_id": 40,
+                "plate_kind": "belly_east",
+                "band_index": 2,
+                "status": "offscreen",
+                "bbox_px": null
+              },
+              {
+                "component_id": 41,
+                "plate_kind": "dorsal",
+                "band_index": 3,
+                "status": "offscreen",
+                "bbox_px": null
+              },
+              {
+                "component_id": 42,
+                "plate_kind": "belly_west",
+                "band_index": 3,
+                "status": "offscreen",
+                "bbox_px": null
+              },
+              {
+                "component_id": 43,
+                "plate_kind": "belly_east",
+                "band_index": 3,
+                "status": "offscreen",
+                "bbox_px": null
+              }
+            ]
+          },
+          {
+            "bay_name": "Bay3_E13",
+            "bay_index": 3,
+            "location_cm": [
+              1300.0,
+              2600.0,
+              1500.0
+            ],
+            "yaw_deg": 14.0,
+            "whole_rib_nominal": {
+              "status": "in_frame_full",
+              "bbox_px": [
+                500.52,
+                166.68,
+                589.41,
+                408.25
+              ],
+              "size_px": [
+                88.88,
+                241.57
+              ],
+              "z_range_m": [
+                19.335,
+                23.113
+              ]
+            },
+            "plates_32_43_union_nominal": {
+              "status": "in_frame_full",
+              "visible_plate_count": 12,
+              "visible_component_ids": [
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42,
+                43
+              ],
+              "clipped_component_ids": [],
+              "bbox_px": [
+                536.09,
+                203.81,
+                581.45,
+                318.09
+              ],
+              "size_px": [
+                45.36,
+                114.28
+              ],
+              "z_range_m": [
+                20.089,
+                22.107
+              ],
+              "individual_plate_width_px_range": [
+                5.36,
+                8.56
+              ],
+              "individual_plate_height_px_range": [
+                20.56,
+                32.43
+              ]
+            },
+            "affected_faces_nominal": {
+              "union_bbox_px": [
+                536.34,
+                203.81,
+                581.08,
+                318.09
+              ],
+              "visible_affected_polys_of_144": 144,
+              "corner_quads_visible_of_96": 96,
+              "corner_quad_median_max_dim_px": 0.69,
+              "corner_quad_max_dim_px": 0.88,
+              "bevel_ribbons_visible_of_48": 48,
+              "bevel_ribbon_max_len_px": 10.86,
+              "bevel_ribbon_max_eff_thickness_px": 0.0005177,
+              "witness_1703": {
+                "visible_in_frustum": true,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  563.52,
+                  204.07,
+                  564.07,
+                  204.57
+                ],
+                "size_px": [
+                  0.55,
+                  0.5
+                ],
+                "pinched_edge_px": 4.362e-05
+              }
+            },
+            "fov_sensitivity": {
+              "core_78_to_95_plates_union_bbox_px": [
+                511.68,
+                167.12,
+                586.34,
+                321.6
+              ],
+              "full_78_to_106_plates_union_bbox_px": [
+                511.68,
+                167.12,
+                596.08,
+                328.57
+              ],
+              "sweep": [
+                {
+                  "hfov_deg": 78.0,
+                  "plates_status": "in_frame_full",
+                  "plates_bbox_px": [
+                    511.68,
+                    167.12,
+                    567.69,
+                    308.25
+                  ],
+                  "plates_size_px": [
+                    56.01,
+                    141.12
+                  ],
+                  "witness_1703_visible": true
+                },
+                {
+                  "hfov_deg": 85.0,
+                  "plates_status": "in_frame_full",
+                  "plates_bbox_px": [
+                    526.6,
+                    189.55,
+                    576.1,
+                    314.26
+                  ],
+                  "plates_size_px": [
+                    49.5,
+                    124.72
+                  ],
+                  "witness_1703_visible": true
+                },
+                {
+                  "hfov_deg": 90.0,
+                  "plates_status": "in_frame_full",
+                  "plates_bbox_px": [
+                    536.09,
+                    203.81,
+                    581.45,
+                    318.09
+                  ],
+                  "plates_size_px": [
+                    45.36,
+                    114.28
+                  ],
+                  "witness_1703_visible": true
+                },
+                {
+                  "hfov_deg": 95.0,
+                  "plates_status": "in_frame_full",
+                  "plates_bbox_px": [
+                    544.78,
+                    216.88,
+                    586.34,
+                    321.6
+                  ],
+                  "plates_size_px": [
+                    41.56,
+                    104.72
+                  ],
+                  "witness_1703_visible": true
+                },
+                {
+                  "hfov_deg": 106.26,
+                  "plates_status": "in_frame_full",
+                  "plates_bbox_px": [
+                    562.07,
+                    242.86,
+                    596.08,
+                    328.57
+                  ],
+                  "plates_size_px": [
+                    34.02,
+                    85.71
+                  ],
+                  "witness_1703_visible": true
+                }
+              ]
+            },
+            "plates": [
+              {
+                "component_id": 32,
+                "plate_kind": "dorsal",
+                "band_index": 0,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  563.2,
+                  203.81,
+                  571.76,
+                  236.24
+                ],
+                "size_px": [
+                  8.56,
+                  32.43
+                ],
+                "z_min_m": 21.138,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.88,
+                "corner_quad_max_area_px2": 0.232,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 10.26,
+                "bevel_ribbon_max_eff_thick_px": 0.0001335,
+                "bevel_ribbon_max_area_px2": 0.001369,
+                "resolution_class": "macro_plate_resolvable_affected_faces_subpixel"
+              },
+              {
+                "component_id": 33,
+                "plate_kind": "belly_west",
+                "band_index": 0,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  536.09,
+                  207.3,
+                  544.11,
+                  231.49
+                ],
+                "size_px": [
+                  8.02,
+                  24.19
+                ],
+                "z_min_m": 20.986,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.76,
+                "corner_quad_max_area_px2": 0.176,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 10.27,
+                "bevel_ribbon_max_eff_thick_px": 0.0003259,
+                "bevel_ribbon_max_area_px2": 0.003264,
+                "resolution_class": "macro_plate_resolvable_affected_faces_subpixel"
+              },
+              {
+                "component_id": 34,
+                "plate_kind": "belly_east",
+                "band_index": 0,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  538.45,
+                  218.54,
+                  546.15,
+                  241.55
+                ],
+                "size_px": [
+                  7.7,
+                  23.01
+                ],
+                "z_min_m": 21.588,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.73,
+                "corner_quad_max_area_px2": 0.163,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 9.77,
+                "bevel_ribbon_max_eff_thick_px": 0.0003244,
+                "bevel_ribbon_max_area_px2": 0.003143,
+                "resolution_class": "macro_plate_resolvable_affected_faces_subpixel"
+              },
+              {
+                "component_id": 35,
+                "plate_kind": "dorsal",
+                "band_index": 1,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  568.08,
+                  231.0,
+                  576.07,
+                  262.74
+                ],
+                "size_px": [
+                  7.99,
+                  31.75
+                ],
+                "z_min_m": 20.811,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.87,
+                "corner_quad_max_area_px2": 0.231,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 10.56,
+                "bevel_ribbon_max_eff_thick_px": 0.0002182,
+                "bevel_ribbon_max_area_px2": 0.002303,
+                "resolution_class": "macro_plate_resolvable_affected_faces_subpixel"
+              },
+              {
+                "component_id": 36,
+                "plate_kind": "belly_west",
+                "band_index": 1,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  541.92,
+                  234.16,
+                  549.47,
+                  258.44
+                ],
+                "size_px": [
+                  7.55,
+                  24.28
+                ],
+                "z_min_m": 20.676,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.76,
+                "corner_quad_max_area_px2": 0.177,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 10.47,
+                "bevel_ribbon_max_eff_thick_px": 0.0004059,
+                "bevel_ribbon_max_area_px2": 0.004146,
+                "resolution_class": "macro_plate_resolvable_affected_faces_subpixel"
+              },
+              {
+                "component_id": 37,
+                "plate_kind": "belly_east",
+                "band_index": 1,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  544.01,
+                  244.11,
+                  551.27,
+                  267.28
+                ],
+                "size_px": [
+                  7.26,
+                  23.17
+                ],
+                "z_min_m": 21.237,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.72,
+                "corner_quad_max_area_px2": 0.164,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 9.98,
+                "bevel_ribbon_max_eff_thick_px": 0.0003941,
+                "bevel_ribbon_max_area_px2": 0.003903,
+                "resolution_class": "macro_plate_resolvable_affected_faces_subpixel"
+              },
+              {
+                "component_id": 38,
+                "plate_kind": "dorsal",
+                "band_index": 2,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  572.31,
+                  259.14,
+                  579.48,
+                  290.25
+                ],
+                "size_px": [
+                  7.17,
+                  31.11
+                ],
+                "z_min_m": 20.482,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.86,
+                "corner_quad_max_area_px2": 0.232,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 10.86,
+                "bevel_ribbon_max_eff_thick_px": 0.0002933,
+                "bevel_ribbon_max_area_px2": 0.003184,
+                "resolution_class": "macro_plate_resolvable_affected_faces_subpixel"
+              },
+              {
+                "component_id": 39,
+                "plate_kind": "belly_west",
+                "band_index": 2,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  547.1,
+                  261.71,
+                  553.92,
+                  286.14
+                ],
+                "size_px": [
+                  6.82,
+                  24.43
+                ],
+                "z_min_m": 20.365,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.75,
+                "corner_quad_max_area_px2": 0.179,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 10.69,
+                "bevel_ribbon_max_eff_thick_px": 0.000489,
+                "bevel_ribbon_max_area_px2": 0.005097,
+                "resolution_class": "macro_plate_resolvable_affected_faces_subpixel"
+              },
+              {
+                "component_id": 40,
+                "plate_kind": "belly_east",
+                "band_index": 2,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  548.94,
+                  270.42,
+                  555.5,
+                  293.79
+                ],
+                "size_px": [
+                  6.56,
+                  23.38
+                ],
+                "z_min_m": 20.887,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.72,
+                "corner_quad_max_area_px2": 0.167,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 10.21,
+                "bevel_ribbon_max_eff_thick_px": 0.0004582,
+                "bevel_ribbon_max_area_px2": 0.004638,
+                "resolution_class": "macro_plate_resolvable_affected_faces_subpixel"
+              },
+              {
+                "component_id": 41,
+                "plate_kind": "dorsal",
+                "band_index": 3,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  575.5,
+                  288.26,
+                  581.45,
+                  315.55
+                ],
+                "size_px": [
+                  5.95,
+                  27.3
+                ],
+                "z_min_m": 20.188,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.85,
+                "corner_quad_max_area_px2": 0.235,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 9.47,
+                "bevel_ribbon_max_eff_thick_px": 0.0003119,
+                "bevel_ribbon_max_area_px2": 0.002834,
+                "resolution_class": "macro_plate_resolvable_affected_faces_subpixel"
+              },
+              {
+                "component_id": 42,
+                "plate_kind": "belly_west",
+                "band_index": 3,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  551.26,
+                  290.02,
+                  556.82,
+                  311.44
+                ],
+                "size_px": [
+                  5.56,
+                  21.42
+                ],
+                "z_min_m": 20.089,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.74,
+                "corner_quad_max_area_px2": 0.181,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 9.28,
+                "bevel_ribbon_max_eff_thick_px": 0.0005177,
+                "bevel_ribbon_max_area_px2": 0.004689,
+                "resolution_class": "macro_plate_resolvable_affected_faces_subpixel"
+              },
+              {
+                "component_id": 43,
+                "plate_kind": "belly_east",
+                "band_index": 3,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  552.89,
+                  297.53,
+                  558.25,
+                  318.09
+                ],
+                "size_px": [
+                  5.36,
+                  20.56
+                ],
+                "z_min_m": 20.575,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.71,
+                "corner_quad_max_area_px2": 0.17,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 8.88,
+                "bevel_ribbon_max_eff_thick_px": 0.0004649,
+                "bevel_ribbon_max_area_px2": 0.004096,
+                "resolution_class": "macro_plate_resolvable_affected_faces_subpixel"
+              }
+            ]
+          },
+          {
+            "bay_name": "Bay4_E28",
+            "bay_index": 4,
+            "location_cm": [
+              2800.0,
+              2600.0,
+              1500.0
+            ],
+            "yaw_deg": -8.0,
+            "whole_rib_nominal": {
+              "status": "in_frame_full",
+              "bbox_px": [
+                479.5,
+                332.63,
+                537.18,
+                486.4
+              ],
+              "size_px": [
+                57.68,
+                153.77
+              ],
+              "z_range_m": [
+                33.181,
+                36.934
+              ]
+            },
+            "plates_32_43_union_nominal": {
+              "status": "in_frame_full",
+              "visible_plate_count": 12,
+              "visible_component_ids": [
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42,
+                43
+              ],
+              "clipped_component_ids": [],
+              "bbox_px": [
+                500.8,
+                357.47,
+                527.96,
+                428.45
+              ],
+              "size_px": [
+                27.16,
+                70.98
+              ],
+              "z_range_m": [
+                33.837,
+                35.867
+              ],
+              "individual_plate_width_px_range": [
+                3.21,
+                6.84
+              ],
+              "individual_plate_height_px_range": [
+                12.75,
+                18.02
+              ]
+            },
+            "affected_faces_nominal": {
+              "union_bbox_px": [
+                500.9,
+                357.47,
+                527.87,
+                428.45
+              ],
+              "visible_affected_polys_of_144": 144,
+              "corner_quads_visible_of_96": 96,
+              "corner_quad_median_max_dim_px": 0.39,
+              "corner_quad_max_dim_px": 0.46,
+              "bevel_ribbons_visible_of_48": 48,
+              "bevel_ribbon_max_len_px": 6.99,
+              "bevel_ribbon_max_eff_thickness_px": 0.0003619,
+              "witness_1703": {
+                "visible_in_frustum": true,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  520.42,
+                  357.53,
+                  520.77,
+                  357.86
+                ],
+                "size_px": [
+                  0.35,
+                  0.33
+                ],
+                "pinched_edge_px": 2.877e-05
+              }
+            },
+            "fov_sensitivity": {
+              "core_78_to_95_plates_union_bbox_px": [
+                468.1,
+                356.87,
+                537.34,
+                444.53
+              ],
+              "full_78_to_106_plates_union_bbox_px": [
+                468.1,
+                356.87,
+                555.97,
+                444.53
+              ],
+              "sweep": [
+                {
+                  "hfov_deg": 78.0,
+                  "plates_status": "in_frame_full",
+                  "plates_bbox_px": [
+                    468.1,
+                    356.87,
+                    501.65,
+                    444.53
+                  ],
+                  "plates_size_px": [
+                    33.54,
+                    87.66
+                  ],
+                  "witness_1703_visible": true
+                },
+                {
+                  "hfov_deg": 85.0,
+                  "plates_status": "in_frame_full",
+                  "plates_bbox_px": [
+                    488.09,
+                    357.24,
+                    517.73,
+                    434.7
+                  ],
+                  "plates_size_px": [
+                    29.64,
+                    77.47
+                  ],
+                  "witness_1703_visible": true
+                },
+                {
+                  "hfov_deg": 90.0,
+                  "plates_status": "in_frame_full",
+                  "plates_bbox_px": [
+                    500.8,
+                    357.47,
+                    527.96,
+                    428.45
+                  ],
+                  "plates_size_px": [
+                    27.16,
+                    70.98
+                  ],
+                  "witness_1703_visible": true
+                },
+                {
+                  "hfov_deg": 95.0,
+                  "plates_status": "in_frame_full",
+                  "plates_bbox_px": [
+                    512.45,
+                    357.68,
+                    537.34,
+                    422.72
+                  ],
+                  "plates_size_px": [
+                    24.89,
+                    65.04
+                  ],
+                  "witness_1703_visible": true
+                },
+                {
+                  "hfov_deg": 106.26,
+                  "plates_status": "in_frame_full",
+                  "plates_bbox_px": [
+                    535.6,
+                    358.1,
+                    555.97,
+                    411.34
+                  ],
+                  "plates_size_px": [
+                    20.37,
+                    53.24
+                  ],
+                  "witness_1703_visible": true
+                }
+              ]
+            },
+            "plates": [
+              {
+                "component_id": 32,
+                "plate_kind": "dorsal",
+                "band_index": 0,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  517.11,
+                  357.47,
+                  523.95,
+                  375.49
+                ],
+                "size_px": [
+                  6.84,
+                  18.02
+                ],
+                "z_min_m": 34.996,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.46,
+                "corner_quad_max_area_px2": 0.081,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 6.84,
+                "bevel_ribbon_max_eff_thick_px": 9.895e-05,
+                "bevel_ribbon_max_area_px2": 0.0006765,
+                "resolution_class": "macro_plate_small_affected_faces_subpixel"
+              },
+              {
+                "component_id": 33,
+                "plate_kind": "belly_west",
+                "band_index": 0,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  503.5,
+                  358.23,
+                  508.3,
+                  373.5
+                ],
+                "size_px": [
+                  4.81,
+                  15.27
+                ],
+                "z_min_m": 34.55,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.41,
+                "corner_quad_max_area_px2": 0.063,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 6.88,
+                "bevel_ribbon_max_eff_thick_px": 0.0001426,
+                "bevel_ribbon_max_area_px2": 0.0009712,
+                "resolution_class": "macro_plate_small_affected_faces_subpixel"
+              },
+              {
+                "component_id": 34,
+                "plate_kind": "belly_east",
+                "band_index": 0,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  500.8,
+                  362.12,
+                  505.64,
+                  376.97
+                ],
+                "size_px": [
+                  4.84,
+                  14.85
+                ],
+                "z_min_m": 35.101,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.4,
+                "corner_quad_max_area_px2": 0.06,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 6.7,
+                "bevel_ribbon_max_eff_thick_px": 0.0002489,
+                "bevel_ribbon_max_area_px2": 0.001666,
+                "resolution_class": "macro_plate_small_affected_faces_subpixel"
+              },
+              {
+                "component_id": 35,
+                "plate_kind": "dorsal",
+                "band_index": 1,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  519.56,
+                  375.75,
+                  525.96,
+                  393.46
+                ],
+                "size_px": [
+                  6.4,
+                  17.71
+                ],
+                "z_min_m": 34.731,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.45,
+                "corner_quad_max_area_px2": 0.081,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 6.92,
+                "bevel_ribbon_max_eff_thick_px": 0.0001624,
+                "bevel_ribbon_max_area_px2": 0.001123,
+                "resolution_class": "macro_plate_small_affected_faces_subpixel"
+              },
+              {
+                "component_id": 36,
+                "plate_kind": "belly_west",
+                "band_index": 1,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  506.53,
+                  376.44,
+                  510.99,
+                  391.63
+                ],
+                "size_px": [
+                  4.46,
+                  15.19
+                ],
+                "z_min_m": 34.315,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.4,
+                "corner_quad_max_area_px2": 0.063,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 6.9,
+                "bevel_ribbon_max_eff_thick_px": 0.0001751,
+                "bevel_ribbon_max_area_px2": 0.001196,
+                "resolution_class": "macro_plate_small_affected_faces_subpixel"
+              },
+              {
+                "component_id": 37,
+                "plate_kind": "belly_east",
+                "band_index": 1,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  503.94,
+                  379.83,
+                  508.45,
+                  394.63
+                ],
+                "size_px": [
+                  4.51,
+                  14.8
+                ],
+                "z_min_m": 34.83,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.4,
+                "corner_quad_max_area_px2": 0.06,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 6.72,
+                "bevel_ribbon_max_eff_thick_px": 0.000303,
+                "bevel_ribbon_max_area_px2": 0.002035,
+                "resolution_class": "macro_plate_small_affected_faces_subpixel"
+              },
+              {
+                "component_id": 38,
+                "plate_kind": "dorsal",
+                "band_index": 2,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  521.59,
+                  394.33,
+                  527.38,
+                  411.73
+                ],
+                "size_px": [
+                  5.79,
+                  17.4
+                ],
+                "z_min_m": 34.452,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.45,
+                "corner_quad_max_area_px2": 0.081,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 6.99,
+                "bevel_ribbon_max_eff_thick_px": 0.0002198,
+                "bevel_ribbon_max_area_px2": 0.001536,
+                "resolution_class": "macro_plate_small_affected_faces_subpixel"
+              },
+              {
+                "component_id": 39,
+                "plate_kind": "belly_west",
+                "band_index": 2,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  509.13,
+                  394.77,
+                  513.08,
+                  409.9
+                ],
+                "size_px": [
+                  3.95,
+                  15.13
+                ],
+                "z_min_m": 34.069,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.4,
+                "corner_quad_max_area_px2": 0.063,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 6.92,
+                "bevel_ribbon_max_eff_thick_px": 0.0002083,
+                "bevel_ribbon_max_area_px2": 0.001426,
+                "resolution_class": "macro_plate_small_affected_faces_subpixel"
+              },
+              {
+                "component_id": 40,
+                "plate_kind": "belly_east",
+                "band_index": 2,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  506.66,
+                  397.68,
+                  510.67,
+                  412.45
+                ],
+                "size_px": [
+                  4.02,
+                  14.77
+                ],
+                "z_min_m": 34.546,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.39,
+                "corner_quad_max_area_px2": 0.06,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 6.75,
+                "bevel_ribbon_max_eff_thick_px": 0.0003538,
+                "bevel_ribbon_max_area_px2": 0.002384,
+                "resolution_class": "macro_plate_small_affected_faces_subpixel"
+              },
+              {
+                "component_id": 41,
+                "plate_kind": "dorsal",
+                "band_index": 3,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  522.98,
+                  413.17,
+                  527.96,
+                  428.21
+                ],
+                "size_px": [
+                  4.99,
+                  15.04
+                ],
+                "z_min_m": 34.19,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.44,
+                "corner_quad_max_area_px2": 0.081,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 6.0,
+                "bevel_ribbon_max_eff_thick_px": 0.0002259,
+                "bevel_ribbon_max_area_px2": 0.001356,
+                "resolution_class": "macro_plate_small_affected_faces_subpixel"
+              },
+              {
+                "component_id": 42,
+                "plate_kind": "belly_west",
+                "band_index": 3,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  511.07,
+                  413.23,
+                  514.28,
+                  426.27
+                ],
+                "size_px": [
+                  3.21,
+                  13.04
+                ],
+                "z_min_m": 33.837,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.39,
+                "corner_quad_max_area_px2": 0.063,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 5.92,
+                "bevel_ribbon_max_eff_thick_px": 0.0002177,
+                "bevel_ribbon_max_area_px2": 0.001273,
+                "resolution_class": "macro_plate_small_affected_faces_subpixel"
+              },
+              {
+                "component_id": 43,
+                "plate_kind": "belly_east",
+                "band_index": 3,
+                "status": "in_frame_full",
+                "bbox_px": [
+                  508.73,
+                  415.7,
+                  512.0,
+                  428.45
+                ],
+                "size_px": [
+                  3.27,
+                  12.75
+                ],
+                "z_min_m": 34.281,
+                "corner_quads_vis": 8,
+                "corner_quad_max_dim_px": 0.39,
+                "corner_quad_max_area_px2": 0.06,
+                "bevel_ribbons_vis": 4,
+                "bevel_ribbon_max_len_px": 5.77,
+                "bevel_ribbon_max_eff_thick_px": 0.0003619,
+                "bevel_ribbon_max_area_px2": 0.002084,
+                "resolution_class": "macro_plate_small_affected_faces_subpixel"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "ranked_qa_crops": [
+      {
+        "rank": 1,
+        "view": "11_hero_breach",
+        "bay_name": "Bay2_C00",
+        "z_min_m": 6.645,
+        "z_max_m": 7.764,
+        "visible_plate_count": 11,
+        "visible_dorsal_components": [
+          32,
+          35,
+          38,
+          41
+        ],
+        "visible_belly_components": [
+          34,
+          36,
+          37,
+          39,
+          40,
+          42,
+          43
+        ],
+        "witness_1703_in_frame_nominal": false,
+        "nominal_90_tight_bbox_px": [
+          392.45,
+          0.0,
+          519.46,
+          247.35
+        ],
+        "nominal_90_crop_pad16_px": [
+          376,
+          0,
+          536,
+          264
+        ],
+        "fov_78_95_envelope_crop_pad12_px": [
+          337,
+          0,
+          542,
+          269
+        ],
+        "plate_size_px_summary": {
+          "max_plate_width_px": 32.05,
+          "max_plate_height_px": 91.66,
+          "min_plate_width_px": 5.68,
+          "min_plate_height_px": 0.58,
+          "max_plate_minor_axis_px": 32.05
+        },
+        "affected_face_px_summary": {
+          "corner_quad_max_dim_px": 2.73,
+          "corner_quad_median_max_dim_px": 2.08,
+          "bevel_ribbon_max_len_px": 36.74,
+          "bevel_ribbon_max_eff_thickness_px": 0.001704,
+          "witness_1703_size_px": null,
+          "witness_1703_pinch_px": null
+        },
+        "resolution_verdict": "macro_plate_resolvable_corner_borderline_pinch_subpixel",
+        "occlusion_note": "Unoccluded geometric projection only; inspect actual rendered PNG and mark occluded plates/edges 'not visible / unresolved' (dorsal +Y plates sit on far side of rib spine relative to Y=2400/2500 cameras)."
+      },
+      {
+        "rank": 2,
+        "view": "11_hero_breach",
+        "bay_name": "Bay3_E13",
+        "z_min_m": 17.733,
+        "z_max_m": 18.889,
+        "visible_plate_count": 12,
+        "visible_dorsal_components": [
+          32,
+          35,
+          38,
+          41
+        ],
+        "visible_belly_components": [
+          33,
+          34,
+          36,
+          37,
+          39,
+          40,
+          42,
+          43
+        ],
+        "witness_1703_in_frame_nominal": true,
+        "nominal_90_tight_bbox_px": [
+          307.03,
+          218.29,
+          365.66,
+          355.99
+        ],
+        "nominal_90_crop_pad16_px": [
+          291,
+          202,
+          382,
+          372
+        ],
+        "fov_78_95_envelope_crop_pad12_px": [
+          216,
+          173,
+          401,
+          369
+        ],
+        "plate_size_px_summary": {
+          "max_plate_width_px": 12.51,
+          "max_plate_height_px": 34.7,
+          "min_plate_width_px": 6.87,
+          "min_plate_height_px": 23.76,
+          "max_plate_minor_axis_px": 12.51
+        },
+        "affected_face_px_summary": {
+          "corner_quad_max_dim_px": 0.95,
+          "corner_quad_median_max_dim_px": 0.78,
+          "bevel_ribbon_max_len_px": 13.8,
+          "bevel_ribbon_max_eff_thickness_px": 0.0007101,
+          "witness_1703_size_px": [
+            0.73,
+            0.69
+          ],
+          "witness_1703_pinch_px": 4.492e-05
+        },
+        "resolution_verdict": "macro_plate_resolvable_affected_faces_subpixel",
+        "occlusion_note": "Unoccluded geometric projection only; inspect actual rendered PNG and mark occluded plates/edges 'not visible / unresolved' (dorsal +Y plates sit on far side of rib spine relative to Y=2400/2500 cameras)."
+      },
+      {
+        "rank": 3,
+        "view": "22_hero_ribs",
+        "bay_name": "Bay3_E13",
+        "z_min_m": 20.089,
+        "z_max_m": 22.107,
+        "visible_plate_count": 12,
+        "visible_dorsal_components": [
+          32,
+          35,
+          38,
+          41
+        ],
+        "visible_belly_components": [
+          33,
+          34,
+          36,
+          37,
+          39,
+          40,
+          42,
+          43
+        ],
+        "witness_1703_in_frame_nominal": true,
+        "nominal_90_tight_bbox_px": [
+          536.09,
+          203.81,
+          581.45,
+          318.09
+        ],
+        "nominal_90_crop_pad16_px": [
+          520,
+          187,
+          598,
+          335
+        ],
+        "fov_78_95_envelope_crop_pad12_px": [
+          499,
+          155,
+          599,
+          334
+        ],
+        "plate_size_px_summary": {
+          "max_plate_width_px": 8.56,
+          "max_plate_height_px": 32.43,
+          "min_plate_width_px": 5.36,
+          "min_plate_height_px": 20.56,
+          "max_plate_minor_axis_px": 8.56
+        },
+        "affected_face_px_summary": {
+          "corner_quad_max_dim_px": 0.88,
+          "corner_quad_median_max_dim_px": 0.69,
+          "bevel_ribbon_max_len_px": 10.86,
+          "bevel_ribbon_max_eff_thickness_px": 0.0005177,
+          "witness_1703_size_px": [
+            0.55,
+            0.5
+          ],
+          "witness_1703_pinch_px": 4.362e-05
+        },
+        "resolution_verdict": "macro_plate_resolvable_affected_faces_subpixel",
+        "occlusion_note": "Unoccluded geometric projection only; inspect actual rendered PNG and mark occluded plates/edges 'not visible / unresolved' (dorsal +Y plates sit on far side of rib spine relative to Y=2400/2500 cameras)."
+      },
+      {
+        "rank": 4,
+        "view": "11_hero_breach",
+        "bay_name": "Bay4_E28",
+        "z_min_m": 30.719,
+        "z_max_m": 31.981,
+        "visible_plate_count": 12,
+        "visible_dorsal_components": [
+          32,
+          35,
+          38,
+          41
+        ],
+        "visible_belly_components": [
+          33,
+          34,
+          36,
+          37,
+          39,
+          40,
+          42,
+          43
+        ],
+        "witness_1703_in_frame_nominal": true,
+        "nominal_90_tight_bbox_px": [
+          290.83,
+          306.19,
+          325.34,
+          385.46
+        ],
+        "nominal_90_crop_pad16_px": [
+          274,
+          290,
+          342,
+          402
+        ],
+        "fov_78_95_envelope_crop_pad12_px": [
+          196,
+          281,
+          364,
+          404
+        ],
+        "plate_size_px_summary": {
+          "max_plate_width_px": 8.1,
+          "max_plate_height_px": 18.37,
+          "min_plate_width_px": 4.12,
+          "min_plate_height_px": 13.8,
+          "max_plate_minor_axis_px": 8.1
+        },
+        "affected_face_px_summary": {
+          "corner_quad_max_dim_px": 0.56,
+          "corner_quad_median_max_dim_px": 0.45,
+          "bevel_ribbon_max_len_px": 8.09,
+          "bevel_ribbon_max_eff_thickness_px": 0.0004239,
+          "witness_1703_size_px": [
+            0.42,
+            0.42
+          ],
+          "witness_1703_pinch_px": 3.359e-05
+        },
+        "resolution_verdict": "macro_plate_small_affected_faces_subpixel",
+        "occlusion_note": "Unoccluded geometric projection only; inspect actual rendered PNG and mark occluded plates/edges 'not visible / unresolved' (dorsal +Y plates sit on far side of rib spine relative to Y=2400/2500 cameras)."
+      },
+      {
+        "rank": 5,
+        "view": "22_hero_ribs",
+        "bay_name": "Bay4_E28",
+        "z_min_m": 33.837,
+        "z_max_m": 35.867,
+        "visible_plate_count": 12,
+        "visible_dorsal_components": [
+          32,
+          35,
+          38,
+          41
+        ],
+        "visible_belly_components": [
+          33,
+          34,
+          36,
+          37,
+          39,
+          40,
+          42,
+          43
+        ],
+        "witness_1703_in_frame_nominal": true,
+        "nominal_90_tight_bbox_px": [
+          500.8,
+          357.47,
+          527.96,
+          428.45
+        ],
+        "nominal_90_crop_pad16_px": [
+          484,
+          341,
+          544,
+          445
+        ],
+        "fov_78_95_envelope_crop_pad12_px": [
+          456,
+          344,
+          550,
+          457
+        ],
+        "plate_size_px_summary": {
+          "max_plate_width_px": 6.84,
+          "max_plate_height_px": 18.02,
+          "min_plate_width_px": 3.21,
+          "min_plate_height_px": 12.75,
+          "max_plate_minor_axis_px": 6.84
+        },
+        "affected_face_px_summary": {
+          "corner_quad_max_dim_px": 0.46,
+          "corner_quad_median_max_dim_px": 0.39,
+          "bevel_ribbon_max_len_px": 6.99,
+          "bevel_ribbon_max_eff_thickness_px": 0.0003619,
+          "witness_1703_size_px": [
+            0.35,
+            0.33
+          ],
+          "witness_1703_pinch_px": 2.877e-05
+        },
+        "resolution_verdict": "macro_plate_small_affected_faces_subpixel",
+        "occlusion_note": "Unoccluded geometric projection only; inspect actual rendered PNG and mark occluded plates/edges 'not visible / unresolved' (dorsal +Y plates sit on far side of rib spine relative to Y=2400/2500 cameras)."
+      }
+    ]
+  }
+}
