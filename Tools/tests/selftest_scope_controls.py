@@ -16,6 +16,11 @@ Usage: python3 -I -B selftest_scope_controls.py [--bat FILE] [--validator FILE] 
 --qa        .qa-selftest folder of t_d80d4e63 attachment #54 (failure-row-removed.txt, minimum-incomplete.txt)
 --old-validator / --base-bat  the pre-change helper and wrapper (git show 04482d7:...), for the
             pinned historical behaviour (what they accepted) and the RED of the new bat case.
+--prev-validator  the a078c44 helper (git show a078c44:Tools/SelfTestReport.py), before the restored
+            'No recharge before the delay' requirement (t_b9b6de5d): pinned to accept the historical
+            218/0 and its re-totalled equivalent, which the current helper refuses.
+The restored check never ran in any real report, so the full-report positives here are MODELED: the
+real 218/0 with one made-up row added (restore_row, 219/0). That is an offline edit, not a game run.
 Exit 0 = every control matched its expectation. Reports built here are offline edits of real or
 made-up reports, never game results.
 """
@@ -252,6 +257,20 @@ def block(lines, section):
     return s, e
 
 
+# The restored first check of 'Recharge delay and refill' (t_b9b6de5d). No real report contains it;
+# this row is MADE UP (its detail is the offline harness's 30 Hz value), to model a future full report.
+RESTORED_SECTION = "Recharge delay and refill"
+RESTORED = "No recharge before the delay"
+RESTORED_ROW = "PASS  " + RESTORED + "  -- shield 0.00 at 4.13s"
+
+
+def restore_row(lines, row=RESTORED_ROW):
+    """An all-pass report's lines with the restored row put first in its section, recounted."""
+    k = row_index(lines, RESTORED_SECTION, "Shield refills after delay + duration")
+    assert lines[k - 1] == "-- " + RESTORED_SECTION, "restored row goes first in its section"
+    return recount_lines(lines[:k] + [row] + lines[k:])
+
+
 # Mandatory checks before, within and after the menu, chosen from the real report's sections.
 PHASES = [
     ("before_menu", "Front end and match capacity", "Session capacity is eight players", "Arena movement-base network references"),
@@ -378,14 +397,14 @@ def validator_cases(V, a):
         ("trailing_text_after_result", (S + "INFO  late\n").encode(), False),
         ("trailing_blank_line", (S + "\n").encode(), False),
         ("result_malformed", S.replace(" passed,", " passed;").encode(), False),
-        ("result_huge_count", S.replace("RESULT 218 passed", "RESULT " + "9" * 5000 + " passed").encode(), False),
-        ("result_leading_zero", S.replace("RESULT 218 passed", "RESULT 0218 passed").encode(), False),
-        ("result_hides_fail_row", edit_once(S, "PASS  4 bots joined", "FAIL  4 bots joined").replace("RESULT 218 passed", "RESULT 217 passed").encode(), False),
+        ("result_huge_count", S.replace("RESULT 219 passed", "RESULT " + "9" * 5000 + " passed").encode(), False),
+        ("result_leading_zero", S.replace("RESULT 219 passed", "RESULT 0219 passed").encode(), False),
+        ("result_hides_fail_row", edit_once(S, "PASS  4 bots joined", "FAIL  4 bots joined").replace("RESULT 219 passed", "RESULT 218 passed").encode(), False),
         ("failure_count_only", S.replace("0 failed", "1 failed").encode(), False),
         ("unknown_line_kind", recount(edit_once(S, "INFO  average", "WARN  average")).encode(), False),
         ("camera_guard_failed", recount(edit_once(S, CAMERA, CAMERA.replace("PASS  ", "FAIL  ").replace("checked every frame", "20 frames, first: x"))).encode(), False),
     ]
-    assert S.endswith("RESULT 218 passed, 0 failed\n"), "full synthetic report changed size; update the RESULT edits"
+    assert S.endswith("RESULT 219 passed, 0 failed\n"), "full synthetic report changed size; update the RESULT edits"
     cases += [(n, t.encode(), False) for n, t in mutations(L, "synth") + structure_mutations(L, "synth")]
     cases += [(n, t.encode(), True) for n, t in positives(L, "synth")]
 
@@ -404,10 +423,28 @@ def validator_cases(V, a):
         assert len(fk) == 1
         f_removed = join(recount_lines(FL[:fk[0]] + FL[fk[0] + 1:]))
         hk = row_index(PL, "Hands never pass through guns", "Hands never pass through guns (first person, reload, third person)")
+        # MODELED future full report: the real 218/0 plus the made-up restored row (219/0).
+        ML = restore_row(PL)
+        M = join(ML).encode()
+        rk = row_index(ML, RESTORED_SECTION, RESTORED)
+        omitted = join(recount_lines(ML[:rk] + ML[rk + 1:]))
+        assert omitted.encode() == P, "re-totalled omission of the restored row is the historical 218/0 byte for byte"
+        sk = row_index(ML, "Shield absorbs damage", "Overflow past a broken shield carries into health")
         cases += [
-            ("real_218_0", P, True),
-            ("real_218_0_crlf", P.replace(b"\n", b"\r\n"), True),
-            ("real_218_0_utf16le_bom", b"\xff\xfe" + Pt.encode("utf-16-le"), True),
+            # The historical 218/0 (blob b7dbcdb) never ran the restored check: refused now, by name.
+            ("real_218_0", P, False),
+            ("real_218_0_crlf", P.replace(b"\n", b"\r\n"), False),
+            ("real_218_0_utf16le_bom", b"\xff\xfe" + Pt.encode("utf-16-le"), False),
+            ("modeled_219_0", M, True),
+            ("modeled_219_0_crlf", M.replace(b"\n", b"\r\n"), True),
+            ("modeled_219_0_utf16le_bom", b"\xff\xfe" + M.decode().encode("utf-16-le"), True),
+            ("modeled_219_0_restored_detail_dropped", join(ML[:rk] + ["PASS  " + RESTORED] + ML[rk + 1:]).encode(), True),
+            ("modeled_219_0_restored_row_removed_recounted", omitted.encode(), False),
+            ("modeled_219_0_restored_row_removed_totals_kept", join(ML[:rk] + ML[rk + 1:]).encode(), False),
+            ("modeled_219_0_restored_row_failed_recounted", join(recount_lines(ML[:rk] + ["FAIL" + ML[rk][4:] + ", first sample after the delay"] + ML[rk + 1:])).encode(), False),
+            ("modeled_219_0_restored_row_duplicated_recounted", join(recount_lines(ML[:rk + 1] + [ML[rk]] + ML[rk + 1:])).encode(), False),
+            ("modeled_219_0_restored_row_moved_to_shield_absorbs", join(ML[:sk + 1] + [ML[rk]] + ML[sk + 1:rk] + ML[rk + 1:]).encode(), False),
+            ("modeled_219_0_restored_row_empty_in_place", join(ML[:rk] + ["PASS  "] + ML[rk + 1:]).encode(), False),
             ("real_208_1", F, False),
             ("real_208_1_crlf", F.replace(b"\n", b"\r\n"), False),
             ("real_4_0_filtered_renamed", Fi, False),
@@ -417,8 +454,10 @@ def validator_cases(V, a):
             ("real_218_0_cut_half", P[: len(P) // 2], False),
             ("real_218_0_no_final_newline", P[:-1], False),
         ]
-        cases += [(n, t.encode(), False) for n, t in mutations(PL, "real") + structure_mutations(PL, "real")]
-        cases += [(n, t.encode(), True) for n, t in positives(PL, "real")]
+        # Coverage mutations and legitimate variations, on the modeled 219/0 (the real 218/0 is refused).
+        cases += [(n, t.encode(), False) for n, t in mutations(ML, "modeled") + structure_mutations(ML, "modeled")]
+        cases += [(n, t.encode(), True) for n, t in positives(ML, "modeled")]
+        cases.append(("modeled_omit_bots_recounted", join(recount_lines(ML[:ML.index("-- Bot match sanity (75 s)")] + ML[-2:])).encode(), False))
 
         # #52 RED mutants, rebuilt exactly as scope.py builds them (hashes from its scope.log).
         a52 = {
@@ -476,15 +515,23 @@ EXPECT_REASON = {
     "real_208_1_failure_row_removed_recounted": "REPORT=FAIL mandatory check missing from section 'Hands never pass through guns': Hands never pass through guns (first person, reload, third person)",
     "real_218_0_hands_assertion_removed_heading_kept": "REPORT=FAIL mandatory check missing from section 'Hands never pass through guns': Hands never pass through guns (first person, reload, third person)",
     "qa315_failure-row-removed": "REPORT=FAIL mandatory check missing from section 'Hands never pass through guns': Hands never pass through guns (first person, reload, third person)",
-    "a52_omit-bots": "REPORT=FAIL mandatory section missing: Bot match sanity (75 s)",
+    # Built from the historical 218/0, which lacks the restored check (an earlier section than the bots).
+    "a52_omit-bots": "REPORT=FAIL mandatory check missing from section 'Recharge delay and refill': No recharge before the delay",
+    "modeled_omit_bots_recounted": "REPORT=FAIL mandatory section missing: Bot match sanity (75 s)",
+    "real_218_0": "REPORT=FAIL mandatory check missing from section 'Recharge delay and refill': No recharge before the delay",
+    "real_218_0_crlf": "REPORT=FAIL mandatory check missing from section 'Recharge delay and refill': No recharge before the delay",
+    "real_218_0_utf16le_bom": "REPORT=FAIL mandatory check missing from section 'Recharge delay and refill': No recharge before the delay",
+    "modeled_219_0_restored_row_removed_recounted": "REPORT=FAIL mandatory check missing from section 'Recharge delay and refill': No recharge before the delay",
+    "modeled_219_0_restored_row_duplicated_recounted": "REPORT=FAIL mandatory check repeated 2 times in section 'Recharge delay and refill': No recharge before the delay",
+    "modeled_219_0_restored_row_moved_to_shield_absorbs": "REPORT=FAIL mandatory check missing from section 'Recharge delay and refill': No recharge before the delay",
     "a52_duplicate-instead-of-capacity": "REPORT=FAIL mandatory check missing from section 'Front end and match capacity': Session capacity is eight players",
-    "real_after_menu_bots_neighbour_duplicated_in_place": "REPORT=FAIL mandatory check missing from section 'Bot match sanity (75 s)': 4 bots joined",
-    "real_after_menu_bots_duplicated_recounted": "REPORT=FAIL mandatory check repeated 2 times in section 'Bot match sanity (75 s)': 4 bots joined",
-    "real_after_menu_bots_moved_to_teams": "REPORT=FAIL mandatory check missing from section 'Bot match sanity (75 s)': 4 bots joined",
-    "real_mandatory_copy_in_other_section": "REPORT=FAIL mandatory check outside its section: The death camera watches the body from outside it",
-    "real_sections_swapped": "REPORT=FAIL mandatory section out of order: Controller aim assist tracks a nearby enemy",
-    "real_empty_heading_repeated": "REPORT=FAIL mandatory section repeated (2 times): Death camera",
-    "real_free_for_all_team_skip": "REPORT=FAIL mandatory check missing from section 'Teams and friendly fire': Team dummies resolve to the same team",
+    "modeled_after_menu_bots_neighbour_duplicated_in_place": "REPORT=FAIL mandatory check missing from section 'Bot match sanity (75 s)': 4 bots joined",
+    "modeled_after_menu_bots_duplicated_recounted": "REPORT=FAIL mandatory check repeated 2 times in section 'Bot match sanity (75 s)': 4 bots joined",
+    "modeled_after_menu_bots_moved_to_teams": "REPORT=FAIL mandatory check missing from section 'Bot match sanity (75 s)': 4 bots joined",
+    "modeled_mandatory_copy_in_other_section": "REPORT=FAIL mandatory check outside its section: The death camera watches the body from outside it",
+    "modeled_sections_swapped": "REPORT=FAIL mandatory section out of order: Controller aim assist tracks a nearby enemy",
+    "modeled_empty_heading_repeated": "REPORT=FAIL mandatory section repeated (2 times): Death camera",
+    "modeled_free_for_all_team_skip": "REPORT=FAIL mandatory check missing from section 'Teams and friendly fire': Team dummies resolve to the same team",
 }
 
 
@@ -518,12 +565,16 @@ def bat_cases(V, a):
             P = f.read()
         with open(os.path.join(a.reports, "failed.txt"), "rb") as f:
             F = f.read()
-        PL = lines_of(P.decode())
+        PL = restore_row(lines_of(P.decode()))  # MODELED 219/0, see validator_cases
+        M = join(PL).encode()
         hk = row_index(PL, "Bot match sanity (75 s)", "4 bots joined")
+        rk = row_index(PL, RESTORED_SECTION, RESTORED)
         cases += [
-            ("real_218_0", dict(report=P), 0, (True, True, True), None),
+            ("real_218_0_now_refused", dict(report=P), "nonzero", (True, True, True), None),
+            ("modeled_219_0", dict(report=M), 0, (True, True, True), None),
+            ("modeled_219_0_restored_row_removed_recounted", dict(report=join(recount_lines(PL[:rk] + PL[rk + 1:])).encode()), "nonzero", (True, True, True), None),
             ("real_208_1", dict(report=F), "nonzero", (True, True, True), None),
-            ("real_218_0_bots_check_removed_recounted", dict(report=join(recount_lines(PL[:hk] + PL[hk + 1:])).encode()), "nonzero", (True, True, True), None),
+            ("modeled_219_0_bots_check_removed_recounted", dict(report=join(recount_lines(PL[:hk] + PL[hk + 1:])).encode()), "nonzero", (True, True, True), None),
             ("real_218_0_editor_17", dict(report=P, editor_rc=17), 17, (True, True, False), None),
             ("real_218_0_build_5", dict(report=P, build_rc=5), 5, (True, False, False), None),
             ("real_218_0_reappears_after_build", dict(after_build=P), 1, (True, False, False), P),
@@ -556,6 +607,7 @@ VALIDATOR_MUTANTS = [
     ("no_repeated_check_check", "if count > 1:", "if False:"),
     ("no_displaced_check", "if row in home and name not in home[row]:", "if False:"),
     ("coverage_skipped", "    coverage(body)\n", "\n"),
+    ("restored_requirement_dropped", "        'No recharge before the delay',\n", ""),
 ] + [m for m in R.VALIDATOR_MUTANTS if m[0] != "no_full_suite_check"]
 EQUIVALENT = [
     ("no_zero_check", "if passed == 0:", "if False:",
@@ -578,6 +630,7 @@ def main():
     ap.add_argument("--scope")
     ap.add_argument("--qa")
     ap.add_argument("--old-validator")
+    ap.add_argument("--prev-validator")
     ap.add_argument("--base-bat")
     ap.add_argument("--mutants", action="store_true")
     a = ap.parse_args()
@@ -671,9 +724,26 @@ def main():
         for name, old_pass in pinned:
             rc_old, out_old = run_validator(a.old_validator, data[name], tmp)
             rc_new, out_new = run_validator(a.validator, data[name], tmp)
-            want_new = name == "real_218_0"
+            want_new = False  # real_218_0 lacks the restored check (see the --prev-validator block)
             ok = (rc_old == 0) == old_pass and (rc_new == 0) == want_new
             print("%-4s PINNED %-46s old exit=%d %-40s new exit=%d %s" % ("ok" if ok else "BAD", name, rc_old, out_old[0][:40], rc_new, out_new[0]))
+            fails |= not ok
+    # 4b. Historical 218/0 vs a future full report: the a078c44 helper accepted the historical report and
+    # its re-totalled omission; the current helper refuses both and accepts only the modeled 219/0.
+    if a.prev_validator and a.reports:
+        data = {n: d for n, d, _ in vcases}
+        for name, prev_pass, new_pass in [("real_218_0", True, False), ("real_218_0_crlf", True, False),
+                                          ("modeled_219_0_restored_row_removed_recounted", True, False),
+                                          ("modeled_219_0", True, True), ("modeled_219_0_restored_detail_dropped", True, True),
+                                          ("modeled_219_0_restored_row_removed_totals_kept", False, False),
+                                          ("modeled_219_0_restored_row_failed_recounted", False, False),
+                                          ("modeled_219_0_restored_row_duplicated_recounted", True, False),
+                                          ("modeled_219_0_restored_row_moved_to_shield_absorbs", True, False),
+                                          ("modeled_219_0_restored_row_empty_in_place", False, False)]:
+            rc_prev, out_prev = run_validator(a.prev_validator, data[name], tmp)
+            rc_new, out_new = run_validator(a.validator, data[name], tmp)
+            ok = (rc_prev == 0) == prev_pass and (rc_new == 0) == new_pass
+            print("%-4s PREV(a078c44) %-50s prev exit=%d %-40s new exit=%d %s" % ("ok" if ok else "BAD", name, rc_prev, out_prev[0][:40], rc_new, out_new[0]))
             fails |= not ok
     if a.base_bat:
         with open(a.base_bat, "rb") as f:

@@ -20,6 +20,9 @@ accepted (they vary between runs and builds). The table is generated, not hand-w
 docs/playtests/selftest_scope/derive.py rebuilds it from the C++ BuildSteps plus a real
 all-pass report of the same source blob and checks this block byte for byte. When BuildSteps
 gains, renames or drops a step or check, regenerate it; until then the wrapper refuses (exit 1).
+One entry is restored rather than observed: 'No recharge before the delay' never ran in the 218/0
+report (fed2dad), because its step inherited Phase 1; the step now resets Phase (t_b9b6de5d), so the
+table requires it and refuses that historical report. derive.py's RESTORED entry documents this.
 
 This checks that a report is complete and coherent. It cannot tell who wrote the file: a copy
 of an older all-pass report of the same suite still passes. See docs/playtests/selftest_scope.
@@ -254,6 +257,7 @@ REQUIRED = (
         'Overflow past a broken shield carries into health',
     )),
     ('Recharge delay and refill', (
+        'No recharge before the delay',
         'Shield refills after delay + duration',
         'Health regenerates once the shield is full',
     )),

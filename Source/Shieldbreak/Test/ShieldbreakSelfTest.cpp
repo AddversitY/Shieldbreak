@@ -1386,13 +1386,19 @@ void AShieldbreakSelfTest::BuildSteps()
 			return true;
 		}, 5.f });
 
-	Steps.Add({ TEXT("Recharge delay and refill"), nullptr,
+	// Continues "Shield absorbs damage" (its dummy A, hit time Mark). Phase is shared scratch state: on the default
+	// route it arrives as 1 from the first-person jolt step, which skipped the first check. Reset only Phase here.
+	Steps.Add({ TEXT("Recharge delay and refill"), [this]() { Phase = 0; },
 		[this, T, MaxShield, MaxHealth, ShieldOf, HealthOf](float)
 		{
 			const float SinceHit = Now() - Mark;
 			if (Phase == 0 && SinceHit >= T->RechargeDelay - 0.4f)
 			{
-				Check(TEXT("No recharge before the delay"), ShieldOf(A) == 0.f, FString::Printf(TEXT("shield %s at %ss"), *Num(ShieldOf(A)), *Num(SinceHit)));
+				// The sample must fall inside [delay - 0.4 s, delay): after a hitch past the delay, a zero no longer
+				// shows that the shield waited, so a missed window fails.
+				const bool bBeforeDelay = SinceHit < T->RechargeDelay;
+				Check(TEXT("No recharge before the delay"), bBeforeDelay && ShieldOf(A) == 0.f, FString::Printf(TEXT("shield %s at %ss%s"),
+					*Num(ShieldOf(A)), *Num(SinceHit), bBeforeDelay ? TEXT("") : TEXT(", first sample after the delay")));
 				Phase = 1;
 			}
 			if (Phase == 1 && SinceHit >= T->RechargeDelay + T->RechargeDuration + 0.4f)
