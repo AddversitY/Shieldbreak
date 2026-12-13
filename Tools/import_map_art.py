@@ -32,6 +32,22 @@ def log(text):
     unreal.log("ImportMapArt: " + text)
 
 
+def write_report():
+    out = os.path.join(PROJECT, "Saved", "Logs", "MapArtImport.txt")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w") as f:
+        f.write("\n".join(lines) + "\n")
+
+
+def saved(ok, path):
+    """Stops the import when Unreal refuses a save (returns False). The refusal is written over any earlier report so
+    an old RESULT OK can't read as this run's, and nothing after the refused asset is imported, logged or cached."""
+    if not ok:
+        log("RESULT FAILED: could not save " + path)
+        write_report()
+        raise RuntimeError("Could not save " + path)
+
+
 def instanced_usage():
     for name in ("M_SB_Surface", "M_SB_World"):
         material = unreal.load_asset("%s/%s" % (MATERIALS, name))
@@ -41,7 +57,7 @@ def instanced_usage():
         if not mel.has_material_usage(material, usage):
             mel.set_base_material_usage(material, usage, True)
             mel.recompile_material(material)
-            eal.save_loaded_asset(material)
+            saved(eal.save_loaded_asset(material), "%s/%s" % (MATERIALS, name))
 
 
 _REFRESHED_PALETTE = set()
@@ -67,7 +83,7 @@ def palette_instance(slot, palette, master):
     mel.set_material_instance_scalar_parameter_value(mi, "Roughness", roughness)
     mel.set_material_instance_vector_parameter_value(mi, "EmissiveColor", unreal.LinearColor(rgb[0], rgb[1], rgb[2], 1))
     mel.set_material_instance_scalar_parameter_value(mi, "EmissiveStrength", emissive)
-    eal.save_asset(path)
+    saved(eal.save_asset(path), path)
     _REFRESHED_PALETTE.add(key)
     log(("updated " if existed else "created ") + path)
     return mi
@@ -175,7 +191,7 @@ def main():
             if mi:
                 mesh.set_material(index, mi)
             slots.append(slot_name + ("" if mi else " (unmatched)"))
-        eal.save_asset("%s/%s" % (DEST, name))
+        saved(eal.save_asset("%s/%s" % (DEST, name)), "%s/%s" % (DEST, name))
         box = mesh.get_bounding_box()
         size = (box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z)
         log("%s: tris %d, bounds (%.1f, %.1f, %.1f) .. (%.1f, %.1f, %.1f), slots %s" % (
@@ -188,10 +204,7 @@ def main():
     if len(fbxs) != len(sizes):
         problems.append("%d FBX files but %d in the kit reports" % (len(fbxs), len(sizes)))
     log("RESULT " + ("OK, %d meshes" % len(fbxs) if not problems else "FAILED: " + "; ".join(problems)))
-    out = os.path.join(PROJECT, "Saved", "Logs", "MapArtImport.txt")
-    os.makedirs(os.path.dirname(out), exist_ok=True)
-    with open(out, "w") as f:
-        f.write("\n".join(lines) + "\n")
+    write_report()
     if problems:
         raise RuntimeError("; ".join(problems))
 
