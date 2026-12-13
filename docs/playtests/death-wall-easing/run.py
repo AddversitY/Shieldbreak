@@ -62,6 +62,8 @@ def main():
             open(exe + ".txt", "w").write(r.stdout + r.stderr)
             assert r.returncode == 0, (name, prog, r.returncode)
             res[(name, prog)] = r.stdout
+    # Every command has run: finish the log so SHA256SUMS below hashes its final bytes, not an unflushed buffer.
+    log.close()
     def rows(name):
         o = {}
         for line in res[(name, "model")].splitlines():

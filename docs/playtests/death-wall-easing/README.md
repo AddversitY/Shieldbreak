@@ -51,6 +51,21 @@ The base slices, the candidate slices and a mutant (the candidate with the cut r
   - Candidate: exit 0, `models_with_eye_in_solid=0`, `failing_controls=0`.
   - Mutant: exit 2.
 
+## Manifest integrity (card t_8aec937a)
+Up to `ab3a0b8`, `run.py` wrote `SHA256SUMS` while `commands.log` was still open and unflushed, so the manifest
+listed the empty-file digest and `sha256sum --strict -c SHA256SUMS` exited 1 on every run (Lead repro). `run.py`
+now closes the log once the 13th command has run, before the verdict and manifest. Nothing else changed: same
+commands, same entries, same verdict. `log_integrity.py OUTDIR` checks this after each runner process exits:
+
+- the unfixed `ab3a0b8` runner still fails the manifest check (RED);
+- the fixed runner, in a plain path and in a path with spaces, passes `sha256sum --strict -c`, lists exactly the
+  26 expected names, and has a nonempty log with 13 commands and 13 exits (all 0) in the expected order;
+- raw `model.txt` for base/cand/mut and `verdict.txt` (260/260) equal the committed evidence;
+- on disposable copies, a one-byte edit of `commands.log` or `verdict.txt` and a truncated log are all rejected.
+
+Result: `evidence/log-integrity-verdict.txt`, 34/34. Command hashes differ between paths, because each log
+records its own output directory.
+
 ## Caveats
 - **Model, not the engine.** Collision is point-sampled, the geometry is static, there is one soldier, and the
   body is still.

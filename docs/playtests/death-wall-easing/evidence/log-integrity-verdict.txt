@@ -1,0 +1,35 @@
+PASS git show ab3a0b8:run.py
+PASS git show ab3a0b8:model.cpp
+PASS old: runner process exited 0 (0)
+PASS old: sha256sum --strict -c exits nonzero (1) on the unfixed runner
+PASS fixed-plain: runner process exited 0 (0)
+PASS fixed-plain: sha256sum --strict -c exits 0 (got 0)
+PASS fixed-plain: manifest lists exactly the 26 expected names
+PASS fixed-plain: commands.log nonempty (3554 B), 13 commands with 13 exits
+PASS fixed-plain: commands in expected order
+PASS fixed-plain: every recorded exit is 0 ['0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0']
+PASS fixed-plain: build/run argv name this run's own output directory
+PASS fixed-plain: raw base/model.txt equals evidence/model-base.txt (#254)
+PASS fixed-plain: raw cand/model.txt equals evidence/model-cand.txt (#254)
+PASS fixed-plain: raw mut/model.txt equals evidence/model-mut.txt (#254)
+PASS fixed-plain: verdict.txt equals evidence/verdict.txt (#254), checks=260 failed=0
+PASS fixed-plain: disposable copy with one byte of commands.log rejected (sha256sum exit 1)
+PASS fixed-plain: disposable copy with one byte of verdict.txt rejected (sha256sum exit 1)
+PASS fixed-plain: disposable copy with truncation of commands.log rejected (sha256sum exit 1)
+PASS fixed-plain: original run still verifies after tamper tests (exit 0)
+PASS fixed-spaced: runner process exited 0 (0)
+PASS fixed-spaced: sha256sum --strict -c exits 0 (got 0)
+PASS fixed-spaced: manifest lists exactly the 26 expected names
+PASS fixed-spaced: commands.log nonempty (3662 B), 13 commands with 13 exits
+PASS fixed-spaced: commands in expected order
+PASS fixed-spaced: every recorded exit is 0 ['0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0']
+PASS fixed-spaced: build/run argv name this run's own output directory
+PASS fixed-spaced: raw base/model.txt equals evidence/model-base.txt (#254)
+PASS fixed-spaced: raw cand/model.txt equals evidence/model-cand.txt (#254)
+PASS fixed-spaced: raw mut/model.txt equals evidence/model-mut.txt (#254)
+PASS fixed-spaced: verdict.txt equals evidence/verdict.txt (#254), checks=260 failed=0
+PASS fixed-spaced: disposable copy with one byte of commands.log rejected (sha256sum exit 1)
+PASS fixed-spaced: disposable copy with one byte of verdict.txt rejected (sha256sum exit 1)
+PASS fixed-spaced: disposable copy with truncation of commands.log rejected (sha256sum exit 1)
+PASS fixed-spaced: original run still verifies after tamper tests (exit 0)
+checks=34 failed=0
