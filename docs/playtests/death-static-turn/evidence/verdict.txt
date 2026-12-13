@@ -1,0 +1,136 @@
+PASS hz=30 on=0 near=0 far=0 settles on side 0
+PASS hz=30 on=0 near=0 far=0 settle (snap+steady) sweeps identical 31
+PASS hz=30 on=0 near=0 far=0 cand path/side/sweeps identical to base (run_sweeps 60)
+PASS hz=30 on=0 near=0 far=0 sight unchanged 0 (near 0 far 0)
+PASS hz=30 on=0 near=0 far=1 settles on side 0
+PASS hz=30 on=0 near=0 far=1 settle (snap+steady) sweeps identical 31
+PASS hz=30 on=0 near=0 far=1 cand path/side/sweeps identical to base (run_sweeps 60)
+PASS hz=30 on=0 near=0 far=1 sight unchanged 0 (near 0 far 0)
+PASS hz=30 on=0 near=1 far=0 settles on side 0
+PASS hz=30 on=0 near=1 far=0 settle (snap+steady) sweeps identical 31
+PASS hz=30 on=0 near=1 far=0 cand path/side/sweeps identical to base (run_sweeps 62)
+PASS hz=30 on=0 near=1 far=0 sight unchanged 2 (near 2 far 0)
+PASS hz=30 on=0 near=1 far=1 settles on side 0
+PASS hz=30 on=0 near=1 far=1 settle (snap+steady) sweeps identical 31
+PASS hz=30 on=0 near=1 far=1 base RED eye=3 sphere=5 sight=4 (Lead 3/5)
+PASS hz=30 on=0 near=1 far=1 cand path/side/sweeps identical to base (run_sweeps 62)
+PASS hz=30 on=0 near=1 far=1 sight unchanged 4 (near 2 far 4)
+PASS hz=30 on=1 near=0 far=0 settles on side 0
+PASS hz=30 on=1 near=0 far=0 settle (snap+steady) sweeps identical 31
+PASS hz=30 on=1 near=0 far=0 cand path/side/sweeps identical to base (run_sweeps 60)
+PASS hz=30 on=1 near=0 far=0 sight unchanged 0 (near 0 far 0)
+PASS hz=30 on=1 near=0 far=0 cand eye/sphere 0
+PASS hz=30 on=1 near=0 far=1 settles on side 0
+PASS hz=30 on=1 near=0 far=1 settle (snap+steady) sweeps identical 31
+PASS hz=30 on=1 near=0 far=1 cand path/side/sweeps identical to base (run_sweeps 60)
+PASS hz=30 on=1 near=0 far=1 sight unchanged 0 (near 0 far 0)
+PASS hz=30 on=1 near=0 far=1 cand eye/sphere 0
+PASS hz=30 on=1 near=1 far=0 settles on side 0
+PASS hz=30 on=1 near=1 far=0 settle (snap+steady) sweeps identical 31
+PASS hz=30 on=1 near=1 far=0 same 0->1 turn at tick 8
+PASS hz=30 on=1 near=1 far=0 exactly one extra sweep (base 62 cand 63, max/frame 3->4)
+PASS hz=30 on=1 near=1 far=0 near-only: clear easing identical, existing near-line occlusion 2 unchanged
+PASS hz=30 on=1 near=1 far=0 near-only base near-line occlusion = Lead 2
+PASS hz=30 on=1 near=1 far=0 path sweep clear (hits 2)
+PASS hz=30 on=1 near=1 far=0 cand eye/sphere 0
+PASS hz=30 on=1 near=1 far=1 settles on side 0
+PASS hz=30 on=1 near=1 far=1 settle (snap+steady) sweeps identical 31
+PASS hz=30 on=1 near=1 far=1 base RED eye=3 sphere=5 sight=4 (Lead 3/5)
+PASS hz=30 on=1 near=1 far=1 same 0->1 turn at tick 8
+PASS hz=30 on=1 near=1 far=1 exactly one extra sweep (base 62 cand 63, max/frame 3->4)
+PASS hz=30 on=1 near=1 far=1 cand eye=0 sphere=0 (base 3/5)
+PASS hz=30 on=1 near=1 far=1 cand subject sight clear 0 (base 4)
+PASS hz=30 on=1 near=1 far=1 cand path differs (cut taken)
+PASS hz=30 on=1 near=1 far=1 mut_cut reverts to base path, eye=3
+PASS hz=60 on=0 near=0 far=0 settles on side 0
+PASS hz=60 on=0 near=0 far=0 settle (snap+steady) sweeps identical 61
+PASS hz=60 on=0 near=0 far=0 cand path/side/sweeps identical to base (run_sweeps 120)
+PASS hz=60 on=0 near=0 far=0 sight unchanged 0 (near 0 far 0)
+PASS hz=60 on=0 near=0 far=1 settles on side 0
+PASS hz=60 on=0 near=0 far=1 settle (snap+steady) sweeps identical 61
+PASS hz=60 on=0 near=0 far=1 cand path/side/sweeps identical to base (run_sweeps 120)
+PASS hz=60 on=0 near=0 far=1 sight unchanged 0 (near 0 far 0)
+PASS hz=60 on=0 near=1 far=0 settles on side 0
+PASS hz=60 on=0 near=1 far=0 settle (snap+steady) sweeps identical 61
+PASS hz=60 on=0 near=1 far=0 cand path/side/sweeps identical to base (run_sweeps 122)
+PASS hz=60 on=0 near=1 far=0 sight unchanged 5 (near 5 far 0)
+PASS hz=60 on=0 near=1 far=1 settles on side 0
+PASS hz=60 on=0 near=1 far=1 settle (snap+steady) sweeps identical 61
+PASS hz=60 on=0 near=1 far=1 base RED eye=6 sphere=10 sight=8 (Lead 6/10)
+PASS hz=60 on=0 near=1 far=1 cand path/side/sweeps identical to base (run_sweeps 122)
+PASS hz=60 on=0 near=1 far=1 sight unchanged 8 (near 5 far 6)
+PASS hz=60 on=1 near=0 far=0 settles on side 0
+PASS hz=60 on=1 near=0 far=0 settle (snap+steady) sweeps identical 61
+PASS hz=60 on=1 near=0 far=0 cand path/side/sweeps identical to base (run_sweeps 120)
+PASS hz=60 on=1 near=0 far=0 sight unchanged 0 (near 0 far 0)
+PASS hz=60 on=1 near=0 far=0 cand eye/sphere 0
+PASS hz=60 on=1 near=0 far=1 settles on side 0
+PASS hz=60 on=1 near=0 far=1 settle (snap+steady) sweeps identical 61
+PASS hz=60 on=1 near=0 far=1 cand path/side/sweeps identical to base (run_sweeps 120)
+PASS hz=60 on=1 near=0 far=1 sight unchanged 0 (near 0 far 0)
+PASS hz=60 on=1 near=0 far=1 cand eye/sphere 0
+PASS hz=60 on=1 near=1 far=0 settles on side 0
+PASS hz=60 on=1 near=1 far=0 settle (snap+steady) sweeps identical 61
+PASS hz=60 on=1 near=1 far=0 same 0->1 turn at tick 15
+PASS hz=60 on=1 near=1 far=0 exactly one extra sweep (base 122 cand 123, max/frame 3->4)
+PASS hz=60 on=1 near=1 far=0 near-only: clear easing identical, existing near-line occlusion 5 unchanged
+PASS hz=60 on=1 near=1 far=0 near-only base near-line occlusion = Lead 5
+PASS hz=60 on=1 near=1 far=0 path sweep clear (hits 2)
+PASS hz=60 on=1 near=1 far=0 cand eye/sphere 0
+PASS hz=60 on=1 near=1 far=1 settles on side 0
+PASS hz=60 on=1 near=1 far=1 settle (snap+steady) sweeps identical 61
+PASS hz=60 on=1 near=1 far=1 base RED eye=6 sphere=10 sight=8 (Lead 6/10)
+PASS hz=60 on=1 near=1 far=1 same 0->1 turn at tick 15
+PASS hz=60 on=1 near=1 far=1 exactly one extra sweep (base 122 cand 123, max/frame 3->4)
+PASS hz=60 on=1 near=1 far=1 cand eye=0 sphere=0 (base 6/10)
+PASS hz=60 on=1 near=1 far=1 cand subject sight clear 0 (base 8)
+PASS hz=60 on=1 near=1 far=1 cand path differs (cut taken)
+PASS hz=60 on=1 near=1 far=1 mut_cut reverts to base path, eye=6
+PASS hz=120 on=0 near=0 far=0 settles on side 0
+PASS hz=120 on=0 near=0 far=0 settle (snap+steady) sweeps identical 121
+PASS hz=120 on=0 near=0 far=0 cand path/side/sweeps identical to base (run_sweeps 240)
+PASS hz=120 on=0 near=0 far=0 sight unchanged 0 (near 0 far 0)
+PASS hz=120 on=0 near=0 far=1 settles on side 0
+PASS hz=120 on=0 near=0 far=1 settle (snap+steady) sweeps identical 121
+PASS hz=120 on=0 near=0 far=1 cand path/side/sweeps identical to base (run_sweeps 240)
+PASS hz=120 on=0 near=0 far=1 sight unchanged 0 (near 0 far 0)
+PASS hz=120 on=0 near=1 far=0 settles on side 0
+PASS hz=120 on=0 near=1 far=0 settle (snap+steady) sweeps identical 121
+PASS hz=120 on=0 near=1 far=0 cand path/side/sweeps identical to base (run_sweeps 242)
+PASS hz=120 on=0 near=1 far=0 sight unchanged 9 (near 9 far 0)
+PASS hz=120 on=0 near=1 far=1 settles on side 0
+PASS hz=120 on=0 near=1 far=1 settle (snap+steady) sweeps identical 121
+PASS hz=120 on=0 near=1 far=1 base RED eye=12 sphere=21 sight=17 (Lead 12/21)
+PASS hz=120 on=0 near=1 far=1 cand path/side/sweeps identical to base (run_sweeps 242)
+PASS hz=120 on=0 near=1 far=1 sight unchanged 17 (near 9 far 14)
+PASS hz=120 on=1 near=0 far=0 settles on side 0
+PASS hz=120 on=1 near=0 far=0 settle (snap+steady) sweeps identical 121
+PASS hz=120 on=1 near=0 far=0 cand path/side/sweeps identical to base (run_sweeps 240)
+PASS hz=120 on=1 near=0 far=0 sight unchanged 0 (near 0 far 0)
+PASS hz=120 on=1 near=0 far=0 cand eye/sphere 0
+PASS hz=120 on=1 near=0 far=1 settles on side 0
+PASS hz=120 on=1 near=0 far=1 settle (snap+steady) sweeps identical 121
+PASS hz=120 on=1 near=0 far=1 cand path/side/sweeps identical to base (run_sweeps 240)
+PASS hz=120 on=1 near=0 far=1 sight unchanged 0 (near 0 far 0)
+PASS hz=120 on=1 near=0 far=1 cand eye/sphere 0
+PASS hz=120 on=1 near=1 far=0 settles on side 0
+PASS hz=120 on=1 near=1 far=0 settle (snap+steady) sweeps identical 121
+PASS hz=120 on=1 near=1 far=0 same 0->1 turn at tick 29
+PASS hz=120 on=1 near=1 far=0 exactly one extra sweep (base 242 cand 243, max/frame 3->4)
+PASS hz=120 on=1 near=1 far=0 near-only: clear easing identical, existing near-line occlusion 9 unchanged
+PASS hz=120 on=1 near=1 far=0 near-only base near-line occlusion = Lead 9
+PASS hz=120 on=1 near=1 far=0 path sweep clear (hits 2)
+PASS hz=120 on=1 near=1 far=0 cand eye/sphere 0
+PASS hz=120 on=1 near=1 far=1 settles on side 0
+PASS hz=120 on=1 near=1 far=1 settle (snap+steady) sweeps identical 121
+PASS hz=120 on=1 near=1 far=1 base RED eye=12 sphere=21 sight=17 (Lead 12/21)
+PASS hz=120 on=1 near=1 far=1 same 0->1 turn at tick 29
+PASS hz=120 on=1 near=1 far=1 exactly one extra sweep (base 242 cand 243, max/frame 3->4)
+PASS hz=120 on=1 near=1 far=1 cand eye=0 sphere=0 (base 12/21)
+PASS hz=120 on=1 near=1 far=1 cand subject sight clear 0 (base 17)
+PASS hz=120 on=1 near=1 far=1 cand path differs (cut taken)
+PASS hz=120 on=1 near=1 far=1 mut_cut reverts to base path, eye=12
+PASS hz=30 mut_gate (CVar gate removed) changes the off crossing path: gate is load-bearing
+PASS hz=60 mut_gate (CVar gate removed) changes the off crossing path: gate is load-bearing
+PASS hz=120 mut_gate (CVar gate removed) changes the off crossing path: gate is load-bearing
+checks=135 failed=0
