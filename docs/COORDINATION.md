@@ -1,3 +1,14 @@
+**Death camera no longer eases through a second pillar on a wall-driven side change without a nearby soldier: runtime proposal, offline model only (Shieldbreak Engine, 2026-12-12, card t_a280b3ae, branch `engine/death-static-turn` = `bce35f2` + `c08438b` (code, harness, evidence) + this note; local only, not pushed, not built in Unreal, desktop not used).**
+- **Why (Lead RED #38):** with no living soldier, the pelvis drifts Y 0 to +24 cm at 60 cm/s. The near pillar x[-145,-115] y[34,60] forces side 0 to side 1, and the ease crosses the pillar at x[-259,-219] y[70,130] (both z[0,400]). The t_56ed66f8 path sweep was gated on `bSoldierMovedUs`, so it never ran here. At 30/60/120 Hz the eye was inside the pillar for 3/6/12 frames and the sphere overlapped it for 5/10/21 frames, with the CVar on or off.
+- **Change (`UpdateDeathCamera` only, +4/-7):** the gate is now `!bSnap && bClearSoldiers && PreviousSide >= 0 && DeathCameraSide != PreviousSide`. The now-dead `bLastInSoldier` and `bSoldierMovedUs` were removed. The sweep and cut body is unchanged, and the CVar-off path is identical. No SelfTest change.
+- **Proof:** `docs/playtests/death-static-turn/run.py` gives 135/135 (`evidence/verdict.txt`).
+  - Default crossing: eye 0, sphere 0 and blocked sight 0 (base 4/8/17), with exactly one extra sweep, on the turn frame.
+  - Near-only control: the path is identical, and its existing near-line occlusion of 2/5/9 frames stays as it was (baseline finding).
+  - No-pillar and far-only controls, and every off row, are identical to base. Settle (snap + steady) sweeps are identical everywhere.
+  - Mutants: removing the cut restores the base path and the eye counts; removing the CVar gate changes the off path.
+  - `death-wall-easing/run.py` gives 260/260 (soldier-driven fix and walk/stand). Both suites give the same verdicts at clean `c08438b`, and the manifests pass `sha256sum --strict -c`.
+- **Limits:** the off crossing remains 3/6/12 by design. This is a model, not Chaos or footage. The previous Windows, QA and review gates still apply.
+
 **Death-camera replay manifest now hashes the finished command log: harness-only fix, offline (Shieldbreak Engine, 2026-12-12, card t_8aec937a, branch `engine/wall-log-integrity` = `ab3a0b8` + `67c160c` (run.py, proof, evidence) + this note; local only, not pushed, desktop not used).**
 - **Why (Lead repro):** `sha256sum -c SHA256SUMS` exited 1 for every t_56ed66f8 run. `run.py` wrote the manifest while `commands.log` was still an open, unflushed buffer, so the manifest held the empty-file digest.
 - **Change:** `docs/playtests/death-wall-easing/run.py` closes the log after the 13th command, before the verdict and manifest (+2 lines). Commands, manifest entries, model outputs and the 260/260 verdict are unchanged. `Source/` and `model.cpp` are untouched; old evidence is not rewritten.
