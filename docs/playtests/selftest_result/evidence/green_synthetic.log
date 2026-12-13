@@ -1,0 +1,93 @@
+ok   validator synth_pass_lf                            exit=0 REPORT=PASS 4 passed, 0 failed
+ok   validator synth_pass_crlf                          exit=0 REPORT=PASS 4 passed, 0 failed
+ok   validator synth_pass_utf16le_bom_nonascii          exit=0 REPORT=PASS 4 passed, 0 failed
+ok   validator synth_pass_utf16le_bom_ascii             exit=0 REPORT=PASS 4 passed, 0 failed
+ok   validator synth_three_rows_not_hardcoded           exit=0 REPORT=PASS 3 passed, 0 failed
+ok   validator absent                                   exit=1 REPORT=FAIL report missing
+ok   validator directory_at_report_path                 exit=1 REPORT=FAIL report unreadable (or not a file)
+ok   validator empty                                    exit=1 REPORT=FAIL line 1 is not the self-test header
+ok   validator oversized_otherwise_valid                exit=1 REPORT=FAIL report larger than 16777216 bytes
+ok   validator utf8_bom                                 exit=1 REPORT=FAIL report encoding is not what the game writes (ASCII, or UTF-16LE with BOM)
+ok   validator utf16be_bom                              exit=1 REPORT=FAIL report encoding is not what the game writes (ASCII, or UTF-16LE with BOM)
+ok   validator utf16le_no_bom                           exit=1 REPORT=FAIL report contains NUL or a stray BOM
+ok   validator nonascii_without_bom                     exit=1 REPORT=FAIL report encoding is not what the game writes (ASCII, or UTF-16LE with BOM)
+ok   validator utf16le_odd_length                       exit=1 REPORT=FAIL report encoding is not what the game writes (ASCII, or UTF-16LE with BOM)
+ok   validator nul_byte                                 exit=1 REPORT=FAIL report contains NUL or a stray BOM
+ok   validator no_final_newline                         exit=1 REPORT=FAIL report does not end with a newline (partial write)
+ok   validator truncated_mid_file                       exit=1 REPORT=FAIL last line is not a well-formed RESULT line (partial report or trailing text)
+ok   validator truncated_mid_result                     exit=1 REPORT=FAIL last line is not a well-formed RESULT line (partial report or trailing text)
+ok   validator mixed_crlf_lf                            exit=1 REPORT=FAIL stray carriage return on line 1 (mixed or broken line endings)
+ok   validator stray_cr                                 exit=1 REPORT=FAIL stray carriage return on line 6 (mixed or broken line endings)
+ok   validator bad_header                               exit=1 REPORT=FAIL line 1 is not the self-test header
+ok   validator no_settle                                exit=1 REPORT=FAIL line 2 is not the Settle section
+ok   validator duplicate_result                         exit=1 REPORT=FAIL line 10 is not a PASS/FAIL/INFO row or section
+ok   validator trailing_text_after_result               exit=1 REPORT=FAIL last line is not a well-formed RESULT line (partial report or trailing text)
+ok   validator trailing_blank_line                      exit=1 REPORT=FAIL last line is not a well-formed RESULT line (partial report or trailing text)
+ok   validator result_malformed                         exit=1 REPORT=FAIL last line is not a well-formed RESULT line (partial report or trailing text)
+ok   validator result_huge_count                        exit=1 REPORT=FAIL last line is not a well-formed RESULT line (partial report or trailing text)
+ok   validator result_leading_zero                      exit=1 REPORT=FAIL last line is not a well-formed RESULT line (partial report or trailing text)
+ok   validator result_overstates_passes                 exit=1 REPORT=FAIL RESULT says 5 passed, 0 failed but the report has 4 PASS and 0 FAIL rows
+ok   validator result_hides_fail_row                    exit=1 REPORT=FAIL RESULT says 3 passed, 0 failed but the report has 3 PASS and 1 FAIL rows
+ok   validator fail_row_consistent                      exit=1 REPORT=FAIL 1 checks failed
+ok   validator failure_count_only                       exit=1 REPORT=FAIL RESULT says 4 passed, 1 failed but the report has 4 PASS and 0 FAIL rows
+ok   validator zero_assertions                          exit=1 REPORT=FAIL no checks ran
+ok   validator unknown_line_kind                        exit=1 REPORT=FAIL line 7 is not a PASS/FAIL/INFO row or section
+ok   validator filter_row                               exit=1 REPORT=FAIL filtered run (-SBTestFilter), not the full suite
+ok   validator no_full_suite_section                    exit=1 REPORT=FAIL full-suite section missing (not the default full run)
+ok   validator camera_guard_removed                     exit=1 REPORT=FAIL 0 final camera checks (expected 1)
+ok   validator camera_guard_failed                      exit=1 REPORT=FAIL 1 checks failed
+ok   validator camera_guard_not_last                    exit=1 REPORT=FAIL final camera check is not the last row before RESULT
+ok   validator camera_guard_duplicated                  exit=1 REPORT=FAIL 2 final camera checks (expected 1)
+ok   bat synth_pass                         root=C:\Work Dir\Shield break (x86)                   exit=0 ran(build,editor,validator)=111 log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=PASS 4 passed, 0 failed', 'REPORTCODE=0 ', 'DONE ']
+ok   bat synth_fail_row                     root=C:\Work Dir\Shield break (x86)                   exit=1 ran(build,editor,validator)=111 log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL 1 checks failed', 'REPORTCODE=1 ', 'DONE ']
+ok   bat missing_report                     root=C:\Work Dir\Shield break (x86)                   exit=1 ran(build,editor,validator)=111 log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL report missing', 'REPORTCODE=1 ', 'DONE ']
+ok   bat old_report_survives_delete         root=C:\Work Dir\Shield break (x86)                   exit=1 ran(build,editor,validator)=000 log=['=== Build === ', 'REPORT=FAIL old SelfTest.txt survived deletion ', 'DONE ']
+ok   bat old_report_deleted_then_missing    root=C:\Work Dir\Shield break (x86)                   exit=1 ran(build,editor,validator)=111 log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL report missing', 'REPORTCODE=1 ', 'DONE ']
+ok   bat old_pass_new_fail                  root=C:\Work Dir\Shield break (x86)                   exit=1 ran(build,editor,validator)=111 log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL 1 checks failed', 'REPORTCODE=1 ', 'DONE ']
+ok   bat build_exit_5                       root=C:\Work Dir\Shield break (x86)                   exit=5 ran(build,editor,validator)=100 log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=5 ', 'DONE ']
+ok   bat editor_exit_17_good_report         root=C:\Work Dir\Shield break (x86)                   exit=17 ran(build,editor,validator)=110 log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=17 ', 'DONE ']
+ok   bat editor_exit_1_good_report          root=C:\Work Dir\Shield break (x86)                   exit=1 ran(build,editor,validator)=110 log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=1 ', 'DONE ']
+ok   bat editor_crash_code                  root=C:\Work Dir\Shield break (x86)                   exit=-1073741819 ran(build,editor,validator)=110 log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=-1073741819 ', 'DONE ']
+ok   bat python_missing                     root=C:\Work Dir\Shield break (x86)                   exit=1 ran(build,editor,validator)=110 log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL engine Python not found ', 'DONE ']
+ok   bat report_is_directory                root=C:\Work Dir\Shield break (x86)                   exit=1 ran(build,editor,validator)=111 log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL report unreadable (or not a file)', 'REPORTCODE=1 ', 'DONE ']
+ok   bat crlf_pass                          root=C:\Work Dir\Shield break (x86)                   exit=0 ran(build,editor,validator)=111 log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=PASS 4 passed, 0 failed', 'REPORTCODE=0 ', 'DONE ']
+ok   bat synth_pass                         root=C:\Users\addve\Documents\ChatGPT\Shieldbreak     exit=0 ran(build,editor,validator)=111 log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=PASS 4 passed, 0 failed', 'REPORTCODE=0 ', 'DONE ']
+ok   bat synth_fail_row                     root=C:\Users\addve\Documents\ChatGPT\Shieldbreak     exit=1 ran(build,editor,validator)=111 log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL 1 checks failed', 'REPORTCODE=1 ', 'DONE ']
+ok   bat missing_report                     root=C:\Users\addve\Documents\ChatGPT\Shieldbreak     exit=1 ran(build,editor,validator)=111 log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL report missing', 'REPORTCODE=1 ', 'DONE ']
+ok   bat old_report_survives_delete         root=C:\Users\addve\Documents\ChatGPT\Shieldbreak     exit=1 ran(build,editor,validator)=000 log=['=== Build === ', 'REPORT=FAIL old SelfTest.txt survived deletion ', 'DONE ']
+ok   bat old_report_deleted_then_missing    root=C:\Users\addve\Documents\ChatGPT\Shieldbreak     exit=1 ran(build,editor,validator)=111 log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL report missing', 'REPORTCODE=1 ', 'DONE ']
+ok   bat old_pass_new_fail                  root=C:\Users\addve\Documents\ChatGPT\Shieldbreak     exit=1 ran(build,editor,validator)=111 log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL 1 checks failed', 'REPORTCODE=1 ', 'DONE ']
+ok   bat build_exit_5                       root=C:\Users\addve\Documents\ChatGPT\Shieldbreak     exit=5 ran(build,editor,validator)=100 log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=5 ', 'DONE ']
+ok   bat editor_exit_17_good_report         root=C:\Users\addve\Documents\ChatGPT\Shieldbreak     exit=17 ran(build,editor,validator)=110 log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=17 ', 'DONE ']
+ok   bat editor_exit_1_good_report          root=C:\Users\addve\Documents\ChatGPT\Shieldbreak     exit=1 ran(build,editor,validator)=110 log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=1 ', 'DONE ']
+ok   bat editor_crash_code                  root=C:\Users\addve\Documents\ChatGPT\Shieldbreak     exit=-1073741819 ran(build,editor,validator)=110 log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=-1073741819 ', 'DONE ']
+ok   bat python_missing                     root=C:\Users\addve\Documents\ChatGPT\Shieldbreak     exit=1 ran(build,editor,validator)=110 log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL engine Python not found ', 'DONE ']
+ok   bat report_is_directory                root=C:\Users\addve\Documents\ChatGPT\Shieldbreak     exit=1 ran(build,editor,validator)=111 log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL report unreadable (or not a file)', 'REPORTCODE=1 ', 'DONE ']
+ok   bat crlf_pass                          root=C:\Users\addve\Documents\ChatGPT\Shieldbreak     exit=0 ran(build,editor,validator)=111 log=['=== Build === ', '<Build.bat output>', 'BUILDCODE=0 ', '=== Run === ', '<UnrealEditor output>', 'RUNCODE=0 ', '=== Report === ', 'REPORT=PASS 4 passed, 0 failed', 'REPORTCODE=0 ', 'DONE ']
+validator cases: 40, failures: []
+bat cases: 13 x 2 roots, failures: []
+KILLED bat mutant no_stale_check             caught by ['old_report_survives_delete']
+KILLED bat mutant no_build_gate              caught by ['build_exit_5']
+KILLED bat mutant no_run_gate                caught by ['editor_crash_code', 'editor_exit_17_good_report', 'editor_exit_1_good_report']
+KILLED bat mutant no_validator_code          caught by ['missing_report', 'old_pass_new_fail', 'old_report_deleted_then_missing', 'report_is_directory', 'synth_fail_row']
+KILLED bat mutant no_exit_code               caught by ['old_report_survives_delete', 'python_missing']
+KILLED bat mutant validator_skipped          caught by ['crlf_pass', 'missing_report', 'old_pass_new_fail', 'old_report_deleted_then_missing', 'python_missing', 'report_is_directory', 'synth_fail_row', 'synth_pass']
+KILLED validator mutant decode_utf8_with_bom       caught by ['utf8_bom', 'nonascii_without_bom']
+KILLED validator mutant decode_any_utf16           caught by ['utf16be_bom']
+KILLED validator mutant no_size_bound              caught by ['oversized_otherwise_valid']
+KILLED validator mutant nul_allowed                caught by ['nul_byte']
+KILLED validator mutant partial_allowed            caught by ['no_final_newline']
+KILLED validator mutant strip_every_cr             caught by ['mixed_crlf_lf']
+KILLED validator mutant stray_cr_allowed           caught by ['stray_cr']
+KILLED validator mutant no_header_check            caught by ['bad_header']
+KILLED validator mutant no_settle_check            caught by ['no_settle']
+KILLED validator mutant loose_result_parse         caught by ['result_huge_count', 'result_leading_zero']
+KILLED validator mutant unknown_lines_allowed      caught by ['unknown_line_kind']
+KILLED validator mutant no_count_check             caught by ['result_overstates_passes', 'result_hides_fail_row']
+KILLED validator mutant failures_allowed           caught by ['fail_row_consistent']
+KILLED validator mutant no_filter_check            caught by ['filter_row']
+KILLED validator mutant no_full_suite_check        caught by ['no_full_suite_section']
+KILLED validator mutant no_camera_count_check      caught by ['camera_guard_duplicated']
+KILLED validator mutant no_camera_last_check       caught by ['camera_guard_not_last']
+LIVE   validator mutant no_zero_check              (documented equivalent: a zero-check report has no camera PASS row, so the camera count check refuses it)
+OVERALL PASS
