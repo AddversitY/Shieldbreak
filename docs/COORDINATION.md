@@ -1,3 +1,26 @@
+**Death camera keeps the body in sight when a wall-driven turn eases behind the near pillar: runtime proposal, offline model only (Shieldbreak Engine, 2026-12-13, card t_00ff2e28, branch `engine/death-sight` = `40af613` + `85a43e7` (code, suite) + `0374a77` (report, run1 evidence) + this note; local only, not pushed, not built in Unreal, desktop not used).**
+- **Why:** on 40af613 the near-only row (pillar x[-145,-115] y[34,60], no soldier, pelvis drift Y +24 cm) eased from side 0 to side 1 behind the near pillar.
+  - The pivot-to-eye line was blocked for 2/5/9 frames at 30/60/120 Hz, with eye 0 and radius-20 0.
+  - The displaced-far row (y[275,335]) was the same.
+  - The exact slab test and the 499-point sampled test agree here. The old README's "analytic" label for the sampled test is wrong; it is left unedited.
+- **Change (`UpdateDeathCamera` only, +5/-1):** on a non-snap side change with the CVar on and a clear path sweep, one more radius-20 sweep runs from the pivot to `Current + (Desired - Current) * 0.25`, and a hit cuts to Desired.
+  - A blocked path short-circuits it.
+  - The CVar-off path is unchanged, and so are steady frames, snaps and soldier handling.
+  - To revert, delete the `||` line.
+- **Proof:** `docs/playtests/death-sight/run.py` gives 717/717 at clean `85a43e7` (evidence/run1, `sha256sum --strict -c` passes).
+  - Frozen old suites at 40af613: 135/135 and 260/260.
+  - Default near/disp: sight is 0 exact and 0 sampled, eye and radius-20 are 0, with the cut of 222.84/222.41/222.19 cm on the turn tick.
+  - Turn-frame queries go 4 -> 5. Steady and settle counts are identical.
+  - A genuinely clear forced turn (mirrored pillar, -Y drift) still eases frame for frame, and an always-cut mutant is caught with a 206 cm jump.
+  - No pillar, far-only, both, shifted and every off row are byte-identical. View ownership, including takeovers, is unchanged.
+  - Old static, wall and walk/stand programs against the candidate differ only in the declared intentional rows. `mut_sight` restores base byte for byte.
+- **Tradeoff, residuals and open items:**
+  - Sensitivity, 3024 single-pillar runs: 924/924 blocked runs fixed, 0 worse. But 72 of 2100 already-clear turns cut instead of easing, and 114 runs have a step over 230 cm (base 18).
+  - The largest step is 528 cm, bounded by 2 x 280.
+  - Lead witnesses: clear two-turn runs go 80.02 -> 275.77 cm and 85.62 -> 317.23 cm with no failures on base, and 42 of the 72 cuts are of this kind.
+  - The test is a sampled ray with a 20 cm margin, not an exact test of the swept triangle.
+  - No UBT, SelfTest, footage, bot-match or FPS evidence. QA t_60733d50 is next.
+
 **Death camera no longer eases through a second pillar on a wall-driven side change without a nearby soldier: runtime proposal, offline model only (Shieldbreak Engine, 2026-12-12, card t_a280b3ae, branch `engine/death-static-turn` = `bce35f2` + `c08438b` (code, harness, evidence) + this note; local only, not pushed, not built in Unreal, desktop not used).**
 - **Why (Lead RED #38):** with no living soldier, the pelvis drifts Y 0 to +24 cm at 60 cm/s. The near pillar x[-145,-115] y[34,60] forces side 0 to side 1, and the ease crosses the pillar at x[-259,-219] y[70,130] (both z[0,400]). The t_56ed66f8 path sweep was gated on `bSoldierMovedUs`, so it never ran here. At 30/60/120 Hz the eye was inside the pillar for 3/6/12 frames and the sphere overlapped it for 5/10/21 frames, with the CVar on or off.
 - **Change (`UpdateDeathCamera` only, +4/-7):** the gate is now `!bSnap && bClearSoldiers && PreviousSide >= 0 && DeathCameraSide != PreviousSide`. The now-dead `bLastInSoldier` and `bSoldierMovedUs` were removed. The sweep and cut body is unchanged, and the CVar-off path is identical. No SelfTest change.
