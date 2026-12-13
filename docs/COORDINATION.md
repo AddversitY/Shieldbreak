@@ -1,3 +1,25 @@
+**Death camera no longer eases through a pillar on a soldier-driven side change: runtime proposal, offline model only (Shieldbreak Engine, 2026-12-12, card t_56ed66f8, branch `engine/death-wall-easing` = `bb5da58` + `ee89dd4` (code, harness, evidence) + this note; local only, not pushed, not built in Unreal, desktop not used).**
+- **Why (Lead repro):** a soldier (R40/H92) walks into the settled side-0 spot, and the camera moves to side 1.
+  - Both radial sweeps are clear, but the unswept straight ease between the two spots crosses a pillar at x[-259,-219] y[70,130].
+  - Eye inside solid for 3/7/15 frames at 30/60/120 Hz (sphere overlap 6/13/27).
+- **Change** (`Player/ShieldbreakCharacter.cpp`, `UpdateDeathCamera` only, +25/-1):
+  - The guard runs only when all of these hold: `sb.DeathCamClearSoldiers` is 1, the kept side was rejected because a living soldier is in its spot, the side changed and the camera is not snapping.
+  - Then it makes one sphere sweep from the current spot to the new one (living soldiers ignored; `InsideSoldier` still covers them).
+  - If anything blocks that sweep, the camera cuts to the new spot, which was already swept clear from the pivot.
+  - CVar 0 path is identical. No cost on steady frames.
+- **Offline evidence (model, not the engine):** `docs/playtests/death-wall-easing/`. `run.py` cuts slices fresh from `bb5da58` and the working tree.
+  - 260/260 checks pass.
+  - Base and the cut-removed mutant are RED at 3/7/15.
+  - Candidate: 0 eye, sphere, pawn or blocked-sightline frames.
+  - All 33 other cases keep a byte-identical path to base: CVar 0, no wall, displaced pillar and no soldier.
+  - Sweeps: exactly +1 per soldier-driven side change, otherwise +0.
+  - The old walk/stand harness output is unchanged.
+  - The Lead's `native-size.cpp`: base exit 2 (matches), candidate 0.
+- **Open:**
+  - Side changes driven by walls only still ease without a sweep, as on base.
+  - No UBT/MSVC, SelfTest, bot-match or FPS evidence.
+  - QA t_877edfc0, then Lead t_de2ec351.
+
 **Death camera checks reject substitute views: test-only fix, offline (Shieldbreak Engine, 2026-12-12, card t_750ea0ec, branch `engine/death-view-identity` = `ed49c33` + `d22fc3a` (code, harness, evidence) + this note; local only, not pushed, not built in Unreal, desktop not used).**
 - **Why:** the three death-camera checks could pass on a substitute view.
   - `...watches the body from outside it` accepted any `ACameraActor` other than the overview and chase cameras.
