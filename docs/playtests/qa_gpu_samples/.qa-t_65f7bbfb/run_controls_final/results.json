@@ -1,0 +1,482 @@
+[
+ {
+  "case": "snapshot[keel]: normal 944 readings, quiet",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": "engines=944 sum=0.32 peak={\"value\": 0.08, \"pid\": 28028, \"engtype\": \"3d\"} own_present=True own_max=0.04"
+ },
+ {
+  "case": "snapshot[keel]: boundary external 10.0 (limit is >10)",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": "engines=944 sum=10.28 peak={\"value\": 10.0, \"pid\": 20740, \"engtype\": \"3d\"} own_present=True own_max=0.04"
+ },
+ {
+  "case": "snapshot[keel]: external 10.000001 just above limit",
+  "expect": "BUSY",
+  "got": "BUSY",
+  "reason": "[{\"pid\": 20740, \"engtype\": \"3d\", \"value\": 10.000001}]"
+ },
+ {
+  "case": "snapshot[keel]: busy external 87.5",
+  "expect": "BUSY",
+  "got": "BUSY",
+  "reason": "[{\"pid\": 20740, \"engtype\": \"3d\", \"value\": 87.5}]"
+ },
+ {
+  "case": "snapshot[keel]: owned PID 95% excluded",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": "engines=944 sum=0.32 peak={\"value\": 0.08, \"pid\": 28028, \"engtype\": \"3d\"} own_present=True own_max=95.0"
+ },
+ {
+  "case": "snapshot[keel]: PID prefix: own 3355 vs busy 33556",
+  "expect": "BUSY",
+  "got": "BUSY",
+  "reason": "[{\"pid\": 33556, \"engtype\": \"3d\", \"value\": 95.0}]"
+ },
+ {
+  "case": "snapshot[keel]: PID prefix: own 335560 vs busy 33556",
+  "expect": "BUSY",
+  "got": "BUSY",
+  "reason": "[{\"pid\": 33556, \"engtype\": \"3d\", \"value\": 95.0}]"
+ },
+ {
+  "case": "snapshot[keel]: no verified owner -> owned load counts",
+  "expect": "BUSY",
+  "got": "BUSY",
+  "reason": "[{\"pid\": 33556, \"engtype\": \"3d\", \"value\": 95.0}]"
+ },
+ {
+  "case": "snapshot[keel]: short row (last value missing)",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "incomplete sample: count=944 but 943 readings received"
+ },
+ {
+  "case": "snapshot[keel]: missing value row / empty readings",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "empty sample: no GPU engine readings; counters unavailable or filtered; owned PID 33556 absent from 0 counter instances (startup, frozen instance set or wrong PID); load not attributable"
+ },
+ {
+  "case": "snapshot[keel]: NaN hides busy external",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "reading[16]: nonfinite/malformed value 'NaN' for 'pid_20740_luid_0x00000000_0x0000f0a1_phys_0_eng_0_engtype_3d'"
+ },
+ {
+  "case": "snapshot[keel]: unknown counter key hides busy external",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "reading[16]: unknown counter instance 'pid-20740_luid_0x00000000_0x0000f0a1_phys_0_eng_0_engtype_3d'"
+ },
+ {
+  "case": "snapshot[keel]: negative value",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "reading[17]: negative value '-5.0' for 'pid_20740_luid_0x00000000_0x0000f0a1_phys_0_eng_1_engtype_copy'"
+ },
+ {
+  "case": "snapshot[keel]: infinite value",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "reading[17]: nonfinite/malformed value 'Infinity' for 'pid_20740_luid_0x00000000_0x0000f0a1_phys_0_eng_1_engtype_copy'"
+ },
+ {
+  "case": "snapshot[keel]: external value 150 (outside 0..100)",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "reading[17]: value '150.0' outside 0..100 for 'pid_20740_luid_0x00000000_0x0000f0a1_phys_0_eng_1_engtype_copy'"
+ },
+ {
+  "case": "snapshot[keel]: blank value",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "reading[17]: nonfinite/malformed value '' for 'pid_20740_luid_0x00000000_0x0000f0a1_phys_0_eng_1_engtype_copy'"
+ },
+ {
+  "case": "snapshot[keel]: failed counter status reads 0",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "reading[16]: counter status 3221228480 is not valid data for 'pid_20740_luid_0x00000000_0x0000f0a1_phys_0_eng_0_engtype_3d'"
+ },
+ {
+  "case": "snapshot[keel]: duplicate instance",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "reading[944]: duplicate instance 'pid_20740_luid_0x00000000_0x0000f0a1_phys_0_eng_4_engtype_videoprocessing'"
+ },
+ {
+  "case": "snapshot[keel]: stale sample (40 s old)",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "stale sample: timestamp 40.000s before receipt (limit 5.0s)"
+ },
+ {
+  "case": "snapshot[keel]: future timestamp",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "sample timestamp is in the future relative to collection/receipt; clock or data invalid"
+ },
+ {
+  "case": "snapshot[keel]: count says 945, 944 sent (truncated)",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "incomplete sample: count=945 but 944 readings received"
+ },
+ {
+  "case": "snapshot[keel]: missing timestamp",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "timestamp_utc missing or not a string; sample time unknown, cannot prove coverage"
+ },
+ {
+  "case": "snapshot[keel]: reading lacks status field",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "reading[0]: malformed reading (expected path/instance/value/status); reading[1]: malformed reading (expected path/instance/value/status); reading[2]: malformed reading (expected path/instance/value/status); reading[3]: malformed reading (expected path/instance/value/status); reading[4]: malformed reading (expected path/instance/value/status); reading[5]: malformed reading (expected path/instance/value/status); reading[6]: malformed reading (expected path/instance/value/status); reading[7]: malformed reading (expected path/instance/value/status); reading[8]: malformed reading (expected path/instance/value/status); reading[9]: malformed reading (expected path/instance/value/status); reading[10]: malformed reading (expected path/instance/value/status); reading[11]: malformed reading (expected path/instance/value/status); ... and 932 more invalid readings; no external engine readings (owner-only or filtered sample); external load unknown; owned PID 33556 absent from 0 counter instances (startup, frozen instance set or wrong PID); load not attributable"
+ },
+ {
+  "case": "snapshot[keel]: value sent as JSON number",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "reading[0]: nonfinite/malformed value '0.04' for 'pid_4_luid_0x00000000_0x0000f0a1_phys_0_eng_0_engtype_3d'; reading[1]: nonfinite/malformed value '0.0' for 'pid_4_luid_0x00000000_0x0000f0a1_phys_0_eng_1_engtype_copy'; reading[2]: nonfinite/malformed value '0.0' for 'pid_4_luid_0x00000000_0x0000f0a1_phys_0_eng_2_engtype_videodecode'; reading[3]: nonfinite/malformed value '0.0' for 'pid_4_luid_0x00000000_0x0000f0a1_phys_0_eng_3_engtype_videoencode'; reading[4]: nonfinite/malformed value '0.0' for 'pid_4_luid_0x00000000_0x0000f0a1_phys_0_eng_4_engtype_videoprocessing'; reading[5]: nonfinite/malformed value '0.0' for 'pid_4_luid_0x00000000_0x0000f0a1_phys_0_eng_5_engtype_compute_0'; reading[6]: nonfinite/malformed value '0.0' for 'pid_4_luid_0x00000000_0x0000f0a1_phys_0_eng_6_engtype_compute_1'; reading[7]: nonfinite/malformed value '0.0' for 'pid_4_luid_0x00000000_0x0000f0a1_phys_0_eng_7_engtype_security'; reading[8]: nonfinite/malformed value '0.0' for 'pid_4_luid_0x00000000_0x0000f0a1_phys_0_eng_8_engtype_copy'; reading[9]: nonfinite/malformed value '0.0' for 'pid_4_luid_0x00000000_0x0000f0a1_phys_0_eng_9_engtype_copy'; reading[10]: nonfinite/malformed value '0.0' for 'pid_4_luid_0x00000000_0x0000f0a1_phys_0_eng_10_engtype_copy'; reading[11]: nonfinite/malformed value '0.0' for 'pid_4_luid_0x00000000_0x0000f0a1_phys_0_eng_11_engtype_copy'; ... and 932 more invalid readings; no external engine readings (owner-only or filtered sample); external load unknown; owned PID 33556 absent from 944 counter instances (startup, frozen instance set or wrong PID); load not attributable"
+ },
+ {
+  "case": "snapshot[keel]: bare JSON NaN token",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "collector output is not one JSON document (nonstandard JSON constant NaN); check PowerShell/Get-Counter output"
+ },
+ {
+  "case": "snapshot[keel]: wrong counter path for instance",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "reading[0]: counter path does not match instance 'pid_4_luid_0x00000000_0x0000f0a1_phys_0_eng_0_engtype_3d'"
+ },
+ {
+  "case": "snapshot[keel]: truncated JSON text",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "collector output is not one JSON document (Expecting value: line 1 column 5001 (char 5000)); check PowerShell/Get-Counter output"
+ },
+ {
+  "case": "snapshot[keel]: non-JSON collector chatter",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "collector output is not one JSON document (Expecting value: line 1 column 1 (char 0)); check PowerShell/Get-Counter output"
+ },
+ {
+  "case": "snapshot[keel]: leading-zero PID key",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "reading[17]: unknown counter instance 'pid_020740_luid_0x00000000_0x0000f0a1_phys_0_eng_1_engtype_copy'"
+ },
+ {
+  "case": "snapshot[keel]: owner required, owned PID absent (startup)",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "owned PID 33556 absent from 928 counter instances (startup, frozen instance set or wrong PID); load not attributable"
+ },
+ {
+  "case": "snapshot[keel]: owner required, PID absent, dwm 28% also busy",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "owned PID 33556 absent from 928 counter instances (startup, frozen instance set or wrong PID); load not attributable"
+ },
+ {
+  "case": "snapshot[keel]: owner required but no verified owner",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "owner required but no verified running owned child for this sample; load not attributable"
+ },
+ {
+  "case": "snapshot[keel]: owner-only sample (no external readings)",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "no external engine readings (owner-only or filtered sample); external load unknown"
+ },
+ {
+  "case": "snapshot[keel]: keel gate: 4 x 3% external (sum 12) stays per-engine quiet",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": "engines=944 sum=12.32 peak={\"value\": 3.0, \"pid\": 20740, \"engtype\": \"copy\"} own_present=True own_max=0.04"
+ },
+ {
+  "case": "snapshot[grip]: grip gate: 4 x 3% external (sum 12) is BUSY",
+  "expect": "BUSY",
+  "got": "BUSY",
+  "reason": "[{\"external_sum\": 12.32, \"top\": [{\"pid\": 20740, \"engtype\": \"copy\", \"value\": 3.0}, {\"pid\": 20740, \"engtype\": \"copy\", \"value\": 3.0}, {\"pid\": 20740, \"engtype\": \"copy\", \"value\": 3.0}, {\"pid\": 20740, \"engtype\": \"copy\", \"value\": 3.0}]}]"
+ },
+ {
+  "case": "snapshot[grip]: grip gate: external sum exactly 10.0 is quiet",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": "engines=944 sum=10.0 peak={\"value\": 2.5, \"pid\": 20740, \"engtype\": \"copy\"} own_present=True own_max=0.0"
+ },
+ {
+  "case": "snapshot[grip]: grip gate: external sum 10.000001 is BUSY",
+  "expect": "BUSY",
+  "got": "BUSY",
+  "reason": "[{\"external_sum\": 10.000001, \"top\": [{\"pid\": 20740, \"engtype\": \"copy\", \"value\": 2.5}, {\"pid\": 20740, \"engtype\": \"copy\", \"value\": 2.5}, {\"pid\": 20740, \"engtype\": \"copy\", \"value\": 2.5}, {\"pid\": 20740, \"engtype\": \"copy\", \"value\": 2.5}]}]"
+ },
+ {
+  "case": "snapshot[grip]: grip gate: single dwm-like engine 28.24",
+  "expect": "BUSY",
+  "got": "BUSY",
+  "reason": "[{\"external_sum\": 28.479999999999997, \"top\": [{\"pid\": 13856, \"engtype\": \"3d\", \"value\": 28.24}, {\"pid\": 28028, \"engtype\": \"3d\", \"value\": 0.08}, {\"pid\": 38092, \"engtype\": \"3d\", \"value\": 0.04}, {\"pid\": 20740, \"engtype\": \"3d\", \"value\": 0.04}]}]"
+ },
+ {
+  "case": "window[keel]: churn 912->944->976 instances, all quiet",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal requires an owner: an owner-required window cannot be scored from a journal, because owner exclusion needs a live OwnedChild held by the running supervisor; journal line 2 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 3 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 4 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 5 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; sample 1: owner required but no verified running owned child for this sample; load not attributable; sample 2: owner required but no verified running owned child for this sample; load not attributable; sample 3: owner required but no verified running owned child for this sample; load not attributable; sample 4: owner required but no verified running owned child for this sample; load not attributable; sample 2: 784 external instance(s) present at 2026-12-12T12:17:22.573625+00:00 missing at 2026-12-12T12:17:30.573625+00:00 with no proof the process exited (unknown churn; their load is unmeasured): pid_1001_luid_0x00000000_0x0000f0a1_phys_0_eng_0_engtype_3d, pid_1001_luid_0x00000000_0x0000f0a1_phys_0_eng_10_engtype_copy, pid_1001_luid_0x00000000_0x0000f0a1_phys_0_eng_11_engtype_copy; sample 3: 816 external instance(s) present at 2026-12-12T12:17:30.573625+00:00 missing at 2026-12-12T12:17:38.573625+00:00 with no proof the process exited (unknown churn; their load is unmeasured): pid_1002_luid_0x00000000_0x0000f0a1_phys_0_eng_0_engtype_3d, pid_1002_luid_0x00000000_0x0000f0a1_phys_0_eng_10_engtype_copy, pid_1002_luid_0x00000000_0x0000f0a1_phys_0_eng_11_engtype_copy; sample 4: 848 external instance(s) present at 2026-12-12T12:17:38.573625+00:00 missing at 2026-12-12T12:17:46.573625+00:00 with no proof the process exited (unknown churn; their load is unmeasured): pid_1003_luid_0x00000000_0x0000f0a1_phys_0_eng_0_engtype_3d, pid_1003_luid_0x00000000_0x0000f0a1_phys_0_eng_10_engtype_copy, pid_1003_luid_0x00000000_0x0000f0a1_phys_0_eng_11_engtype_copy; scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings (the single-shot Get-Counter collector) do not show which interval each value measured, so they are passive diagnostics only; window uncovered from 2026-12-12T12:17:21.573625+00:00 to 2026-12-12T12:17:50.573625+00:00 (29.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp); owned PID attributed in 0/4 window samples (first attributed: None); startup or absence is not a pass"
+ },
+ {
+  "case": "window[keel]: churn with busy external in sample 3",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal requires an owner: an owner-required window cannot be scored from a journal, because owner exclusion needs a live OwnedChild held by the running supervisor; journal line 2 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 3 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 4 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 5 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; sample 1: owner required but no verified running owned child for this sample; load not attributable; sample 2: owner required but no verified running owned child for this sample; load not attributable; sample 3: owner required but no verified running owned child for this sample; load not attributable; sample 4: owner required but no verified running owned child for this sample; load not attributable; sample 2: 784 external instance(s) present at 2026-12-12T12:17:22.573625+00:00 missing at 2026-12-12T12:17:30.573625+00:00 with no proof the process exited (unknown churn; their load is unmeasured): pid_1001_luid_0x00000000_0x0000f0a1_phys_0_eng_0_engtype_3d, pid_1001_luid_0x00000000_0x0000f0a1_phys_0_eng_10_engtype_copy, pid_1001_luid_0x00000000_0x0000f0a1_phys_0_eng_11_engtype_copy; sample 3: 816 external instance(s) present at 2026-12-12T12:17:30.573625+00:00 missing at 2026-12-12T12:17:38.573625+00:00 with no proof the process exited (unknown churn; their load is unmeasured): pid_1002_luid_0x00000000_0x0000f0a1_phys_0_eng_0_engtype_3d, pid_1002_luid_0x00000000_0x0000f0a1_phys_0_eng_10_engtype_copy, pid_1002_luid_0x00000000_0x0000f0a1_phys_0_eng_11_engtype_copy; sample 4: 816 external instance(s) present at 2026-12-12T12:17:38.573625+00:00 missing at 2026-12-12T12:17:46.573625+00:00 with no proof the process exited (unknown churn; their load is unmeasured): pid_1003_luid_0x00000000_0x0000f0a1_phys_0_eng_0_engtype_3d, pid_1003_luid_0x00000000_0x0000f0a1_phys_0_eng_10_engtype_copy, pid_1003_luid_0x00000000_0x0000f0a1_phys_0_eng_11_engtype_copy; scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings (the single-shot Get-Counter collector) do not show which interval each value measured, so they are passive diagnostics only; window uncovered from 2026-12-12T12:17:21.573625+00:00 to 2026-12-12T12:17:50.573625+00:00 (29.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp); owned PID attributed in 0/4 window samples (first attributed: None); startup or absence is not a pass"
+ },
+ {
+  "case": "window[keel]: Keel #76 shape: 4 good then short sample 5",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal requires an owner: an owner-required window cannot be scored from a journal, because owner exclusion needs a live OwnedChild held by the running supervisor; journal line 2 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 3 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 4 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 5 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 6 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; sample 1: owner required but no verified running owned child for this sample; load not attributable; sample 2: owner required but no verified running owned child for this sample; load not attributable; sample 3: owner required but no verified running owned child for this sample; load not attributable; sample 4: owner required but no verified running owned child for this sample; load not attributable; sample 5: owner required but no verified running owned child for this sample; load not attributable; sample 5: incomplete sample: count=944 but 943 readings received; sample 5: 1 external instance(s) present at 2026-12-12T12:17:46.573625+00:00 missing at 2026-12-12T12:17:54.573625+00:00 with no proof the process exited (unknown churn; their load is unmeasured): pid_3600_luid_0x00000000_0x0000f0a1_phys_0_eng_15_engtype_copy; scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings (the single-shot Get-Counter collector) do not show which interval each value measured, so they are passive diagnostics only; window uncovered from 2026-12-12T12:17:21.573625+00:00 to 2026-12-12T12:17:58.573625+00:00 (37.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp); owned PID attributed in 0/5 window samples (first attributed: None); startup or absence is not a pass"
+ },
+ {
+  "case": "window[keel]: short sample 5 also carries busy evidence",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal requires an owner: an owner-required window cannot be scored from a journal, because owner exclusion needs a live OwnedChild held by the running supervisor; journal line 2 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 3 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 4 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 5 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 6 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; sample 1: owner required but no verified running owned child for this sample; load not attributable; sample 2: owner required but no verified running owned child for this sample; load not attributable; sample 3: owner required but no verified running owned child for this sample; load not attributable; sample 4: owner required but no verified running owned child for this sample; load not attributable; sample 5: owner required but no verified running owned child for this sample; load not attributable; sample 5: incomplete sample: count=944 but 943 readings received; sample 5: 1 external instance(s) present at 2026-12-12T12:17:46.573625+00:00 missing at 2026-12-12T12:17:54.573625+00:00 with no proof the process exited (unknown churn; their load is unmeasured): pid_3600_luid_0x00000000_0x0000f0a1_phys_0_eng_15_engtype_copy; scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings (the single-shot Get-Counter collector) do not show which interval each value measured, so they are passive diagnostics only; window uncovered from 2026-12-12T12:17:21.573625+00:00 to 2026-12-12T12:17:58.573625+00:00 (37.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp); owned PID attributed in 0/5 window samples (first attributed: None); startup or absence is not a pass"
+ },
+ {
+  "case": "window[keel]: duplicate timestamp across snapshots",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal requires an owner: an owner-required window cannot be scored from a journal, because owner exclusion needs a live OwnedChild held by the running supervisor; journal line 2 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 3 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 4 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; sample 1: owner required but no verified running owned child for this sample; load not attributable; sample 2: owner required but no verified running owned child for this sample; load not attributable; sample 3: owner required but no verified running owned child for this sample; load not attributable; sample 3: duplicate/out-of-order timestamp 2026-12-12T12:17:30.573625+00:00 (previous 2026-12-12T12:17:30.573625+00:00); scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings (the single-shot Get-Counter collector) do not show which interval each value measured, so they are passive diagnostics only; window uncovered from 2026-12-12T12:17:21.573625+00:00 to 2026-12-12T12:17:34.573625+00:00 (13.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp); owned PID attributed in 0/3 window samples (first attributed: None); startup or absence is not a pass"
+ },
+ {
+  "case": "window[keel]: out-of-order timestamp",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal requires an owner: an owner-required window cannot be scored from a journal, because owner exclusion needs a live OwnedChild held by the running supervisor; journal line 2 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 3 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 4 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; sample 1: owner required but no verified running owned child for this sample; load not attributable; sample 2: owner required but no verified running owned child for this sample; load not attributable; sample 3: owner required but no verified running owned child for this sample; load not attributable; sample 3: duplicate/out-of-order timestamp 2026-12-12T12:17:28.573625+00:00 (previous 2026-12-12T12:17:30.573625+00:00); scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings (the single-shot Get-Counter collector) do not show which interval each value measured, so they are passive diagnostics only; window uncovered from 2026-12-12T12:17:21.573625+00:00 to 2026-12-12T12:17:32.573625+00:00 (11.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp); owned PID attributed in 0/3 window samples (first attributed: None); startup or absence is not a pass"
+ },
+ {
+  "case": "window[keel]: 30 s gap between valid snapshots",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal requires an owner: an owner-required window cannot be scored from a journal, because owner exclusion needs a live OwnedChild held by the running supervisor; journal line 2 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 3 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; sample 1: owner required but no verified running owned child for this sample; load not attributable; sample 2: owner required but no verified running owned child for this sample; load not attributable; sample 2: coverage gap 30.000s > 15.0s between samples; scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings (the single-shot Get-Counter collector) do not show which interval each value measured, so they are passive diagnostics only; window uncovered from 2026-12-12T12:17:21.573625+00:00 to 2026-12-12T12:17:56.573625+00:00 (35.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp); owned PID attributed in 0/2 window samples (first attributed: None); startup or absence is not a pass"
+ },
+ {
+  "case": "window[keel]: window tail uncovered (end 40 s after last)",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal requires an owner: an owner-required window cannot be scored from a journal, because owner exclusion needs a live OwnedChild held by the running supervisor; journal line 2 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 3 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; sample 1: owner required but no verified running owned child for this sample; load not attributable; sample 2: owner required but no verified running owned child for this sample; load not attributable; scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings (the single-shot Get-Counter collector) do not show which interval each value measured, so they are passive diagnostics only; window uncovered from 2026-12-12T12:17:21.573625+00:00 to 2026-12-12T12:18:10.573625+00:00 (49.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp); owned PID attributed in 0/2 window samples (first attributed: None); startup or absence is not a pass"
+ },
+ {
+  "case": "window[keel]: window head uncovered (first 30 s after start)",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal requires an owner: an owner-required window cannot be scored from a journal, because owner exclusion needs a live OwnedChild held by the running supervisor; journal line 2 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 3 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; sample 1: owner required but no verified running owned child for this sample; load not attributable; sample 2: owner required but no verified running owned child for this sample; load not attributable; scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings (the single-shot Get-Counter collector) do not show which interval each value measured, so they are passive diagnostics only; window uncovered from 2026-12-12T12:16:52.573625+00:00 to 2026-12-12T12:17:34.573625+00:00 (42.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp); owned PID attributed in 0/2 window samples (first attributed: None); startup or absence is not a pass"
+ },
+ {
+  "case": "window[keel]: no samples at all",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal requires an owner: an owner-required window cannot be scored from a journal, because owner exclusion needs a live OwnedChild held by the running supervisor; scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings (the single-shot Get-Counter collector) do not show which interval each value measured, so they are passive diagnostics only; no sample timestamp inside window (0 samples, 0 timestamped, all outside); load unknown; window uncovered from 2026-12-12T12:17:21.573625+00:00 to 2026-12-12T12:17:32.573625+00:00 (11.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)"
+ },
+ {
+  "case": "window[keel]: valid quiet then stale replayed snapshot",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal requires an owner: an owner-required window cannot be scored from a journal, because owner exclusion needs a live OwnedChild held by the running supervisor; journal line 2 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 3 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 4 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; sample 1: owner required but no verified running owned child for this sample; load not attributable; sample 2: owner required but no verified running owned child for this sample; load not attributable; sample 3: owner required but no verified running owned child for this sample; load not attributable; sample 3: stale sample: timestamp 30.000s before receipt (limit 5.0s); scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings (the single-shot Get-Counter collector) do not show which interval each value measured, so they are passive diagnostics only; window uncovered from 2026-12-12T12:17:21.573625+00:00 to 2026-12-12T12:17:42.573625+00:00 (21.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp); owned PID attributed in 0/3 window samples (first attributed: None); startup or absence is not a pass"
+ },
+ {
+  "case": "window[keel]: lead #80: one sample at t, window [t+1, t+11]",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal requires an owner: an owner-required window cannot be scored from a journal, because owner exclusion needs a live OwnedChild held by the running supervisor; journal line 2 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; sample 1: owner required but no verified running owned child for this sample; load not attributable; scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings (the single-shot Get-Counter collector) do not show which interval each value measured, so they are passive diagnostics only; no sample timestamp inside window (1 samples, 1 timestamped, all outside); load unknown; window uncovered from 2026-12-12T12:17:23.573625+00:00 to 2026-12-12T12:17:33.573625+00:00 (10.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)"
+ },
+ {
+  "case": "window[keel]: all samples before the window",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal requires an owner: an owner-required window cannot be scored from a journal, because owner exclusion needs a live OwnedChild held by the running supervisor; journal line 2 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 3 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; sample 1: owner required but no verified running owned child for this sample; load not attributable; sample 2: owner required but no verified running owned child for this sample; load not attributable; scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings (the single-shot Get-Counter collector) do not show which interval each value measured, so they are passive diagnostics only; no sample timestamp inside window (2 samples, 2 timestamped, all outside); load unknown; window uncovered from 2026-12-12T12:17:42.573625+00:00 to 2026-12-12T12:17:52.573625+00:00 (10.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)"
+ },
+ {
+  "case": "window[keel]: reversed window (end before start)",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal requires an owner: an owner-required window cannot be scored from a journal, because owner exclusion needs a live OwnedChild held by the running supervisor; journal line 2 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 3 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; sample 1: owner required but no verified running owned child for this sample; load not attributable; sample 2: owner required but no verified running owned child for this sample; load not attributable; window end is not after start (-5.000s); window empty or reversed"
+ },
+ {
+  "case": "window[keel]: zero-length window",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal requires an owner: an owner-required window cannot be scored from a journal, because owner exclusion needs a live OwnedChild held by the running supervisor; journal line 2 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; sample 1: owner required but no verified running owned child for this sample; load not attributable; window end is not after start (0.000s); window empty or reversed; owned PID attributed in 0/1 window samples (first attributed: None); startup or absence is not a pass"
+ },
+ {
+  "case": "window[keel]: late PID appearance (2 absent, 2 present)",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal requires an owner: an owner-required window cannot be scored from a journal, because owner exclusion needs a live OwnedChild held by the running supervisor; journal line 2 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 3 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 4 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 5 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; sample 1: owner required but no verified running owned child for this sample; load not attributable; sample 2: owner required but no verified running owned child for this sample; load not attributable; sample 3: owner required but no verified running owned child for this sample; load not attributable; sample 4: owner required but no verified running owned child for this sample; load not attributable; scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings (the single-shot Get-Counter collector) do not show which interval each value measured, so they are passive diagnostics only; window uncovered from 2026-12-12T12:17:21.573625+00:00 to 2026-12-12T12:17:50.573625+00:00 (29.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp); owned PID attributed in 0/4 window samples (first attributed: None); startup or absence is not a pass"
+ },
+ {
+  "case": "window[keel]: owned PID absent throughout (frozen set)",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal requires an owner: an owner-required window cannot be scored from a journal, because owner exclusion needs a live OwnedChild held by the running supervisor; journal line 2 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 3 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 4 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 5 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; sample 1: owner required but no verified running owned child for this sample; load not attributable; sample 2: owner required but no verified running owned child for this sample; load not attributable; sample 3: owner required but no verified running owned child for this sample; load not attributable; sample 4: owner required but no verified running owned child for this sample; load not attributable; scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings (the single-shot Get-Counter collector) do not show which interval each value measured, so they are passive diagnostics only; window uncovered from 2026-12-12T12:17:21.573625+00:00 to 2026-12-12T12:17:50.573625+00:00 (29.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp); owned PID attributed in 0/4 window samples (first attributed: None); startup or absence is not a pass"
+ },
+ {
+  "case": "window[keel]: owned PID present throughout, churn",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal requires an owner: an owner-required window cannot be scored from a journal, because owner exclusion needs a live OwnedChild held by the running supervisor; journal line 2 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 3 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 4 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; sample 1: owner required but no verified running owned child for this sample; load not attributable; sample 2: owner required but no verified running owned child for this sample; load not attributable; sample 3: owner required but no verified running owned child for this sample; load not attributable; sample 2: 784 external instance(s) present at 2026-12-12T12:17:22.573625+00:00 missing at 2026-12-12T12:17:30.573625+00:00 with no proof the process exited (unknown churn; their load is unmeasured): pid_1001_luid_0x00000000_0x0000f0a1_phys_0_eng_0_engtype_3d, pid_1001_luid_0x00000000_0x0000f0a1_phys_0_eng_10_engtype_copy, pid_1001_luid_0x00000000_0x0000f0a1_phys_0_eng_11_engtype_copy; sample 3: 816 external instance(s) present at 2026-12-12T12:17:30.573625+00:00 missing at 2026-12-12T12:17:38.573625+00:00 with no proof the process exited (unknown churn; their load is unmeasured): pid_1002_luid_0x00000000_0x0000f0a1_phys_0_eng_0_engtype_3d, pid_1002_luid_0x00000000_0x0000f0a1_phys_0_eng_10_engtype_copy, pid_1002_luid_0x00000000_0x0000f0a1_phys_0_eng_11_engtype_copy; scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings (the single-shot Get-Counter collector) do not show which interval each value measured, so they are passive diagnostics only; window uncovered from 2026-12-12T12:17:21.573625+00:00 to 2026-12-12T12:17:42.573625+00:00 (21.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp); owned PID attributed in 0/3 window samples (first attributed: None); startup or absence is not a pass"
+ },
+ {
+  "case": "window[keel]: owner required, owner unverified in sample 2",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal requires an owner: an owner-required window cannot be scored from a journal, because owner exclusion needs a live OwnedChild held by the running supervisor; journal line 2 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 4 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; sample 1: owner required but no verified running owned child for this sample; load not attributable; sample 2: owner required but no verified running owned child for this sample; load not attributable; sample 3: owner required but no verified running owned child for this sample; load not attributable; scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings (the single-shot Get-Counter collector) do not show which interval each value measured, so they are passive diagnostics only; window uncovered from 2026-12-12T12:17:21.573625+00:00 to 2026-12-12T12:17:42.573625+00:00 (21.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp); owned PID attributed in 0/3 window samples (first attributed: None); startup or absence is not a pass"
+ },
+ {
+  "case": "window[grip]: grip window: sum 12 in sample 2",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal requires an owner: an owner-required window cannot be scored from a journal, because owner exclusion needs a live OwnedChild held by the running supervisor; journal line 2 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 3 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 4 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; sample 1: owner required but no verified running owned child for this sample; load not attributable; sample 2: owner required but no verified running owned child for this sample; load not attributable; sample 3: owner required but no verified running owned child for this sample; load not attributable; scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings (the single-shot Get-Counter collector) do not show which interval each value measured, so they are passive diagnostics only; window uncovered from 2026-12-12T12:17:21.573625+00:00 to 2026-12-12T12:17:42.573625+00:00 (21.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp); owned PID attributed in 0/3 window samples (first attributed: None); startup or absence is not a pass"
+ },
+ {
+  "case": "window[keel]: keel window: same sum 12 is per-engine quiet",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal requires an owner: an owner-required window cannot be scored from a journal, because owner exclusion needs a live OwnedChild held by the running supervisor; journal line 2 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 3 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 4 claims own_pid=33556 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; sample 1: owner required but no verified running owned child for this sample; load not attributable; sample 2: owner required but no verified running owned child for this sample; load not attributable; sample 3: owner required but no verified running owned child for this sample; load not attributable; scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings (the single-shot Get-Counter collector) do not show which interval each value measured, so they are passive diagnostics only; window uncovered from 2026-12-12T12:17:21.573625+00:00 to 2026-12-12T12:17:42.573625+00:00 (21.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp); owned PID attributed in 0/3 window samples (first attributed: None); startup or absence is not a pass"
+ },
+ {
+  "case": "collector process: ok",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": "[]"
+ },
+ {
+  "case": "collector process: busy",
+  "expect": "BUSY",
+  "got": "BUSY",
+  "reason": "[{\"pid\": 20740, \"engtype\": \"3d\", \"value\": 57.25}] [raw kept: gpu-busy-20261212134934169239-0001-59fe8be71236.json]"
+ },
+ {
+  "case": "collector process: nan",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "reading[3]: nonfinite/malformed value 'NaN' for 'pid_20740_luid_0x00000000_0x0000f0a1_phys_0_eng_0_engtype_3d' [raw kept: gpu-invalid-20261212134934193423-0001-df6cc649e18c.json]"
+ },
+ {
+  "case": "collector process: stale",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "stale sample: timestamp 40.006s before receipt (limit 5.0s) [raw kept: gpu-invalid-20261212134934222581-0001-e3ac53314e14.json]"
+ },
+ {
+  "case": "collector process: garbage",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "collector output is not one JSON document (Expecting value: line 1 column 1 (char 0)); check PowerShell/Get-Counter output [raw kept: gpu-invalid-20261212134934246354-0001-73e0fc236d28.json]"
+ },
+ {
+  "case": "collector process: exit1",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "collector exit 1: Get-Counter : The data in one of the performance counter samples is not valid. | At C:\\Users\\<user>\\x.ps1:1 char:1 on \\\\<host> [raw kept: gpu-invalid-20261212134934269403-0001-e3b0c44298fc.json]"
+ },
+ {
+  "case": "collector process: sleep",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "collector timed out after 3.0s (Get-Counter hung); sample missing [raw kept: gpu-invalid-20261212134937285980-0001-e3b0c44298fc.json]"
+ },
+ {
+  "case": "owned Popen running: its 95% excluded",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": "own_pid=268566 own_max=95.0"
+ },
+ {
+  "case": "owned Popen running but absent from counters",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "owned PID 268566 absent from 12 counter instances (startup, frozen instance set or wrong PID); load not attributable"
+ },
+ {
+  "case": "owned Popen exited: same PID now external",
+  "expect": "BUSY",
+  "got": "BUSY",
+  "reason": "own_pid=None [{\"pid\": 268566, \"engtype\": \"3d\", \"value\": 95.0}]"
+ },
+ {
+  "case": "OwnedChild rejects pid=None",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "OwnedChild needs the subprocess.Popen of a child started here, not P"
+ },
+ {
+  "case": "OwnedChild rejects pid='33556'",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "OwnedChild needs the subprocess.Popen of a child started here, not P"
+ },
+ {
+  "case": "OwnedChild rejects pid=True",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "OwnedChild needs the subprocess.Popen of a child started here, not P"
+ },
+ {
+  "case": "Monitor() without gate/require_owner is refused",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "Monitor.__init__() missing 2 required keyword-only arguments: 'gate' and 'require_owner'"
+ },
+ {
+  "case": "CLI watch x3 + replay: ok",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "watch exit=2 replay exit=2 cov={\"samples\": 3, \"in_window\": 3, \"outside_window\": 0, \"valid_in_window\": 3, \"owner_attributed\": null, \"window_s\""
+ },
+ {
+  "case": "CLI watch x3 + replay: busy",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "watch exit=2 replay exit=2 cov={\"samples\": 3, \"in_window\": 3, \"outside_window\": 0, \"valid_in_window\": 3, \"owner_attributed\": null, \"window_s\""
+ },
+ {
+  "case": "CLI watch x3 + replay: nan",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "watch exit=2 replay exit=2 cov={\"samples\": 3, \"in_window\": 3, \"outside_window\": 0, \"valid_in_window\": 0, \"owner_attributed\": null, \"window_s\""
+ },
+ {
+  "case": "collector argv: -EncodedCommand round-trips script",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": "argv=['powershell.exe', '-NoLogo', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand'] script_sha256=03c2cc8646ba875e"
+ },
+ {
+  "case": "redact() leaves a valid 944-reading snapshot byte-identical",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": ""
+ },
+ {
+  "case": "redact() strips escaped host and user path",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": ""
+ },
+ {
+  "case": "raw retention is redacted",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": ""
+ }
+]

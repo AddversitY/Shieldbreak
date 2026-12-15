@@ -1,0 +1,10 @@
+{
+ "verdict": "INVALID",
+ "reasons": [
+  "collector timed out after 3.0s (Get-Counter hung); sample missing"
+ ],
+ "received_utc": "2026-12-12T13:49:29.431646+00:00",
+ "sha256_redacted": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "truncated": false,
+ "raw_redacted": ""
+}

@@ -1,0 +1,3 @@
+usage: run_controls.py [-h] --impl {legacy,adapter} [--module MODULE]
+                       [--out OUT]
+run_controls.py: error: the following arguments are required: --impl

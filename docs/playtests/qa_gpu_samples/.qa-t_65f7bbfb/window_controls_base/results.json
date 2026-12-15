@@ -1,0 +1,681 @@
+[
+ {
+  "case": "#84 red: one valid sb/1 point at +10s, owner asserted, window [0,20]",
+  "expect": "INVALID",
+  "got": "QUIET",
+  "reason": "{\"busy\": [], \"cov\": {\"samples\": 1, \"in_window\": 1, \"outside_window\": 0, \"valid_in_window\": 1, \"owner_attributed\": 1, \"window_s\": 20.0, \"in_window_span_s\": 0.0, \"measured_s\": 1.0, \"measured_fraction\": 0.05, \"max_gap_s\": 0.0, \"gap_limit_s\": 15.0}}",
+  "ok": false
+ },
+ {
+  "case": "one valid sb/1 point at +10s, ownerless, window [0,20]",
+  "expect": "INVALID",
+  "got": "QUIET",
+  "reason": "{\"busy\": [], \"cov\": {\"samples\": 1, \"in_window\": 1, \"outside_window\": 0, \"valid_in_window\": 1, \"owner_attributed\": null, \"window_s\": 20.0, \"in_window_span_s\": 0.0, \"measured_s\": 1.0, \"measured_fraction\": 0.05, \"max_gap_s\": 0.0, \"gap_limit_s\": 15.0}}",
+  "ok": false
+ },
+ {
+  "case": "sb/1 points every 1 s over [0,20] (point values, interval unknown)",
+  "expect": "INVALID",
+  "got": "QUIET",
+  "reason": "{\"busy\": [], \"cov\": {\"samples\": 21, \"in_window\": 21, \"outside_window\": 0, \"valid_in_window\": 21, \"owner_attributed\": null, \"window_s\": 20.0, \"in_window_span_s\": 20.0, \"measured_s\": 21.0, \"measured_fraction\": 1.0, \"max_gap_s\": 1.0, \"gap_limit_s\": 15.0}}",
+  "ok": false
+ },
+ {
+  "case": "sb/2 single priming sample (its interval start was never observed)",
+  "expect": "INVALID",
+  "got": "INVALID/no-reason:uncovered",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (1 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "sb/2 linked pair covers only [9,10] of [0,20]",
+  "expect": "INVALID",
+  "got": "INVALID/no-reason:uncovered",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (2 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "sb/2 chain 0..20 s, window [0,20] (positive)",
+  "expect": "QUIET",
+  "got": "INVALID",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "sb/2 chain 0..20 s, window [0.5,19.5] (positive)",
+  "expect": "QUIET",
+  "got": "INVALID",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "sb/2 query restarted at 11 s: (10,12] undemonstrated",
+  "expect": "INVALID",
+  "got": "INVALID/no-reason:uncovered",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "interval_start 1 ms before previous timestamp",
+  "expect": "INVALID",
+  "got": "INVALID/no-reason:previous provider timestamp",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "seq skips 6 -> 8",
+  "expect": "INVALID",
+  "got": "INVALID/no-reason:seq",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "stale endpoint: window end 0.5 s past last provider timestamp",
+  "expect": "INVALID",
+  "got": "INVALID/no-reason:uncovered",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "window start 0.5 s before the first observed timestamp",
+  "expect": "INVALID",
+  "got": "INVALID/no-reason:uncovered",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "endpoint sample received 8 s after its timestamp",
+  "expect": "INVALID",
+  "got": "INVALID/no-reason:stale",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "3 s provider intervals exceed max_interval (dilution)",
+  "expect": "INVALID",
+  "got": "INVALID/no-reason:max_interval",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (8 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "gap and busy: busy evidence kept, window refused",
+  "expect": "INVALID/refused/passive=BUSY/busy=1",
+  "got": "INVALID/None/passive=None/busy=0",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (11 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "sb/2 interval_start after timestamp",
+  "expect": "INVALID",
+  "got": "INVALID/no-reason:interval_start",
+  "reason": "schema is not sb-gpu-sample/1; wrong or truncated collector output",
+  "ok": false
+ },
+ {
+  "case": "sb/2 missing live_pids",
+  "expect": "INVALID",
+  "got": "INVALID/no-reason:live_pids",
+  "reason": "schema is not sb-gpu-sample/1; wrong or truncated collector output",
+  "ok": false
+ },
+ {
+  "case": "sb/2 seq is boolean",
+  "expect": "INVALID",
+  "got": "INVALID/no-reason:seq",
+  "reason": "schema is not sb-gpu-sample/1; wrong or truncated collector output",
+  "ok": false
+ },
+ {
+  "case": "sb/2 reading PID absent from live_pids",
+  "expect": "INVALID",
+  "got": "INVALID/no-reason:live_pids",
+  "reason": "schema is not sb-gpu-sample/1; wrong or truncated collector output",
+  "ok": false
+ },
+ {
+  "case": "#84 red: sb/1 external drops, self-count adjusted",
+  "expect": "INVALID",
+  "got": "QUIET",
+  "reason": "{\"busy\": [], \"cov\": {\"samples\": 3, \"in_window\": 3, \"outside_window\": 0, \"valid_in_window\": 3, \"owner_attributed\": null, \"window_s\": 2.0, \"in_window_span_s\": 2.0, \"measured_s\": 3.0, \"measured_fraction\": 1.0, \"max_gap_s\": 1.0, \"gap_limit_s\": 15.0}}",
+  "ok": false
+ },
+ {
+  "case": "sb/2 external instance vanishes while its PID is live",
+  "expect": "INVALID",
+  "got": "INVALID/no-reason:unknown churn",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "sb/2 whole external PID vanishes but stays in live_pids",
+  "expect": "INVALID",
+  "got": "INVALID/no-reason:unknown churn",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "sb/2 proven exit: PID gone from counters and live_pids (positive churn)",
+  "expect": "QUIET",
+  "got": "INVALID",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "sb/2 new external PID and owner engine appear (positive churn)",
+  "expect": "QUIET",
+  "got": "INVALID",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "#84 red: duplicate external value key (99 then 0.05)",
+  "expect": "INVALID",
+  "got": "QUIET",
+  "reason": "[]",
+  "ok": false
+ },
+ {
+  "case": "duplicate top-level count key",
+  "expect": "INVALID",
+  "got": "QUIET",
+  "reason": "[]",
+  "ok": false
+ },
+ {
+  "case": "duplicate interval_start_utc key",
+  "expect": "INVALID",
+  "got": "INVALID/no-reason:duplicate JSON key",
+  "reason": "schema is not sb-gpu-sample/1; wrong or truncated collector output",
+  "ok": false
+ },
+ {
+  "case": "CLI replay: ownerless sb/2 chain, default limits (positive)",
+  "expect": "QUIET",
+  "got": "INVALID",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "CLI replay: duplicate own_pid key in a journal record",
+  "expect": "INVALID",
+  "got": "INVALID/no-reason:duplicate JSON key",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "API Monitor(max_gap_s=nan)",
+  "expect": "REJECTED",
+  "got": "ACCEPTED",
+  "reason": "no error raised",
+  "ok": false
+ },
+ {
+  "case": "API Monitor(max_gap_s=inf)",
+  "expect": "REJECTED",
+  "got": "ACCEPTED",
+  "reason": "no error raised",
+  "ok": false
+ },
+ {
+  "case": "API Monitor(max_gap_s=0.0)",
+  "expect": "REJECTED",
+  "got": "ACCEPTED",
+  "reason": "no error raised",
+  "ok": false
+ },
+ {
+  "case": "API Monitor(max_gap_s=-1.0)",
+  "expect": "REJECTED",
+  "got": "ACCEPTED",
+  "reason": "no error raised",
+  "ok": false
+ },
+ {
+  "case": "API Monitor(max_gap_s=True)",
+  "expect": "REJECTED",
+  "got": "ACCEPTED",
+  "reason": "no error raised",
+  "ok": false
+ },
+ {
+  "case": "API Monitor(max_gap_s='15')",
+  "expect": "REJECTED",
+  "got": "ACCEPTED",
+  "reason": "no error raised",
+  "ok": false
+ },
+ {
+  "case": "API Monitor(max_gap_s=None)",
+  "expect": "REJECTED",
+  "got": "ACCEPTED",
+  "reason": "no error raised",
+  "ok": false
+ },
+ {
+  "case": "API Monitor(max_age_s=nan)",
+  "expect": "REJECTED",
+  "got": "ACCEPTED",
+  "reason": "no error raised",
+  "ok": false
+ },
+ {
+  "case": "API Monitor(max_age_s=inf)",
+  "expect": "REJECTED",
+  "got": "ACCEPTED",
+  "reason": "no error raised",
+  "ok": false
+ },
+ {
+  "case": "API Monitor(max_age_s=0.0)",
+  "expect": "REJECTED",
+  "got": "ACCEPTED",
+  "reason": "no error raised",
+  "ok": false
+ },
+ {
+  "case": "API Monitor(max_age_s=-1.0)",
+  "expect": "REJECTED",
+  "got": "ACCEPTED",
+  "reason": "no error raised",
+  "ok": false
+ },
+ {
+  "case": "API Monitor(max_age_s=True)",
+  "expect": "REJECTED",
+  "got": "ACCEPTED",
+  "reason": "no error raised",
+  "ok": false
+ },
+ {
+  "case": "API Monitor(max_age_s='15')",
+  "expect": "REJECTED",
+  "got": "ACCEPTED",
+  "reason": "no error raised",
+  "ok": false
+ },
+ {
+  "case": "API Monitor(max_age_s=None)",
+  "expect": "REJECTED",
+  "got": "ACCEPTED",
+  "reason": "no error raised",
+  "ok": false
+ },
+ {
+  "case": "API Monitor(max_interval_s=nan)",
+  "expect": "REJECTED",
+  "got": "ERROR:TypeError",
+  "reason": "Monitor.__init__() got an unexpected keyword argument 'max_interval_s'",
+  "ok": false
+ },
+ {
+  "case": "API Monitor(max_interval_s=inf)",
+  "expect": "REJECTED",
+  "got": "ERROR:TypeError",
+  "reason": "Monitor.__init__() got an unexpected keyword argument 'max_interval_s'",
+  "ok": false
+ },
+ {
+  "case": "API Monitor(max_interval_s=0.0)",
+  "expect": "REJECTED",
+  "got": "ERROR:TypeError",
+  "reason": "Monitor.__init__() got an unexpected keyword argument 'max_interval_s'",
+  "ok": false
+ },
+ {
+  "case": "API Monitor(max_interval_s=-1.0)",
+  "expect": "REJECTED",
+  "got": "ERROR:TypeError",
+  "reason": "Monitor.__init__() got an unexpected keyword argument 'max_interval_s'",
+  "ok": false
+ },
+ {
+  "case": "API Monitor(max_interval_s=True)",
+  "expect": "REJECTED",
+  "got": "ERROR:TypeError",
+  "reason": "Monitor.__init__() got an unexpected keyword argument 'max_interval_s'",
+  "ok": false
+ },
+ {
+  "case": "API Monitor(max_interval_s='15')",
+  "expect": "REJECTED",
+  "got": "ERROR:TypeError",
+  "reason": "Monitor.__init__() got an unexpected keyword argument 'max_interval_s'",
+  "ok": false
+ },
+ {
+  "case": "API Monitor(max_interval_s=None)",
+  "expect": "REJECTED",
+  "got": "ERROR:TypeError",
+  "reason": "Monitor.__init__() got an unexpected keyword argument 'max_interval_s'",
+  "ok": false
+ },
+ {
+  "case": "API evaluate_snapshot(max_age_s=nan)",
+  "expect": "REJECTED",
+  "got": "ACCEPTED",
+  "reason": "no error raised",
+  "ok": false
+ },
+ {
+  "case": "API replay(max_gap_s=nan)",
+  "expect": "INVALID",
+  "got": "INVALID/no-reason:finite",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "#84 red: CLI --max-gap nan on a 16 s gap",
+  "expect": "INVALID",
+  "got": "exit0:non-JSON stdout (nonstandard JSON constant NaN)/no-reason:finite",
+  "reason": "{\n \"verdict\": \"QUIET\",\n \"gate\": \"keel\",\n \"gate_rule\": \"external engine instance > 10%\",\n \"require_owner\": false,\n \"reaso",
+  "ok": false
+ },
+ {
+  "case": "CLI --max-gap=inf on a valid journal",
+  "expect": "INVALID",
+  "got": "exit2:non-JSON stdout (nonstandard JSON constant Infinity)/no-reason:finite",
+  "reason": "{\n \"verdict\": \"INVALID\",\n \"gate\": \"keel\",\n \"gate_rule\": \"external engine instance > 10%\",\n \"require_owner\": false,\n \"rea",
+  "ok": false
+ },
+ {
+  "case": "CLI --max-gap=0 on a valid journal",
+  "expect": "INVALID",
+  "got": "INVALID/no-reason:finite",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "CLI --max-gap=-1 on a valid journal",
+  "expect": "INVALID",
+  "got": "INVALID/no-reason:finite",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "CLI --max-gap=abc on a valid journal",
+  "expect": "INVALID",
+  "got": "exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0))/no-reason:finite",
+  "reason": "ase.py replay [-h] [--max-gap MAX_GAP] [--max-age MAX_AGE]\n                      [--raw-dir RAW_DIR]\n                      journal\nbase.py replay: error: argument --max-gap: invalid float value: 'abc'",
+  "ok": false
+ },
+ {
+  "case": "CLI --max-age=nan on a valid journal",
+  "expect": "INVALID",
+  "got": "INVALID/no-reason:finite",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "CLI --max-age=0 on a valid journal",
+  "expect": "INVALID",
+  "got": "INVALID/no-reason:finite",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "CLI --max-interval=nan on a valid journal",
+  "expect": "INVALID",
+  "got": "exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0))/no-reason:finite",
+  "reason": "usage: base.py [-h] {watch,replay} ...\nbase.py: error: unrecognized arguments: --max-interval=nan",
+  "ok": false
+ },
+ {
+  "case": "CLI --max-interval=-2 on a valid journal",
+  "expect": "INVALID",
+  "got": "exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0))/no-reason:finite",
+  "reason": "usage: base.py [-h] {watch,replay} ...\nbase.py: error: unrecognized arguments: --max-interval=-2",
+  "ok": false
+ },
+ {
+  "case": "#84 red: OwnedChild(lookalike object with pid/poll)",
+  "expect": "REJECTED",
+  "got": "ACCEPTED",
+  "reason": "no error raised",
+  "ok": false
+ },
+ {
+  "case": "OwnedChild(exited Popen)",
+  "expect": "REJECTED",
+  "got": "ACCEPTED",
+  "reason": "no error raised",
+  "ok": false
+ },
+ {
+  "case": "caller-asserted own PID via add(), full sb/2 coverage, owner required",
+  "expect": "INVALID",
+  "got": "INVALID/no-reason:asserted",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "caller-asserted own PID via add(), ownerless window",
+  "expect": "INVALID",
+  "got": "INVALID/no-reason:asserted",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "no exclusion: owner PID counted as external, ownerless (positive)",
+  "expect": "QUIET",
+  "got": "INVALID",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "live child excluded across a covered chain (positive)",
+  "expect": "QUIET",
+  "got": "NO-TIMESTAMPS",
+  "reason": "schema is not sb-gpu-sample/1; wrong or truncated collector output",
+  "ok": false
+ },
+ {
+  "case": "live child + external PID exit proven by live_pids (positive)",
+  "expect": "QUIET/exits=3/churn=0",
+  "got": "NO-TIMESTAMPS",
+  "reason": "schema is not sb-gpu-sample/1; wrong or truncated collector output",
+  "ok": false
+ },
+ {
+  "case": "live child + external PID drops but stays in live_pids",
+  "expect": "INVALID/exits=0/churn=3",
+  "got": "NO-TIMESTAMPS",
+  "reason": "schema is not sb-gpu-sample/1; wrong or truncated collector output",
+  "ok": false
+ },
+ {
+  "case": "live child exits mid-window: its 95% counts",
+  "expect": "INVALID",
+  "got": "NO-TIMESTAMPS",
+  "reason": "owner required but no verified running owned child for this sample; load not attributable; schema is not sb-gpu-sample/1; wrong or truncated collector output",
+  "ok": false
+ },
+ {
+  "case": "#84 red: CLI ownerless sb/1 journal claims own_pid=420 alive",
+  "expect": "INVALID",
+  "got": "QUIET/no-reason:ownership",
+  "reason": "{\n \"verdict\": \"QUIET\",\n \"gate\": \"keel\",\n \"gate_rule\": \"external engine instance > 10%\",\n \"require_owner\": false,\n \"reaso",
+  "ok": false
+ },
+ {
+  "case": "CLI ownerless sb/2 journal claims own_pid=420 alive",
+  "expect": "INVALID",
+  "got": "INVALID/no-reason:ownership",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (3 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "CLI journal claims own_pid=420 not alive",
+  "expect": "INVALID",
+  "got": "INVALID/no-reason:ownership",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "CLI owner-required journal, otherwise fully covered",
+  "expect": "INVALID",
+  "got": "INVALID/no-reason:live OwnedChild",
+  "reason": "sample 1: owner required but no verified running owned child for this sample; load not attributable; sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: owner required but no verified running owned child for this sample; load not attributable; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: owner required but no verified running owned child for this sample; load not attributable; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: owner required but no verified running owned child for this sample; load not attributable; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: owner required but no verified running owned child for this sample; load not attributable; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: owner required but no verified running owned child for this sample; load not attributable; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: owner required but no verified running owned child for this sample; load not attributable; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: owner required but no verified running owned child for this sample; load not attributable; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: owner required but no verified running owned child for this sample; load not attributable; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: owner required but no verified running owned child for this sample; load not attributable; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: owner required but no verified running owned child for this sample; load not attributable; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: owner required but no verified running owned child for this sample; load not attributable; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: owner required but no verified running owned child for this sample; load not attributable; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: owner required but no verified running owned child for this sample; load not attributable; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: owner required but no verified running owned child for this sample; load not attributable; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: owner required but no verified running owned child for this sample; load not attributable; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: owner required but no verified running owned child for this sample; load not attributable; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: owner required but no verified running owned child for this sample; load not attributable; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: owner required but no verified running owned child for this sample; load not attributable; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: owner required but no verified running owned child for this sample; load not attributable; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; ... 3 more",
+  "ok": false
+ },
+ {
+  "case": "#84 red: non-object record null",
+  "expect": "INVALID",
+  "got": "exit1:non-JSON stdout (Expecting value: line 1 column 1 (char 0)):traceback/no-reason:journal",
+  "reason": "ine 349, in replay\n    if len(recs) < 2 or recs[0].get(\"kind\") != \"start\" or recs[-1].get(\"kind\") != \"end\":\n                        ^^^^^^^^^^^\nAttributeError: 'NoneType' object has no attribute 'get'",
+  "ok": false
+ },
+ {
+  "case": "non-object record list mid-journal",
+  "expect": "INVALID",
+  "got": "exit1:non-JSON stdout (Expecting value: line 1 column 1 (char 0)):traceback/no-reason:journal",
+  "reason": "s-precision/gpu-window-qa/docs/playtests/qa_gpu_samples/.qa-t_65f7bbfb/base.py\", line 355, in replay\n    if r.get(\"kind\") != \"sample\":\n       ^^^^^\nAttributeError: 'list' object has no attribute 'get'",
+  "ok": false
+ },
+ {
+  "case": "non-object record number mid-journal",
+  "expect": "INVALID",
+  "got": "exit1:non-JSON stdout (Expecting value: line 1 column 1 (char 0)):traceback/no-reason:journal",
+  "reason": "ps-precision/gpu-window-qa/docs/playtests/qa_gpu_samples/.qa-t_65f7bbfb/base.py\", line 355, in replay\n    if r.get(\"kind\") != \"sample\":\n       ^^^^^\nAttributeError: 'int' object has no attribute 'get'",
+  "ok": false
+ },
+ {
+  "case": "non-object record string mid-journal",
+  "expect": "INVALID",
+  "got": "exit1:non-JSON stdout (Expecting value: line 1 column 1 (char 0)):traceback/no-reason:journal",
+  "reason": "ps-precision/gpu-window-qa/docs/playtests/qa_gpu_samples/.qa-t_65f7bbfb/base.py\", line 355, in replay\n    if r.get(\"kind\") != \"sample\":\n       ^^^^^\nAttributeError: 'str' object has no attribute 'get'",
+  "ok": false
+ },
+ {
+  "case": "unreadable JSON line",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal line 4 unreadable: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+  "ok": true
+ },
+ {
+  "case": "NaN token in a record",
+  "expect": "INVALID",
+  "got": "INVALID/no-reason:journal",
+  "reason": "sample 1: nan; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "start record lacks gate",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal invalid: gate must be one of ['grip', 'keel'], got None",
+  "ok": true
+ },
+ {
+  "case": "unknown record kind",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "unexpected journal record 'note'",
+  "ok": true
+ },
+ {
+  "case": "unexpected key in a sample record",
+  "expect": "INVALID",
+  "got": "INVALID/no-reason:journal",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "non-UTF-8 bytes",
+  "expect": "INVALID",
+  "got": "exit1:non-JSON stdout (Expecting value: line 1 column 1 (char 0)):traceback/no-reason:journal",
+  "reason": " a.max_gap, a.max_age, a.raw_dir)\n                 ~~~~~~^^\n  File \"<frozen codecs>\", line 325, in decode\nUnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 49277: invalid start byte",
+  "ok": false
+ },
+ {
+  "case": "empty journal",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal lacks start/end records; window boundaries unknown",
+  "ok": true
+ },
+ {
+  "case": "missing journal file",
+  "expect": "INVALID",
+  "got": "exit1:non-JSON stdout (Expecting value: line 1 column 1 (char 0)):traceback/no-reason:journal",
+  "reason": "ndError: [Errno 2] No such file or directory: '/home/addversity/projects/Shieldbreak-fps-precision/gpu-window-qa/docs/playtests/qa_gpu_samples/.qa-t_65f7bbfb/window_controls_base/does-not-exist.jsonl'",
+  "ok": false
+ },
+ {
+  "case": "keel: 4 x 3% external (sum 12) stays per-engine QUIET",
+  "expect": "QUIET",
+  "got": "INVALID",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "grip: 4 x 3% external (sum 12) is BUSY",
+  "expect": "BUSY",
+  "got": "INVALID",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "keel: dwm-like 28.24 on one engine is BUSY",
+  "expect": "BUSY",
+  "got": "INVALID",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "grip: dwm-like 28.24 is BUSY",
+  "expect": "BUSY",
+  "got": "INVALID",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "keel: boundary 10.0 is QUIET",
+  "expect": "QUIET",
+  "got": "INVALID",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "grip: external sum exactly 10.0 is QUIET",
+  "expect": "QUIET",
+  "got": "INVALID",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "grip: external sum 10.000001 is BUSY",
+  "expect": "BUSY",
+  "got": "INVALID",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "CLI replay: ownerless sb/2 chain with busy external",
+  "expect": "BUSY",
+  "got": "INVALID",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ },
+ {
+  "case": "sb/1 quiet stream: scoring refused, passive QUIET",
+  "expect": "INVALID/refused/passive=QUIET/busy=0",
+  "got": "QUIET/None/passive=None/busy=0",
+  "reason": "{\"busy\": [], \"cov\": {\"samples\": 21, \"in_window\": 21, \"outside_window\": 0, \"valid_in_window\": 21, \"owner_attributed\": null, \"window_s\": 20.0, \"in_window_span_s\": 20.0, \"measured_s\": 21.0, \"measured_fraction\": 1.0, \"max_gap_s\": 1.0, \"gap_limit_s\": 15.0}}",
+  "ok": false
+ },
+ {
+  "case": "sb/1 stream with a busy sample: refused, busy kept",
+  "expect": "INVALID/refused/passive=BUSY/busy=1",
+  "got": "BUSY/None/passive=None/busy=1",
+  "reason": "{\"busy\": [{\"pid\": 20740, \"engtype\": \"3d\", \"value\": 57.25, \"timestamp_utc\": \"2026-12-12T12:30:05+00:00\"}], \"cov\": {\"samples\": 21, \"in_window\": 21, \"outside_window\": 0, \"valid_in_window\": 21, \"owner_attributed\": null, \"window_s\": 20.0, \"in_window_span_s\": 20.0, \"measured_s\": 21.0, \"measured_fraction\": 1.0, \"max_gap_s\": 1.0, \"gap_limit_s\": 15.0}}",
+  "ok": false
+ },
+ {
+  "case": "sb/2 full coverage: scoring eligible, passive QUIET",
+  "expect": "QUIET/eligible/passive=QUIET/busy=0",
+  "got": "INVALID/None/passive=None/busy=0",
+  "reason": "sample 1: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 2: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 3: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 4: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 5: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 6: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 7: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 8: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 9: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 10: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 11: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 12: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 13: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 14: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 15: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 16: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 17: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 18: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 19: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 20: schema is not sb-gpu-sample/1; wrong or truncated collector output; sample 21: schema is not sb-gpu-sample/1; wrong or truncated collector output; no sample timestamp inside window (21 samples, 0 timestamped, all outside); load unknown",
+  "ok": false
+ }
+]

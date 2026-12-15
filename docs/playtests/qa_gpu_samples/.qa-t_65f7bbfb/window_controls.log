@@ -1,0 +1,2 @@
+usage: window_controls.py [-h] [--module MODULE] --out OUT
+window_controls.py: error: the following arguments are required: --out
