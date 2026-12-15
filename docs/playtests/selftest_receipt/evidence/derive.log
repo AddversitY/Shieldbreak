@@ -1,0 +1,24 @@
+$ timeout 1200 nice -n 19 /home/addversity/.hermes/installs/86d9b35b8ba530cd/environments/412592d258bf467694799aa06c3ee6a8/venv/bin/python3 -I -B <repo>/docs/playtests/selftest_scope/derive.py <repo>/Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp <#48>/passed.txt --validator <repo>/Tools/SelfTestReport.py
+Derive the default full-suite requirements table for Tools/SelfTestReport.py (stdlib only).
+
+Usage: python3 -I -B derive.py SOURCE REPORT [--validator FILE] [--print]
+
+SOURCE  Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp of the revision the table is for.
+REPORT  a real all-pass default -SBSelfTest report (Saved/Logs/SelfTest.txt) written by a build of
+        that same source blob (e.g. the archived 218/0 report from fed2dad, whose
+        ShieldbreakSelfTest.cpp blob b7dbcdb equals 04482d7's).
+
+The table lists every section of that run, in run order, and per section every check identity
+(the text before "  -- ") the run emitted, except the final camera guard (checked separately).
+Each entry must also be grounded in SOURCE: a section must be a literal
+Steps.Add({ TEXT("<name>") ... and an identity a literal Check(TEXT("<identity>") ... ; the only
+non-literal identities accepted are the "<Weapon class> uses its own model" rows, whose class
+names must be in the literal Weapons[] StaticClass list of the "Original art is in place" step.
+Anything else fails derivation (exit 1) instead of being guessed.
+
+--print writes the generated block; --validator FILE (default ../../../Tools/SelfTestReport.py)
+compares the block with the one between the BEGIN/END REQUIRED markers there, byte for byte.
+Exit 0 only when every entry is grounded and (unless --print) the validator block matches.
+Also lists literal Check identities of the default steps that the run did not emit (not required).
+
+exit 2

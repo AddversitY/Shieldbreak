@@ -1,0 +1,7 @@
+archived rows 24 fresh rows 24
+json rows equal: True
+file hashes equal: True
+Base batch byte parity True
+wrapper cases True
+residual rows: [('C:\\Work Dir\\Shield break (x86)', 0, '111'), ('C:\\Users\\addve\\Documents\\ChatGPT\\Shieldbreak', 0, '111')]
+rc=0

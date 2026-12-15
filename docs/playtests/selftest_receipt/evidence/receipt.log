@@ -1,0 +1,149 @@
+$ timeout 1200 nice -n 19 /home/addversity/.hermes/installs/86d9b35b8ba530cd/environments/412592d258bf467694799aa06c3ee6a8/venv/bin/python3 -I -B <repo>/Tools/tests/selftest_receipt_controls.py --reports <#48> --old-bat <pins>/a078_SelfTest.bat --old-validator <pins>/a078_SelfTestReport.py --mutants
+ok   --new-run-id: 3 calls, exit 0, 32 lowercase hex digits each, all distinct: True
+model copy == selftest_scope_controls.run_bat_hooked on 46 a078c44 runs (both roots)
+ok   game run-ID parse model: 11 cases, failures []
+ok   strict own_218_0                                                  exit=0 REPORT=PASS 218 passed, 0 failed, written by this run
+ok   strict own_218_0_crlf_copy                                        exit=0 REPORT=PASS 218 passed, 0 failed, written by this run
+ok   strict own_218_0_utf16le_bom                                      exit=0 REPORT=PASS 218 passed, 0 failed, written by this run
+ok   strict own_synth_full                                             exit=0 REPORT=PASS 218 passed, 0 failed, written by this run
+ok   strict own_218_0_other_run_id_B                                   exit=0 REPORT=PASS 218 passed, 0 failed, written by this run
+ok   strict historical_218_0_unstamped                                 exit=1 REPORT=FAIL no run marker: this report was not written by this run of the game
+ok   strict historical_218_0_crlf_unstamped                            exit=1 REPORT=FAIL no run marker: this report was not written by this run of the game
+ok   strict identical_report_other_launch                              exit=1 REPORT=FAIL run marker is from a different run (the report was replaced or written by another launch)
+ok   strict identical_report_other_launch_reverse                      exit=1 REPORT=FAIL run marker is from a different run (the report was replaced or written by another launch)
+ok   strict own_208_1                                                  exit=1 REPORT=FAIL 1 checks failed
+ok   strict own_filtered_4_0                                           exit=1 REPORT=FAIL line 1 is not the self-test header
+ok   strict absent                                                     exit=1 REPORT=FAIL report missing
+ok   strict directory                                                  exit=1 REPORT=FAIL report unreadable (or not a file)
+ok   strict empty                                                      exit=1 REPORT=FAIL no run marker: this report was not written by this run of the game
+ok   strict expected_id_empty_marker_empty                             exit=1 REPORT=FAIL the wrapper's run ID is not 32 lowercase hex digits
+ok   strict expected_id_uppercase_marker_uppercase                     exit=1 REPORT=FAIL the wrapper's run ID is not 32 lowercase hex digits
+ok   strict expected_id_short_marker_short                             exit=1 REPORT=FAIL the wrapper's run ID is not 32 lowercase hex digits
+ok   strict expected_id_with_newline                                   exit=1 REPORT=FAIL the wrapper's run ID is not 32 lowercase hex digits
+ok   strict expected_id_with_space                                     exit=1 REPORT=FAIL the wrapper's run ID is not 32 lowercase hex digits
+ok   strict marker_duplicated_after_settle                             exit=1 REPORT=FAIL 2 run markers (expected 1)
+ok   strict marker_duplicated_in_place                                 exit=1 REPORT=FAIL 2 run markers (expected 1)
+ok   strict marker_other_id_after_settle_plus_own_in_place             exit=1 REPORT=FAIL 2 run markers (expected 1)
+ok   strict marker_malformed_copy_after_settle_plus_own_in_place       exit=1 REPORT=FAIL 2 run markers (expected 1)
+ok   strict marker_moved_after_settle                                  exit=1 REPORT=FAIL run marker is not the row before the final camera check
+ok   strict marker_moved_after_camera                                  exit=1 REPORT=FAIL run marker is not the row before the final camera check
+ok   strict marker_uppercase                                           exit=1 REPORT=FAIL run marker is malformed
+ok   strict marker_31_digits                                           exit=1 REPORT=FAIL run marker is malformed
+ok   strict marker_33_digits                                           exit=1 REPORT=FAIL run marker is malformed
+ok   strict marker_trailing_space                                      exit=1 REPORT=FAIL run marker is malformed
+ok   strict marker_prefix_one_space                                    exit=1 REPORT=FAIL no run marker: this report was not written by this run of the game
+ok   strict marker_as_pass_row_recounted                               exit=1 REPORT=FAIL no run marker: this report was not written by this run of the game
+ok   strict marker_removed                                             exit=1 REPORT=FAIL no run marker: this report was not written by this run of the game
+ok   strict stamped_cut_after_marker                                   exit=1 REPORT=FAIL run marker is not the row before the final camera check
+ok   strict stamped_no_final_newline                                   exit=1 REPORT=FAIL report does not end with a newline (partial write)
+ok   strict own_real_details_changed                                   exit=0 REPORT=PASS 218 passed, 0 failed, written by this run
+ok   strict own_real_details_dropped                                   exit=0 REPORT=PASS 218 passed, 0 failed, written by this run
+ok   strict own_real_info_rows_removed                                 exit=0 REPORT=PASS 218 passed, 0 failed, written by this run
+ok   strict own_real_extra_section_and_repeated_extra_check            exit=0 REPORT=PASS 220 passed, 0 failed, written by this run
+ok   strict own_real_extra_check_in_menu                               exit=0 REPORT=PASS 219 passed, 0 failed, written by this run
+ok   legacy legacy_historical_218_0                                    exit=0 REPORT=PASS 218 passed, 0 failed
+ok   legacy legacy_stamped_218_0                                       exit=0 REPORT=PASS 218 passed, 0 failed
+ok   legacy legacy_stamped_other_218_0                                 exit=0 REPORT=PASS 218 passed, 0 failed
+ok   usage errors: 5 forms refused with the usage line, failures []
+strict cases: 39, failures []; legacy cases: 3, failures []
+ok   legacy form == a078c44 helper (exit + output) on all 172 selftest_scope validator cases; differ: []
+ok   strict form keeps every selftest_scope verdict: 172 cases (164 with the marker inserted), differ: []
+ok   bat own_pass_218_0                                   root=C:\Work Dir\Shield break (x86)           exit=0 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=PASS 218 passed, 0 failed, written by this run', 'REPORTCODE=0 ']
+ok   bat own_fail_208_1                                   root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL 1 checks failed', 'REPORTCODE=1 ']
+ok   bat own_pass_synth                                   root=C:\Work Dir\Shield break (x86)           exit=0 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=PASS 218 passed, 0 failed, written by this run', 'REPORTCODE=0 ']
+ok   bat own_pass_crlf_copy                               root=C:\Work Dir\Shield break (x86)           exit=0 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=PASS 218 passed, 0 failed, written by this run', 'REPORTCODE=0 ']
+ok   bat RED57_prior_218_0_replaces_current_208_1         root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL no run marker: this report was not written by this run of the game', 'REPORTCODE=1 ']
+ok   bat RED57_prior_218_0_replaces_current_synth_fail    root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL no run marker: this report was not written by this run of the game', 'REPORTCODE=1 ']
+ok   bat prior_marked_218_0_replaces_current_208_1        root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL run marker is from a different run (the report was replaced or written by another launch)', 'REPORTCODE=1 ']
+ok   bat prior_synth_pass_replaces_current_fail           root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL no run marker: this report was not written by this run of the game', 'REPORTCODE=1 ']
+ok   bat interleaved_other_launch_pass_over_own_pass      root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL run marker is from a different run (the report was replaced or written by another launch)', 'REPORTCODE=1 ']
+ok   bat interleaved_other_launch_pass_over_own_fail      root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL run marker is from a different run (the report was replaced or written by another launch)', 'REPORTCODE=1 ']
+ok   bat interleaved_other_launch_fail_over_own_pass      root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL run marker is from a different run (the report was replaced or written by another launch)', 'REPORTCODE=1 ']
+ok   bat wrong_replacement_filtered                       root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL no run marker: this report was not written by this run of the game', 'REPORTCODE=1 ']
+ok   bat wrong_replacement_unmarked_synth                 root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL no run marker: this report was not written by this run of the game', 'REPORTCODE=1 ']
+ok   bat save_false_nothing_published                     root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL report missing', 'REPORTCODE=1 ']
+ok   bat save_false_then_prior_218_0_appears              root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL no run marker: this report was not written by this run of the game', 'REPORTCODE=1 ']
+ok   bat partial_publication_half_file                    root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL report does not end with a newline (partial write)', 'REPORTCODE=1 ']
+ok   bat partial_publication_cut_after_marker             root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL run marker is not the row before the final camera check', 'REPORTCODE=1 ']
+ok   bat old_game_binary_writes_no_marker                 root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL no run marker: this report was not written by this run of the game', 'REPORTCODE=1 ']
+ok   bat no_run_id_from_python                            root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=100 fresh_id=no caller_RUNID=kept log=['REPORT=FAIL no run ID from the engine Python ']
+ok   bat no_run_id_but_stale_RUNID_in_environment         root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=100 fresh_id=no caller_RUNID=kept log=['REPORT=FAIL no run ID from the engine Python ']
+ok   bat python_prints_a_non_hex_id                       root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=111 fresh_id=no caller_RUNID=kept log=["REPORT=FAIL the wrapper's run ID is not 32 lowercase hex digits", 'REPORTCODE=1 ']
+ok   bat python_prints_an_uppercase_id                    root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=111 fresh_id=no caller_RUNID=kept log=["REPORT=FAIL the wrapper's run ID is not 32 lowercase hex digits", 'REPORTCODE=1 ']
+ok   bat environment_RUNID_ignored_when_python_works      root=C:\Work Dir\Shield break (x86)           exit=0 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=PASS 218 passed, 0 failed, written by this run', 'REPORTCODE=0 ']
+ok   bat python_missing                                   root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=100 fresh_id=no caller_RUNID=kept log=['REPORT=FAIL engine Python not found ']
+ok   bat build_exit_5                                     root=C:\Work Dir\Shield break (x86)           exit=5 ran(build,editor,validator)=100 fresh_id=no caller_RUNID=kept log=[]
+ok   bat editor_exit_17                                   root=C:\Work Dir\Shield break (x86)           exit=17 ran(build,editor,validator)=110 fresh_id=yes caller_RUNID=kept log=[]
+ok   bat editor_crash_code                                root=C:\Work Dir\Shield break (x86)           exit=-1073741819 ran(build,editor,validator)=110 fresh_id=yes caller_RUNID=kept log=[]
+ok   bat old_report_survives_delete                       root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=000 fresh_id=no caller_RUNID=kept log=['REPORT=FAIL old SelfTest.txt survived deletion ']
+ok   bat old_report_deleted_then_own_pass                 root=C:\Work Dir\Shield break (x86)           exit=0 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=PASS 218 passed, 0 failed, written by this run', 'REPORTCODE=0 ']
+ok   bat old_pass_deleted_then_own_fail                   root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL 1 checks failed', 'REPORTCODE=1 ']
+ok   bat reappears_after_build                            root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=100 fresh_id=no caller_RUNID=kept log=['REPORT=FAIL a SelfTest.txt appeared before the editor started, left in place ']
+ok   bat reappears_after_build_marked_other               root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=100 fresh_id=no caller_RUNID=kept log=['REPORT=FAIL a SelfTest.txt appeared before the editor started, left in place ']
+ok   bat report_is_directory                              root=C:\Work Dir\Shield break (x86)           exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL report unreadable (or not a file)', 'REPORTCODE=1 ']
+ok   bat own_pass_218_0                                   root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=0 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=PASS 218 passed, 0 failed, written by this run', 'REPORTCODE=0 ']
+ok   bat own_fail_208_1                                   root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL 1 checks failed', 'REPORTCODE=1 ']
+ok   bat own_pass_synth                                   root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=0 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=PASS 218 passed, 0 failed, written by this run', 'REPORTCODE=0 ']
+ok   bat own_pass_crlf_copy                               root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=0 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=PASS 218 passed, 0 failed, written by this run', 'REPORTCODE=0 ']
+ok   bat RED57_prior_218_0_replaces_current_208_1         root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL no run marker: this report was not written by this run of the game', 'REPORTCODE=1 ']
+ok   bat RED57_prior_218_0_replaces_current_synth_fail    root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL no run marker: this report was not written by this run of the game', 'REPORTCODE=1 ']
+ok   bat prior_marked_218_0_replaces_current_208_1        root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL run marker is from a different run (the report was replaced or written by another launch)', 'REPORTCODE=1 ']
+ok   bat prior_synth_pass_replaces_current_fail           root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL no run marker: this report was not written by this run of the game', 'REPORTCODE=1 ']
+ok   bat interleaved_other_launch_pass_over_own_pass      root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL run marker is from a different run (the report was replaced or written by another launch)', 'REPORTCODE=1 ']
+ok   bat interleaved_other_launch_pass_over_own_fail      root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL run marker is from a different run (the report was replaced or written by another launch)', 'REPORTCODE=1 ']
+ok   bat interleaved_other_launch_fail_over_own_pass      root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL run marker is from a different run (the report was replaced or written by another launch)', 'REPORTCODE=1 ']
+ok   bat wrong_replacement_filtered                       root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL no run marker: this report was not written by this run of the game', 'REPORTCODE=1 ']
+ok   bat wrong_replacement_unmarked_synth                 root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL no run marker: this report was not written by this run of the game', 'REPORTCODE=1 ']
+ok   bat save_false_nothing_published                     root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL report missing', 'REPORTCODE=1 ']
+ok   bat save_false_then_prior_218_0_appears              root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL no run marker: this report was not written by this run of the game', 'REPORTCODE=1 ']
+ok   bat partial_publication_half_file                    root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL report does not end with a newline (partial write)', 'REPORTCODE=1 ']
+ok   bat partial_publication_cut_after_marker             root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL run marker is not the row before the final camera check', 'REPORTCODE=1 ']
+ok   bat old_game_binary_writes_no_marker                 root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL no run marker: this report was not written by this run of the game', 'REPORTCODE=1 ']
+ok   bat no_run_id_from_python                            root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=100 fresh_id=no caller_RUNID=kept log=['REPORT=FAIL no run ID from the engine Python ']
+ok   bat no_run_id_but_stale_RUNID_in_environment         root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=100 fresh_id=no caller_RUNID=kept log=['REPORT=FAIL no run ID from the engine Python ']
+ok   bat python_prints_a_non_hex_id                       root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=111 fresh_id=no caller_RUNID=kept log=["REPORT=FAIL the wrapper's run ID is not 32 lowercase hex digits", 'REPORTCODE=1 ']
+ok   bat python_prints_an_uppercase_id                    root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=111 fresh_id=no caller_RUNID=kept log=["REPORT=FAIL the wrapper's run ID is not 32 lowercase hex digits", 'REPORTCODE=1 ']
+ok   bat environment_RUNID_ignored_when_python_works      root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=0 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=PASS 218 passed, 0 failed, written by this run', 'REPORTCODE=0 ']
+ok   bat python_missing                                   root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=100 fresh_id=no caller_RUNID=kept log=['REPORT=FAIL engine Python not found ']
+ok   bat build_exit_5                                     root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=5 ran(build,editor,validator)=100 fresh_id=no caller_RUNID=kept log=[]
+ok   bat editor_exit_17                                   root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=17 ran(build,editor,validator)=110 fresh_id=yes caller_RUNID=kept log=[]
+ok   bat editor_crash_code                                root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=-1073741819 ran(build,editor,validator)=110 fresh_id=yes caller_RUNID=kept log=[]
+ok   bat old_report_survives_delete                       root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=000 fresh_id=no caller_RUNID=kept log=['REPORT=FAIL old SelfTest.txt survived deletion ']
+ok   bat old_report_deleted_then_own_pass                 root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=0 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=PASS 218 passed, 0 failed, written by this run', 'REPORTCODE=0 ']
+ok   bat old_pass_deleted_then_own_fail                   root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL 1 checks failed', 'REPORTCODE=1 ']
+ok   bat reappears_after_build                            root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=100 fresh_id=no caller_RUNID=kept log=['REPORT=FAIL a SelfTest.txt appeared before the editor started, left in place ']
+ok   bat reappears_after_build_marked_other               root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=100 fresh_id=no caller_RUNID=kept log=['REPORT=FAIL a SelfTest.txt appeared before the editor started, left in place ']
+ok   bat report_is_directory                              root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=1 ran(build,editor,validator)=111 fresh_id=yes caller_RUNID=kept log=['REPORT=FAIL report unreadable (or not a file)', 'REPORTCODE=1 ']
+bat cases: 33 x 2 roots, failures: []
+ok   bat two_launches_identical_reports root=C:\Work Dir\Shield break (x86)           exits(first, second-reads-first, third)=(0, 1, 0) ids distinct=True bodies equal apart from the ID=True ['REPORT=FAIL run marker is from a different run (the report was replaced or written by another launch)', 'REPORTCODE=1 ']
+ok   bat two_launches_identical_reports root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exits(first, second-reads-first, third)=(0, 1, 0) ids distinct=True bodies equal apart from the ID=True ['REPORT=FAIL run marker is from a different run (the report was replaced or written by another launch)', 'REPORTCODE=1 ']
+RESIDUAL bat RESIDUAL_substitute_carries_this_launchs_id    root=C:\Work Dir\Shield break (x86)           exit=0 (still accepted)
+RESIDUAL bat RESIDUAL_substitute_carries_this_launchs_id    root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=0 (still accepted)
+ok   RED a078c44 bat+helper RED57_prior_218_0_replaces_current_208_1     root=C:\Work Dir\Shield break (x86)           exit=0 (accepted) ['REPORT=PASS 218 passed, 0 failed', 'REPORTCODE=0 ']
+ok   RED a078c44 bat+helper interleaved_other_launch_pass_over_own_fail  root=C:\Work Dir\Shield break (x86)           exit=0 (accepted) ['REPORT=PASS 218 passed, 0 failed', 'REPORTCODE=0 ']
+ok   RED a078c44 bat+helper save_false_then_prior_218_0_appears          root=C:\Work Dir\Shield break (x86)           exit=0 (accepted) ['REPORT=PASS 218 passed, 0 failed', 'REPORTCODE=0 ']
+ok   RED a078c44 bat+helper RED57_prior_218_0_replaces_current_208_1     root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=0 (accepted) ['REPORT=PASS 218 passed, 0 failed', 'REPORTCODE=0 ']
+ok   RED a078c44 bat+helper interleaved_other_launch_pass_over_own_fail  root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=0 (accepted) ['REPORT=PASS 218 passed, 0 failed', 'REPORTCODE=0 ']
+ok   RED a078c44 bat+helper save_false_then_prior_218_0_appears          root=C:\Users\addve\Documents\ChatGPT\Shieldbreak exit=0 (accepted) ['REPORT=PASS 218 passed, 0 failed', 'REPORTCODE=0 ']
+KILLED bat mutant validator_not_given_run_id           caught by ['RED57_prior_218_0_replaces_current_208_1', 'RED57_prior_218_0_replaces_current_synth_fail', 'environment_RUNID_ignored_when_python_works', 'interleaved_other_launch_fail_over_own_pass', 'interleaved_other_launch_pass_over_own_fail', 'interleaved_other_launch_pass_over_own_pass']
+Traceback (most recent call last):
+  File "<repo>/Tools/tests/selftest_receipt_controls.py", line 740, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "<repo>/Tools/tests/selftest_receipt_controls.py", line 717, in main
+    killed = run_bcases(m, a.validator, quiet=True)
+  File "<repo>/Tools/tests/selftest_receipt_controls.py", line 638, in run_bcases
+    r = run_bat_receipt(script, validator, tmp, root, up, **kw)
+  File "<repo>/Tools/tests/selftest_receipt_controls.py", line 306, in run_bat_receipt
+    r = do(part.strip())
+  File "<repo>/Tools/tests/selftest_receipt_controls.py", line 258, in do
+    fs[report_path] = report(st["game_run_id"]) if callable(report) else report
+                      ~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "<repo>/Tools/tests/selftest_receipt_controls.py", line 434, in <lambda>
+    ("partial_publication_half_file", dict(report=lambda rid: stamp(P, rid)[: len(P) // 2]), 1, (1, 1, 1), "any"),
+                                                              ~~~~~^^^^^^^^
+  File "<repo>/Tools/tests/selftest_receipt_controls.py", line 92, in stamp
+    lines.insert(len(lines) - 3, MARKER + rid)
+                                 ~~~~~~~^~~~~
+TypeError: can only concatenate str (not "NoneType") to str
+exit 1

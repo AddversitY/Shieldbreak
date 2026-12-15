@@ -1,0 +1,67 @@
+$ timeout 1200 nice -n 19 /home/addversity/.hermes/installs/86d9b35b8ba530cd/environments/412592d258bf467694799aa06c3ee6a8/venv/bin/python3 -I -B <repo>/docs/playtests/selftest_receipt/run.py <scratch>/harness --reports <#48> --base a078c44 --cand worktree --mutants
+ok   rest of Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp outside Check/Finish(+SelfTestRunId) equals a078c44 apart from one #include line: True
+cut sha256 base 442c7737d464d75785f9fe36a66be228a687292c7f1d3fad8157ab377556ba13 cand 800913cc2492704751702cacdb3941f33e1ca482cefe6ac7daf4e07ee0659438
+ok   compile base exit 0
+ok   compile cand exit 0
+ok   base ordinary_no_run_id                       files=['SelfTest.txt'] path=7e3c14fcf363 :: report = unstamped real bytes (any ID ignored), success logged
+ok   base ordinary_no_run_id_old_report_present    files=['SelfTest.txt'] path=7e3c14fcf363 :: report = unstamped real bytes (any ID ignored), success logged
+ok   base run_id                                   files=['SelfTest.txt'] path=7e3c14fcf363 :: report = unstamped real bytes (any ID ignored), success logged
+ok   base run_id_old_report_present                files=['SelfTest.txt'] path=7e3c14fcf363 :: report = unstamped real bytes (any ID ignored), success logged
+ok   base run_id_failed_run                        files=['SelfTest.txt'] path=6923fe04e682 :: report = unstamped real bytes (any ID ignored), success logged
+ok   base run_id_quoted                            files=['SelfTest.txt'] path=7e3c14fcf363 :: report = unstamped real bytes (any ID ignored), success logged
+ok   base run_id_lowercase_switch                  files=['SelfTest.txt'] path=7e3c14fcf363 :: report = unstamped real bytes (any ID ignored), success logged
+ok   base run_id_first_of_two                      files=['SelfTest.txt'] path=7e3c14fcf363 :: report = unstamped real bytes (any ID ignored), success logged
+ok   base invalid_uppercase                        files=['SelfTest.txt'] path=7e3c14fcf363 :: report = unstamped real bytes (any ID ignored), success logged
+ok   base invalid_31_digits                        files=['SelfTest.txt'] path=7e3c14fcf363 :: report = unstamped real bytes (any ID ignored), success logged
+ok   base invalid_33_digits                        files=['SelfTest.txt'] path=7e3c14fcf363 :: report = unstamped real bytes (any ID ignored), success logged
+ok   base invalid_non_hex                          files=['SelfTest.txt'] path=7e3c14fcf363 :: report = unstamped real bytes (any ID ignored), success logged
+ok   base invalid_empty                            files=['SelfTest.txt'] path=7e3c14fcf363 :: report = unstamped real bytes (any ID ignored), success logged
+ok   base only_inside_quoted_path                  files=['SelfTest.txt'] path=7e3c14fcf363 :: report = unstamped real bytes (any ID ignored), success logged
+ok   base filtered_no_run_id                       files=['SelfTest-Filtered.txt'] path=6c6b1fa10ee2 :: report = unstamped real bytes (any ID ignored), success logged
+ok   base filtered_run_id                          files=['SelfTest-Filtered.txt'] path=6c6b1fa10ee2 :: report = unstamped real bytes (any ID ignored), success logged
+ok   base mode_ctf_no_run_id                       files=['SelfTest-CTF.txt'] path=7e3c14fcf363 :: report = unstamped real bytes (any ID ignored), success logged
+ok   base save_false_open                          files=[] path=absent :: RED: success logged though nothing was saved
+ok   base save_false_partial                       files=['SelfTest.txt'] path=f5fce09ce818 :: RED: partial report left at the path, success logged
+ok   base save_false_after_full_write              files=['SelfTest.txt'] path=7e3c14fcf363 :: RED: complete bytes kept though the save returned false
+ok   base save_false_old_report_present            files=['SelfTest.txt'] path=f5fce09ce818 :: RED: partial report left at the path, success logged
+ok   base move_fails_keeps_destination             files=['SelfTest.txt'] path=7e3c14fcf363 :: base never moves
+ok   base move_fails_old_report_kept               files=['SelfTest.txt'] path=7e3c14fcf363 :: base never moves
+ok   base move_fails_after_deleting_old_report     files=['SelfTest.txt'] path=7e3c14fcf363 :: base never moves
+ok   base temp_name_taken_by_another_file          files=['SelfTest.txt', 'SelfTest.txt.0000000000000000000000000000A001.tmp'] path=7e3c14fcf363 :: report = unstamped real bytes (any ID ignored), success logged
+ok   cand ordinary_no_run_id                       files=['SelfTest.txt'] path=7e3c14fcf363 strict=1 legacy=0 :: report = real bytes, no marker; nothing else on disk; success logged
+ok   cand ordinary_no_run_id_old_report_present    files=['SelfTest.txt'] path=7e3c14fcf363 strict=1 legacy=0 :: report = real bytes, no marker; nothing else on disk; success logged
+ok   cand run_id                                   files=['SelfTest.txt'] path=4680dbe46f19 strict=0 legacy=0 :: report = stamp(real, ID); nothing else on disk; success logged
+ok   cand run_id_old_report_present                files=['SelfTest.txt'] path=4680dbe46f19 strict=0 legacy=0 :: report = stamp(real, ID); nothing else on disk; success logged
+ok   cand run_id_failed_run                        files=['SelfTest.txt'] path=34a86f055e0c strict=1 legacy=1 :: report = stamp(real, ID); nothing else on disk; success logged
+ok   cand run_id_quoted                            files=['SelfTest.txt'] path=4680dbe46f19 strict=0 legacy=0 :: report = stamp(real, ID); nothing else on disk; success logged
+ok   cand run_id_lowercase_switch                  files=['SelfTest.txt'] path=4680dbe46f19 strict=0 legacy=0 :: report = stamp(real, ID); nothing else on disk; success logged
+ok   cand run_id_first_of_two                      files=['SelfTest.txt'] path=4680dbe46f19 strict=0 legacy=0 :: report = stamp(real, ID); nothing else on disk; success logged
+ok   cand invalid_uppercase                        files=['SelfTest.txt'] path=7e3c14fcf363 strict=1 legacy=0 :: report = real bytes, no marker; nothing else on disk; success logged
+ok   cand invalid_31_digits                        files=['SelfTest.txt'] path=7e3c14fcf363 strict=1 legacy=0 :: report = real bytes, no marker; nothing else on disk; success logged
+ok   cand invalid_33_digits                        files=['SelfTest.txt'] path=7e3c14fcf363 strict=1 legacy=0 :: report = real bytes, no marker; nothing else on disk; success logged
+ok   cand invalid_non_hex                          files=['SelfTest.txt'] path=7e3c14fcf363 strict=1 legacy=0 :: report = real bytes, no marker; nothing else on disk; success logged
+ok   cand invalid_empty                            files=['SelfTest.txt'] path=7e3c14fcf363 strict=1 legacy=0 :: report = real bytes, no marker; nothing else on disk; success logged
+ok   cand only_inside_quoted_path                  files=['SelfTest.txt'] path=7e3c14fcf363 strict=1 legacy=0 :: report = real bytes, no marker; nothing else on disk; success logged
+ok   cand filtered_no_run_id                       files=['SelfTest-Filtered.txt'] path=6c6b1fa10ee2 :: report = real bytes, no marker; nothing else on disk; success logged
+ok   cand filtered_run_id                          files=['SelfTest-Filtered.txt'] path=6b906e78e2d0 :: report = stamp(real, ID); nothing else on disk; success logged
+ok   cand mode_ctf_no_run_id                       files=['SelfTest-CTF.txt'] path=7e3c14fcf363 :: report = real bytes, no marker; nothing else on disk; success logged
+ok   cand save_false_open                          files=[] path=absent :: no report from this run at the path (old one untouched), no move, error logged, temp left as is
+ok   cand save_false_partial                       files=['SelfTest.txt.0000000000000000000000000000A001.tmp'] path=absent :: no report from this run at the path (old one untouched), no move, error logged, temp left as is
+ok   cand save_false_after_full_write              files=['SelfTest.txt.0000000000000000000000000000A001.tmp'] path=absent :: no report from this run at the path (old one untouched), no move, error logged, temp left as is
+ok   cand save_false_old_report_present            files=['SelfTest.txt', 'SelfTest.txt.0000000000000000000000000000A001.tmp'] path=3f1bf2953b86 strict=1 legacy=1 :: no report from this run at the path (old one untouched), no move, error logged, temp left as is
+ok   cand move_fails_keeps_destination             files=['SelfTest.txt.0000000000000000000000000000A001.tmp'] path=absent :: path unchanged, complete temp left, error logged
+ok   cand move_fails_old_report_kept               files=['SelfTest.txt', 'SelfTest.txt.0000000000000000000000000000A001.tmp'] path=3f1bf2953b86 strict=1 legacy=1 :: path unchanged, complete temp left, error logged
+ok   cand move_fails_after_deleting_old_report     files=['SelfTest.txt.0000000000000000000000000000A001.tmp'] path=absent :: old report gone, nothing published, error logged
+ok   cand temp_name_taken_by_another_file          files=['SelfTest.txt.0000000000000000000000000000A001.tmp'] path=absent :: no report from this run at the path (old one untouched), no move, error logged, temp left as is
+ok   model tie: real Finish() output == selftest_receipt_controls.stamp() for 218/0 and 208/1: True True; base Finish() reproduces #48 passed.txt byte for byte: True
+KILLED mutant marker_dropped               caught by 10: ['run_id', 'run_id_old_report_present', 'run_id_failed_run', 'run_id_quoted', 'run_id_lowercase_switch']
+KILLED mutant marker_after_camera_check    caught by 10: ['run_id', 'run_id_old_report_present', 'run_id_failed_run', 'run_id_quoted', 'run_id_lowercase_switch']
+KILLED mutant hex_check_dropped            caught by 2: ['invalid_uppercase', 'invalid_non_hex']
+KILLED mutant length_check_dropped         caught by 2: ['invalid_31_digits', 'invalid_33_digits']
+KILLED mutant save_result_ignored          caught by 5: ['save_false_open', 'save_false_partial', 'save_false_after_full_write', 'save_false_old_report_present', 'temp_name_taken_by_another_file']
+KILLED mutant save_in_place                caught by 24: ['ordinary_no_run_id', 'ordinary_no_run_id_old_report_present', 'run_id', 'run_id_old_report_present', 'run_id_failed_run']
+KILLED mutant move_skipped                 caught by 20: ['ordinary_no_run_id', 'ordinary_no_run_id_old_report_present', 'run_id', 'run_id_old_report_present', 'run_id_failed_run']
+KILLED mutant move_result_ignored          caught by 3: ['move_fails_keeps_destination', 'move_fails_old_report_kept', 'move_fails_after_deleting_old_report']
+KILLED mutant temp_may_replace_existing    caught by 1: ['temp_name_taken_by_another_file']
+OVERALL PASS
+exit 0
