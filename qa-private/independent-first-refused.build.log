@@ -1,0 +1,4 @@
+independent.cpp:9:13: error: ‘CountsOnly’ defined but not used [-Werror=unused-variable]
+    9 | static bool CountsOnly=false;
+      |             ^~~~~~~~~~
+cc1plus: all warnings being treated as errors

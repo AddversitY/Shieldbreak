@@ -1,0 +1,42 @@
+t_97bce31f scheduled 2026-12-12T10:45:00-05:00 commented
+t_812d5d25 scheduled 2026-12-12T10:30:00-05:00 commented
+15.2.0
++ set -euo pipefail
++ cd /home/addversity/projects/Shieldbreak-fps-precision/ramp-probe-qa
++ export GIT_NO_LAZY_FETCH=1
++ GIT_NO_LAZY_FETCH=1
++ lease=/mnt/c/Users/addve/Documents/ChatGPT/shieldbreak-desktop.lease
+++ date -d 2026-12-12T10:29:00-05:00 +%s
++ cutoff=1797089340
+++ git rev-parse HEAD
++ test 7d558315dbb5b889e10e2b035067851f2eb3cc14 = 7d558315dbb5b889e10e2b035067851f2eb3cc14
++ ulimit -c 0 -t 35 -v 1048576
++ cd qa-private
++ for label in base candidate mut_cached
++ date -Ins
+2026-12-12T10:24:36,660483649-05:00
+++ tr -d '\r'
+++ rg '^(released|holder)='
++ test $'released=1\nholder=none' = $'released=1\nholder=none'
++ shopt -s nullglob nocaseglob
++ for p in "${lease%/*}"/*claim*
++ rg -qi '^released:' /mnt/c/Users/addve/Documents/ChatGPT/DESKTOP_QA_CLAIM_t_3771c960.txt
++ for p in "${lease%/*}"/*claim*
++ rg -qi '^released:' /mnt/c/Users/addve/Documents/ChatGPT/DESKTOP_QA_CLAIM_t_7c22b59a.txt
+++ ps -eo comm=
+++ rg -i '^(cc1|gcc|g\+\+|clang|blender|unreal|msbuild|shadercompile|livecoding)'
++ test -z ''
+++ date +%s
++ test 1797089091 -lt 1797089340
++ cut=parent/base/cut
++ [[ base = mut_cached ]]
++ timeout -k 1 12 taskset -c 15 nice -n 19 chrt --idle 0 g++ -std=c++20 -O0 -Wall -Wextra -Werror -Iparent/base/cut independent.cpp -o independent_base
++ rc=0
++ timeout -k 1 2 taskset -c 15 nice -n 19 chrt --idle 0 ./independent_base
++ rc=2
++ printf '%s test_exit=%d: ' base 2
+base test_exit=2: + tail -n 1 independent_base.log
+count_failures=6 surface_failures=1
++ case "$label" in
++ [[ 2 = 1 ]]
+independent wrapper exit=1

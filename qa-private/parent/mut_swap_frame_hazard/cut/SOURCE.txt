@@ -1,0 +1,5 @@
+origin: rev 7d558315dbb5b889e10e2b035067851f2eb3cc14 blob 4d96d2f4bf17e57e5d85dc3fc3084e26cb4e7434
+path: Source/Shieldbreak/Game/ShieldbreakArena.cpp
+mutation: swap_frame_hazard
+applysurface.inc: lines 300-384 sha256 d09e5dab705f373259115815b13e85bd9170667a9481e7cc8bc0904e0d133975
+surfacekind.inc: lines 54-76 sha256 b56b4f96f42b4eda910f4e3d7636ed160332b734ccf375c0fef41217424a25f8
