@@ -1,0 +1,30 @@
+## HEAD (no branch)
+?? .qa-t_c798436b/
+9e3952a2fc61721d6e827abd95fada43ba72d296 Docs: COORDINATION note for GPU adapter #104 fix 5184cb7 (t_cd5581bb)
+5184cb78ffdf96ce74ad98a5acb7a79633d6b6c7 QA tooling: keep 100 ns timestamp ticks in every coverage decision; type-check gate before membership (QA #104, t_cd5581bb)
+d579e295b92e9df64af1d5b7d6867c8e01312568 QA tooling controls: 100 ns timestamp precision and malformed gate types (QA #104, t_cd5581bb; red on 643e675, 18/39)
+M	docs/COORDINATION.md
+M	docs/playtests/qa_gpu_samples/README.md
+A	docs/playtests/qa_gpu_samples/controls/tick_controls.py
+A	docs/playtests/qa_gpu_samples/evidence/w104_ex_busy.log
+A	docs/playtests/qa_gpu_samples/evidence/w104_ex_nan.log
+A	docs/playtests/qa_gpu_samples/evidence/w104_ex_ok.log
+A	docs/playtests/qa_gpu_samples/evidence/w104_exact.log
+A	docs/playtests/qa_gpu_samples/evidence/w104_indep.log
+A	docs/playtests/qa_gpu_samples/evidence/w104_min_100ns-gap.log
+A	docs/playtests/qa_gpu_samples/evidence/w104_min_100ns-gap_643e675.log
+A	docs/playtests/qa_gpu_samples/evidence/w104_min_adjacent.log
+A	docs/playtests/qa_gpu_samples/evidence/w104_min_adjacent_643e675.log
+A	docs/playtests/qa_gpu_samples/evidence/w104_min_array-gate.log
+A	docs/playtests/qa_gpu_samples/evidence/w104_min_array-gate_643e675.log
+A	docs/playtests/qa_gpu_samples/evidence/w104_min_array-gate_643e675.stderr.log
+A	docs/playtests/qa_gpu_samples/evidence/w104_run_green.log
+A	docs/playtests/qa_gpu_samples/evidence/w104_summary.log
+A	docs/playtests/qa_gpu_samples/evidence/w104_tick_green.log
+A	docs/playtests/qa_gpu_samples/evidence/w104_tick_red_643e675.log
+A	docs/playtests/qa_gpu_samples/evidence/w104_window_green.log
+M	docs/playtests/qa_gpu_samples/gpu_samples.py
+3524097ce9878db4ad1bc7efcd1b987ed21b6db10c6a05f7063f2d8b658df3d4  .qa-t_c798436b/base.py
+8d00577b0f2105d132b2574f6f461faac583996e5bad87a1a79952589eace915  docs/playtests/qa_gpu_samples/gpu_samples.py
+6c55adae64172e51a3d695704fbcd7c5aabda0e5e45060ba25e5215a0329eb2b  .qa-t_c798436b/original/independent.py
+3badefc4dd293a05ea648891352e7969399208baec615a23f33c8bfc3d46c17a  .qa-t_c798436b/original/exact_controls.py

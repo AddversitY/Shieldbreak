@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/original/input/base.py", line 654, in <module>
+    sys.exit(_cli(sys.argv[1:]))
+             ~~~~^^^^^^^^^^^^^^
+  File "/home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/original/input/base.py", line 627, in _cli
+    return emit(replay(text.splitlines(), lim["max_gap_s"], lim["max_age_s"], a.raw_dir, lim["max_interval_s"]))
+                ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/original/input/base.py", line 560, in replay
+    if head["gate"] not in GATES or type(head["require_owner"]) is not bool:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: cannot use 'list' as a dict key (unhashable type: 'list')

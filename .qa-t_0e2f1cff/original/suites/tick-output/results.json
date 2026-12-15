@@ -1,0 +1,275 @@
+[
+ {
+  "case": "#104 red: 100ns-gap: interval starts 100 ns after previous timestamp",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "sample 2: interval_start_utc 2026-12-12T16:00:00.0000001+00:00 does not equal previous provider timestamp 2026-12-12T16:00:00+00:00; interval not demonstrable; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00 (1.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)",
+  "ok": true
+ },
+ {
+  "case": "#104 adjacent: interval starts exactly at previous timestamp (positive)",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": "{\"samples\": 2, \"in_window\": 2, \"outside_window\": 0, \"valid_in_window\": 2, \"owner_attributed\": null, \"window_s\": 1.0, \"in_window_span_s\": 1.0, \"provider_intervals\": 1, \"demonstrated_s\": 1.0, \"uncovered_s\": 0.0, \"measured_fraction\": 1.0, \"max_interval_s\": 1.0, \"interval_limit_s\": 2.0, \"max_gap_s\": 1.0, \"gap_limit_s\": 15.0, \"proven_exits\": 0, \"unknown_churn\": 0}",
+  "ok": true
+ },
+ {
+  "case": "100 ns overlap: interval starts 100 ns before previous timestamp",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "sample 2: interval_start_utc 2026-12-12T16:00:00+00:00 does not equal previous provider timestamp 2026-12-12T16:00:00.0000001+00:00; interval not demonstrable; window uncovered from 2026-12-12T16:00:00.0000001+00:00 to 2026-12-12T16:00:01+00:00 (0.9999999s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)",
+  "ok": true
+ },
+ {
+  "case": "100 ns gap is named in the reason with all seven digits",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "sample 2: interval_start_utc 2026-12-12T16:00:00.0000001+00:00 does not equal previous provider timestamp 2026-12-12T16:00:00+00:00; interval not demonstrable; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00 (1.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)",
+  "ok": true
+ },
+ {
+  "case": "21-sample chain, every timestamp ends in tick 3, exact window (positive)",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": "{\"samples\": 21, \"in_window\": 21, \"outside_window\": 0, \"valid_in_window\": 21, \"owner_attributed\": null, \"window_s\": 20.0, \"in_window_span_s\": 20.0, \"provider_intervals\": 20, \"demonstrated_s\": 20.0, \"uncovered_s\": 0.0, \"measured_fraction\": 1.0, \"max_interval_s\": 1.0, \"interval_limit_s\": 2.0, \"max_gap_s\": 1.0, \"gap_limit_s\": 15.0, \"proven_exits\": 0, \"unknown_churn\": 0}",
+  "ok": true
+ },
+ {
+  "case": "same chain, +01:00 offset form of the same instants (positive)",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": "{\"samples\": 21, \"in_window\": 21, \"outside_window\": 0, \"valid_in_window\": 21, \"owner_attributed\": null, \"window_s\": 20.0, \"in_window_span_s\": 20.0, \"provider_intervals\": 20, \"demonstrated_s\": 20.0, \"uncovered_s\": 0.0, \"measured_fraction\": 1.0, \"max_interval_s\": 1.0, \"interval_limit_s\": 2.0, \"max_gap_s\": 1.0, \"gap_limit_s\": 15.0, \"proven_exits\": 0, \"unknown_churn\": 0}",
+  "ok": true
+ },
+ {
+  "case": "ordering: timestamps 100 ns apart are distinct, not duplicates (positive)",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": "{\"samples\": 2, \"in_window\": 2, \"outside_window\": 0, \"valid_in_window\": 2, \"owner_attributed\": null, \"window_s\": 1e-07, \"in_window_span_s\": 1e-07, \"provider_intervals\": 1, \"demonstrated_s\": 1e-07, \"uncovered_s\": 0.0, \"measured_fraction\": 1.0, \"max_interval_s\": 1e-07, \"interval_limit_s\": 2.0, \"max_gap_s\": 1e-07, \"gap_limit_s\": 15.0, \"proven_exits\": 0, \"unknown_churn\": 0}",
+  "ok": true
+ },
+ {
+  "case": "ordering: second timestamp 100 ns before the first",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "sample 2: interval_start_utc 2026-12-12T16:00:00.0000001+00:00 is not before timestamp_utc; provider interval invalid; sample 2: duplicate/out-of-order timestamp 2026-12-12T16:00:00+00:00 (previous 2026-12-12T16:00:00.0000001+00:00); sample 2: interval_start_utc None does not equal previous provider timestamp 2026-12-12T16:00:00.0000001+00:00; interval not demonstrable; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:00.0000001+00:00 (0.0000001s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)",
+  "ok": true
+ },
+ {
+  "case": "window end 100 ns past the last provider timestamp",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "window uncovered from 2026-12-12T16:00:20.0000003+00:00 to 2026-12-12T16:00:20.0000004+00:00 (0.0000001s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)",
+  "ok": true
+ },
+ {
+  "case": "window start 100 ns before the first linked interval start",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "window uncovered from 2026-12-12T16:00:00.0000002+00:00 to 2026-12-12T16:00:00.0000003+00:00 (0.0000001s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)",
+  "ok": true
+ },
+ {
+  "case": "window [first+100ns, last-100ns] inside the chain (positive)",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": "{\"samples\": 21, \"in_window\": 19, \"outside_window\": 2, \"valid_in_window\": 19, \"owner_attributed\": null, \"window_s\": 19.9999998, \"in_window_span_s\": 18.0, \"provider_intervals\": 20, \"demonstrated_s\": 19.9999998, \"uncovered_s\": 0.0, \"measured_fraction\": 1.0, \"max_interval_s\": 1.0, \"interval_limit_s\": 2.0, \"max_gap_s\": 1.0, \"gap_limit_s\": 15.0, \"proven_exits\": 0, \"unknown_churn\": 0}",
+  "ok": true
+ },
+ {
+  "case": "interval exactly --max-interval=1 (positive)",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": "{\"samples\": 2, \"in_window\": 2, \"outside_window\": 0, \"valid_in_window\": 2, \"owner_attributed\": null, \"window_s\": 1.0, \"in_window_span_s\": 1.0, \"provider_intervals\": 1, \"demonstrated_s\": 1.0, \"uncovered_s\": 0.0, \"measured_fraction\": 1.0, \"max_interval_s\": 1.0, \"interval_limit_s\": 1.0, \"max_gap_s\": 1.0, \"gap_limit_s\": 15.0, \"proven_exits\": 0, \"unknown_churn\": 0}",
+  "ok": true
+ },
+ {
+  "case": "interval 1.0000001 s > --max-interval=1",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "sample 2: provider interval 1.0000001s > max_interval 1.0s; a short burst would be diluted",
+  "ok": true
+ },
+ {
+  "case": "gap exactly --max-gap=1 (positive)",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": "{\"samples\": 2, \"in_window\": 2, \"outside_window\": 0, \"valid_in_window\": 2, \"owner_attributed\": null, \"window_s\": 1.0, \"in_window_span_s\": 1.0, \"provider_intervals\": 1, \"demonstrated_s\": 1.0, \"uncovered_s\": 0.0, \"measured_fraction\": 1.0, \"max_interval_s\": 1.0, \"interval_limit_s\": 2.0, \"max_gap_s\": 1.0, \"gap_limit_s\": 1.0, \"proven_exits\": 0, \"unknown_churn\": 0}",
+  "ok": true
+ },
+ {
+  "case": "gap 1.0000001 s > --max-gap=1",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "sample 2: coverage gap 1.0000001s > 1.0s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01.0000001+00:00 (1.0000001s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)",
+  "ok": true
+ },
+ {
+  "case": "received exactly --max-age=5 after timestamp (positive)",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": "{\"samples\": 2, \"in_window\": 2, \"outside_window\": 0, \"valid_in_window\": 2, \"owner_attributed\": null, \"window_s\": 1.0, \"in_window_span_s\": 1.0, \"provider_intervals\": 1, \"demonstrated_s\": 1.0, \"uncovered_s\": 0.0, \"measured_fraction\": 1.0, \"max_interval_s\": 1.0, \"interval_limit_s\": 2.0, \"max_gap_s\": 1.0, \"gap_limit_s\": 15.0, \"proven_exits\": 0, \"unknown_churn\": 0}",
+  "ok": true
+ },
+ {
+  "case": "received 5.0000001 s after timestamp > --max-age=5",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "sample 2: stale sample: timestamp 5.0000001s before receipt (limit 5.0s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00 (1.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)",
+  "ok": true
+ },
+ {
+  "case": "received exactly 1 s before timestamp (positive, clock tolerance)",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": "{\"samples\": 2, \"in_window\": 2, \"outside_window\": 0, \"valid_in_window\": 2, \"owner_attributed\": null, \"window_s\": 1.0, \"in_window_span_s\": 1.0, \"provider_intervals\": 1, \"demonstrated_s\": 1.0, \"uncovered_s\": 0.0, \"measured_fraction\": 1.0, \"max_interval_s\": 1.0, \"interval_limit_s\": 2.0, \"max_gap_s\": 1.0, \"gap_limit_s\": 15.0, \"proven_exits\": 0, \"unknown_churn\": 0}",
+  "ok": true
+ },
+ {
+  "case": "received 1.0000001 s before timestamp",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "sample 2: sample timestamp is in the future relative to collection/receipt; clock or data invalid; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01.0000001+00:00 (1.0000001s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)",
+  "ok": true
+ },
+ {
+  "case": "parse_utc keeps the seventh digit in ==, <, hash, isoformat and + timedelta",
+  "expect": "EXACT",
+  "got": "EXACT",
+  "reason": "all exact",
+  "ok": true
+ },
+ {
+  "case": "#104 red: start record gate array []",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal line 1: gate/require_owner invalid (gate must be one of ['grip', 'keel'] as a JSON string, got list)",
+  "ok": true
+ },
+ {
+  "case": "#104 red: start record gate object {}",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal line 1: gate/require_owner invalid (gate must be one of ['grip', 'keel'] as a JSON string, got dict)",
+  "ok": true
+ },
+ {
+  "case": "#104 red: start record gate array [\"keel\"]",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal line 1: gate/require_owner invalid (gate must be one of ['grip', 'keel'] as a JSON string, got list)",
+  "ok": true
+ },
+ {
+  "case": "#104 red: start record gate object {\"keel\": 1}",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal line 1: gate/require_owner invalid (gate must be one of ['grip', 'keel'] as a JSON string, got dict)",
+  "ok": true
+ },
+ {
+  "case": "#104 red: start record gate number 1",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal line 1: gate/require_owner invalid (gate must be one of ['grip', 'keel'] as a JSON string, got int)",
+  "ok": true
+ },
+ {
+  "case": "#104 red: start record gate boolean true",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal line 1: gate/require_owner invalid (gate must be one of ['grip', 'keel'] as a JSON string, got bool)",
+  "ok": true
+ },
+ {
+  "case": "#104 red: start record gate null",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal line 1: gate/require_owner invalid (gate must be one of ['grip', 'keel'] as a JSON string, got NoneType)",
+  "ok": true
+ },
+ {
+  "case": "#104 red: start record gate wrong case \"KEEL\"",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal line 1: gate/require_owner invalid (gate must be one of ['grip', 'keel'] as a JSON string, got str)",
+  "ok": true
+ },
+ {
+  "case": "#104 red: start record gate padded \"keel \"",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal line 1: gate/require_owner invalid (gate must be one of ['grip', 'keel'] as a JSON string, got str)",
+  "ok": true
+ },
+ {
+  "case": "start gate grip, otherwise identical (positive)",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": "{\"samples\": 2, \"in_window\": 2, \"outside_window\": 0, \"valid_in_window\": 2, \"owner_attributed\": null, \"window_s\": 1.0, \"in_window_span_s\": 1.0, \"provider_intervals\": 1, \"demonstrated_s\": 1.0, \"uncovered_s\": 0.0, \"measured_fraction\": 1.0, \"max_interval_s\": 1.0, \"interval_limit_s\": 2.0, \"max_gap_s\": 1.0, \"gap_limit_s\": 15.0, \"proven_exits\": 0, \"unknown_churn\": 0}",
+  "ok": true
+ },
+ {
+  "case": "API Monitor(gate=[])",
+  "expect": "REJECTED",
+  "got": "REJECTED",
+  "reason": "gate must be one of ['grip', 'keel'], got []",
+  "ok": true
+ },
+ {
+  "case": "API evaluate_snapshot(gate=[])",
+  "expect": "REJECTED",
+  "got": "REJECTED",
+  "reason": "gate must be one of ['grip', 'keel'], got []",
+  "ok": true
+ },
+ {
+  "case": "API replay(start gate [])",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal line 1: gate/require_owner invalid (gate must be one of ['grip', 'keel'] as a JSON string, got list)",
+  "ok": true
+ },
+ {
+  "case": "API Monitor(gate={})",
+  "expect": "REJECTED",
+  "got": "REJECTED",
+  "reason": "gate must be one of ['grip', 'keel'], got {}",
+  "ok": true
+ },
+ {
+  "case": "API evaluate_snapshot(gate={})",
+  "expect": "REJECTED",
+  "got": "REJECTED",
+  "reason": "gate must be one of ['grip', 'keel'], got {}",
+  "ok": true
+ },
+ {
+  "case": "API replay(start gate {})",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal line 1: gate/require_owner invalid (gate must be one of ['grip', 'keel'] as a JSON string, got dict)",
+  "ok": true
+ },
+ {
+  "case": "API Monitor(gate=1)",
+  "expect": "REJECTED",
+  "got": "REJECTED",
+  "reason": "gate must be one of ['grip', 'keel'], got 1",
+  "ok": true
+ },
+ {
+  "case": "API evaluate_snapshot(gate=1)",
+  "expect": "REJECTED",
+  "got": "REJECTED",
+  "reason": "gate must be one of ['grip', 'keel'], got 1",
+  "ok": true
+ },
+ {
+  "case": "API replay(start gate 1)",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal line 1: gate/require_owner invalid (gate must be one of ['grip', 'keel'] as a JSON string, got int)",
+  "ok": true
+ }
+]

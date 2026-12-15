@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/matrix.py", line 78, in <module>
+    check(f'{key}/normal/{value}', str(getattr(monitor(**{field:value}),field)), str(getattr(monitor(base,**{field:value}),field)))
+                                               ~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/matrix.py", line 31, in monitor
+    return mod.Monitor(gate='keel', require_owner=False, **kw)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/docs/playtests/qa_gpu_samples/gpu_samples.py", line 558, in __init__
+    self.max_interval_s = max_interval_s
+    ^^^^^^^^^^^^^^^^^^^
+  File "/home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/docs/playtests/qa_gpu_samples/gpu_samples.py", line 352, in put
+    self.__dict__[slot] = _limit(name, value)
+                          ~~~~~~^^^^^^^^^^^^^
+  File "/home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/docs/playtests/qa_gpu_samples/gpu_samples.py", line 341, in _limit
+    raise ValueError(f"{name} must be a finite number > 0, got {repr(value)[:60]}")
+ValueError: max_interval_s must be a finite number > 0, got '1e-999'

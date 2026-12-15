@@ -1,0 +1,287 @@
+{"case": "interval/default", "got": "2.0", "want": "2.0", "pass_": true}
+{"case": "interval/normal/1", "got": "1.0", "want": "1.0", "pass_": true}
+{"case": "interval/normal/15", "got": "15.0", "want": "15.0", "pass_": true}
+{"case": "interval/normal/0.3", "got": "0.3", "want": "0.3", "pass_": true}
+{"case": "interval/normal/0.30000000000000004", "got": "0.30000000000000004", "want": "0.30000000000000004", "pass_": true}
+{"case": "interval/normal/5e-324", "got": "5e-324", "want": "5e-324", "pass_": true}
+{"case": "interval/normal/1e-999", "got": "1e-999", "want": "1e-999", "pass_": true}
+{"case": "interval/normal/0.3000000000000000000001", "got": "0.3000000000000000000001", "want": "0.3000000000000000000001", "pass_": true}
+{"case": "interval/normal/1.0000000000000001", "got": "1.0000000000000001", "want": "1.0000000000000001", "pass_": true}
+{"case": "interval/normal/17976931348623157e292", "got": "1.7976931348623157e+308", "want": "1.7976931348623157e+308", "pass_": true}
+{"case": "interval/4299/-1/constructor", "got": [true, true, true, "9.9999999999999999...(4299 digits)e-1"], "want": [true, true, true, "9.9999999999999999...(4299 digits)e-1"], "pass_": true}
+{"case": "interval/4299/-1/assignment", "got": [true, true, true, "9.9999999999999999...(4299 digits)e-1"], "want": [true, true, true, "9.9999999999999999...(4299 digits)e-1"], "pass_": true}
+{"case": "interval/4299/-1/assigned-window", "got": ["INVALID", "refused", false, true, true, true], "want": ["INVALID", "refused", false, true, true, true], "pass_": true}
+{"case": "interval/4299/-1/replay", "got": ["INVALID", "refused", false, true, true, true], "want": ["INVALID", "refused", false, true, true, true], "pass_": true}
+{"case": "interval/4299/-1/stale", "got": ["INVALID", "refused", false, true], "want": ["INVALID", "refused", false, true], "pass_": true}
+{"case": "interval/4299/+0/constructor", "got": [true, true, true, "1.0"], "want": [true, true, true, "1.0"], "pass_": true}
+{"case": "interval/4299/+0/assignment", "got": [true, true, true, "1.0"], "want": [true, true, true, "1.0"], "pass_": true}
+{"case": "interval/4299/+0/assigned-window", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "interval/4299/+0/assigned-window/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "interval/4299/+0/replay", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "interval/4299/+0/replay/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "interval/4299/+0/stale", "got": ["INVALID", "refused", false, true], "want": ["INVALID", "refused", false, true], "pass_": true}
+{"case": "interval/4299/+1/constructor", "got": [true, true, true, "1.0000000000000000...(4300 digits)e0"], "want": [true, true, true, "1.0000000000000000...(4300 digits)e0"], "pass_": true}
+{"case": "interval/4299/+1/assignment", "got": [true, true, true, "1.0000000000000000...(4300 digits)e0"], "want": [true, true, true, "1.0000000000000000...(4300 digits)e0"], "pass_": true}
+{"case": "interval/4299/+1/assigned-window", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "interval/4299/+1/assigned-window/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "interval/4299/+1/replay", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "interval/4299/+1/replay/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "interval/4299/+1/stale", "got": ["INVALID", "refused", false, true], "want": ["INVALID", "refused", false, true], "pass_": true}
+{"case": "interval/4300/-1/constructor", "got": [true, true, true, "9.9999999999999999...(4300 digits)e-1"], "want": [true, true, true, "9.9999999999999999...(4300 digits)e-1"], "pass_": true}
+{"case": "interval/4300/-1/assignment", "got": [true, true, true, "9.9999999999999999...(4300 digits)e-1"], "want": [true, true, true, "9.9999999999999999...(4300 digits)e-1"], "pass_": true}
+{"case": "interval/4300/-1/assigned-window", "got": ["INVALID", "refused", false, true, true, true], "want": ["INVALID", "refused", false, true, true, true], "pass_": true}
+{"case": "interval/4300/-1/replay", "got": ["INVALID", "refused", false, true, true, true], "want": ["INVALID", "refused", false, true, true, true], "pass_": true}
+{"case": "interval/4300/-1/stale", "got": ["INVALID", "refused", false, true], "want": ["INVALID", "refused", false, true], "pass_": true}
+{"case": "interval/4300/+0/constructor", "got": [true, true, true, "1.0"], "want": [true, true, true, "1.0"], "pass_": true}
+{"case": "interval/4300/+0/assignment", "got": [true, true, true, "1.0"], "want": [true, true, true, "1.0"], "pass_": true}
+{"case": "interval/4300/+0/assigned-window", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "interval/4300/+0/assigned-window/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "interval/4300/+0/replay", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "interval/4300/+0/replay/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "interval/4300/+0/stale", "got": ["INVALID", "refused", false, true], "want": ["INVALID", "refused", false, true], "pass_": true}
+{"case": "interval/4300/+1/constructor", "got": [true, true, true, "1.0000000000000000...(4301 digits)e0"], "want": [true, true, true, "1.0000000000000000...(4301 digits)e0"], "pass_": true}
+{"case": "interval/4300/+1/assignment", "got": [true, true, true, "1.0000000000000000...(4301 digits)e0"], "want": [true, true, true, "1.0000000000000000...(4301 digits)e0"], "pass_": true}
+{"case": "interval/4300/+1/assigned-window", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "interval/4300/+1/assigned-window/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "interval/4300/+1/replay", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "interval/4300/+1/replay/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "interval/4300/+1/stale", "got": ["INVALID", "refused", false, true], "want": ["INVALID", "refused", false, true], "pass_": true}
+{"case": "interval/4301/-1/constructor", "got": [true, true, true, "9.9999999999999999...(4301 digits)e-1"], "want": [true, true, true, "9.9999999999999999...(4301 digits)e-1"], "pass_": true}
+{"case": "interval/4301/-1/assignment", "got": [true, true, true, "9.9999999999999999...(4301 digits)e-1"], "want": [true, true, true, "9.9999999999999999...(4301 digits)e-1"], "pass_": true}
+{"case": "interval/4301/-1/assigned-window", "got": ["INVALID", "refused", false, true, true, true], "want": ["INVALID", "refused", false, true, true, true], "pass_": true}
+{"case": "interval/4301/-1/replay", "got": ["INVALID", "refused", false, true, true, true], "want": ["INVALID", "refused", false, true, true, true], "pass_": true}
+{"case": "interval/4301/-1/stale", "got": ["INVALID", "refused", false, true], "want": ["INVALID", "refused", false, true], "pass_": true}
+{"case": "interval/4301/+0/constructor", "got": [true, true, true, "1.0"], "want": [true, true, true, "1.0"], "pass_": true}
+{"case": "interval/4301/+0/assignment", "got": [true, true, true, "1.0"], "want": [true, true, true, "1.0"], "pass_": true}
+{"case": "interval/4301/+0/assigned-window", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "interval/4301/+0/assigned-window/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "interval/4301/+0/replay", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "interval/4301/+0/replay/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "interval/4301/+0/stale", "got": ["INVALID", "refused", false, true], "want": ["INVALID", "refused", false, true], "pass_": true}
+{"case": "interval/4301/+1/constructor", "got": [true, true, true, "1.0000000000000000...(4302 digits)e0"], "want": [true, true, true, "1.0000000000000000...(4302 digits)e0"], "pass_": true}
+{"case": "interval/4301/+1/assignment", "got": [true, true, true, "1.0000000000000000...(4302 digits)e0"], "want": [true, true, true, "1.0000000000000000...(4302 digits)e0"], "pass_": true}
+{"case": "interval/4301/+1/assigned-window", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "interval/4301/+1/assigned-window/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "interval/4301/+1/replay", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "interval/4301/+1/replay/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "interval/4301/+1/stale", "got": ["INVALID", "refused", false, true], "want": ["INVALID", "refused", false, true], "pass_": true}
+{"case": "interval/wrapped-third/constructor", "got": true, "want": true, "pass_": true}
+{"case": "interval/wrapped-third/assignment", "got": [true, true], "want": [true, true], "pass_": true}
+{"case": "interval/wrapped-third/fresh", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "interval/wrapped-third/stale", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "interval/wrapped-zero/constructor", "got": true, "want": true, "pass_": true}
+{"case": "interval/wrapped-zero/assignment", "got": [true, true], "want": [true, true], "pass_": true}
+{"case": "interval/wrapped-zero/fresh", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "interval/wrapped-zero/stale", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "interval/wrapped-huge/constructor", "got": true, "want": true, "pass_": true}
+{"case": "interval/wrapped-huge/assignment", "got": [true, true], "want": [true, true], "pass_": true}
+{"case": "interval/wrapped-huge/fresh", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "interval/wrapped-huge/stale", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "interval/negative/constructor", "got": true, "want": true, "pass_": true}
+{"case": "interval/negative/assignment", "got": [true, true], "want": [true, true], "pass_": true}
+{"case": "interval/negative/fresh", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "interval/negative/stale", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "interval/raw-fraction/constructor", "got": true, "want": true, "pass_": true}
+{"case": "interval/raw-fraction/assignment", "got": [true, true], "want": [true, true], "pass_": true}
+{"case": "interval/raw-fraction/fresh", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "interval/raw-fraction/stale", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "interval/unsupported-bool/constructor", "got": true, "want": true, "pass_": true}
+{"case": "interval/unsupported-bool/assignment", "got": [true, true], "want": [true, true], "pass_": true}
+{"case": "interval/unsupported-bool/fresh", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "interval/unsupported-bool/stale", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "interval/unsupported-long-cli-text/constructor", "got": true, "want": true, "pass_": true}
+{"case": "interval/unsupported-long-cli-text/assignment", "got": [true, true], "want": [true, true], "pass_": true}
+{"case": "interval/unsupported-long-cli-text/fresh", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "interval/unsupported-long-cli-text/stale", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "gap/default", "got": "15.0", "want": "15.0", "pass_": true}
+{"case": "gap/normal/1", "got": "1.0", "want": "1.0", "pass_": true}
+{"case": "gap/normal/15", "got": "15.0", "want": "15.0", "pass_": true}
+{"case": "gap/normal/0.3", "got": "0.3", "want": "0.3", "pass_": true}
+{"case": "gap/normal/0.30000000000000004", "got": "0.30000000000000004", "want": "0.30000000000000004", "pass_": true}
+{"case": "gap/normal/5e-324", "got": "5e-324", "want": "5e-324", "pass_": true}
+{"case": "gap/normal/1e-999", "got": "1e-999", "want": "1e-999", "pass_": true}
+{"case": "gap/normal/0.3000000000000000000001", "got": "0.3000000000000000000001", "want": "0.3000000000000000000001", "pass_": true}
+{"case": "gap/normal/1.0000000000000001", "got": "1.0000000000000001", "want": "1.0000000000000001", "pass_": true}
+{"case": "gap/normal/17976931348623157e292", "got": "1.7976931348623157e+308", "want": "1.7976931348623157e+308", "pass_": true}
+{"case": "gap/4299/-1/constructor", "got": [true, true, true, "9.9999999999999999...(4299 digits)e-1"], "want": [true, true, true, "9.9999999999999999...(4299 digits)e-1"], "pass_": true}
+{"case": "gap/4299/-1/assignment", "got": [true, true, true, "9.9999999999999999...(4299 digits)e-1"], "want": [true, true, true, "9.9999999999999999...(4299 digits)e-1"], "pass_": true}
+{"case": "gap/4299/-1/assigned-window", "got": ["INVALID", "refused", false, true, true, true], "want": ["INVALID", "refused", false, true, true, true], "pass_": true}
+{"case": "gap/4299/-1/replay", "got": ["INVALID", "refused", false, true, true, true], "want": ["INVALID", "refused", false, true, true, true], "pass_": true}
+{"case": "gap/4299/-1/stale", "got": ["INVALID", "refused", false, true], "want": ["INVALID", "refused", false, true], "pass_": true}
+{"case": "gap/4299/+0/constructor", "got": [true, true, true, "1.0"], "want": [true, true, true, "1.0"], "pass_": true}
+{"case": "gap/4299/+0/assignment", "got": [true, true, true, "1.0"], "want": [true, true, true, "1.0"], "pass_": true}
+{"case": "gap/4299/+0/assigned-window", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "gap/4299/+0/assigned-window/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "gap/4299/+0/replay", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "gap/4299/+0/replay/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "gap/4299/+0/stale", "got": ["INVALID", "refused", false, true], "want": ["INVALID", "refused", false, true], "pass_": true}
+{"case": "gap/4299/+1/constructor", "got": [true, true, true, "1.0000000000000000...(4300 digits)e0"], "want": [true, true, true, "1.0000000000000000...(4300 digits)e0"], "pass_": true}
+{"case": "gap/4299/+1/assignment", "got": [true, true, true, "1.0000000000000000...(4300 digits)e0"], "want": [true, true, true, "1.0000000000000000...(4300 digits)e0"], "pass_": true}
+{"case": "gap/4299/+1/assigned-window", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "gap/4299/+1/assigned-window/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "gap/4299/+1/replay", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "gap/4299/+1/replay/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "gap/4299/+1/stale", "got": ["INVALID", "refused", false, true], "want": ["INVALID", "refused", false, true], "pass_": true}
+{"case": "gap/4300/-1/constructor", "got": [true, true, true, "9.9999999999999999...(4300 digits)e-1"], "want": [true, true, true, "9.9999999999999999...(4300 digits)e-1"], "pass_": true}
+{"case": "gap/4300/-1/assignment", "got": [true, true, true, "9.9999999999999999...(4300 digits)e-1"], "want": [true, true, true, "9.9999999999999999...(4300 digits)e-1"], "pass_": true}
+{"case": "gap/4300/-1/assigned-window", "got": ["INVALID", "refused", false, true, true, true], "want": ["INVALID", "refused", false, true, true, true], "pass_": true}
+{"case": "gap/4300/-1/replay", "got": ["INVALID", "refused", false, true, true, true], "want": ["INVALID", "refused", false, true, true, true], "pass_": true}
+{"case": "gap/4300/-1/stale", "got": ["INVALID", "refused", false, true], "want": ["INVALID", "refused", false, true], "pass_": true}
+{"case": "gap/4300/+0/constructor", "got": [true, true, true, "1.0"], "want": [true, true, true, "1.0"], "pass_": true}
+{"case": "gap/4300/+0/assignment", "got": [true, true, true, "1.0"], "want": [true, true, true, "1.0"], "pass_": true}
+{"case": "gap/4300/+0/assigned-window", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "gap/4300/+0/assigned-window/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "gap/4300/+0/replay", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "gap/4300/+0/replay/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "gap/4300/+0/stale", "got": ["INVALID", "refused", false, true], "want": ["INVALID", "refused", false, true], "pass_": true}
+{"case": "gap/4300/+1/constructor", "got": [true, true, true, "1.0000000000000000...(4301 digits)e0"], "want": [true, true, true, "1.0000000000000000...(4301 digits)e0"], "pass_": true}
+{"case": "gap/4300/+1/assignment", "got": [true, true, true, "1.0000000000000000...(4301 digits)e0"], "want": [true, true, true, "1.0000000000000000...(4301 digits)e0"], "pass_": true}
+{"case": "gap/4300/+1/assigned-window", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "gap/4300/+1/assigned-window/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "gap/4300/+1/replay", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "gap/4300/+1/replay/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "gap/4300/+1/stale", "got": ["INVALID", "refused", false, true], "want": ["INVALID", "refused", false, true], "pass_": true}
+{"case": "gap/4301/-1/constructor", "got": [true, true, true, "9.9999999999999999...(4301 digits)e-1"], "want": [true, true, true, "9.9999999999999999...(4301 digits)e-1"], "pass_": true}
+{"case": "gap/4301/-1/assignment", "got": [true, true, true, "9.9999999999999999...(4301 digits)e-1"], "want": [true, true, true, "9.9999999999999999...(4301 digits)e-1"], "pass_": true}
+{"case": "gap/4301/-1/assigned-window", "got": ["INVALID", "refused", false, true, true, true], "want": ["INVALID", "refused", false, true, true, true], "pass_": true}
+{"case": "gap/4301/-1/replay", "got": ["INVALID", "refused", false, true, true, true], "want": ["INVALID", "refused", false, true, true, true], "pass_": true}
+{"case": "gap/4301/-1/stale", "got": ["INVALID", "refused", false, true], "want": ["INVALID", "refused", false, true], "pass_": true}
+{"case": "gap/4301/+0/constructor", "got": [true, true, true, "1.0"], "want": [true, true, true, "1.0"], "pass_": true}
+{"case": "gap/4301/+0/assignment", "got": [true, true, true, "1.0"], "want": [true, true, true, "1.0"], "pass_": true}
+{"case": "gap/4301/+0/assigned-window", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "gap/4301/+0/assigned-window/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "gap/4301/+0/replay", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "gap/4301/+0/replay/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "gap/4301/+0/stale", "got": ["INVALID", "refused", false, true], "want": ["INVALID", "refused", false, true], "pass_": true}
+{"case": "gap/4301/+1/constructor", "got": [true, true, true, "1.0000000000000000...(4302 digits)e0"], "want": [true, true, true, "1.0000000000000000...(4302 digits)e0"], "pass_": true}
+{"case": "gap/4301/+1/assignment", "got": [true, true, true, "1.0000000000000000...(4302 digits)e0"], "want": [true, true, true, "1.0000000000000000...(4302 digits)e0"], "pass_": true}
+{"case": "gap/4301/+1/assigned-window", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "gap/4301/+1/assigned-window/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "gap/4301/+1/replay", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "gap/4301/+1/replay/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "gap/4301/+1/stale", "got": ["INVALID", "refused", false, true], "want": ["INVALID", "refused", false, true], "pass_": true}
+{"case": "gap/wrapped-third/constructor", "got": true, "want": true, "pass_": true}
+{"case": "gap/wrapped-third/assignment", "got": [true, true], "want": [true, true], "pass_": true}
+{"case": "gap/wrapped-third/fresh", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "gap/wrapped-third/stale", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "gap/wrapped-zero/constructor", "got": true, "want": true, "pass_": true}
+{"case": "gap/wrapped-zero/assignment", "got": [true, true], "want": [true, true], "pass_": true}
+{"case": "gap/wrapped-zero/fresh", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "gap/wrapped-zero/stale", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "gap/wrapped-huge/constructor", "got": true, "want": true, "pass_": true}
+{"case": "gap/wrapped-huge/assignment", "got": [true, true], "want": [true, true], "pass_": true}
+{"case": "gap/wrapped-huge/fresh", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "gap/wrapped-huge/stale", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "gap/negative/constructor", "got": true, "want": true, "pass_": true}
+{"case": "gap/negative/assignment", "got": [true, true], "want": [true, true], "pass_": true}
+{"case": "gap/negative/fresh", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "gap/negative/stale", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "gap/raw-fraction/constructor", "got": true, "want": true, "pass_": true}
+{"case": "gap/raw-fraction/assignment", "got": [true, true], "want": [true, true], "pass_": true}
+{"case": "gap/raw-fraction/fresh", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "gap/raw-fraction/stale", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "gap/unsupported-bool/constructor", "got": true, "want": true, "pass_": true}
+{"case": "gap/unsupported-bool/assignment", "got": [true, true], "want": [true, true], "pass_": true}
+{"case": "gap/unsupported-bool/fresh", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "gap/unsupported-bool/stale", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "gap/unsupported-long-cli-text/constructor", "got": true, "want": true, "pass_": true}
+{"case": "gap/unsupported-long-cli-text/assignment", "got": [true, true], "want": [true, true], "pass_": true}
+{"case": "gap/unsupported-long-cli-text/fresh", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "gap/unsupported-long-cli-text/stale", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "age/default", "got": "5.0", "want": "5.0", "pass_": true}
+{"case": "age/normal/1", "got": "1.0", "want": "1.0", "pass_": true}
+{"case": "age/normal/15", "got": "15.0", "want": "15.0", "pass_": true}
+{"case": "age/normal/0.3", "got": "0.3", "want": "0.3", "pass_": true}
+{"case": "age/normal/0.30000000000000004", "got": "0.30000000000000004", "want": "0.30000000000000004", "pass_": true}
+{"case": "age/normal/5e-324", "got": "5e-324", "want": "5e-324", "pass_": true}
+{"case": "age/normal/1e-999", "got": "1e-999", "want": "1e-999", "pass_": true}
+{"case": "age/normal/0.3000000000000000000001", "got": "0.3000000000000000000001", "want": "0.3000000000000000000001", "pass_": true}
+{"case": "age/normal/1.0000000000000001", "got": "1.0000000000000001", "want": "1.0000000000000001", "pass_": true}
+{"case": "age/normal/17976931348623157e292", "got": "1.7976931348623157e+308", "want": "1.7976931348623157e+308", "pass_": true}
+{"case": "age/4299/-1/constructor", "got": [true, true, true, "9.9999999999999999...(4299 digits)e-1"], "want": [true, true, true, "9.9999999999999999...(4299 digits)e-1"], "pass_": true}
+{"case": "age/4299/-1/assignment", "got": [true, true, true, "9.9999999999999999...(4299 digits)e-1"], "want": [true, true, true, "9.9999999999999999...(4299 digits)e-1"], "pass_": true}
+{"case": "age/4299/-1/assigned-window", "got": ["INVALID", "refused", false, true, true, true], "want": ["INVALID", "refused", false, true, true, true], "pass_": true}
+{"case": "age/4299/-1/replay", "got": ["INVALID", "refused", false, true, true, true], "want": ["INVALID", "refused", false, true, true, true], "pass_": true}
+{"case": "age/4299/-1/stale", "got": ["INVALID", "refused", false, true], "want": ["INVALID", "refused", false, true], "pass_": true}
+{"case": "age/4299/+0/constructor", "got": [true, true, true, "1.0"], "want": [true, true, true, "1.0"], "pass_": true}
+{"case": "age/4299/+0/assignment", "got": [true, true, true, "1.0"], "want": [true, true, true, "1.0"], "pass_": true}
+{"case": "age/4299/+0/assigned-window", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "age/4299/+0/assigned-window/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "age/4299/+0/replay", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "age/4299/+0/replay/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "age/4299/+0/stale", "got": ["INVALID", "refused", false, true], "want": ["INVALID", "refused", false, true], "pass_": true}
+{"case": "age/4299/+1/constructor", "got": [true, true, true, "1.0000000000000000...(4300 digits)e0"], "want": [true, true, true, "1.0000000000000000...(4300 digits)e0"], "pass_": true}
+{"case": "age/4299/+1/assignment", "got": [true, true, true, "1.0000000000000000...(4300 digits)e0"], "want": [true, true, true, "1.0000000000000000...(4300 digits)e0"], "pass_": true}
+{"case": "age/4299/+1/assigned-window", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "age/4299/+1/assigned-window/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "age/4299/+1/replay", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "age/4299/+1/replay/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "age/4299/+1/stale", "got": ["INVALID", "refused", false, true], "want": ["INVALID", "refused", false, true], "pass_": true}
+{"case": "age/4300/-1/constructor", "got": [true, true, true, "9.9999999999999999...(4300 digits)e-1"], "want": [true, true, true, "9.9999999999999999...(4300 digits)e-1"], "pass_": true}
+{"case": "age/4300/-1/assignment", "got": [true, true, true, "9.9999999999999999...(4300 digits)e-1"], "want": [true, true, true, "9.9999999999999999...(4300 digits)e-1"], "pass_": true}
+{"case": "age/4300/-1/assigned-window", "got": ["INVALID", "refused", false, true, true, true], "want": ["INVALID", "refused", false, true, true, true], "pass_": true}
+{"case": "age/4300/-1/replay", "got": ["INVALID", "refused", false, true, true, true], "want": ["INVALID", "refused", false, true, true, true], "pass_": true}
+{"case": "age/4300/-1/stale", "got": ["INVALID", "refused", false, true], "want": ["INVALID", "refused", false, true], "pass_": true}
+{"case": "age/4300/+0/constructor", "got": [true, true, true, "1.0"], "want": [true, true, true, "1.0"], "pass_": true}
+{"case": "age/4300/+0/assignment", "got": [true, true, true, "1.0"], "want": [true, true, true, "1.0"], "pass_": true}
+{"case": "age/4300/+0/assigned-window", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "age/4300/+0/assigned-window/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "age/4300/+0/replay", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "age/4300/+0/replay/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "age/4300/+0/stale", "got": ["INVALID", "refused", false, true], "want": ["INVALID", "refused", false, true], "pass_": true}
+{"case": "age/4300/+1/constructor", "got": [true, true, true, "1.0000000000000000...(4301 digits)e0"], "want": [true, true, true, "1.0000000000000000...(4301 digits)e0"], "pass_": true}
+{"case": "age/4300/+1/assignment", "got": [true, true, true, "1.0000000000000000...(4301 digits)e0"], "want": [true, true, true, "1.0000000000000000...(4301 digits)e0"], "pass_": true}
+{"case": "age/4300/+1/assigned-window", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "age/4300/+1/assigned-window/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "age/4300/+1/replay", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "age/4300/+1/replay/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "age/4300/+1/stale", "got": ["INVALID", "refused", false, true], "want": ["INVALID", "refused", false, true], "pass_": true}
+{"case": "age/4301/-1/constructor", "got": [true, true, true, "9.9999999999999999...(4301 digits)e-1"], "want": [true, true, true, "9.9999999999999999...(4301 digits)e-1"], "pass_": true}
+{"case": "age/4301/-1/assignment", "got": [true, true, true, "9.9999999999999999...(4301 digits)e-1"], "want": [true, true, true, "9.9999999999999999...(4301 digits)e-1"], "pass_": true}
+{"case": "age/4301/-1/assigned-window", "got": ["INVALID", "refused", false, true, true, true], "want": ["INVALID", "refused", false, true, true, true], "pass_": true}
+{"case": "age/4301/-1/replay", "got": ["INVALID", "refused", false, true, true, true], "want": ["INVALID", "refused", false, true, true, true], "pass_": true}
+{"case": "age/4301/-1/stale", "got": ["INVALID", "refused", false, true], "want": ["INVALID", "refused", false, true], "pass_": true}
+{"case": "age/4301/+0/constructor", "got": [true, true, true, "1.0"], "want": [true, true, true, "1.0"], "pass_": true}
+{"case": "age/4301/+0/assignment", "got": [true, true, true, "1.0"], "want": [true, true, true, "1.0"], "pass_": true}
+{"case": "age/4301/+0/assigned-window", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "age/4301/+0/assigned-window/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "age/4301/+0/replay", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "age/4301/+0/replay/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "age/4301/+0/stale", "got": ["INVALID", "refused", false, true], "want": ["INVALID", "refused", false, true], "pass_": true}
+{"case": "age/4301/+1/constructor", "got": [true, true, true, "1.0000000000000000...(4302 digits)e0"], "want": [true, true, true, "1.0000000000000000...(4302 digits)e0"], "pass_": true}
+{"case": "age/4301/+1/assignment", "got": [true, true, true, "1.0000000000000000...(4302 digits)e0"], "want": [true, true, true, "1.0000000000000000...(4302 digits)e0"], "pass_": true}
+{"case": "age/4301/+1/assigned-window", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "age/4301/+1/assigned-window/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "age/4301/+1/replay", "got": ["QUIET", "eligible", false, false, false, true], "want": ["QUIET", "eligible", false, false, false, true], "pass_": true}
+{"case": "age/4301/+1/replay/coverage", "got": [1, 0.0, 1.0], "want": [1, 0, 1], "pass_": true}
+{"case": "age/4301/+1/stale", "got": ["INVALID", "refused", false, true], "want": ["INVALID", "refused", false, true], "pass_": true}
+{"case": "age/wrapped-third/constructor", "got": true, "want": true, "pass_": true}
+{"case": "age/wrapped-third/assignment", "got": [true, true], "want": [true, true], "pass_": true}
+{"case": "age/wrapped-third/fresh", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "age/wrapped-third/stale", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "age/wrapped-zero/constructor", "got": true, "want": true, "pass_": true}
+{"case": "age/wrapped-zero/assignment", "got": [true, true], "want": [true, true], "pass_": true}
+{"case": "age/wrapped-zero/fresh", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "age/wrapped-zero/stale", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "age/wrapped-huge/constructor", "got": true, "want": true, "pass_": true}
+{"case": "age/wrapped-huge/assignment", "got": [true, true], "want": [true, true], "pass_": true}
+{"case": "age/wrapped-huge/fresh", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "age/wrapped-huge/stale", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "age/negative/constructor", "got": true, "want": true, "pass_": true}
+{"case": "age/negative/assignment", "got": [true, true], "want": [true, true], "pass_": true}
+{"case": "age/negative/fresh", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "age/negative/stale", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "age/raw-fraction/constructor", "got": true, "want": true, "pass_": true}
+{"case": "age/raw-fraction/assignment", "got": [true, true], "want": [true, true], "pass_": true}
+{"case": "age/raw-fraction/fresh", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "age/raw-fraction/stale", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "age/unsupported-bool/constructor", "got": true, "want": true, "pass_": true}
+{"case": "age/unsupported-bool/assignment", "got": [true, true], "want": [true, true], "pass_": true}
+{"case": "age/unsupported-bool/fresh", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "age/unsupported-bool/stale", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "age/unsupported-long-cli-text/constructor", "got": true, "want": true, "pass_": true}
+{"case": "age/unsupported-long-cli-text/assignment", "got": [true, true], "want": [true, true], "pass_": true}
+{"case": "age/unsupported-long-cli-text/fresh", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "age/unsupported-long-cli-text/stale", "got": ["INVALID", "refused", true], "want": ["INVALID", "refused", true], "pass_": true}
+{"case": "interpreter digit guard unchanged", "got": 4300, "want": 4300, "pass_": true}
+286/286 independent checks; initial digit guard 4300

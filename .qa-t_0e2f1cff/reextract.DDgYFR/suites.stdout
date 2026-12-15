@@ -1,0 +1,46 @@
+old-interval timeout 5s nice -n 15 taskset -c 0 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/original/input/base.py replay /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/original/input/ticks-output/decimal-interval-equality.jsonl --max-interval 0.3 
+old-interval exit=0 expected=0
+red-interval timeout 5s nice -n 15 taskset -c 0 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/original/red.py replay /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/original/input/ticks-output/decimal-interval-equality.jsonl --max-interval 0.3 
+red-interval exit=2 expected=2
+green-interval timeout 5s nice -n 15 taskset -c 0 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/docs/playtests/qa_gpu_samples/gpu_samples.py replay /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/original/input/ticks-output/decimal-interval-equality.jsonl --max-interval 0.3 
+green-interval exit=0 expected=0
+old-gap timeout 5s nice -n 15 taskset -c 0 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/original/input/base.py replay /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/original/input/ticks-output/decimal-gap-equality.jsonl --max-gap 0.3 
+old-gap exit=0 expected=0
+red-gap timeout 5s nice -n 15 taskset -c 0 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/original/red.py replay /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/original/input/ticks-output/decimal-gap-equality.jsonl --max-gap 0.3 
+red-gap exit=2 expected=2
+green-gap timeout 5s nice -n 15 taskset -c 0 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/docs/playtests/qa_gpu_samples/gpu_samples.py replay /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/original/input/ticks-output/decimal-gap-equality.jsonl --max-gap 0.3 
+green-gap exit=0 expected=0
+old-age timeout 5s nice -n 15 taskset -c 0 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/original/input/base.py replay /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/original/input/ticks-output/decimal-age-equality.jsonl --max-age 0.3 
+old-age exit=0 expected=0
+red-age timeout 5s nice -n 15 taskset -c 0 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/original/red.py replay /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/original/input/ticks-output/decimal-age-equality.jsonl --max-age 0.3 
+red-age exit=2 expected=2
+green-age timeout 5s nice -n 15 taskset -c 0 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/docs/playtests/qa_gpu_samples/gpu_samples.py replay /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/original/input/ticks-output/decimal-age-equality.jsonl --max-age 0.3 
+green-age exit=0 expected=0
+qa112red timeout 45s nice -n 15 taskset -c 0 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/original/input/independent_ticks.py /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/original/input/base.py /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/original/red.py /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/original/input/original/minimum/adjacent.jsonl /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/suites/qa112-red 
+qa112red exit=1 expected=1
+qa112 timeout 45s nice -n 15 taskset -c 0 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/original/input/independent_ticks.py /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/original/input/base.py /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/docs/playtests/qa_gpu_samples/gpu_samples.py /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/original/input/original/minimum/adjacent.jsonl /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/suites/qa112 
+qa112 exit=0 expected=0
+exact104 timeout 40s nice -n 15 taskset -c 0 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/original/input/original/exact_controls.py /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/docs/playtests/qa_gpu_samples/gpu_samples.py /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/suites/exact 
+exact104 exit=0 expected=0
+old84 timeout 30s nice -n 15 taskset -c 0 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/original/input/original/independent.py /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/docs/playtests/qa_gpu_samples/gpu_samples.py 
+old84 exit=1 expected=1
+tick39 timeout 60s nice -n 15 taskset -c 0 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/docs/playtests/qa_gpu_samples/controls/tick_controls.py --out /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/suites/tick-output 
+tick39 exit=0 expected=0
+run80 timeout 60s nice -n 15 taskset -c 0 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/docs/playtests/qa_gpu_samples/controls/run_controls.py --impl adapter --out /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/suites/run-output 
+run80 exit=0 expected=0
+window97 timeout 60s nice -n 15 taskset -c 0 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/docs/playtests/qa_gpu_samples/controls/window_controls.py --out /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/suites/window-output 
+window97 exit=0 expected=0
+engine234 timeout 100s nice -n 15 taskset -c 0 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/docs/playtests/qa_gpu_samples/controls/limit_controls.py --out /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/suites/engine-limit-output 
+engine234 exit=0 expected=0
+minimum-100ns-gap timeout 5s nice -n 15 taskset -c 0 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/docs/playtests/qa_gpu_samples/gpu_samples.py replay /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/original/input/original/minimum/100ns-gap.jsonl 
+minimum-100ns-gap exit=2 expected=2
+minimum-adjacent timeout 5s nice -n 15 taskset -c 0 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/docs/playtests/qa_gpu_samples/gpu_samples.py replay /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/original/input/original/minimum/adjacent.jsonl 
+minimum-adjacent exit=0 expected=0
+minimum-array-gate timeout 5s nice -n 15 taskset -c 0 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/docs/playtests/qa_gpu_samples/gpu_samples.py replay /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/.qa-t_0e2f1cff/original/input/original/minimum/array-gate.jsonl 
+minimum-array-gate exit=2 expected=2
+passive-ok timeout 5s nice -n 15 taskset -c 0 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/docs/playtests/qa_gpu_samples/gpu_samples.py replay /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/docs/playtests/qa_gpu_samples/examples/watch-ok.jsonl 
+passive-ok exit=2 expected=2
+passive-busy timeout 5s nice -n 15 taskset -c 0 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/docs/playtests/qa_gpu_samples/gpu_samples.py replay /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/docs/playtests/qa_gpu_samples/examples/watch-busy.jsonl 
+passive-busy exit=2 expected=2
+passive-nan timeout 5s nice -n 15 taskset -c 0 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/docs/playtests/qa_gpu_samples/gpu_samples.py replay /home/addversity/projects/Shieldbreak-fps-precision/gpu-display-qa/docs/playtests/qa_gpu_samples/examples/watch-nan.jsonl 
+passive-nan exit=2 expected=2

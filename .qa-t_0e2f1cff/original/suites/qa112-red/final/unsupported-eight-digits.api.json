@@ -1,0 +1,7 @@
+{
+ "verdict": "INVALID",
+ "scoring": "refused",
+ "reasons": [
+  "journal invalid: end utc not ISO-8601 UTC: '2026-12-12T16:00:01.00000001Z'"
+ ]
+}

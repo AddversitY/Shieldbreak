@@ -1,0 +1,7 @@
+{
+ "verdict": "INVALID",
+ "scoring": "refused",
+ "reasons": [
+  "journal line 1: start record keys ['kind', 'require_owner', 'utc'] != ['gate', 'kind', 'require_owner', 'utc']"
+ ]
+}
