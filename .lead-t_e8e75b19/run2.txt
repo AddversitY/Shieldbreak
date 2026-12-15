@@ -1,0 +1,25 @@
+cd "$HERMES_KANBAN_WORKSPACE" && nice -n 19 taskset -c 15 timeout 30s python3 -I -B .lead-t_e8e75b19/replay.py run2
+2026-12-12T21:52:59.353864-05:00 [('t_8c5e0caa', 'ready', None), ('t_e8e75b19', 'running', None), ('t_97bce31f', 'scheduled', 1797131700), ('t_812d5d25', 'scheduled', 1797130800)]
+b951fbe 870f68c3c04d447771f8afcb22f422af0a0f088a15252c353d86529a9d153faa runner d5a97b9ac727035e02f5fceb30b4ea81a54ff5d5845f0615c62d52b92f33608c curb 822117bf911e7462a9b2e5e8a629a97edcfaa91a740bd701cdbc8d33260d0fbd
+b744d60 8ac635f821af00840bfe73b43ab9bc12df708c6d744cac5eb5039b1bb698d594 runner d5a97b9ac727035e02f5fceb30b4ea81a54ff5d5845f0615c62d52b92f33608c curb 12ccfe5936fa949f62b99420dac7b47a7a09b1f602574600b3c430ba498c8b49
+HEAD 9c753acc1591dd6ed6e02f03e2fa3da59e3ab06e9c88a2195b0557eb6531ac7e runner d5a97b9ac727035e02f5fceb30b4ea81a54ff5d5845f0615c62d52b92f33608c curb 6777b8855281060c9d4ec1719a115b6eec63d5cc73728203f9210b23b8653b2c
+unchanged: const float Edge = RunwayStart.X + 1000.f; 5351e40adb297d65cfed7c2be3b48cabcc2c919ff31b71270a7e64477a1dd187
+unchanged: if (X < Edge - 40.f) 0b409c1d65e1fbe0d492df79ea7d9b6b846e42cfcfcc467de34b984cafc63f4b
+unchanged: Check(TEXT("A crouch at sprint speed starts ab3c9648df4cc8b907753f7df1c1986b01d41c029789013dc4ff4b617ebdc037
+2026-12-12T21:52:59.790730-05:00 [('t_8c5e0caa', 'ready', None), ('t_e8e75b19', 'running', None), ('t_97bce31f', 'scheduled', 1797131700), ('t_812d5d25', 'scheduled', 1797130800)]
+timeout 6s g++ -std=c++17 -O0 -Wall -Wextra base.cpp -o base exit 0 
+timeout 2s ./base cases exit 0 
+base 612 rows 33 unexpected groups ['support_shelf_fps30', 'support_swap_fps30', 'support_stale_fps30', 'support_preonly_fps30', 'support_nocollide_fps30', 'support_unwalkable_fps30', 'support_invalid_fps30', 'support_nullactor_fps30', 'support_destroyed_fps30', 'support_destroyed_null_fps30', 'support_lowcurb_fps30', 'support_shelf_fps60', 'support_swap_fps60', 'support_stale_fps60', 'support_preonly_fps60', 'support_nocollide_fps60', 'support_unwalkable_fps60', 'support_invalid_fps60', 'support_nullactor_fps60', 'support_destroyed_fps60', 'support_destroyed_null_fps60', 'support_lowcurb_fps60', 'support_shelf_fps120', 'support_swap_fps120', 'support_stale_fps120', 'support_preonly_fps120', 'support_nocollide_fps120', 'support_unwalkable_fps120', 'support_invalid_fps120', 'support_nullactor_fps120', 'support_destroyed_fps120', 'support_destroyed_null_fps120', 'support_lowcurb_fps120']
+2026-12-12T21:53:00.802542-05:00 [('t_8c5e0caa', 'ready', None), ('t_e8e75b19', 'running', None), ('t_97bce31f', 'scheduled', 1797131700), ('t_812d5d25', 'scheduled', 1797130800)]
+timeout 6s g++ -std=c++17 -O0 -Wall -Wextra head.cpp -o head exit 0 
+timeout 2s ./head cases exit 0 
+head 612 rows 0 unexpected groups []
+2026-12-12T21:53:01.648363-05:00 [('t_8c5e0caa', 'ready', None), ('t_e8e75b19', 'running', None), ('t_97bce31f', 'scheduled', 1797131700), ('t_812d5d25', 'scheduled', 1797130800)]
+timeout 6s g++ -std=c++17 -O0 -Wall -Wextra noactor.cpp -o noactor exit 0 
+timeout 2s ./noactor cases exit 0 
+noactor 612 rows 15 unexpected groups ['support_shelf_fps30', 'support_swap_fps30', 'support_stale_fps30', 'support_preonly_fps30', 'support_nullactor_fps30', 'support_shelf_fps60', 'support_swap_fps60', 'support_stale_fps60', 'support_preonly_fps60', 'support_nullactor_fps60', 'support_shelf_fps120', 'support_swap_fps120', 'support_stale_fps120', 'support_preonly_fps120', 'support_nullactor_fps120']
+2026-12-12T21:53:02.479981-05:00 [('t_8c5e0caa', 'ready', None), ('t_e8e75b19', 'running', None), ('t_97bce31f', 'scheduled', 1797131700), ('t_812d5d25', 'scheduled', 1797130800)]
+timeout 6s g++ -std=c++17 -O0 -Wall -Wextra cached.cpp -o cached exit 0 
+timeout 2s ./cached cases exit 0 
+cached 612 rows 6 unexpected groups ['support_stale_fps30', 'support_stale_fps60', 'support_stale_fps120', 'fresh_badcache_fps30', 'fresh_badcache_fps60', 'fresh_badcache_fps120']
+exit=0

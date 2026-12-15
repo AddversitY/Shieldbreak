@@ -1,0 +1,106 @@
+cd "$HERMES_KANBAN_WORKSPACE" && nice -n 19 taskset -c 15 timeout 5s python3 -I -B .lead-t_e8e75b19/check.py run2
+--- head
++++ noactor
+@@ -305 +305 @@
+-					if (CurbActor && Support.IsWalkableFloor() && Support.HitResult.GetActor() == CurbActor
++					if (CurbActor && Support.IsWalkableFloor()
+
+--- head
++++ cached
+@@ -304 +304 @@
+-					Move->FindFloor(Loc, Support, false);
++					Move->FindFloor(Loc, Support, true);
+
+exact cut 6777b8855281060c9d4ec1719a115b6eec63d5cc73728203f9210b23b8653b2c
+exact cut d5a97b9ac727035e02f5fceb30b4ea81a54ff5d5845f0615c62d52b92f33608c
+head rows 612 changed verdicts vs head 0 {}
+base rows 612 changed verdicts vs head 198 {'support_shelf': 18, 'support_swap': 18, 'support_stale': 18, 'support_preonly': 18, 'support_nocollide': 18, 'support_unwalkable': 18, 'support_invalid': 18, 'support_nullactor': 18, 'support_destroyed': 18, 'support_destroyed_null': 18, 'support_lowcurb': 18}
+noactor rows 612 changed verdicts vs head 90 {'support_shelf': 18, 'support_swap': 18, 'support_stale': 18, 'support_preonly': 18, 'support_nullactor': 18}
+cached rows 612 changed verdicts vs head 36 {'support_stale': 18, 'fresh_badcache': 18}
+exact summary + checks matches by rate and arm (of six clock origins): {(30, 'replay_on'): 2, (30, 'replay_off'): 6, (60, 'replay_on'): 3, (60, 'replay_off'): 6, (120, 'replay_on'): 3, (120, 'replay_off'): 6}
+HEAD at 30/60/120 and all six origins: case -> presses,pass,fail
+early_end_on_top [(1, 3, 1)]
+elevated_only_after_clearing [(1, 4, 1)]
+flat_no_top_contact [(1, 4, 1)]
+fresh_badcache [(1, 4, 0)]
+invalid_falling_top_samples [(1, 3, 2)]
+invalid_nan_top_samples [(1, 4, 1)]
+null_pawn [(0, 0, 2)]
+null_spawn_flat [(0, 0, 2)]
+null_spawn_recorded_path [(0, 0, 2)]
+replay_off [(1, 2, 2)]
+replay_on [(1, 4, 0)]
+support_destroyed [(1, 4, 1)]
+support_destroyed_null [(1, 4, 1)]
+support_hover [(1, 4, 1)]
+support_invalid [(1, 4, 1)]
+support_lowcurb [(1, 4, 1)]
+support_nocollide [(1, 4, 1)]
+support_nullactor [(1, 4, 1)]
+support_preonly [(1, 4, 1)]
+support_shelf [(1, 4, 1)]
+support_stale [(1, 4, 1)]
+support_swap [(1, 4, 1)]
+support_unwalkable [(1, 4, 1)]
+timeout_hitch [(1, 0, 2)]
+unpressed_no_slide [(1, 1, 3)]
+valid_no_edge_window_sample [(1, 4, 0)]
+valid_top_37.5cm [(1, 4, 0)]
+valid_top_42.5cm [(1, 4, 0)]
+wrong_height_20.09cm [(1, 4, 1)]
+wrong_height_30.09cm [(1, 4, 1)]
+wrong_height_36.5cm [(1, 4, 1)]
+wrong_height_43.6cm [(1, 4, 1)]
+wrong_height_60.09cm [(1, 4, 1)]
+zero_press_timeout [(0, 0, 2)]
+Per arm/rate: pass,fail,model_curb,model_other,fresh
+base fresh_badcache 30 [(4, 0, 16, 0, 0)]
+base fresh_badcache 60 [(4, 0, 32, 0, 0)]
+base fresh_badcache 120 [(4, 0, 64, 0, 0)]
+base support_shelf 30 [(4, 0, 0, 16, 0)]
+base support_shelf 60 [(4, 0, 0, 32, 0)]
+base support_shelf 120 [(4, 0, 0, 64, 0)]
+base support_stale 30 [(4, 0, 0, 16, 0)]
+base support_stale 60 [(4, 0, 0, 32, 0)]
+base support_stale 120 [(4, 0, 0, 64, 0)]
+base support_swap 30 [(4, 0, 0, 16, 0)]
+base support_swap 60 [(4, 0, 0, 32, 0)]
+base support_swap 120 [(4, 0, 0, 64, 0)]
+cached fresh_badcache 30 [(4, 1, 16, 0, 0)]
+cached fresh_badcache 60 [(4, 1, 32, 0, 0)]
+cached fresh_badcache 120 [(4, 1, 64, 0, 0)]
+cached support_shelf 30 [(4, 1, 0, 16, 0)]
+cached support_shelf 60 [(4, 1, 0, 32, 0)]
+cached support_shelf 120 [(4, 1, 0, 64, 0)]
+cached support_stale 30 [(4, 0, 0, 16, 0)]
+cached support_stale 60 [(4, 0, 0, 32, 0)]
+cached support_stale 120 [(4, 0, 0, 64, 0)]
+cached support_swap 30 [(4, 1, 0, 16, 0)]
+cached support_swap 60 [(4, 1, 0, 32, 0)]
+cached support_swap 120 [(4, 1, 0, 64, 0)]
+head fresh_badcache 30 [(4, 0, 16, 0, 16)]
+head fresh_badcache 60 [(4, 0, 32, 0, 32)]
+head fresh_badcache 120 [(4, 0, 64, 0, 64)]
+head support_shelf 30 [(4, 1, 0, 16, 16)]
+head support_shelf 60 [(4, 1, 0, 32, 32)]
+head support_shelf 120 [(4, 1, 0, 64, 64)]
+head support_stale 30 [(4, 1, 0, 16, 16)]
+head support_stale 60 [(4, 1, 0, 32, 32)]
+head support_stale 120 [(4, 1, 0, 64, 64)]
+head support_swap 30 [(4, 1, 0, 16, 16)]
+head support_swap 60 [(4, 1, 0, 32, 32)]
+head support_swap 120 [(4, 1, 0, 64, 64)]
+noactor fresh_badcache 30 [(4, 0, 16, 0, 16)]
+noactor fresh_badcache 60 [(4, 0, 32, 0, 32)]
+noactor fresh_badcache 120 [(4, 0, 64, 0, 64)]
+noactor support_shelf 30 [(4, 0, 0, 16, 16)]
+noactor support_shelf 60 [(4, 0, 0, 32, 32)]
+noactor support_shelf 120 [(4, 0, 0, 64, 64)]
+noactor support_stale 30 [(4, 0, 0, 16, 16)]
+noactor support_stale 60 [(4, 0, 0, 32, 32)]
+noactor support_stale 120 [(4, 0, 0, 64, 64)]
+noactor support_swap 30 [(4, 0, 0, 16, 16)]
+noactor support_swap 60 [(4, 0, 0, 32, 32)]
+noactor support_swap 120 [(4, 0, 0, 64, 64)]
+OK: raw fixtures, variants, coverage, counts and named failures verified.
+exit=0
