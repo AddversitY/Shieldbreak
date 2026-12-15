@@ -1,0 +1,5 @@
+Shieldbreak self-test, 2026.12.11-15.10.40
+-- Settle
+-- Main menu launch rules
+PASS  The camera never sits inside a character or draws the viewer's own body  -- checked every frame
+RESULT 1 passed, 0 failed

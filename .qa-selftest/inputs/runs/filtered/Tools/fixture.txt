@@ -1,0 +1,9 @@
+PASS  Requested test filter matches a step  -- spawns and pickups
+Shieldbreak self-test, 2026.12.12-05.54.42
+-- Settle
+-- Keel: spawns and pickups
+PASS  Keel: all 10 spawns stand on floor, inside the map, with headroom
+PASS  Keel: every weapon pickup and power-up spawns  -- weapons 2/2, power-ups 4/4
+INFO  Keel waypoint graph: 842 nodes
+PASS  The camera never sits inside a character or draws the viewer's own body  -- checked every frame
+RESULT 4 passed, 0 failed

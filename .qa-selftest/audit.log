@@ -1,0 +1,82 @@
+base ef01505be635e2c5560b57ca3993f0028d1475a6 bcf756f24bb28a5682853f142243df95ca74c3ed7c07164b364ea47a443e5aa6 head 04482d7c191908af3df3535a5b141d31bdf8e2d8 bat 472442e726d1c7dcbc84589f25adc182eb5b6404d0def31ea702b19e1ab76e4a validator 5f05c9960350a5abaa1034059fc791d6ba4a6f2984d8eef66d947f9c67fb7be8
+removed archive row: PASS  Session capacity is eight players
+removed historical failure: FAIL  Hands never pass through guns (first person, reload, third person)  -- Weapon_Sidearm: 3 (palm>index_01_r ring_03_r pinky_02_r); third-person BR: 1 (thumb_01_r)
+validator archive-pass expected 0 observed 0 REPORT=PASS 218 passed, 0 failed
+validator archive-fail expected 1 observed 1 REPORT=FAIL 1 checks failed
+validator archive-filtered-as-full expected 1 observed 1 REPORT=FAIL line 1 is not the self-test header
+validator absent expected 1 observed 1 REPORT=FAIL report missing
+validator empty expected 1 observed 1 REPORT=FAIL line 1 is not the self-test header
+validator directory expected 1 observed 1 REPORT=FAIL report unreadable (or not a file)
+validator permission-denied expected 1 observed 1 REPORT=FAIL report unreadable (or not a file)
+validator malformed expected 1 observed 1 REPORT=FAIL last line is not a well-formed RESULT line (partial report or trailing text)
+validator duplicate expected 1 observed 1 REPORT=FAIL line 355 is not a PASS/FAIL/INFO row or section
+validator negative expected 1 observed 1 REPORT=FAIL last line is not a well-formed RESULT line (partial report or trailing text)
+validator inconsistent-total expected 1 observed 1 REPORT=FAIL RESULT says 219 passed, 0 failed but the report has 218 PASS and 0 FAIL rows
+validator trailing expected 1 observed 1 REPORT=FAIL last line is not a well-formed RESULT line (partial report or trailing text)
+validator concealed-by-total expected 1 observed 1 REPORT=FAIL RESULT says 218 passed, 0 failed but the report has 217 PASS and 1 FAIL rows
+validator filter-with-marker expected 1 observed 1 REPORT=FAIL filtered run (-SBTestFilter), not the full suite
+validator truncated-mid expected 1 observed 1 REPORT=FAIL last line is not a well-formed RESULT line (partial report or trailing text)
+validator truncated-newline expected 1 observed 1 REPORT=FAIL report does not end with a newline (partial write)
+validator forged-no-camera expected 1 observed 1 REPORT=FAIL 0 final camera checks (expected 1)
+validator camera-not-last expected 1 observed 1 REPORT=FAIL final camera check is not the last row before RESULT
+validator duplicate-camera expected 1 observed 1 REPORT=FAIL 2 final camera checks (expected 1)
+validator no-suite-marker expected 1 observed 1 REPORT=FAIL full-suite section missing (not the default full run)
+validator CRLF expected 0 observed 0 REPORT=PASS 218 passed, 0 failed
+validator UTF16LE expected 0 observed 0 REPORT=PASS 218 passed, 0 failed
+validator mixed-endings expected 1 observed 1 REPORT=FAIL stray carriage return on line 1 (mixed or broken line endings)
+validator one-check-removed-retotalled expected 1 observed 0 REPORT=PASS 217 passed, 0 failed
+validator minimum-incomplete expected 1 observed 0 REPORT=PASS 1 passed, 0 failed
+validator historical-failure-removed-retotalled expected 1 observed 0 REPORT=PASS 208 passed, 0 failed
+base model C:\QA negative (0, ['build', 'editor'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', 'DONE '])
+head model C:\QA negative (1, ['build', 'editor', 'validator'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL 1 checks failed', 'REPORTCODE=1 ', 'DONE '])
+base model C:\QA positive (0, ['build', 'editor'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', 'DONE '])
+head model C:\QA positive (0, ['build', 'editor', 'validator'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', '=== Report === ', 'REPORT=PASS 218 passed, 0 failed', 'REPORTCODE=0 ', 'DONE '])
+base model C:\QA missing (0, ['build', 'editor'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', 'DONE '])
+head model C:\QA missing (1, ['build', 'editor', 'validator'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL report missing', 'REPORTCODE=1 ', 'DONE '])
+base model C:\QA filtered (0, ['build', 'editor'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', 'DONE '])
+head model C:\QA filtered (1, ['build', 'editor', 'validator'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL line 1 is not the self-test header', 'REPORTCODE=1 ', 'DONE '])
+base model C:\QA editor_error (17, ['build', 'editor'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=17 ', 'DONE '])
+head model C:\QA editor_error (17, ['build', 'editor'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=17 ', 'DONE '])
+base model C:\QA build_error (5, ['build'], ['=== Build === ', 'BUILDCODE=5 ', 'DONE '])
+head model C:\QA build_error (5, ['build'], ['=== Build === ', 'BUILDCODE=5 ', 'DONE '])
+head model C:\QA stale-deletion-fails expected 1 observed (1, [], ['=== Build === ', 'REPORT=FAIL old SelfTest.txt survived deletion ', 'DONE '])
+head model C:\QA stale-deleted-no-editor-output expected 1 observed (1, ['build', 'editor', 'validator'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL report missing', 'REPORTCODE=1 ', 'DONE '])
+head model C:\QA old-pass-current-fail expected 1 observed (1, ['build', 'editor', 'validator'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL 1 checks failed', 'REPORTCODE=1 ', 'DONE '])
+head model C:\QA old-fail-current-pass expected 0 observed (0, ['build', 'editor', 'validator'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', '=== Report === ', 'REPORT=PASS 218 passed, 0 failed', 'REPORTCODE=0 ', 'DONE '])
+head model C:\QA old-report-reappears-during-build-editor-writes-nothing expected 1 observed (0, ['build', 'editor', 'validator'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', '=== Report === ', 'REPORT=PASS 218 passed, 0 failed', 'REPORTCODE=0 ', 'DONE '])
+head model C:\QA reappeared-old-report-overwritten-by-editor-fail expected 1 observed (1, ['build', 'editor', 'validator'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL 1 checks failed', 'REPORTCODE=1 ', 'DONE '])
+head model C:\QA new-minimum-incomplete expected 1 observed (0, ['build', 'editor', 'validator'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', '=== Report === ', 'REPORT=PASS 1 passed, 0 failed', 'REPORTCODE=0 ', 'DONE '])
+head model C:\QA no-python expected 1 observed (1, ['build', 'editor'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL engine Python not found ', 'DONE '])
+head model C:\QA negative-editor-code expected -1073741819 observed (-1073741819, ['build', 'editor'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=-1073741819 ', 'DONE '])
+base model C:\QA Space (x86) & Fixtures negative (0, ['build', 'editor'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', 'DONE '])
+head model C:\QA Space (x86) & Fixtures negative (1, ['build', 'editor', 'validator'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL 1 checks failed', 'REPORTCODE=1 ', 'DONE '])
+base model C:\QA Space (x86) & Fixtures positive (0, ['build', 'editor'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', 'DONE '])
+head model C:\QA Space (x86) & Fixtures positive (0, ['build', 'editor', 'validator'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', '=== Report === ', 'REPORT=PASS 218 passed, 0 failed', 'REPORTCODE=0 ', 'DONE '])
+base model C:\QA Space (x86) & Fixtures missing (0, ['build', 'editor'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', 'DONE '])
+head model C:\QA Space (x86) & Fixtures missing (1, ['build', 'editor', 'validator'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL report missing', 'REPORTCODE=1 ', 'DONE '])
+base model C:\QA Space (x86) & Fixtures filtered (0, ['build', 'editor'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', 'DONE '])
+head model C:\QA Space (x86) & Fixtures filtered (1, ['build', 'editor', 'validator'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL line 1 is not the self-test header', 'REPORTCODE=1 ', 'DONE '])
+base model C:\QA Space (x86) & Fixtures editor_error (17, ['build', 'editor'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=17 ', 'DONE '])
+head model C:\QA Space (x86) & Fixtures editor_error (17, ['build', 'editor'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=17 ', 'DONE '])
+base model C:\QA Space (x86) & Fixtures build_error (5, ['build'], ['=== Build === ', 'BUILDCODE=5 ', 'DONE '])
+head model C:\QA Space (x86) & Fixtures build_error (5, ['build'], ['=== Build === ', 'BUILDCODE=5 ', 'DONE '])
+head model C:\QA Space (x86) & Fixtures stale-deletion-fails expected 1 observed (1, [], ['=== Build === ', 'REPORT=FAIL old SelfTest.txt survived deletion ', 'DONE '])
+head model C:\QA Space (x86) & Fixtures stale-deleted-no-editor-output expected 1 observed (1, ['build', 'editor', 'validator'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL report missing', 'REPORTCODE=1 ', 'DONE '])
+head model C:\QA Space (x86) & Fixtures old-pass-current-fail expected 1 observed (1, ['build', 'editor', 'validator'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL 1 checks failed', 'REPORTCODE=1 ', 'DONE '])
+head model C:\QA Space (x86) & Fixtures old-fail-current-pass expected 0 observed (0, ['build', 'editor', 'validator'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', '=== Report === ', 'REPORT=PASS 218 passed, 0 failed', 'REPORTCODE=0 ', 'DONE '])
+head model C:\QA Space (x86) & Fixtures old-report-reappears-during-build-editor-writes-nothing expected 1 observed (0, ['build', 'editor', 'validator'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', '=== Report === ', 'REPORT=PASS 218 passed, 0 failed', 'REPORTCODE=0 ', 'DONE '])
+head model C:\QA Space (x86) & Fixtures reappeared-old-report-overwritten-by-editor-fail expected 1 observed (1, ['build', 'editor', 'validator'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL 1 checks failed', 'REPORTCODE=1 ', 'DONE '])
+head model C:\QA Space (x86) & Fixtures new-minimum-incomplete expected 1 observed (0, ['build', 'editor', 'validator'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', '=== Report === ', 'REPORT=PASS 1 passed, 0 failed', 'REPORTCODE=0 ', 'DONE '])
+head model C:\QA Space (x86) & Fixtures no-python expected 1 observed (1, ['build', 'editor'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL engine Python not found ', 'DONE '])
+head model C:\QA Space (x86) & Fixtures negative-editor-code expected -1073741819 observed (-1073741819, ['build', 'editor'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=-1073741819 ', 'DONE '])
+wrapper guard removed if exist "%REPORT%" goto :stale case keys ['lock', 'old'] before (1, [], ['=== Build === ', 'REPORT=FAIL old SelfTest.txt survived deletion ', 'DONE ']) after (0, ['build', 'editor', 'validator'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', '=== Report === ', 'REPORT=PASS 218 passed, 0 failed', 'REPORTCODE=0 ', 'DONE '])
+wrapper guard removed if not "%CODE%"=="0" goto :done case keys ['build', 'emitted'] before (5, ['build'], ['=== Build === ', 'BUILDCODE=5 ', 'DONE ']) after (0, ['build', 'editor', 'validator'], ['=== Build === ', 'BUILDCODE=5 ', '=== Run === ', 'RUNCODE=0 ', '=== Report === ', 'REPORT=PASS 218 passed, 0 failed', 'REPORTCODE=0 ', 'DONE '])
+wrapper guard removed if not "%CODE%"=="0" goto :done case keys ['editor', 'emitted'] before (17, ['build', 'editor'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=17 ', 'DONE ']) after (0, ['build', 'editor', 'validator'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=17 ', '=== Report === ', 'REPORT=PASS 218 passed, 0 failed', 'REPORTCODE=0 ', 'DONE '])
+wrapper guard removed if not exist "%PY%" goto :nopython case keys ['emitted', 'python'] before (1, ['build', 'editor'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', '=== Report === ', 'REPORT=FAIL engine Python not found ', 'DONE ']) after (1, ['build', 'editor', 'validator'], ['=== Build === ', 'BUILDCODE=0 ', '=== Run === ', 'RUNCODE=0 ', '=== Report === ', 'interpreter missing', 'REPORTCODE=9009 ', 'DONE '])
+validator guard removed reconcile inconsistent-total (0, 'REPORT=PASS 219 passed, 0 failed')
+validator guard removed zero-failed archive-fail (0, 'REPORT=PASS 208 passed, 0 failed')
+validator guard removed full-marker no-suite-marker (0, 'REPORT=PASS 218 passed, 0 failed')
+validator guard removed filter-check filter-with-marker (0, 'REPORT=PASS 4 passed, 0 failed')
+validator guard removed unique-camera duplicate-camera (0, 'REPORT=PASS 219 passed, 0 failed')
+validator guard removed final-camera camera-not-last (0, 'REPORT=PASS 218 passed, 0 failed')
+CONTRADICTIONS ['one-check-removed-retotalled', 'minimum-incomplete', 'historical-failure-removed-retotalled', 'old-report-reappears-during-build-editor-writes-nothing', 'new-minimum-incomplete', 'old-report-reappears-during-build-editor-writes-nothing', 'new-minimum-incomplete']

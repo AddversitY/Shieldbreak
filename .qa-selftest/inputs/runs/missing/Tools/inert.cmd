@@ -1,0 +1,13 @@
+@echo off
+setlocal
+set "LOG=%~dp0..\Saved\Logs\SelfTestRun.log"
+echo === Build === > "%LOG%"
+"%SystemRoot%\System32\cmd.exe" /d /q /c exit 0
+echo BUILDCODE=%ERRORLEVEL% >> "%LOG%"
+if not "%ERRORLEVEL%"=="0" goto :done
+echo === Run === >> "%LOG%"
+"%SystemRoot%\System32\cmd.exe" /d /q /c exit 0
+echo RUNCODE=%ERRORLEVEL% >> "%LOG%"
+:done
+echo DONE >> "%LOG%"
+endlocal

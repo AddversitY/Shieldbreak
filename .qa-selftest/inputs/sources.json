@@ -1,0 +1,46 @@
+{
+  "bad_wrapper_lines": [
+    "START 2026-12-11T14:43:29",
+    "BOUND_S 600",
+    "COMMAND C:\\Users\\addve\\Epic Games\\UE_5.8\\Engine\\Binaries\\Win64\\UnrealEditor.exe C:\\Users\\addve\\Documents\\ChatGPT\\Shieldbreak-qa-v11b-ad69\\Shieldbreak.uproject -game -windowed -ResX=1280 -ResY=720 -RenderOffscreen -unattended -NoSplash -log -abslog=C:\\Users\\addve\\Documents\\ChatGPT\\Shieldbreak-qa-v11b-ad69\\Saved\\Logs\\Smoke-333f058-engine.log -SBSelfTest -SBNoHelp",
+    "END 2026-12-11T14:48:19",
+    "TIMEOUT 0",
+    "EXITCODE 0"
+  ],
+  "native_log_lines": {
+    "negative": [
+      "[2026.12.11-19.43.45:062][  0]LogShieldbreak: SelfTest: 71 steps queued.",
+      "[2026.12.11-19.48.16:039][640]LogShieldbreak: SelfTest: 208 passed, 1 failed. Report: ../../../../../Documents/ChatGPT/Shieldbreak-qa-v11b-ad69/Saved/Logs/SelfTest.txt"
+    ],
+    "positive": [
+      "[2026.12.11-20.10.40:620][  0]LogShieldbreak: SelfTest: 75 steps queued.",
+      "[2026.12.11-20.15.21:371][208]LogShieldbreak: SelfTest: 218 passed, 0 failed. Report: ../../../../../Documents/ChatGPT/Shieldbreak-qa-grip-fed2dad/Saved/Logs/SelfTest.txt"
+    ]
+  },
+  "input_files": [
+    {
+      "file": "/mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-v11b-ad69/Saved/Logs/Smoke-333f058-wrapper.log",
+      "sha256": "1e62ec90c0109ff43db02fe710f43cb19e94496f152a6f87494754c46e36bdf5"
+    },
+    {
+      "file": "/mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-v11b-ad69/Saved/Logs/Smoke-333f058-engine.log",
+      "sha256": "70c63a420cf56ce3cc4374d14b270024984ac29f5761c5b59d039782e9d44ddd"
+    },
+    {
+      "file": "/mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-grip-fed2dad/Saved/Logs/Run-selftest-fix.log",
+      "sha256": "966d05cd1df26d978371bde227efa17edede1b6d0d86737ae33b5736495160e9"
+    },
+    {
+      "file": "/mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-v11b-ad69/Saved/Logs/Smoke-333f058.txt",
+      "sha256": "6923fe04e682273996767f7914bb62f8dd0970e45e559d7f29bef47268b7d2ca"
+    },
+    {
+      "file": "/mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-grip-fed2dad/Saved/Logs/SelfTest-selftest-fix.txt",
+      "sha256": "7e3c14fcf363a486f2aa42535e7a3caab1008f6e1870f63b76aa6ae4c6d0096e"
+    },
+    {
+      "file": "/mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-grip-fed2dad/Saved/QA/fed2dadc2eaa5cf3034d6ae93f832d818a8b2a28/20261212-055418-273876/SelfTest-Filtered.txt",
+      "sha256": "6c6b1fa10ee284ac1b103ea1b79ad3c82fea3a80000d000aae8ef210ac7d23ea"
+    }
+  ]
+}
