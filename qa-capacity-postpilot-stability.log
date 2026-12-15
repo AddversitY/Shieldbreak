@@ -1,0 +1,7 @@
+2026-12-12T08:46:48-05:00
+{"epoch": 1797083209.2897172, "cim_exit": 0, "cim": "proxy only python.exe PID 39408 parent chain mcp-for-blender.exe launcher marker mcp-for-blender.exe\r\nproxy only python.exe PID 31576 parent chain python.exe/mcp-for-blender.exe launcher marker mcp-for-blender.exe\r\nchecked process count 412\r\n", "diagnostics": ""}
+{"epoch": 1797083209.2946868, "lease": "released", "claims": ["DESKTOP_QA_CLAIM_t_3771c960.txt", "DESKTOP_QA_CLAIM_t_7c22b59a.txt"]}
+{"epoch": 1797083209.3741417, "wsl_processes_scanned": 63, "wsl_busy": [], "wsl_kernel_lock_rows": 84}
+{"epoch": 1797083209.5515132, "available_bytes": 23546097664, "total_free_bytes": 23546097664}
+{"epoch": 1797083213.6950495, "available_bytes": 23546073088, "total_free_bytes": 23546073088}
+{"epoch": 1797083217.8451142, "available_bytes": 23546073088, "total_free_bytes": 23546073088}
