@@ -1,0 +1,39 @@
+# Wavefront MTL for SM_SB_Kit_KeelShell_FloorPlate_Lite
+# Derived strictly from Art/Export/palette.json (offline prototype; no production edit)
+# Linear RGB converted to sRGB for Kd; PBR extension keys Pm (metallic), Pr (roughness), Ke (emissive)
+
+newmtl M_ShellGrate
+# palette_key=ShellGrate linear_rgb=(0.0180, 0.0160, 0.0240) metallic=0.80 roughness=0.45 emissive=0.00
+Ka 0.021424 0.020003 0.025203
+Kd 0.142826 0.133352 0.168018
+Ks 0.461702 0.457874 0.471879
+Ke 0.000000 0.000000 0.000000
+Ns 302.500
+Pm 0.800000
+Pr 0.450000
+d 1.000000
+illum 2
+
+newmtl M_ShellHull
+# palette_key=ShellHull linear_rgb=(0.1000, 0.0280, 0.1500) metallic=0.90 roughness=0.22 emissive=0.00
+Ka 0.052379 0.027422 0.063537
+Kd 0.349190 0.182813 0.423583
+Ks 0.609834 0.534631 0.643459
+Ke 0.000000 0.000000 0.000000
+Ns 608.400
+Pm 0.900000
+Pr 0.220000
+d 1.000000
+illum 2
+
+newmtl M_ShellSteel
+# palette_key=ShellSteel linear_rgb=(0.1000, 0.0700, 0.1250) metallic=1.00 roughness=0.34 emissive=0.00
+Ka 0.052379 0.044006 0.058286
+Kd 0.349190 0.293372 0.388573
+Ks 0.674595 0.646686 0.694286
+Ke 0.000000 0.000000 0.000000
+Ns 435.600
+Pm 1.000000
+Pr 0.340000
+d 1.000000
+illum 2

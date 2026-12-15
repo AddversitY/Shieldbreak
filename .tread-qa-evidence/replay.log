@@ -1,0 +1,138 @@
++ cd /home/addversity/projects/Shieldbreak-fps-precision/tread-qa
++ export GIT_NO_LAZY_FETCH=1 GIT_OPTIONAL_LOCKS=0 PYTHONDONTWRITEBYTECODE=1
++ GIT_NO_LAZY_FETCH=1
++ GIT_OPTIONAL_LOCKS=0
++ PYTHONDONTWRITEBYTECODE=1
++ qa=.tread-qa-evidence
++ p=docs/playtests/keel_tread_lite
++ fit=docs/playtests/keel_deck_fit
++ base=460010034bbdc48e8674a901eb8844e14804bcb0
++ candidate=1aff5ebd379106ea9bdd4e18138569f7343efc5d
++ live=c91559ef1c7d29367ad0064d3cd1bf9396abd9c8
+++ git rev-parse HEAD
++ test 1aff5ebd379106ea9bdd4e18138569f7343efc5d = 1aff5ebd379106ea9bdd4e18138569f7343efc5d
+++ git rev-parse refs/heads/visuals/keel-tread-lite
++ test 1aff5ebd379106ea9bdd4e18138569f7343efc5d = 1aff5ebd379106ea9bdd4e18138569f7343efc5d
+++ git rev-parse 'HEAD^'
++ test 460010034bbdc48e8674a901eb8844e14804bcb0 = 460010034bbdc48e8674a901eb8844e14804bcb0
+++ git rev-parse '460010034bbdc48e8674a901eb8844e14804bcb0^'
++ test c91559ef1c7d29367ad0064d3cd1bf9396abd9c8 = c91559ef1c7d29367ad0064d3cd1bf9396abd9c8
++ git symbolic-ref -q HEAD
++ test 1 -eq 1
++ git diff --check 460010034bbdc48e8674a901eb8844e14804bcb0 HEAD
++ git diff --exit-code 460010034bbdc48e8674a901eb8844e14804bcb0 HEAD -- . ':!docs/playtests/keel_tread_lite'
++ git diff --exit-code HEAD -- .
++ git diff --name-status 460010034bbdc48e8674a901eb8844e14804bcb0 HEAD
+A	docs/playtests/keel_tread_lite/README.md
+A	docs/playtests/keel_tread_lite/SM_SB_Kit_KeelShell_FloorPlate_Lite.mtl
+A	docs/playtests/keel_tread_lite/SM_SB_Kit_KeelShell_FloorPlate_Lite.obj
+A	docs/playtests/keel_tread_lite/keel_tread_lite_comparison.png
+A	docs/playtests/keel_tread_lite/keel_tread_lite_comparison.svg
+A	docs/playtests/keel_tread_lite/keel_tread_lite_gen.py
+A	docs/playtests/keel_tread_lite/keel_tread_lite_report.json
+A	docs/playtests/keel_tread_lite/test_keel_tread_lite.py
++ for f in Art/Export/MapKit/{SM_H_FloorMetal,SM_SB_Kit_KeelShell_FloorPlate}.fbx "$fit/keel_deck_fit_manifest.json"
+++ git show 460010034bbdc48e8674a901eb8844e14804bcb0:Art/Export/MapKit/SM_H_FloorMetal.fbx
+++ sha256sum
++ blob='1451c388e4f5f8f30b7ae6fd4422a159571a19272ae0f6eb86f39a49b3523683  -'
+++ sha256sum Art/Export/MapKit/SM_H_FloorMetal.fbx
++ working='1451c388e4f5f8f30b7ae6fd4422a159571a19272ae0f6eb86f39a49b3523683  Art/Export/MapKit/SM_H_FloorMetal.fbx'
++ test 1451c388e4f5f8f30b7ae6fd4422a159571a19272ae0f6eb86f39a49b3523683 = 1451c388e4f5f8f30b7ae6fd4422a159571a19272ae0f6eb86f39a49b3523683
++ for f in Art/Export/MapKit/{SM_H_FloorMetal,SM_SB_Kit_KeelShell_FloorPlate}.fbx "$fit/keel_deck_fit_manifest.json"
+++ git show 460010034bbdc48e8674a901eb8844e14804bcb0:Art/Export/MapKit/SM_SB_Kit_KeelShell_FloorPlate.fbx
+++ sha256sum
++ blob='7deb7ebaceeb4b34e0371af0a69eab0a54a93f8abbc917f7d71f39a728e03e97  -'
+++ sha256sum Art/Export/MapKit/SM_SB_Kit_KeelShell_FloorPlate.fbx
++ working='7deb7ebaceeb4b34e0371af0a69eab0a54a93f8abbc917f7d71f39a728e03e97  Art/Export/MapKit/SM_SB_Kit_KeelShell_FloorPlate.fbx'
++ test 7deb7ebaceeb4b34e0371af0a69eab0a54a93f8abbc917f7d71f39a728e03e97 = 7deb7ebaceeb4b34e0371af0a69eab0a54a93f8abbc917f7d71f39a728e03e97
++ for f in Art/Export/MapKit/{SM_H_FloorMetal,SM_SB_Kit_KeelShell_FloorPlate}.fbx "$fit/keel_deck_fit_manifest.json"
+++ git show 460010034bbdc48e8674a901eb8844e14804bcb0:docs/playtests/keel_deck_fit/keel_deck_fit_manifest.json
+++ sha256sum
++ blob='644a867ceb7c6b0e34089492eed9e3ca57665368143befc688886c65375555e1  -'
+++ sha256sum docs/playtests/keel_deck_fit/keel_deck_fit_manifest.json
++ working='644a867ceb7c6b0e34089492eed9e3ca57665368143befc688886c65375555e1  docs/playtests/keel_deck_fit/keel_deck_fit_manifest.json'
++ test 644a867ceb7c6b0e34089492eed9e3ca57665368143befc688886c65375555e1 = 644a867ceb7c6b0e34089492eed9e3ca57665368143befc688886c65375555e1
++ python3 -IB .tread-qa-evidence/independent.py
++ printf 'independent probe exit: %d\n' 0
+independent probe exit: 0
++ export TMPDIR=/home/addversity/projects/Shieldbreak-fps-precision/tread-qa/.tread-qa-evidence
++ TMPDIR=/home/addversity/projects/Shieldbreak-fps-precision/tread-qa/.tread-qa-evidence
+++ mktemp -d /home/addversity/projects/Shieldbreak-fps-precision/tread-qa/.tread-qa-evidence/run-a.XXXXXX
++ a=/home/addversity/projects/Shieldbreak-fps-precision/tread-qa/.tread-qa-evidence/run-a.C3ZL7l
+++ mktemp -d /home/addversity/projects/Shieldbreak-fps-precision/tread-qa/.tread-qa-evidence/run-b.XXXXXX
++ b=/home/addversity/projects/Shieldbreak-fps-precision/tread-qa/.tread-qa-evidence/run-b.cx0Qt2
++ PYTHONHASHSEED=1
++ nice -n 10 python3 -B docs/playtests/keel_tread_lite/keel_tread_lite_gen.py --generate --verify --out-dir /home/addversity/projects/Shieldbreak-fps-precision/tread-qa/.tread-qa-evidence/run-a.C3ZL7l
+GENERATED SM_SB_Kit_KeelShell_FloorPlate_Lite -> /home/addversity/projects/Shieldbreak-fps-precision/tread-qa/.tread-qa-evidence/run-a.C3ZL7l
+  Prototype: 508 tris ({'M_ShellGrate': 12, 'M_ShellHull': 176, 'M_ShellSteel': 320}), 21 watertight pieces, budget <= 800 (headroom 292)
+  Original FBX: 4172 tris | Fallback FBX: 188 tris
+  140 tiles: 71120 vs orig 584080 (saved 512960 tris, -87.82%)
++ printf 'replay A exit: %d\n' 0
+replay A exit: 0
++ PYTHONHASHSEED=77
++ nice -n 10 python3 -B docs/playtests/keel_tread_lite/keel_tread_lite_gen.py --generate --verify --out-dir /home/addversity/projects/Shieldbreak-fps-precision/tread-qa/.tread-qa-evidence/run-b.cx0Qt2
+GENERATED SM_SB_Kit_KeelShell_FloorPlate_Lite -> /home/addversity/projects/Shieldbreak-fps-precision/tread-qa/.tread-qa-evidence/run-b.cx0Qt2
+  Prototype: 508 tris ({'M_ShellGrate': 12, 'M_ShellHull': 176, 'M_ShellSteel': 320}), 21 watertight pieces, budget <= 800 (headroom 292)
+  Original FBX: 4172 tris | Fallback FBX: 188 tris
+  140 tiles: 71120 vs orig 584080 (saved 512960 tris, -87.82%)
++ printf 'replay B exit: %d\n' 0
+replay B exit: 0
++ for f in SM_SB_Kit_KeelShell_FloorPlate_Lite.{obj,mtl} keel_tread_lite_report.json keel_tread_lite_comparison.{svg,png}
++ cmp docs/playtests/keel_tread_lite/SM_SB_Kit_KeelShell_FloorPlate_Lite.obj /home/addversity/projects/Shieldbreak-fps-precision/tread-qa/.tread-qa-evidence/run-a.C3ZL7l/SM_SB_Kit_KeelShell_FloorPlate_Lite.obj
++ cmp /home/addversity/projects/Shieldbreak-fps-precision/tread-qa/.tread-qa-evidence/run-a.C3ZL7l/SM_SB_Kit_KeelShell_FloorPlate_Lite.obj /home/addversity/projects/Shieldbreak-fps-precision/tread-qa/.tread-qa-evidence/run-b.cx0Qt2/SM_SB_Kit_KeelShell_FloorPlate_Lite.obj
++ sha256sum docs/playtests/keel_tread_lite/SM_SB_Kit_KeelShell_FloorPlate_Lite.obj
+12ca11d1d74fb36d7e17cedf7179f0aa6f36c9cb952dd70ecdfabc30fc59126f  docs/playtests/keel_tread_lite/SM_SB_Kit_KeelShell_FloorPlate_Lite.obj
++ for f in SM_SB_Kit_KeelShell_FloorPlate_Lite.{obj,mtl} keel_tread_lite_report.json keel_tread_lite_comparison.{svg,png}
++ cmp docs/playtests/keel_tread_lite/SM_SB_Kit_KeelShell_FloorPlate_Lite.mtl /home/addversity/projects/Shieldbreak-fps-precision/tread-qa/.tread-qa-evidence/run-a.C3ZL7l/SM_SB_Kit_KeelShell_FloorPlate_Lite.mtl
++ cmp /home/addversity/projects/Shieldbreak-fps-precision/tread-qa/.tread-qa-evidence/run-a.C3ZL7l/SM_SB_Kit_KeelShell_FloorPlate_Lite.mtl /home/addversity/projects/Shieldbreak-fps-precision/tread-qa/.tread-qa-evidence/run-b.cx0Qt2/SM_SB_Kit_KeelShell_FloorPlate_Lite.mtl
++ sha256sum docs/playtests/keel_tread_lite/SM_SB_Kit_KeelShell_FloorPlate_Lite.mtl
+f7f5dd7c4c4099714984804436981c2a93dcaa49cb24421ad7a9fbb84cdbd0e8  docs/playtests/keel_tread_lite/SM_SB_Kit_KeelShell_FloorPlate_Lite.mtl
++ for f in SM_SB_Kit_KeelShell_FloorPlate_Lite.{obj,mtl} keel_tread_lite_report.json keel_tread_lite_comparison.{svg,png}
++ cmp docs/playtests/keel_tread_lite/keel_tread_lite_report.json /home/addversity/projects/Shieldbreak-fps-precision/tread-qa/.tread-qa-evidence/run-a.C3ZL7l/keel_tread_lite_report.json
++ cmp /home/addversity/projects/Shieldbreak-fps-precision/tread-qa/.tread-qa-evidence/run-a.C3ZL7l/keel_tread_lite_report.json /home/addversity/projects/Shieldbreak-fps-precision/tread-qa/.tread-qa-evidence/run-b.cx0Qt2/keel_tread_lite_report.json
++ sha256sum docs/playtests/keel_tread_lite/keel_tread_lite_report.json
+7f29e2c730cb7c651545a065cc601ed03e090b41c47d940f1ae250a8b0ee6887  docs/playtests/keel_tread_lite/keel_tread_lite_report.json
++ for f in SM_SB_Kit_KeelShell_FloorPlate_Lite.{obj,mtl} keel_tread_lite_report.json keel_tread_lite_comparison.{svg,png}
++ cmp docs/playtests/keel_tread_lite/keel_tread_lite_comparison.svg /home/addversity/projects/Shieldbreak-fps-precision/tread-qa/.tread-qa-evidence/run-a.C3ZL7l/keel_tread_lite_comparison.svg
++ cmp /home/addversity/projects/Shieldbreak-fps-precision/tread-qa/.tread-qa-evidence/run-a.C3ZL7l/keel_tread_lite_comparison.svg /home/addversity/projects/Shieldbreak-fps-precision/tread-qa/.tread-qa-evidence/run-b.cx0Qt2/keel_tread_lite_comparison.svg
++ sha256sum docs/playtests/keel_tread_lite/keel_tread_lite_comparison.svg
+df600388f8362415363bb8a27c0e43918f4f4be60bdfa9b4eacda7b27762dbd7  docs/playtests/keel_tread_lite/keel_tread_lite_comparison.svg
++ for f in SM_SB_Kit_KeelShell_FloorPlate_Lite.{obj,mtl} keel_tread_lite_report.json keel_tread_lite_comparison.{svg,png}
++ cmp docs/playtests/keel_tread_lite/keel_tread_lite_comparison.png /home/addversity/projects/Shieldbreak-fps-precision/tread-qa/.tread-qa-evidence/run-a.C3ZL7l/keel_tread_lite_comparison.png
++ cmp /home/addversity/projects/Shieldbreak-fps-precision/tread-qa/.tread-qa-evidence/run-a.C3ZL7l/keel_tread_lite_comparison.png /home/addversity/projects/Shieldbreak-fps-precision/tread-qa/.tread-qa-evidence/run-b.cx0Qt2/keel_tread_lite_comparison.png
++ sha256sum docs/playtests/keel_tread_lite/keel_tread_lite_comparison.png
+11f72c7c82ba4513544894f7cc74af2b0cfcf25336173a6ddd8b97f962b62142  docs/playtests/keel_tread_lite/keel_tread_lite_comparison.png
++ printf 'all byte comparisons exit: %d\n' 0
+all byte comparisons exit: 0
++ nice -n 10 python3 -B docs/playtests/keel_tread_lite/test_keel_tread_lite.py
+test_01_exported_obj_passes_all_invariants (__main__.TestKeelTreadLite.test_01_exported_obj_passes_all_invariants) ... ok
+test_02_exact_bounds_materials_normals_uvs (__main__.TestKeelTreadLite.test_02_exact_bounds_materials_normals_uvs) ... ok
+test_03_7x10_mirrored_fit_and_lift_clearance (__main__.TestKeelTreadLite.test_03_7x10_mirrored_fit_and_lift_clearance) ... ok
+test_04_fbx_7400_ground_truth_cost_comparison (__main__.TestKeelTreadLite.test_04_fbx_7400_ground_truth_cost_comparison) ... ok
+test_05_deterministic_byte_identical_replay (__main__.TestKeelTreadLite.test_05_deterministic_byte_identical_replay) ... ok
+test_06_svg_xml_well_formed_and_png_valid (__main__.TestKeelTreadLite.test_06_svg_xml_well_formed_and_png_valid) ... ok
+test_07_cli_green_exit_zero (__main__.TestKeelTreadLite.test_07_cli_green_exit_zero) ... ok
+test_08_red_missing_tread_strip (__main__.TestKeelTreadLite.test_08_red_missing_tread_strip) ... ok
+test_09_red_wrong_tread_height_exceeds_lift_budget (__main__.TestKeelTreadLite.test_09_red_wrong_tread_height_exceeds_lift_budget) ... ok
+test_10_red_wrong_base_depth (__main__.TestKeelTreadLite.test_10_red_wrong_base_depth) ... ok
+test_11_red_exceeds_triangle_budget (__main__.TestKeelTreadLite.test_11_red_exceeds_triangle_budget) ... ok
+test_12_red_wrong_xy_footprint (__main__.TestKeelTreadLite.test_12_red_wrong_xy_footprint) ... ok
+test_13_red_inverted_winding_on_piece (__main__.TestKeelTreadLite.test_13_red_inverted_winding_on_piece) ... ok
+test_14_red_open_non_watertight_piece (__main__.TestKeelTreadLite.test_14_red_open_non_watertight_piece) ... ok
+test_15_red_zero_area_degenerate_face (__main__.TestKeelTreadLite.test_15_red_zero_area_degenerate_face) ... ok
+test_16_red_non_finite_coordinate (__main__.TestKeelTreadLite.test_16_red_non_finite_coordinate) ... ok
+test_17_red_degenerate_uv (__main__.TestKeelTreadLite.test_17_red_degenerate_uv) ... ok
+test_18_red_collapsed_material_separation (__main__.TestKeelTreadLite.test_18_red_collapsed_material_separation) ... ok
+test_19_red_broken_d2_symmetry (__main__.TestKeelTreadLite.test_19_red_broken_d2_symmetry) ... ok
+test_20_red_missing_corner_chamfer (__main__.TestKeelTreadLite.test_20_red_missing_corner_chamfer) ... ok
+test_21_red_cli_exits_nonzero_for_missing_strip_wrong_height_and_budget (__main__.TestKeelTreadLite.test_21_red_cli_exits_nonzero_for_missing_strip_wrong_height_and_budget) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 1.636s
+
+OK
++ printf 'upstream suite exit: %d\n' 0
+upstream suite exit: 0
++ git diff --exit-code HEAD -- .
++ git status --porcelain=v1
+?? .tread-qa-evidence/
