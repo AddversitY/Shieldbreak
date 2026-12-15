@@ -1,0 +1,104 @@
+++ git rev-parse --path-format=absolute --git-common-dir
++ export GIT_ALTERNATE_OBJECT_DIRECTORIES=/home/addversity/projects/Shieldbreak-fps-precision/offline.git/objects
++ GIT_ALTERNATE_OBJECT_DIRECTORIES=/home/addversity/projects/Shieldbreak-fps-precision/offline.git/objects
++ for revision in "$vis" "$final"
++ root=/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/460010034bbdc48e8674a901eb8844e14804bcb0
++ mkdir /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/460010034bbdc48e8674a901eb8844e14804bcb0
++ git archive 460010034bbdc48e8674a901eb8844e14804bcb0 Source/Shieldbreak/Game/ShieldbreakMapsData.cpp Source/Shieldbreak/Game/ShieldbreakMapArt.cpp Source/Shieldbreak/Game/ShieldbreakArena.cpp Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp Art/blender/build_keel_shell_kit.py Art/Export/palette.json docs/KEEL_SHELL_KIT.md docs/playtests/2026-12-07_keel_lights/keel_after_6_hero_deck.jpg
++ tar -xf - -C /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/460010034bbdc48e8674a901eb8844e14804bcb0
++ git archive 460010034bbdc48e8674a901eb8844e14804bcb0 docs/playtests/keel_deck_fit
++ tar -xf - -C /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/460010034bbdc48e8674a901eb8844e14804bcb0
++ git -C /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/460010034bbdc48e8674a901eb8844e14804bcb0 init --quiet
++ git -C /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/460010034bbdc48e8674a901eb8844e14804bcb0 update-ref --no-deref HEAD 460010034bbdc48e8674a901eb8844e14804bcb0
++ git -C /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/460010034bbdc48e8674a901eb8844e14804bcb0 rev-parse HEAD
+460010034bbdc48e8674a901eb8844e14804bcb0
++ timeout -k 2 25s nice -n 19 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/460010034bbdc48e8674a901eb8844e14804bcb0/docs/playtests/keel_deck_fit/keel_deck_fit_oracle.py --check-manifest /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/460010034bbdc48e8674a901eb8844e14804bcb0/docs/playtests/keel_deck_fit/keel_deck_fit_manifest.json
+OK: /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/460010034bbdc48e8674a901eb8844e14804bcb0/docs/playtests/keel_deck_fit/keel_deck_fit_manifest.json passed all fit invariants (140 tiles).
++ timeout -k 2 25s nice -n 19 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/460010034bbdc48e8674a901eb8844e14804bcb0/docs/playtests/keel_deck_fit/keel_deck_fit_oracle.py --repo-root /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/460010034bbdc48e8674a901eb8844e14804bcb0 --out-dir /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/460010034bbdc48e8674a901eb8844e14804bcb0/generated --generate --verify
+WROTE keel_deck_fit_manifest.json     bytes= 295831  sha256=644a867ceb7c6b0e34089492eed9e3ca57665368143befc688886c65375555e1
+WROTE keel_deck_fit_plan.svg          bytes=  67976  sha256=cbf0378ef9fb795f24ccc2471baba5a0da1e5f86c1660979276de529bbf84837
+WROTE keel_deck_fit_plan.png          bytes=  42943  sha256=325b3cd72966411ddcb6117c3e2c6be9ef6c7753de40fe45dc9f3ffa14cb8724
+VERIFIED: 140 tiles (70/slab), 0.0 cm overhang/gap/overlap, 0.0 cm X/Y mirror error, tread +1.4 cm (<=1.4 cm), fallback repro 13 kinds / 5686 instances matched.
++ cmp /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/460010034bbdc48e8674a901eb8844e14804bcb0/docs/playtests/keel_deck_fit/keel_deck_fit_plan.png /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/460010034bbdc48e8674a901eb8844e14804bcb0/generated/keel_deck_fit_plan.png
++ cmp /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/460010034bbdc48e8674a901eb8844e14804bcb0/docs/playtests/keel_deck_fit/keel_deck_fit_plan.svg /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/460010034bbdc48e8674a901eb8844e14804bcb0/generated/keel_deck_fit_plan.svg
++ [[ 460010034bbdc48e8674a901eb8844e14804bcb0 == 460010034bbdc48e8674a901eb8844e14804bcb0 ]]
++ cmp /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/460010034bbdc48e8674a901eb8844e14804bcb0/docs/playtests/keel_deck_fit/keel_deck_fit_manifest.json /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/460010034bbdc48e8674a901eb8844e14804bcb0/generated/keel_deck_fit_manifest.json
++ timeout -k 2 35s nice -n 19 python3 -B /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/460010034bbdc48e8674a901eb8844e14804bcb0/docs/playtests/keel_deck_fit/test_keel_deck_fit.py
+test_neg_01_missing_tile (__main__.KeelDeckFitNegativeMutationTests.test_neg_01_missing_tile) ... ok
+test_neg_02_duplicate_tile_extra (__main__.KeelDeckFitNegativeMutationTests.test_neg_02_duplicate_tile_extra) ... ok
+test_neg_03_duplicate_tile_swapped_same_count (__main__.KeelDeckFitNegativeMutationTests.test_neg_03_duplicate_tile_swapped_same_count) ... ok
+test_neg_04_shifted_tile_creates_overlap_and_gap (__main__.KeelDeckFitNegativeMutationTests.test_neg_04_shifted_tile_creates_overlap_and_gap) ... ok
+test_neg_05_overscaled_tile_overlap (__main__.KeelDeckFitNegativeMutationTests.test_neg_05_overscaled_tile_overlap) ... ok
+test_neg_06_slab_overhang_past_trench_edge (__main__.KeelDeckFitNegativeMutationTests.test_neg_06_slab_overhang_past_trench_edge) ... ok
+test_neg_07_broken_x_mirror_symmetry (__main__.KeelDeckFitNegativeMutationTests.test_neg_07_broken_x_mirror_symmetry) ... ok
+test_neg_08_excess_tread_height_cladtop_lift_1p0 (__main__.KeelDeckFitNegativeMutationTests.test_neg_08_excess_tread_height_cladtop_lift_1p0) ... ok
+test_neg_09_z_fighting_zero_lift (__main__.KeelDeckFitNegativeMutationTests.test_neg_09_z_fighting_zero_lift) ... ok
+test_neg_10_double_layer_retained_floormetal (__main__.KeelDeckFitNegativeMutationTests.test_neg_10_double_layer_retained_floormetal) ... ok
+test_neg_11_non_finite_transform_nan_and_inf (__main__.KeelDeckFitNegativeMutationTests.test_neg_11_non_finite_transform_nan_and_inf) ... ok
+test_neg_12_out_of_scope_bridge_placement (__main__.KeelDeckFitNegativeMutationTests.test_neg_12_out_of_scope_bridge_placement) ... ok
+test_neg_13_collapsed_materials_mauvedark (__main__.KeelDeckFitNegativeMutationTests.test_neg_13_collapsed_materials_mauvedark) ... ok
+test_neg_14_center_skipped_cutout_tiles (__main__.KeelDeckFitNegativeMutationTests.test_neg_14_center_skipped_cutout_tiles) ... ok
+test_01_generated_manifest_passes_validator (__main__.KeelDeckFitPositiveTests.test_01_generated_manifest_passes_validator) ... ok
+test_02_cladtop_yaw90_variant_also_passes_validator (__main__.KeelDeckFitPositiveTests.test_02_cladtop_yaw90_variant_also_passes_validator) ... ok
+test_03_repro_fallback_parity_exact_13_kinds_5686_instances (__main__.KeelDeckFitPositiveTests.test_03_repro_fallback_parity_exact_13_kinds_5686_instances) ... ok
+test_04_tread_height_and_portal_clearance_exact (__main__.KeelDeckFitPositiveTests.test_04_tread_height_and_portal_clearance_exact) ... ok
+test_05_ramp_interfaces_and_upper_block_overlaps (__main__.KeelDeckFitPositiveTests.test_05_ramp_interfaces_and_upper_block_overlaps) ... ok
+test_06_svg_well_formed_and_contains_dimensions (__main__.KeelDeckFitPositiveTests.test_06_svg_well_formed_and_contains_dimensions) ... ok
+test_07_png_valid_and_lightweight (__main__.KeelDeckFitPositiveTests.test_07_png_valid_and_lightweight) ... ok
+test_08_replay_determinism_byte_identical (__main__.KeelDeckFitPositiveTests.test_08_replay_determinism_byte_identical) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.317s
+
+OK
+WROTE keel_deck_fit_manifest.json     bytes= 295831  sha256=644a867ceb7c6b0e34089492eed9e3ca57665368143befc688886c65375555e1
+WROTE keel_deck_fit_plan.svg          bytes=  67976  sha256=cbf0378ef9fb795f24ccc2471baba5a0da1e5f86c1660979276de529bbf84837
+WROTE keel_deck_fit_plan.png          bytes=  42943  sha256=325b3cd72966411ddcb6117c3e2c6be9ef6c7753de40fe45dc9f3ffa14cb8724
+VERIFIED: 140 tiles (70/slab), 0.0 cm overhang/gap/overlap, 0.0 cm X/Y mirror error, tread +1.4 cm (<=1.4 cm), fallback repro 13 kinds / 5686 instances matched.
++ for revision in "$vis" "$final"
++ root=/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/669db713d4bd1df08db1e0de73f8b4385d6b8500
++ mkdir /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/669db713d4bd1df08db1e0de73f8b4385d6b8500
++ git archive 669db713d4bd1df08db1e0de73f8b4385d6b8500 Source/Shieldbreak/Game/ShieldbreakMapsData.cpp Source/Shieldbreak/Game/ShieldbreakMapArt.cpp Source/Shieldbreak/Game/ShieldbreakArena.cpp Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp Art/blender/build_keel_shell_kit.py Art/Export/palette.json docs/KEEL_SHELL_KIT.md docs/playtests/2026-12-07_keel_lights/keel_after_6_hero_deck.jpg
++ tar -xf - -C /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/669db713d4bd1df08db1e0de73f8b4385d6b8500
++ git archive 460010034bbdc48e8674a901eb8844e14804bcb0 docs/playtests/keel_deck_fit
++ tar -xf - -C /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/669db713d4bd1df08db1e0de73f8b4385d6b8500
++ git -C /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/669db713d4bd1df08db1e0de73f8b4385d6b8500 init --quiet
++ git -C /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/669db713d4bd1df08db1e0de73f8b4385d6b8500 update-ref --no-deref HEAD 669db713d4bd1df08db1e0de73f8b4385d6b8500
++ git -C /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/669db713d4bd1df08db1e0de73f8b4385d6b8500 rev-parse HEAD
+669db713d4bd1df08db1e0de73f8b4385d6b8500
++ timeout -k 2 25s nice -n 19 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/669db713d4bd1df08db1e0de73f8b4385d6b8500/docs/playtests/keel_deck_fit/keel_deck_fit_oracle.py --check-manifest /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/669db713d4bd1df08db1e0de73f8b4385d6b8500/docs/playtests/keel_deck_fit/keel_deck_fit_manifest.json
+OK: /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/669db713d4bd1df08db1e0de73f8b4385d6b8500/docs/playtests/keel_deck_fit/keel_deck_fit_manifest.json passed all fit invariants (140 tiles).
++ timeout -k 2 25s nice -n 19 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/669db713d4bd1df08db1e0de73f8b4385d6b8500/docs/playtests/keel_deck_fit/keel_deck_fit_oracle.py --repo-root /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/669db713d4bd1df08db1e0de73f8b4385d6b8500 --out-dir /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/669db713d4bd1df08db1e0de73f8b4385d6b8500/generated --generate --verify
+WROTE keel_deck_fit_manifest.json     bytes= 295831  sha256=30b071bbc63cb0a937279567117a84f4aeb337d0194c61d5b1246a33a4defa7b
+WROTE keel_deck_fit_plan.svg          bytes=  67976  sha256=cbf0378ef9fb795f24ccc2471baba5a0da1e5f86c1660979276de529bbf84837
+WROTE keel_deck_fit_plan.png          bytes=  42943  sha256=325b3cd72966411ddcb6117c3e2c6be9ef6c7753de40fe45dc9f3ffa14cb8724
+VERIFIED: 140 tiles (70/slab), 0.0 cm overhang/gap/overlap, 0.0 cm X/Y mirror error, tread +1.4 cm (<=1.4 cm), fallback repro 13 kinds / 5686 instances matched.
++ cmp /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/669db713d4bd1df08db1e0de73f8b4385d6b8500/docs/playtests/keel_deck_fit/keel_deck_fit_plan.png /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/669db713d4bd1df08db1e0de73f8b4385d6b8500/generated/keel_deck_fit_plan.png
++ cmp /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/669db713d4bd1df08db1e0de73f8b4385d6b8500/docs/playtests/keel_deck_fit/keel_deck_fit_plan.svg /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/669db713d4bd1df08db1e0de73f8b4385d6b8500/generated/keel_deck_fit_plan.svg
++ [[ 669db713d4bd1df08db1e0de73f8b4385d6b8500 == 460010034bbdc48e8674a901eb8844e14804bcb0 ]]
++ diff -u /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/669db713d4bd1df08db1e0de73f8b4385d6b8500/docs/playtests/keel_deck_fit/keel_deck_fit_manifest.json /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/669db713d4bd1df08db1e0de73f8b4385d6b8500/generated/keel_deck_fit_manifest.json
+--- /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/669db713d4bd1df08db1e0de73f8b4385d6b8500/docs/playtests/keel_deck_fit/keel_deck_fit_manifest.json	2026-12-12 07:37:45.000000000 -0500
++++ /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/fit.DYZ2t2H5/669db713d4bd1df08db1e0de73f8b4385d6b8500/generated/keel_deck_fit_manifest.json	2026-12-12 09:16:25.523443041 -0500
+@@ -21,7 +21,7 @@
+   },
+   "provenance": {
+     "git": {
+-      "source_inputs_last_commit": "cc89b7986372bfbca1b3402c9ff95ff0ddbaab32",
++      "source_inputs_last_commit": "aa7f83728748ef344a316e375e7406e6dd7eb4d1",
+       "expected_base_commit": "c91559ef1c7d29367ad0064d3cd1bf9396abd9c8"
+     },
+     "repro_reference": {
+@@ -63,8 +63,8 @@
+         "bytes": 49941
+       },
+       "Source/Shieldbreak/Game/ShieldbreakArena.cpp": {
+-        "sha256": "45e6cedaa7734b094a26f7ce1eef3092aa714c322154e6fef65228e2641adde8",
+-        "bytes": 266096
++        "sha256": "88a759fde42bc645c350aeea5ec8998c696ad834eca7ca06db206a8c66090fec",
++        "bytes": 271020
+       },
+       "Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp": {
+         "sha256": "3c28165e646b091422c9635570f31ca05adf57c8c0ce78fcb8a1e6eceaa90486",
++ [[ 1 == 1 ]]
++ printf 'fit replay exit=0\n'
+fit replay exit=0

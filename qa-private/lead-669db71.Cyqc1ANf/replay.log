@@ -1,0 +1,34 @@
++ export TMPDIR=/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/lead-669db71.Cyqc1ANf GIT_NO_LAZY_FETCH=1
++ TMPDIR=/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/lead-669db71.Cyqc1ANf
++ GIT_NO_LAZY_FETCH=1
++ printf '%s  %s\n' 6ce5c7d445fde5fe16dac8aa58d015aef274f888909ac1dd5855fa1dff8a8638 /home/addversity/.hermes/kanban/boards/shieldbreak/attachments/t_efe580e2/lead.cpp.gz
++ sha256sum -c -
+/home/addversity/.hermes/kanban/boards/shieldbreak/attachments/t_efe580e2/lead.cpp.gz: OK
++ git archive 669db713d4bd1df08db1e0de73f8b4385d6b8500 docs/playtests/keel_fallback_deck/harness
++ tar -xf - -C /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/lead-669db71.Cyqc1ANf
++ timeout -k 4 15s nice -n 19 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/lead-669db71.Cyqc1ANf/docs/playtests/keel_fallback_deck/harness/cut.py --rev 669db713d4bd1df08db1e0de73f8b4385d6b8500 --repo . --out /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/lead-669db71.Cyqc1ANf/cut
+cut: rev 669db713d4bd1df08db1e0de73f8b4385d6b8500 -> /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/lead-669db71.Cyqc1ANf/cut (7 entries)
++ gzip -dc /home/addversity/.hermes/kanban/boards/shieldbreak/attachments/t_efe580e2/lead.cpp.gz
++ /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/bounded-g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/lead-669db71.Cyqc1ANf/cut -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/lead-669db71.Cyqc1ANf/docs/playtests/keel_fallback_deck/harness -x c++ - -o /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/lead-669db71.Cyqc1ANf/lead
+2026-12-12T09:13:52.940970-05:00
+('t_52ef5972', 'GPU tooling: preserve inclusive decimal duration limits without tick tolerance', 'running', None)
+('t_7599bd1c', 'Keel art: prototype an original inset rim for the no-pack ceiling light', 'scheduled', 1797118260)
+('t_811a7749', 'Keel: skip unused ramp package probes during surface setup', 'scheduled', 1797086700)
+('t_812d5d25', 'Close only the missing rifle grip visual and fixed-view evidence at fed2dad', 'scheduled', 1797085800)
+('t_8213b9bb', 'QA offline: check the Keel tangent diagnosis against exact FBX and control', 'running', None)
+('t_97bce31f', 'Keel independent QA: corrected default, painted fallback and #25 follow-ups', 'scheduled', 1797085200)
+('t_a5ce746b', 'QA: verify bridges-only rollback and both normal approach decks', 'running', None)
+lease: released=1 holder=none
+released claim: DESKTOP_QA_CLAIM_t_3771c960.txt
+released claim: DESKTOP_QA_CLAIM_t_7c22b59a.txt
+WSL compiler/UE/Blender process gate clear
+/usr/bin/g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/lead-669db71.Cyqc1ANf/cut -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/lead-669db71.Cyqc1ANf/docs/playtests/keel_fallback_deck/harness -x c++ - -o /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/lead-669db71.Cyqc1ANf/lead 
++ rc=0
++ timeout -k 2 5s nice -n 19 /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/lead-669db71.Cyqc1ANf/lead
+PASS ordinary allowedBySlice=140 hull=5546 approachHull=0 deck=140 outside=0 maxAbsX=3714.285714 offOnSame=0 restored=1
+PASS SBNoKeelAlienSlice allowedBySlice=0 hull=5686 approachHull=140 deck=0 outside=0 maxAbsX=0.000000 offOnSame=1 restored=1
+PASS SBNoKeelShell allowedBySlice=140 hull=5686 approachHull=140 deck=0 outside=0 maxAbsX=0.000000 offOnSame=1 restored=1
+PASS SBKeelAlienBridgesOnly allowedBySlice=0 hull=5686 approachHull=140 deck=0 outside=0 maxAbsX=0.000000 offOnSame=1 restored=1
++ printf 'Lead probe exit=%s expected=%s\n' 0 0
+Lead probe exit=0 expected=0
++ test 0 -eq 0

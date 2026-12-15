@@ -1,0 +1,19 @@
+/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/unfixed/probe bridges-only exit=0 sha256=c9febd72ad62149a0c4dbb5857c65fb32f12bdae83000c3695c0319d753f034f
+('unfixed', 'bridges-only', 0) placement-only sha256=a6aa0ee5f4b6fe36194770cb8d19a834d764e7a0f21146f2355cfde95d8c9e2a hull=5686 deck=0 components=13
+('unfixed', 'bridges-only', 1) placement-only sha256=9bc9cea47cab553cd1ee13c72dfd8e67730274db47db09eba8909515477c8712 hull=5546 deck=140 components=14
+/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/unfixed/probe bridges-deck-first exit=0 sha256=3686c9c146f5c01c0e24268af7ddfed2976937b69fedaa5de88427da806c7ace
+('unfixed', 'bridges-deck-first', 0) placement-only sha256=a6aa0ee5f4b6fe36194770cb8d19a834d764e7a0f21146f2355cfde95d8c9e2a hull=5686 deck=0 components=13
+('unfixed', 'bridges-deck-first', 1) placement-only sha256=9bc9cea47cab553cd1ee13c72dfd8e67730274db47db09eba8909515477c8712 hull=5546 deck=140 components=14
+/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/unfixed/probe missing exit=0 sha256=f32d5609c84eb24103dc6bc5f4ab489c8f4eb8aa440ba231d34a44c580edfa5c
+('unfixed', 'missing', 0) placement-only sha256=a6aa0ee5f4b6fe36194770cb8d19a834d764e7a0f21146f2355cfde95d8c9e2a hull=5686 deck=0 components=13
+('unfixed', 'missing', 1) placement-only sha256=9bc9cea47cab553cd1ee13c72dfd8e67730274db47db09eba8909515477c8712 hull=5546 deck=140 components=14
+/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/candidate/probe bridges-only exit=0 sha256=a6b2aa0df6dad7626f547d2aa7b899bc90eb1a418f0deb3a25175cb611085154
+('candidate', 'bridges-only', 0) placement-only sha256=a6aa0ee5f4b6fe36194770cb8d19a834d764e7a0f21146f2355cfde95d8c9e2a hull=5686 deck=0 components=13
+('candidate', 'bridges-only', 1) placement-only sha256=a6aa0ee5f4b6fe36194770cb8d19a834d764e7a0f21146f2355cfde95d8c9e2a hull=5686 deck=0 components=13
+/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/candidate/probe bridges-deck-first exit=0 sha256=3e8fcf4848438d0e5ac4245ac42533d96f299fcc7a9b85f38875c2799218dee0
+('candidate', 'bridges-deck-first', 0) placement-only sha256=a6aa0ee5f4b6fe36194770cb8d19a834d764e7a0f21146f2355cfde95d8c9e2a hull=5686 deck=0 components=13
+('candidate', 'bridges-deck-first', 1) placement-only sha256=a6aa0ee5f4b6fe36194770cb8d19a834d764e7a0f21146f2355cfde95d8c9e2a hull=5686 deck=0 components=13
+/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/candidate/probe missing exit=0 sha256=f32d5609c84eb24103dc6bc5f4ab489c8f4eb8aa440ba231d34a44c580edfa5c
+('candidate', 'missing', 0) placement-only sha256=a6aa0ee5f4b6fe36194770cb8d19a834d764e7a0f21146f2355cfde95d8c9e2a hull=5686 deck=0 components=13
+('candidate', 'missing', 1) placement-only sha256=9bc9cea47cab553cd1ee13c72dfd8e67730274db47db09eba8909515477c8712 hull=5546 deck=140 components=14
+placement byte parity verified; exit=0

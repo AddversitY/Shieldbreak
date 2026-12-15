@@ -1,0 +1,255 @@
+manifest sha256=644a867ceb7c6b0e34089492eed9e3ca57665368143befc688886c65375555e1
+input Source/Shieldbreak/Game/ShieldbreakMapsData.cpp sha256=c7bca64da0535ea8fcb32b0148c928ba547a74823f093678663cb09a1b2f51a2
+input Source/Shieldbreak/Game/ShieldbreakMapArt.cpp sha256=2e2e316c1196e1860196ae259aa3c285f6ccb0f6d84ecdc6712deea3a6a7e40a
+input Source/Shieldbreak/Game/ShieldbreakArena.cpp sha256=45e6cedaa7734b094a26f7ce1eef3092aa714c322154e6fef65228e2641adde8
+input Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp sha256=3c28165e646b091422c9635570f31ca05adf57c8c0ce78fcb8a1e6eceaa90486
+input Art/blender/build_keel_shell_kit.py sha256=348586f2b068d96c6713ef2b97da517e3a3b97024093c8e64e98e17cf1ad8673
+input Art/Export/palette.json sha256=2f9092dd9eaacee362b076e39d7e24b0e1a410e35f7acb363b4c11e6c55110f6
+input docs/KEEL_SHELL_KIT.md sha256=1d54cc1095c7307aecbcb4363e280520411e8a69bbfba32810fe8e609d0b9484
+input docs/playtests/2026-12-07_keel_lights/keel_after_6_hero_deck.jpg sha256=13350cbce65f0845cc476e03c9b22cd788eb25f1ee86520ef6ccb1021e322dc4
+base production.inc sha256=0d68fef211e66233c6e27e47f32cd551440a1b7ef1dacd0f3e695c6e9584b5ed
+base paths.inc sha256=f1d48b1dc875c6666589c8c7286cac50db12ee3cdf7dfb3028a42f4a51c44030
+/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/bounded-g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/base -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/docs/playtests/keel_fallback_deck/harness /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/probe.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/base/probe
+2026-12-12T09:14:05.602465-05:00
+('t_52ef5972', 'GPU tooling: preserve inclusive decimal duration limits without tick tolerance', 'running', None)
+('t_7599bd1c', 'Keel art: prototype an original inset rim for the no-pack ceiling light', 'scheduled', 1797118260)
+('t_811a7749', 'Keel: skip unused ramp package probes during surface setup', 'scheduled', 1797086700)
+('t_812d5d25', 'Close only the missing rifle grip visual and fixed-view evidence at fed2dad', 'scheduled', 1797085800)
+('t_8213b9bb', 'QA offline: check the Keel tangent diagnosis against exact FBX and control', 'running', None)
+('t_97bce31f', 'Keel independent QA: corrected default, painted fallback and #25 follow-ups', 'scheduled', 1797085200)
+('t_a5ce746b', 'QA: verify bridges-only rollback and both normal approach decks', 'running', None)
+lease: released=1 holder=none
+released claim: DESKTOP_QA_CLAIM_t_3771c960.txt
+released claim: DESKTOP_QA_CLAIM_t_7c22b59a.txt
+WSL compiler/UE/Blender process gate clear
+/usr/bin/g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/base -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/docs/playtests/keel_fallback_deck/harness /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/probe.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/base/probe 
+compile exit=0
+/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/base/probe
+capture exit=0 sha256=7deab6d7d60d30222f4c14e14faf9b0476b94b3027bb60521950cc8829ecd3c1
+unfixed production.inc sha256=614a50f2cef6de8e822f717d9bdd80ce61eed18d0752dc748dd6dd8b8f6a8ce2
+unfixed paths.inc sha256=7a7b0d003eee5c3bebaf9b56a02de146b510700982da57cdbf9677afbf35767a
+/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/bounded-g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/unfixed -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/docs/playtests/keel_fallback_deck/harness /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/probe.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/unfixed/probe
+2026-12-12T09:14:09.593994-05:00
+('t_52ef5972', 'GPU tooling: preserve inclusive decimal duration limits without tick tolerance', 'running', None)
+('t_7599bd1c', 'Keel art: prototype an original inset rim for the no-pack ceiling light', 'scheduled', 1797118260)
+('t_811a7749', 'Keel: skip unused ramp package probes during surface setup', 'scheduled', 1797086700)
+('t_812d5d25', 'Close only the missing rifle grip visual and fixed-view evidence at fed2dad', 'scheduled', 1797085800)
+('t_8213b9bb', 'QA offline: check the Keel tangent diagnosis against exact FBX and control', 'running', None)
+('t_97bce31f', 'Keel independent QA: corrected default, painted fallback and #25 follow-ups', 'scheduled', 1797085200)
+('t_a5ce746b', 'QA: verify bridges-only rollback and both normal approach decks', 'running', None)
+lease: released=1 holder=none
+released claim: DESKTOP_QA_CLAIM_t_3771c960.txt
+released claim: DESKTOP_QA_CLAIM_t_7c22b59a.txt
+WSL compiler/UE/Blender process gate clear
+/usr/bin/g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/unfixed -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/docs/playtests/keel_fallback_deck/harness /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/probe.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/unfixed/probe 
+compile exit=0
+/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/unfixed/probe
+capture exit=0 sha256=080ca2b8ffa32e6f5f4eef8983b4f59f4ad5a384588f26dedc0365a7b45ccd85
+candidate production.inc sha256=614a50f2cef6de8e822f717d9bdd80ce61eed18d0752dc748dd6dd8b8f6a8ce2
+candidate paths.inc sha256=1e5c13e76c7f39efbf9022134bb719aec6d485e637e5c52e4a894441687f61b0
+/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/bounded-g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/candidate -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/docs/playtests/keel_fallback_deck/harness /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/probe.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/candidate/probe
+2026-12-12T09:14:13.914677-05:00
+('t_52ef5972', 'GPU tooling: preserve inclusive decimal duration limits without tick tolerance', 'running', None)
+('t_7599bd1c', 'Keel art: prototype an original inset rim for the no-pack ceiling light', 'scheduled', 1797118260)
+('t_811a7749', 'Keel: skip unused ramp package probes during surface setup', 'scheduled', 1797086700)
+('t_812d5d25', 'Close only the missing rifle grip visual and fixed-view evidence at fed2dad', 'scheduled', 1797085800)
+('t_8213b9bb', 'QA offline: check the Keel tangent diagnosis against exact FBX and control', 'running', None)
+('t_97bce31f', 'Keel independent QA: corrected default, painted fallback and #25 follow-ups', 'scheduled', 1797085200)
+('t_a5ce746b', 'QA: verify bridges-only rollback and both normal approach decks', 'running', None)
+lease: released=1 holder=none
+released claim: DESKTOP_QA_CLAIM_t_3771c960.txt
+released claim: DESKTOP_QA_CLAIM_t_7c22b59a.txt
+WSL compiler/UE/Blender process gate clear
+/usr/bin/g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/candidate -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/docs/playtests/keel_fallback_deck/harness /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/probe.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/candidate/probe 
+compile exit=0
+/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/candidate/probe
+capture exit=0 sha256=afee44bc7a1ac6f2b860af9345b4fb20b9bbf1c328c85183f944f95c53367a2a
+BASE RED (logical exit 1): deck tiles expected 140, observed 0
+EXACT FIT GREEN: 140 matched transforms and rectangles, 140 exact removals, max Z above slab=1.400000000 cm, max XY grid edge error=4.54747350886e-13 cm
+InSlice eligible=0 maxAbsX= 3714.285714
+bridges-deck-first: OLD RED 5546 hull + 140 deck; FINAL GREEN identical 5686 hull transforms, 13 components, no deck component: Keel fallback deck: 0 approach-slab top plates replaced by shell FloorPlate on 0 slabs (off: -SBKeelAlienBridgesOnly keeps the shell deck to the bridges).
+bridges-only: OLD RED 5546 hull + 140 deck; FINAL GREEN identical 5686 hull transforms, 13 components, no deck component: Keel fallback deck: 0 approach-slab top plates replaced by shell FloorPlate on 0 slabs (off: -SBKeelAlienBridgesOnly keeps the shell deck to the bridges).
+missing                  loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->14, instances 5686->5686, deck=140
+wall-only                loads/pack=(1, 1, 0, 0, 0) OLD->NEW components 13->14, instances 5686->5686, deck=140
+season-only              loads/pack=(1, 0, 1, 1, 0) OLD->NEW components 13->14, instances 5686->5686, deck=140
+mech-floor-only          loads/pack=(1, 0, 1, 0, 0) OLD->NEW components 13->14, instances 5686->5686, deck=140
+minimal-mech             loads/pack=(1, 1, 1, 0, 1) OLD->NEW components 0->0, instances 0->0, deck=0
+wall-season              loads/pack=(1, 1, 1, 1, 1) OLD->NEW components 0->0, instances 0->0, deck=0
+full                     loads/pack=(1, 4, 3, 1, 1) OLD->NEW components 0->0, instances 0->0, deck=0
+full-mech                loads/pack=(1, 4, 3, 0, 1) OLD->NEW components 0->0, instances 0->0, deck=0
+no-floorplate            loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->13, instances 5686->5686, deck=0
+no-wallbay               loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->13, instances 5686->5686, deck=0
+no-hull                  loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 12->12, instances 5461->5461, deck=0
+season-disabled          loads/pack=(1, 1, 0, 0, 0) OLD->NEW components 13->14, instances 5686->5686, deck=140
+full-mech-override       loads/pack=(1, 4, 3, 0, 1) OLD->NEW components 0->0, instances 0->0, deck=0
+explicit-packs-off       loads/pack=(0, -1, -1, 0, 0) OLD->NEW components 13->13, instances 5686->5686, deck=0
+explicit-packkit-off     loads/pack=(0, -1, -1, 0, 0) OLD->NEW components 13->13, instances 5686->5686, deck=0
+shell-off                loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->13, instances 5686->5686, deck=0
+alien-off                loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->13, instances 5686->5686, deck=0
+quaternius               loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->13, instances 5686->5686, deck=0
+cladding-off             loads/pack=(0, -1, -1, 0, 0) OLD->NEW components 0->0, instances 0->0, deck=0
+legacy-walls             loads/pack=(1, 1, 0, 0, 0) OLD->NEW components 13->14, instances 5686->5686, deck=140
+legacy-window            loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->14, instances 5686->5686, deck=140
+depth-off                loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->14, instances 5686->5686, deck=140
+bridges-only             loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->13, instances 5686->5686, deck=0
+bridges-deck-first       loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->13, instances 5686->5686, deck=0
+tint                     loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->14, instances 5686->5686, deck=140
+dedicated                loads/pack=(0, -1, -1, 0, 0) OLD->NEW components 0->0, instances 0->0, deck=0
+listen                   loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->14, instances 5686->5686, deck=140
+client                   loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->14, instances 5686->5686, deck=140
+Spire                    loads/pack=(0, -1, -1, 0, 0) OLD->NEW components 4->4, instances 1510->1510, deck=0
+Creekbed                 loads/pack=(0, -1, -1, 0, 0) OLD->NEW components 0->0, instances 0->0, deck=0
+Crucible                 loads/pack=(0, -1, -1, 0, 0) OLD->NEW components 0->0, instances 0->0, deck=0
+Bastion                  loads/pack=(0, -1, -1, 0, 0) OLD->NEW components 0->0, instances 0->0, deck=0
+Sanctum                  loads/pack=(0, -1, -1, 0, 0) OLD->NEW components 0->0, instances 0->0, deck=0
+one                      loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->13, instances 5514->5514, deck=0
+asymmetric               loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->13, instances 5670->5670, deck=0
+too-small                loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->13, instances 5556->5556, deck=0
+third                    loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->13, instances 5686->5686, deck=0
+shift                    loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->14, instances 5686->5686, deck=140
+resize                   loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->14, instances 5738->5738, deck=168
+split-mesh               loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 12->13, instances 5133->5133, deck=140
+split-mesh production.inc sha256=c72f65c21678d0cf56265352a25e3b98de00e544806c8ad8513bcdabf45c0c22
+split-mesh paths.inc sha256=1e5c13e76c7f39efbf9022134bb719aec6d485e637e5c52e4a894441687f61b0
+/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/bounded-g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/split-mesh -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/docs/playtests/keel_fallback_deck/harness /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/probe.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/split-mesh/probe
+2026-12-12T09:14:18.039483-05:00
+('t_52ef5972', 'GPU tooling: preserve inclusive decimal duration limits without tick tolerance', 'running', None)
+('t_7599bd1c', 'Keel art: prototype an original inset rim for the no-pack ceiling light', 'scheduled', 1797118260)
+('t_811a7749', 'Keel: skip unused ramp package probes during surface setup', 'scheduled', 1797086700)
+('t_812d5d25', 'Close only the missing rifle grip visual and fixed-view evidence at fed2dad', 'scheduled', 1797085800)
+('t_8213b9bb', 'QA offline: check the Keel tangent diagnosis against exact FBX and control', 'running', None)
+('t_97bce31f', 'Keel independent QA: corrected default, painted fallback and #25 follow-ups', 'scheduled', 1797085200)
+('t_a5ce746b', 'QA: verify bridges-only rollback and both normal approach decks', 'running', None)
+lease: released=1 holder=none
+released claim: DESKTOP_QA_CLAIM_t_3771c960.txt
+released claim: DESKTOP_QA_CLAIM_t_7c22b59a.txt
+WSL compiler/UE/Blender process gate clear
+/usr/bin/g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/split-mesh -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/docs/playtests/keel_fallback_deck/harness /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/probe.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/split-mesh/probe 
+compile exit=0
+/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/split-mesh/probe split-mesh
+capture exit=0 sha256=0f898c3da038c8c569a2414237ede9240b008610ebccf2e61b1d3cb4a03dae04
+FUTURE split-recipe with missing FloorMetal2: deck counts (0, 70); not an authored-layout failure
+80 scenario runs per revision; all 66 zero-deck runs identical including parsed 17-digit transforms
+default production.inc sha256=614a50f2cef6de8e822f717d9bdd80ce61eed18d0752dc748dd6dd8b8f6a8ce2
+default paths.inc sha256=d7cae816fc2833bfb93baafb4b14f66ecf02d97dad703c9c89b6c42b3ffe8820
+/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/bounded-g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/default -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/docs/playtests/keel_fallback_deck/harness /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/probe.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/default/probe
+2026-12-12T09:14:20.410098-05:00
+('t_52ef5972', 'GPU tooling: preserve inclusive decimal duration limits without tick tolerance', 'running', None)
+('t_7599bd1c', 'Keel art: prototype an original inset rim for the no-pack ceiling light', 'scheduled', 1797118260)
+('t_811a7749', 'Keel: skip unused ramp package probes during surface setup', 'scheduled', 1797086700)
+('t_812d5d25', 'Close only the missing rifle grip visual and fixed-view evidence at fed2dad', 'scheduled', 1797085800)
+('t_8213b9bb', 'QA offline: check the Keel tangent diagnosis against exact FBX and control', 'running', None)
+('t_97bce31f', 'Keel independent QA: corrected default, painted fallback and #25 follow-ups', 'scheduled', 1797085200)
+('t_a5ce746b', 'QA: verify bridges-only rollback and both normal approach decks', 'running', None)
+lease: released=1 holder=none
+released claim: DESKTOP_QA_CLAIM_t_3771c960.txt
+released claim: DESKTOP_QA_CLAIM_t_7c22b59a.txt
+WSL compiler/UE/Blender process gate clear
+/usr/bin/g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/default -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/docs/playtests/keel_fallback_deck/harness /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/probe.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/default/probe 
+compile exit=0
+/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/default/probe missing
+capture exit=0 sha256=bb6ed622bdda58ff1db287501ba86c9faed8f6b4941089b049d4d017d9010730
+MUTATION default RED (logical exit 1): deck appeared without opt-in
+lost production.inc sha256=614a50f2cef6de8e822f717d9bdd80ce61eed18d0752dc748dd6dd8b8f6a8ce2
+lost paths.inc sha256=01d4a87b41c29b1918516b0499805e584151ed190d4afd05bcc34732488c446f
+/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/bounded-g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/lost -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/docs/playtests/keel_fallback_deck/harness /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/probe.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/lost/probe
+2026-12-12T09:14:22.890488-05:00
+('t_52ef5972', 'GPU tooling: preserve inclusive decimal duration limits without tick tolerance', 'running', None)
+('t_7599bd1c', 'Keel art: prototype an original inset rim for the no-pack ceiling light', 'scheduled', 1797118260)
+('t_811a7749', 'Keel: skip unused ramp package probes during surface setup', 'scheduled', 1797086700)
+('t_812d5d25', 'Close only the missing rifle grip visual and fixed-view evidence at fed2dad', 'scheduled', 1797085800)
+('t_8213b9bb', 'QA offline: check the Keel tangent diagnosis against exact FBX and control', 'running', None)
+('t_97bce31f', 'Keel independent QA: corrected default, painted fallback and #25 follow-ups', 'scheduled', 1797085200)
+('t_a5ce746b', 'QA: verify bridges-only rollback and both normal approach decks', 'running', None)
+lease: released=1 holder=none
+released claim: DESKTOP_QA_CLAIM_t_3771c960.txt
+released claim: DESKTOP_QA_CLAIM_t_7c22b59a.txt
+WSL compiler/UE/Blender process gate clear
+/usr/bin/g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/lost -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/docs/playtests/keel_fallback_deck/harness /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/probe.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/lost/probe 
+compile exit=0
+/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/lost/probe missing
+capture exit=0 sha256=d052202ccc63fc4a25d10cb748371825ea512b892417fd8d6aedc06fb653e857
+MUTATION lost RED (logical exit 1): deck tiles expected 140, observed 139
+underside production.inc sha256=614a50f2cef6de8e822f717d9bdd80ce61eed18d0752dc748dd6dd8b8f6a8ce2
+underside paths.inc sha256=4b2f1799fc0378b7afa7108fdc9d32cb53cb06b218247c3b25d3cb0663b3c1d7
+/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/bounded-g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/underside -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/docs/playtests/keel_fallback_deck/harness /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/probe.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/underside/probe
+2026-12-12T09:14:25.589479-05:00
+('t_52ef5972', 'GPU tooling: preserve inclusive decimal duration limits without tick tolerance', 'running', None)
+('t_7599bd1c', 'Keel art: prototype an original inset rim for the no-pack ceiling light', 'scheduled', 1797118260)
+('t_811a7749', 'Keel: skip unused ramp package probes during surface setup', 'scheduled', 1797086700)
+('t_812d5d25', 'Close only the missing rifle grip visual and fixed-view evidence at fed2dad', 'scheduled', 1797085800)
+('t_8213b9bb', 'QA offline: check the Keel tangent diagnosis against exact FBX and control', 'running', None)
+('t_97bce31f', 'Keel independent QA: corrected default, painted fallback and #25 follow-ups', 'scheduled', 1797085200)
+('t_a5ce746b', 'QA: verify bridges-only rollback and both normal approach decks', 'running', None)
+lease: released=1 holder=none
+released claim: DESKTOP_QA_CLAIM_t_3771c960.txt
+released claim: DESKTOP_QA_CLAIM_t_7c22b59a.txt
+WSL compiler/UE/Blender process gate clear
+/usr/bin/g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/underside -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/docs/playtests/keel_fallback_deck/harness /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/probe.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/underside/probe 
+compile exit=0
+/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/underside/probe missing
+capture exit=0 sha256=ae4d74f6c3940158fa94c1a62b7a7fb9dc865f7f4064777d21dd65c0e78fc2ec
+MUTATION underside RED (logical exit 1): deck tiles expected 140, observed 653
+ramp production.inc sha256=614a50f2cef6de8e822f717d9bdd80ce61eed18d0752dc748dd6dd8b8f6a8ce2
+ramp paths.inc sha256=ec1d736e6825f5bf2eb7f1f00104c846fbc714b11c43bd35da8c5a804dc45e11
+/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/bounded-g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/ramp -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/docs/playtests/keel_fallback_deck/harness /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/probe.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/ramp/probe
+2026-12-12T09:14:27.986835-05:00
+('t_52ef5972', 'GPU tooling: preserve inclusive decimal duration limits without tick tolerance', 'running', None)
+('t_7599bd1c', 'Keel art: prototype an original inset rim for the no-pack ceiling light', 'scheduled', 1797118260)
+('t_811a7749', 'Keel: skip unused ramp package probes during surface setup', 'scheduled', 1797086700)
+('t_812d5d25', 'Close only the missing rifle grip visual and fixed-view evidence at fed2dad', 'scheduled', 1797085800)
+('t_8213b9bb', 'QA offline: check the Keel tangent diagnosis against exact FBX and control', 'running', None)
+('t_97bce31f', 'Keel independent QA: corrected default, painted fallback and #25 follow-ups', 'scheduled', 1797085200)
+('t_a5ce746b', 'QA: verify bridges-only rollback and both normal approach decks', 'running', None)
+lease: released=1 holder=none
+released claim: DESKTOP_QA_CLAIM_t_3771c960.txt
+released claim: DESKTOP_QA_CLAIM_t_7c22b59a.txt
+WSL compiler/UE/Blender process gate clear
+/usr/bin/g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/ramp -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/docs/playtests/keel_fallback_deck/harness /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/probe.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/ramp/probe 
+compile exit=0
+/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/ramp/probe missing
+capture exit=0 sha256=aa93cc2925eea4a486ade2f97cc871a89af8814e7108155cd4b7bef3fac70cbe
+MUTATION ramp RED (logical exit 1): deck tiles expected 140, observed 180
+overlay production.inc sha256=614a50f2cef6de8e822f717d9bdd80ce61eed18d0752dc748dd6dd8b8f6a8ce2
+overlay paths.inc sha256=749e16afc478484ffda0ba1511e7ea4105c8e80ef927a15af82a43582836b5d3
+/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/bounded-g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/overlay -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/docs/playtests/keel_fallback_deck/harness /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/probe.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/overlay/probe
+2026-12-12T09:14:30.359982-05:00
+('t_52ef5972', 'GPU tooling: preserve inclusive decimal duration limits without tick tolerance', 'running', None)
+('t_7599bd1c', 'Keel art: prototype an original inset rim for the no-pack ceiling light', 'scheduled', 1797118260)
+('t_811a7749', 'Keel: skip unused ramp package probes during surface setup', 'scheduled', 1797086700)
+('t_812d5d25', 'Close only the missing rifle grip visual and fixed-view evidence at fed2dad', 'scheduled', 1797085800)
+('t_8213b9bb', 'QA offline: check the Keel tangent diagnosis against exact FBX and control', 'running', None)
+('t_97bce31f', 'Keel independent QA: corrected default, painted fallback and #25 follow-ups', 'scheduled', 1797085200)
+('t_a5ce746b', 'QA: verify bridges-only rollback and both normal approach decks', 'running', None)
+lease: released=1 holder=none
+released claim: DESKTOP_QA_CLAIM_t_3771c960.txt
+released claim: DESKTOP_QA_CLAIM_t_7c22b59a.txt
+WSL compiler/UE/Blender process gate clear
+/usr/bin/g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/overlay -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/docs/playtests/keel_fallback_deck/harness /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/probe.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/overlay/probe 
+compile exit=0
+/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/overlay/probe missing
+capture exit=0 sha256=b5232b279253107763e4c73d0b2e740404b698fb8f9f6d9afdf8d643cc8961c4
+MUTATION overlay RED (logical exit 1): ISM/instance budget or double-layer
+z production.inc sha256=614a50f2cef6de8e822f717d9bdd80ce61eed18d0752dc748dd6dd8b8f6a8ce2
+z paths.inc sha256=46787cdcbd3efc565029ed8c6bd46f57b20b585d87ba8e14ba26cc4a3a8da9b5
+/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/bounded-g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/z -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/docs/playtests/keel_fallback_deck/harness /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/probe.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/z/probe
+2026-12-12T09:14:32.829492-05:00
+('t_52ef5972', 'GPU tooling: preserve inclusive decimal duration limits without tick tolerance', 'running', None)
+('t_7599bd1c', 'Keel art: prototype an original inset rim for the no-pack ceiling light', 'scheduled', 1797118260)
+('t_811a7749', 'Keel: skip unused ramp package probes during surface setup', 'scheduled', 1797086700)
+('t_812d5d25', 'Close only the missing rifle grip visual and fixed-view evidence at fed2dad', 'scheduled', 1797085800)
+('t_8213b9bb', 'QA offline: check the Keel tangent diagnosis against exact FBX and control', 'running', None)
+('t_97bce31f', 'Keel independent QA: corrected default, painted fallback and #25 follow-ups', 'scheduled', 1797085200)
+('t_a5ce746b', 'QA: verify bridges-only rollback and both normal approach decks', 'running', None)
+lease: released=1 holder=none
+released claim: DESKTOP_QA_CLAIM_t_3771c960.txt
+released claim: DESKTOP_QA_CLAIM_t_7c22b59a.txt
+WSL compiler/UE/Blender process gate clear
+/usr/bin/g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/z -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/docs/playtests/keel_fallback_deck/harness /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/probe.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/z/probe 
+compile exit=0
+/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/independent/z/probe missing
+capture exit=0 sha256=2bbf158c1726d85314ced1cd9b3abdf0384f0395690f9fb500bb37169b071154
+MUTATION z RED (logical exit 1): bad tread envelope 1.8000000000000114
+ESTIMATED SOURCE TRIS ONLY: 588000 replacement; delta 557200..568400 (nominal 561680); not GPU/Nanite/FPS
+INDEPENDENT VERDICT: exact authored scope GREEN; explicitly flagged future layout/partial-input risks
+independent exit=0

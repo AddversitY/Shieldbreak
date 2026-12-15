@@ -1,0 +1,7 @@
+#!/bin/bash
+set -eu
+here=$(dirname "$(realpath "$0")")
+python3 -I -B "$here/gate.py" "$QA_DESKTOP_LEASE" >&2
+ulimit -t 35; ulimit -v 1048576; ulimit -f 65536; ulimit -c 0
+printf '%q ' /usr/bin/g++ "$@" >&2; printf '\n' >&2
+exec timeout -k 4 30s taskset -c 15 nice -n 19 chrt --idle 0 /usr/bin/g++ "$@"

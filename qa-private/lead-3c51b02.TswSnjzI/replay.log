@@ -1,0 +1,21 @@
++ export TMPDIR=/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/lead-3c51b02.TswSnjzI GIT_NO_LAZY_FETCH=1
++ TMPDIR=/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/lead-3c51b02.TswSnjzI
++ GIT_NO_LAZY_FETCH=1
++ printf '%s  %s\n' 6ce5c7d445fde5fe16dac8aa58d015aef274f888909ac1dd5855fa1dff8a8638 /home/addversity/.hermes/kanban/boards/shieldbreak/attachments/t_efe580e2/lead.cpp.gz
++ sha256sum -c -
+/home/addversity/.hermes/kanban/boards/shieldbreak/attachments/t_efe580e2/lead.cpp.gz: OK
++ git archive 3c51b0282ceb31834b244f7a70f3ef4cc72683d9 docs/playtests/keel_fallback_deck/harness
++ tar -xf - -C /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/lead-3c51b02.TswSnjzI
++ timeout -k 4 15s nice -n 19 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/lead-3c51b02.TswSnjzI/docs/playtests/keel_fallback_deck/harness/cut.py --rev 3c51b0282ceb31834b244f7a70f3ef4cc72683d9 --repo . --out /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/lead-3c51b02.TswSnjzI/cut
+cut: rev 3c51b0282ceb31834b244f7a70f3ef4cc72683d9 -> /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/lead-3c51b02.TswSnjzI/cut (7 entries)
++ gzip -dc /home/addversity/.hermes/kanban/boards/shieldbreak/attachments/t_efe580e2/lead.cpp.gz
++ /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/bounded-g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/lead-3c51b02.TswSnjzI/cut -I/home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/lead-3c51b02.TswSnjzI/docs/playtests/keel_fallback_deck/harness -x c++ - -o /home/addversity/projects/Shieldbreak-fps-precision/deck-guard-qa/qa-private/lead-3c51b02.TswSnjzI/lead
+2026-12-12T09:13:21.436658-05:00
+('t_52ef5972', 'GPU tooling: preserve inclusive decimal duration limits without tick tolerance', 'ready', None)
+('t_7599bd1c', 'Keel art: prototype an original inset rim for the no-pack ceiling light', 'scheduled', 1797118260)
+('t_811a7749', 'Keel: skip unused ramp package probes during surface setup', 'scheduled', 1797086700)
+('t_812d5d25', 'Close only the missing rifle grip visual and fixed-view evidence at fed2dad', 'scheduled', 1797085800)
+('t_8213b9bb', 'QA offline: check the Keel tangent diagnosis against exact FBX and control', 'scheduled', 1797084780)
+('t_97bce31f', 'Keel independent QA: corrected default, painted fallback and #25 follow-ups', 'scheduled', 1797085200)
+('t_a5ce746b', 'QA: verify bridges-only rollback and both normal approach decks', 'running', None)
+Conflict: t_52ef5972
