@@ -1,0 +1,10 @@
+{
+ "verdict": "INVALID",
+ "reasons": [
+  "collector exit 1: Get-Counter : The data in one of the performance counter samples is not valid. | At C:\\Users\\<user>\\x.ps1:1 char:1 on \\\\<host>"
+ ],
+ "received_utc": "2026-12-12T12:47:08.282610+00:00",
+ "sha256_redacted": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "truncated": false,
+ "raw_redacted": ""
+}

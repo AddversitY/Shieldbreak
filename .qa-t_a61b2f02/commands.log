@@ -1,0 +1,34 @@
+++ git show 0f19d68cca920697cf2e0a4bd977a441d16531df:docs/playtests/qa_gpu_samples/gpu_samples.py
+++ sha256sum gpu_samples.py /home/addversity/projects/Shieldbreak-fps-precision/gpu-verify/.qa-t_a61b2f02/baseline.py /mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-c91559e/Saved/QA/c91559ef1c7d29367ad0064d3cd1bf9396abd9c8/20261212-071704-485435/events.txt /mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-c91559e/Saved/QA/c91559ef1c7d29367ad0064d3cd1bf9396abd9c8/20261212-071704-485435/aborted-render-summary.json /mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-c91559e/Saved/QA/c91559ef1c7d29367ad0064d3cd1bf9396abd9c8/20261212-071704-485435/supervisor.py /mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-c91559e/Saved/QA/c91559ef1c7d29367ad0064d3cd1bf9396abd9c8/20261212-071704-485435/qa20261212071704485435defaultA/engine.log /mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-grip-fed2dad/Saved/QA/fed2dadc2eaa5cf3034d6ae93f832d818a8b2a28/20261212-072954-670789/t812_20261212072954670789_v65_1.gpu.jsonl /mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-grip-fed2dad/Saved/QA/fed2dadc2eaa5cf3034d6ae93f832d818a8b2a28/20261212-072954-670789/t812_20261212072954670789_v65_2.gpu.jsonl
+939e1569eb7278676ecd36cc3960c40740d09a27ffe8a8ac0abd5c07755c00ad  gpu_samples.py
+8e53be54f6e369a3b7ac09fcbf7e0a5676ebcd3c9ae9d2cd359acf71b9e9238d  /home/addversity/projects/Shieldbreak-fps-precision/gpu-verify/.qa-t_a61b2f02/baseline.py
+84a28ba613eaeba1051ff802868c5caf74f250ed3c754ab3334abd1d55f672bd  /mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-c91559e/Saved/QA/c91559ef1c7d29367ad0064d3cd1bf9396abd9c8/20261212-071704-485435/events.txt
+dba964231f5be8f24a1137f09d6c155290bda92e6918e07423b3630495bdd178  /mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-c91559e/Saved/QA/c91559ef1c7d29367ad0064d3cd1bf9396abd9c8/20261212-071704-485435/aborted-render-summary.json
+ee30ccb44595c0a8b1566e4aea06bf24ea6276be6f5de96f4629d49105438a84  /mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-c91559e/Saved/QA/c91559ef1c7d29367ad0064d3cd1bf9396abd9c8/20261212-071704-485435/supervisor.py
+8032282deb1a23b6f1827bb8c9bc4f82e08aadf130219204900546b7d70fe261  /mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-c91559e/Saved/QA/c91559ef1c7d29367ad0064d3cd1bf9396abd9c8/20261212-071704-485435/qa20261212071704485435defaultA/engine.log
+0cddf61fd8f65d680a95a22196899ea9dcdbca418227ba0d625706769fcb2d40  /mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-grip-fed2dad/Saved/QA/fed2dadc2eaa5cf3034d6ae93f832d818a8b2a28/20261212-072954-670789/t812_20261212072954670789_v65_1.gpu.jsonl
+eca8da25e9659f701dd6c24eb20cdc7adfb729e60a52f59f106e90312a048f98  /mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-grip-fed2dad/Saved/QA/fed2dadc2eaa5cf3034d6ae93f832d818a8b2a28/20261212-072954-670789/t812_20261212072954670789_v65_2.gpu.jsonl
+++ python3 -I -B controls/run_controls.py --impl legacy
+++ echo legacy_exit=1
+legacy_exit=1
+++ python3 -I -B controls/run_controls.py --impl adapter --module /home/addversity/projects/Shieldbreak-fps-precision/gpu-verify/.qa-t_a61b2f02/baseline.py --out /home/addversity/projects/Shieldbreak-fps-precision/gpu-verify/.qa-t_a61b2f02/red-raw
+++ echo red_exit=1
+red_exit=1
+++ python3 -I -B controls/run_controls.py --impl adapter --out /home/addversity/projects/Shieldbreak-fps-precision/gpu-verify/.qa-t_a61b2f02/green-raw
+++ echo green_exit=0
+green_exit=0
+++ python3 -I -B controls/replay_run80.py /mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-grip-fed2dad/Saved/QA/fed2dadc2eaa5cf3034d6ae93f832d818a8b2a28/20261212-072954-670789
+++ echo run80_exit=0
+run80_exit=0
+++ for name in ok busy nan
+++ python3 -I -B gpu_samples.py replay examples/watch-ok.jsonl --raw-dir /home/addversity/projects/Shieldbreak-fps-precision/gpu-verify/.qa-t_a61b2f02/example-raw
+++ echo example_ok_exit=0
+example_ok_exit=0
+++ for name in ok busy nan
+++ python3 -I -B gpu_samples.py replay examples/watch-busy.jsonl --raw-dir /home/addversity/projects/Shieldbreak-fps-precision/gpu-verify/.qa-t_a61b2f02/example-raw
+++ echo example_busy_exit=3
+example_busy_exit=3
+++ for name in ok busy nan
+++ python3 -I -B gpu_samples.py replay examples/watch-nan.jsonl --raw-dir /home/addversity/projects/Shieldbreak-fps-precision/gpu-verify/.qa-t_a61b2f02/example-raw
+++ echo example_nan_exit=2
+example_nan_exit=2
