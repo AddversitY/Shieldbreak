@@ -1,0 +1,10 @@
+{
+ "verdict": "INVALID",
+ "reasons": [
+  "reading[1]: nonfinite/malformed value 'NaN' for 'pid_93_luid_0x00000000_0x00003ace_phys_0_eng_0_engtype_3D'"
+ ],
+ "received_utc": "2026-12-12T16:00:01+00:00",
+ "sha256_redacted": "9878307b0779ee9d41e759f950023d71e4d894630c68bf3b652b405946e2fb3d",
+ "truncated": false,
+ "raw_redacted": "{\"schema\": \"sb-gpu-sample/2\", \"readings\": [{\"instance\": \"pid_91_luid_0x00000000_0x00003ace_phys_0_eng_0_engtype_3D\", \"path\": \"\\\\GPU Engine(pid_91_luid_0x00000000_0x00003ace_phys_0_eng_0_engtype_3D)\\\\Utilization Percentage\", \"value\": \"17\", \"status\": 0}, {\"instance\": \"pid_93_luid_0x00000000_0x00003ace_phys_0_eng_0_engtype_3D\", \"path\": \"\\\\GPU Engine(pid_93_luid_0x00000000_0x00003ace_phys_0_eng_0_engtype_3D)\\\\Utilization Percentage\", \"value\": \"NaN\", \"status\": 0}], \"count\": 2, \"timestamp_utc\": \"2026-12-12T16:00:01+00:00\", \"collected_utc\": \"2026-12-12T16:00:01+00:00\", \"interval_start_utc\": \"2026-12-12T16:00:00+00:00\", \"query_id\": \"qa-local-65f7\", \"seq\": 2, \"live_pids\": [91, 93]}"
+}

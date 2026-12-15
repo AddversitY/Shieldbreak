@@ -1,0 +1,17 @@
+Old oracle: 33 ['valid owner-engine and external-PID churn']
+Exact changed outcomes: ['100 ns break: interval start does not exactly equal previous provider timestamp', 'fully shaped start with array gate']
+Independent counts: Counter({('final', True): 56, ('base', True): 36, ('base', False): 23, ('final', False): 3})
+base interior-exact-one-tick-uncovered 2 ['sample 3: interval_start_utc 2026-12-12T16:00:01+00:00 is not before timestamp_utc; provider interval invalid', 'sample 3: duplicate/out-of-order timestamp 2026-12-12T16:00:01+00:00 (previous 2026-12-12T16:00:01+00:00)', 'window uncovered from 2026-12-12T16:00:01+00:00 to 2026-12-12T16:00:03+00:00 (2.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)'] {'uncovered_s': 2.0, 'demonstrated_s': 1.0, 'provider_intervals': 1}
+base decimal-gap-equality 0 [] {}
+base decimal-interval-equality 0 [] {}
+base decimal-age-equality 0 [] {}
+final interior-exact-one-tick-uncovered 2 ['window uncovered from 2026-12-12T16:00:01.0000007+00:00 to 2026-12-12T16:00:01.0000008+00:00 (0.0000001s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)'] {'uncovered_s': 1e-07, 'demonstrated_s': 3.0000004, 'provider_intervals': 2}
+final decimal-gap-equality 2 ['sample 2: coverage gap 0.300s > 0.3s between samples', 'window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:00.300000+00:00 (0.300s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)'] {}
+final decimal-interval-equality 2 ['sample 2: provider interval 0.300s > max_interval 0.3s; a short burst would be diluted'] {}
+final decimal-age-equality 2 ['sample 2: stale sample: timestamp 0.300s before receipt (limit 0.3s)', 'window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00 (1.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)'] {}
+run80.stdout ['# 7 expectations superseded by lead/QA #84 (old values printed beside each)', 'RESULT impl=adapter 80/80 passed, 0 failed, 0 not applicable']
+window97.stdout ['PASS  sb/2 full coverage: scoring eligible, passive QUIET                    expect=QUIET/eligible/passive=QUIET/busy=0 got=QUIET/eligible/passive=QUIET/busy=0 {"busy": [], "cov": {"samples": 21, "in_window": 21, "outside_window": 0, "valid_in_window": 21, "owner_attributed": null, "window_s": 20.0, "in_window_span_s": 20.0, "pr', 'RESULT window_controls 97/97 passed, 0 failed']
+upstream-ticks.stdout ["PASS  API replay(start gate 1)                                                   expect=INVALID   got=INVALID   journal line 1: gate/require_owner invalid (gate must be one of ['grip', 'keel'] as a JSON string, got int)", 'RESULT tick_controls 39/39 passed, 0 failed']
+ok QUIET 0
+busy BUSY 3
+nan INVALID 0

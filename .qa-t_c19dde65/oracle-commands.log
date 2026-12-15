@@ -1,0 +1,4 @@
+timeout 65s nice -n 15 taskset -c 0 python3 -I -B .qa-t_c19dde65/decimal_oracle.py docs/playtests/qa_gpu_samples/gpu_samples.py .qa-t_c19dde65/oracle-green 
+green exit=1
+timeout 65s nice -n 15 taskset -c 0 python3 -I -B .qa-t_c19dde65/decimal_oracle.py .qa-t_c19dde65/red.py .qa-t_c19dde65/oracle-red 
+red exit=1

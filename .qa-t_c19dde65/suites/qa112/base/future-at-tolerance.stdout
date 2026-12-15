@@ -1,0 +1,48 @@
+{
+ "verdict": "QUIET",
+ "scoring": "eligible",
+ "gate": "keel",
+ "gate_rule": "external engine instance > 10%",
+ "require_owner": false,
+ "reasons": [],
+ "busy_evidence": [],
+ "busy_count": 0,
+ "peak_external": {
+  "value": 0.0,
+  "pid": 91,
+  "engtype": "3D",
+  "timestamp_utc": "2026-12-12T16:00:00+00:00"
+ },
+ "peak_external_sum": {
+  "value": 0.0,
+  "timestamp_utc": "2026-12-12T16:00:01+00:00"
+ },
+ "coverage": {
+  "samples": 2,
+  "in_window": 2,
+  "outside_window": 0,
+  "valid_in_window": 2,
+  "owner_attributed": null,
+  "window_s": 1.0,
+  "in_window_span_s": 1.0,
+  "provider_intervals": 1,
+  "demonstrated_s": 1.0,
+  "uncovered_s": 0,
+  "measured_fraction": 1.0,
+  "max_interval_s": 1.0,
+  "interval_limit_s": 2.0,
+  "max_gap_s": 1.0,
+  "gap_limit_s": 15.0,
+  "proven_exits": 0,
+  "unknown_churn": 0
+ },
+ "passive": {
+  "verdict": "QUIET",
+  "samples": 2,
+  "quiet": 2,
+  "busy": 0,
+  "invalid": 0,
+  "note": "per-sample diagnostics only; not a scored window result"
+ },
+ "limit_percent": 10.0
+}

@@ -1,0 +1,42 @@
+{
+ "verdict": "INVALID",
+ "scoring": "refused",
+ "gate": "keel",
+ "gate_rule": "external engine instance > 10%",
+ "require_owner": false,
+ "reasons": [
+  "window end is not after start (-0.0000001s); window empty or reversed"
+ ],
+ "busy_evidence": [],
+ "busy_count": 0,
+ "peak_external": null,
+ "peak_external_sum": null,
+ "coverage": {
+  "samples": 2,
+  "in_window": 0,
+  "outside_window": 2,
+  "valid_in_window": 0,
+  "owner_attributed": null,
+  "window_s": -1e-07,
+  "in_window_span_s": 0.0,
+  "provider_intervals": 1,
+  "demonstrated_s": 0.0,
+  "uncovered_s": 0.0,
+  "measured_fraction": null,
+  "max_interval_s": 1e-07,
+  "interval_limit_s": 2.0,
+  "max_gap_s": 1e-07,
+  "gap_limit_s": 15.0,
+  "proven_exits": 0,
+  "unknown_churn": 0
+ },
+ "passive": {
+  "verdict": "QUIET",
+  "samples": 2,
+  "quiet": 2,
+  "busy": 0,
+  "invalid": 0,
+  "note": "per-sample diagnostics only; not a scored window result"
+ },
+ "limit_percent": 10.0
+}

@@ -1,0 +1,24 @@
+## HEAD (no branch)
+ce4cac5fb856abc8e871c31c7acd4965a0eccf99 00135b18a98231f644f0ee2527ed3f3ce154698d Docs: COORDINATION note for GPU adapter #112 fix 00135b1 (t_52ef5972)
+00135b18a98231f644f0ee2527ed3f3ce154698d 52a04444121a4a6231e31b94af1898d5b3897bc6 QA tooling: exact inclusive decimal duration limits (no float rounding, no tolerance); strict limit text (QA #112, t_52ef5972)
+52a04444121a4a6231e31b94af1898d5b3897bc6 9e3952a2fc61721d6e827abd95fada43ba72d296 QA tooling controls: inclusive decimal duration limits exact to 100 ns (QA #112, t_52ef5972; red on 9e3952a, 190/234)
+9e3952a2fc61721d6e827abd95fada43ba72d296 5184cb78ffdf96ce74ad98a5acb7a79633d6b6c7 Docs: COORDINATION note for GPU adapter #104 fix 5184cb7 (t_cd5581bb)
+M	docs/COORDINATION.md
+M	docs/playtests/qa_gpu_samples/README.md
+A	docs/playtests/qa_gpu_samples/controls/limit_controls.py
+A	docs/playtests/qa_gpu_samples/evidence/w112_exact.log
+A	docs/playtests/qa_gpu_samples/evidence/w112_indep59.log
+A	docs/playtests/qa_gpu_samples/evidence/w112_limit_green.log
+A	docs/playtests/qa_gpu_samples/evidence/w112_limit_red_9e3952a.log
+A	docs/playtests/qa_gpu_samples/evidence/w112_minimum.log
+A	docs/playtests/qa_gpu_samples/evidence/w112_old84.log
+A	docs/playtests/qa_gpu_samples/evidence/w112_run_green.log
+A	docs/playtests/qa_gpu_samples/evidence/w112_tick_green.log
+A	docs/playtests/qa_gpu_samples/evidence/w112_window_green.log
+M	docs/playtests/qa_gpu_samples/gpu_samples.py
+f63d16ef269587d18d2d73b9a8894b38f84dd8e0d2d11f5ca6be51ef1c00f16d  docs/playtests/qa_gpu_samples/gpu_samples.py
+8d00577b0f2105d132b2574f6f461faac583996e5bad87a1a79952589eace915  .qa-t_c19dde65/red.py
+3524097ce9878db4ad1bc7efcd1b987ed21b6db10c6a05f7063f2d8b658df3d4  .qa-t_c19dde65/input/base.py
+9f2a0ab7f7d2cf288539e7743d5cc33d9a3210f4eb0276848663874369321833  .qa-t_c19dde65/input/independent_ticks.py
+3badefc4dd293a05ea648891352e7969399208baec615a23f33c8bfc3d46c17a  .qa-t_c19dde65/input/original/exact_controls.py
+6c55adae64172e51a3d695704fbcd7c5aabda0e5e45060ba25e5215a0329eb2b  .qa-t_c19dde65/input/original/independent.py

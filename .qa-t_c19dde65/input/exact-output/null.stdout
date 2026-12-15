@@ -1,0 +1,7 @@
+{
+ "verdict": "INVALID",
+ "scoring": "refused",
+ "reasons": [
+  "journal line 1 is a JSON NoneType, not a record object; malformed journal"
+ ]
+}
