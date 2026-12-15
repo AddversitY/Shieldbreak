@@ -1,0 +1,1316 @@
+{
+  "schema_version": 1,
+  "repo_root_name": "keel-tangents-qa",
+  "git_head_sha": "a3e3cc62e6e710e2a0be8d45aae537a06f5f8fd3",
+  "thresholds": {
+    "ue_warning_tolerance": 0.0001,
+    "ue_small_number": 1e-08,
+    "mikktspace_flt_epsilon": 1.1920929e-07
+  },
+  "synthetic_controls": {
+    "all_passed": true,
+    "checks": [
+      {
+        "name": "synthetic_sound_cube",
+        "expected": "ALLOW (clean_control, 0 zero tangents, 0 bowties)",
+        "actual_status": "clean_control",
+        "zero_t_corners_splitA": 0,
+        "uv_bowtie_quads": 0,
+        "passed": true
+      },
+      {
+        "name": "synthetic_broken_collapsed_uv",
+        "expected": "REJECT (direct_offline_repro on poly 1, 6 zero T/B corners, 0 zero normals)",
+        "actual_status": "direct_offline_repro",
+        "zero_t_corners_splitA": 6,
+        "zero_b_corners_splitA": 6,
+        "traceable_poly": 1,
+        "passed": true
+      },
+      {
+        "name": "synthetic_broken_uv_bowtie",
+        "expected": "FLAG/REJECT (uv_bowtie_quads_both_splits == 1 on poly 1)",
+        "actual_status": "no_offline_1e4_repro_structural_uv_risk",
+        "uv_bowtie_quads": 1,
+        "traceable_poly": 1,
+        "passed": true
+      },
+      {
+        "name": "synthetic_broken_nonfinite_uv",
+        "expected": "REJECT (corrupt_input_rejected, non_finite_uvs == 1)",
+        "actual_status": "corrupt_input_rejected",
+        "non_finite_uvs": 1,
+        "passed": true
+      }
+    ]
+  },
+  "warnings_log": {
+    "path": "/mnt/c/Users/addve/Documents/ChatGPT/Shieldbreak-qa-c91559e/Saved/QA/c91559ef1c7d29367ad0064d3cd1bf9396abd9c8/20261212-054414-500827/import-warnings.txt",
+    "size_bytes": 3280,
+    "sha256": "4d9c26f9471c021393b62bcc13c211b39909819b04c2b68e625474dd3589f29d",
+    "raw_nonempty_lines": 12,
+    "primary_warning_count": 6,
+    "loginit_summary_repeat_count": 6,
+    "repeats_match_primary_exactly": true,
+    "unparsed_lines": [],
+    "unique_warnings": [
+      {
+        "asset": "SM_SB_Kit_KeelShell_TornRib",
+        "kind": "bi-normals",
+        "tolerance": "1E-4"
+      },
+      {
+        "asset": "SM_SB_Kit_KeelShell_TornRib",
+        "kind": "tangents",
+        "tolerance": "1E-4"
+      },
+      {
+        "asset": "SM_SB_Kit_KeelShell_WallBayVent",
+        "kind": "bi-normals",
+        "tolerance": "1E-4"
+      },
+      {
+        "asset": "SM_SB_Kit_KeelShell_WallBayVent",
+        "kind": "tangents",
+        "tolerance": "1E-4"
+      },
+      {
+        "asset": "SM_SB_Kit_KeelShell_WallBayWindow",
+        "kind": "bi-normals",
+        "tolerance": "1E-4"
+      },
+      {
+        "asset": "SM_SB_Kit_KeelShell_WallBayWindow",
+        "kind": "tangents",
+        "tolerance": "1E-4"
+      }
+    ],
+    "warned_assets": [
+      "SM_SB_Kit_KeelShell_TornRib",
+      "SM_SB_Kit_KeelShell_WallBayVent",
+      "SM_SB_Kit_KeelShell_WallBayWindow"
+    ],
+    "normal_warning_count": 0
+  },
+  "source_scripts": {
+    "Art/blender/sb_kit.py": {
+      "size_bytes": 12473,
+      "sha256": "d7870f6043930279d9e004dd05fa03eda8760647a36a26cb4ed9878808be563e"
+    },
+    "Art/blender/build_keel_shell_kit.py": {
+      "size_bytes": 36061,
+      "sha256": "348586f2b068d96c6713ef2b97da517e3a3b97024093c8e64e98e17cf1ad8673"
+    },
+    "Art/blender/build_keel_depth.py": {
+      "size_bytes": 54707,
+      "sha256": "18b63b2f367a9de02cc62f88f3c6332848665a7151e90f9a15a73cf34bdf557b"
+    },
+    "Tools/import_map_art.py": {
+      "size_bytes": 9443,
+      "sha256": "bc4bee3d672fdf659c84b892dd9d6e98cb509b94ed2e6eeb5c596c9f4bcba4e2"
+    }
+  },
+  "assets": {
+    "TornRib": {
+      "label": "TornRib",
+      "warned_in_ue_import_log": true,
+      "audit_status": "direct_offline_repro",
+      "fbx_metadata": {
+        "fbx_version": 7400,
+        "creator": "Blender (stable FBX IO) - 5.3.0 - 5.15.0",
+        "model_transforms": [
+          {
+            "name": "SM_SB_Kit_KeelShell_TornRib",
+            "Lcl Rotation": [
+              180.000005,
+              -0.0,
+              -0.0
+            ],
+            "Lcl Scaling": [
+              -1.0,
+              -1.0,
+              -1.0
+            ]
+          }
+        ],
+        "uv_channel_count": 1,
+        "uv0_name": "UVMap",
+        "uv0_mapping": "ByPolygonVertex",
+        "uv0_reference": "IndexToDirect",
+        "normal_channel_count": 1,
+        "normal_mapping": "ByPolygonVertex",
+        "normal_reference": "IndexToDirect",
+        "tangent_channel_count": 0,
+        "binormal_channel_count": 0,
+        "material_names": [
+          "M_ShellSteel",
+          "M_ShellGrate",
+          "M_ShellPlate",
+          "M_ShellHull",
+          "M_ShellGlowBlue",
+          "M_ShellLamp",
+          "M_ShellGlowAmber"
+        ]
+      },
+      "topology": {
+        "vertices": 3336,
+        "polygons": 3302,
+        "corners": 12964,
+        "triangles": 6360,
+        "valence_histogram": {
+          "3": 580,
+          "4": 2622,
+          "5": 4,
+          "6": 30,
+          "8": 62,
+          "10": 4
+        },
+        "connected_components": 78,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "duplicate_vertex_polygons": 0,
+        "smoothing_histogram": {
+          "0": 320,
+          "1": 2982
+        }
+      },
+      "integrity": {
+        "non_finite_verts": 0,
+        "non_finite_uvs": 0,
+        "non_finite_normals": 0,
+        "bad_vert_indices": 0,
+        "bad_uv_indices": 0,
+        "bad_normal_indices": 0,
+        "near_zero_stored_normals": 0,
+        "min_stored_normal_len": 0.9999998299828438,
+        "max_stored_normal_len": 1.0000001586264087
+      },
+      "geometry_vs_uv": {
+        "min_edge_cm": 0.00010694767584896993,
+        "edges_lt_1e3_cm": 104,
+        "min_uv_edge": 1.8431718463976653e-07,
+        "uv_edges_lt_1e6": 71,
+        "quad_uv_classes": {
+          "bowtie": 32,
+          "convex": 2590
+        },
+        "quad_newell_2d_classes": {
+          "bowtie": 32,
+          "convex": 2590
+        },
+        "folded_quads_splitA": 32,
+        "folded_quads_both_splits": 32,
+        "min_quad_normal_cos": -0.9999998462958798,
+        "uv_bowtie_quads_both_splits": 32,
+        "collinear_ngon_count": 0,
+        "collinear_ngons": [],
+        "naive_fan_zero_area_tris": 0,
+        "naive_fan_zero_det_tris": 0,
+        "worst_grazing_T_B_splitA": {
+          "poly_index": 390,
+          "sin_angle_T_B": 0.8517815559802973,
+          "area_cm2": 38.83082351591075,
+          "uv_det": 0.00027125422596219195,
+          "T": [
+            -0.728472,
+            0.685076,
+            3e-06
+          ],
+          "B": [
+            -0.719169,
+            0.0,
+            0.694835
+          ]
+        }
+      },
+      "tangent_evaluation": {
+        "splitA": {
+          "tri_count": 6360,
+          "min_area_cm2": 9.005739195742316e-05,
+          "min_abs_uv_det": 7.036892735179379e-10,
+          "min_sin_angle_T_B": 0.8517815559802973,
+          "tris_area_lt_1e4": 2,
+          "tris_uv_det_le_1e8": 63,
+          "tris_uv_det_f32_le_flt_eps": 182,
+          "tris_uv_det_lt_1e6": 288,
+          "ue_formula_near_zero_tangent_corners": 189,
+          "ue_formula_near_zero_binormal_corners": 189,
+          "ue_formula_affected_polys": 63,
+          "mikkt_cut_near_zero_tangent_corners": 546,
+          "mikkt_cut_near_zero_binormal_corners": 546,
+          "mikkt_cut_affected_polys": 144
+        },
+        "splitB": {
+          "tri_count": 6360,
+          "min_area_cm2": 8.857986317298949e-05,
+          "min_abs_uv_det": 6.913359884563874e-10,
+          "min_sin_angle_T_B": 0.8321801514965798,
+          "tris_area_lt_1e4": 2,
+          "tris_uv_det_le_1e8": 62,
+          "tris_uv_det_f32_le_flt_eps": 182,
+          "tris_uv_det_lt_1e6": 288,
+          "ue_formula_near_zero_tangent_corners": 186,
+          "ue_formula_near_zero_binormal_corners": 186,
+          "ue_formula_affected_polys": 62,
+          "mikkt_cut_near_zero_tangent_corners": 546,
+          "mikkt_cut_near_zero_binormal_corners": 546,
+          "mikkt_cut_affected_polys": 144
+        },
+        "shortest_diag": {
+          "tri_count": 6360,
+          "min_area_cm2": 9.154664332143662e-05,
+          "min_abs_uv_det": 7.036892735179379e-10,
+          "min_sin_angle_T_B": 0.8321801514965798,
+          "tris_area_lt_1e4": 2,
+          "tris_uv_det_le_1e8": 62,
+          "tris_uv_det_f32_le_flt_eps": 182,
+          "tris_uv_det_lt_1e6": 288,
+          "ue_formula_near_zero_tangent_corners": 186,
+          "ue_formula_near_zero_binormal_corners": 186,
+          "ue_formula_affected_polys": 62,
+          "mikkt_cut_near_zero_tangent_corners": 546,
+          "mikkt_cut_near_zero_binormal_corners": 546,
+          "mikkt_cut_affected_polys": 144
+        }
+      },
+      "traceable_face": {
+        "classification": "direct_offline_repro",
+        "note": "Pinched/collapsed UV0 determinant <= 1e-8 (UE_SMALL_NUMBER) and <= FLT_EPSILON; reproduces near-zero tangent & bi-normal (< 1e-4) across all quad splits.",
+        "poly_index": 1703,
+        "valence": 4,
+        "smoothing": 1,
+        "material_index": 2,
+        "material_name": "M_ShellPlate",
+        "component_id": 32,
+        "component_poly_count": 66,
+        "min_edge_cm": 0.00010694767584896993,
+        "max_edge_cm": 1.842376335936725,
+        "corners": [
+          {
+            "local_corner": 0,
+            "mesh_corner_index": 6572,
+            "vertex_index": 1645,
+            "uv_index": 2352,
+            "normal_index": 716,
+            "pos_cm": [
+              -23.323622,
+              40.446644,
+              -58.721855
+            ],
+            "uv0": [
+              -0.05830906,
+              -0.14680463
+            ],
+            "stored_normal": [
+              0.660289,
+              0.748378,
+              0.062846
+            ]
+          },
+          {
+            "local_corner": 1,
+            "mesh_corner_index": 6573,
+            "vertex_index": 1643,
+            "uv_index": 2286,
+            "normal_index": 4341,
+            "pos_cm": [
+              -23.003084,
+              41.515007,
+              -57.255497
+            ],
+            "uv0": [
+              -0.05750771,
+              -0.14313874
+            ],
+            "stored_normal": [
+              0.919932,
+              0.391995,
+              -0.008025
+            ]
+          },
+          {
+            "local_corner": 2,
+            "mesh_corner_index": 6574,
+            "vertex_index": 1646,
+            "uv_index": 2306,
+            "normal_index": 2352,
+            "pos_cm": [
+              -22.014143,
+              40.550755,
+              -57.475098
+            ],
+            "uv0": [
+              -0.05503536,
+              -0.14368774
+            ],
+            "stored_normal": [
+              0.380455,
+              0.920647,
+              0.087541
+            ]
+          },
+          {
+            "local_corner": 3,
+            "mesh_corner_index": 6575,
+            "vertex_index": 1647,
+            "uv_index": 2348,
+            "normal_index": 2897,
+            "pos_cm": [
+              -23.323694,
+              40.44672,
+              -58.721836
+            ],
+            "uv0": [
+              -0.05830923,
+              -0.14680459
+            ],
+            "stored_normal": [
+              0.759533,
+              0.642522,
+              -0.101368
+            ]
+          }
+        ],
+        "quad_splits": {
+          "splitA": {
+            "triangles": [
+              {
+                "corners": [
+                  0,
+                  1,
+                  2
+                ],
+                "area_cm2": 1.1798058363914588,
+                "uv_det_f64": -9.50332429794365e-06,
+                "uv_det_f32": -9.503324690740556e-06
+              },
+              {
+                "corners": [
+                  0,
+                  2,
+                  3
+                ],
+                "area_cm2": 9.154664332143662e-05,
+                "uv_det_f64": 7.036892735179379e-10,
+                "uv_det_f32": 7.036892735179379e-10
+              }
+            ],
+            "normal_cos": -0.999823364404108
+          },
+          "splitB": {
+            "triangles": [
+              {
+                "corners": [
+                  1,
+                  2,
+                  3
+                ],
+                "area_cm2": 1.179802868487561,
+                "uv_det_f64": -9.503311944658588e-06,
+                "uv_det_f32": -9.50331195781473e-06
+              },
+              {
+                "corners": [
+                  1,
+                  3,
+                  0
+                ],
+                "area_cm2": 8.857986317298949e-05,
+                "uv_det_f64": 6.913359884563874e-10,
+                "uv_det_f32": 6.912159733474255e-10
+              }
+            ],
+            "normal_cos": -0.9998047626099292
+          }
+        }
+      },
+      "file": {
+        "relative_path": "Art/Export/MapKit/SM_SB_Kit_KeelShell_TornRib.fbx",
+        "size_bytes": 206620,
+        "sha256": "acb33e561c73ec9a609307ece6613b89f0da08cb0f98bce41d31eba98f8615ea"
+      }
+    },
+    "WallBayVent": {
+      "label": "WallBayVent",
+      "warned_in_ue_import_log": true,
+      "audit_status": "no_offline_1e4_repro_structural_uv_risk",
+      "fbx_metadata": {
+        "fbx_version": 7400,
+        "creator": "Blender (stable FBX IO) - 4.5.15 LTS - 5.13.1",
+        "model_transforms": [
+          {
+            "name": "SM_SB_Kit_KeelShell_WallBayVent",
+            "Lcl Rotation": [
+              180.000005,
+              -0.0,
+              -0.0
+            ],
+            "Lcl Scaling": [
+              -1.0,
+              -1.0,
+              -1.0
+            ]
+          }
+        ],
+        "uv_channel_count": 1,
+        "uv0_name": "UVMap",
+        "uv0_mapping": "ByPolygonVertex",
+        "uv0_reference": "IndexToDirect",
+        "normal_channel_count": 1,
+        "normal_mapping": "ByPolygonVertex",
+        "normal_reference": "IndexToDirect",
+        "tangent_channel_count": 0,
+        "binormal_channel_count": 0,
+        "material_names": [
+          "M_ShellSteel",
+          "M_ShellHull",
+          "M_ShellGlowCyan",
+          "M_ShellGlowBlue",
+          "M_ShellPlate",
+          "M_ShellGlowAmber"
+        ]
+      },
+      "topology": {
+        "vertices": 22014,
+        "polygons": 21828,
+        "corners": 87352,
+        "triangles": 43696,
+        "valence_histogram": {
+          "3": 64,
+          "4": 21748,
+          "6": 8,
+          "8": 4,
+          "14": 2,
+          "30": 2
+        },
+        "connected_components": 36,
+        "boundary_edges": 192,
+        "nonmanifold_edges": 0,
+        "duplicate_vertex_polygons": 0,
+        "smoothing_histogram": {
+          "0": 428,
+          "1": 21400
+        }
+      },
+      "integrity": {
+        "non_finite_verts": 0,
+        "non_finite_uvs": 0,
+        "non_finite_normals": 0,
+        "bad_vert_indices": 0,
+        "bad_uv_indices": 0,
+        "bad_normal_indices": 0,
+        "near_zero_stored_normals": 0,
+        "min_stored_normal_len": 0.9999998781664163,
+        "max_stored_normal_len": 1.0000001355648596
+      },
+      "geometry_vs_uv": {
+        "min_edge_cm": 0.14219490738319032,
+        "edges_lt_1e3_cm": 0,
+        "min_uv_edge": 0.000253546762067385,
+        "uv_edges_lt_1e6": 0,
+        "quad_uv_classes": {
+          "bowtie": 10,
+          "concave": 20,
+          "convex": 21718
+        },
+        "quad_newell_2d_classes": {
+          "concave": 24,
+          "convex": 21724
+        },
+        "folded_quads_splitA": 18,
+        "folded_quads_both_splits": 12,
+        "min_quad_normal_cos": -0.9162744601765705,
+        "uv_bowtie_quads_both_splits": 10,
+        "collinear_ngon_count": 4,
+        "collinear_ngons": [
+          {
+            "poly_index": 8,
+            "valence": 8,
+            "comp_id": 0,
+            "collinear_corner_positions": [
+              2,
+              3,
+              6,
+              7
+            ]
+          },
+          {
+            "poly_index": 9,
+            "valence": 8,
+            "comp_id": 0,
+            "collinear_corner_positions": [
+              2,
+              3,
+              6,
+              7
+            ]
+          },
+          {
+            "poly_index": 24,
+            "valence": 14,
+            "comp_id": 1,
+            "collinear_corner_positions": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              9,
+              10,
+              11,
+              12,
+              13
+            ]
+          },
+          {
+            "poly_index": 25,
+            "valence": 14,
+            "comp_id": 1,
+            "collinear_corner_positions": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              9,
+              10,
+              11,
+              12,
+              13
+            ]
+          }
+        ],
+        "naive_fan_zero_area_tris": 1,
+        "naive_fan_zero_det_tris": 12,
+        "worst_grazing_T_B_splitA": {
+          "poly_index": 16663,
+          "sin_angle_T_B": 0.035964235299239505,
+          "area_cm2": 4.533802236074946,
+          "uv_det": 2.644320735711858e-07,
+          "T": [
+            0.0047,
+            2e-06,
+            -0.999989
+          ],
+          "B": [
+            6e-06,
+            0.035653,
+            0.999364
+          ]
+        }
+      },
+      "tangent_evaluation": {
+        "splitA": {
+          "tri_count": 43696,
+          "min_area_cm2": 0.024622509864380474,
+          "min_abs_uv_det": 2.1462292287832696e-07,
+          "min_sin_angle_T_B": 0.035964235299239505,
+          "tris_area_lt_1e4": 0,
+          "tris_uv_det_le_1e8": 0,
+          "tris_uv_det_f32_le_flt_eps": 0,
+          "tris_uv_det_lt_1e6": 1819,
+          "ue_formula_near_zero_tangent_corners": 0,
+          "ue_formula_near_zero_binormal_corners": 0,
+          "ue_formula_affected_polys": 0,
+          "mikkt_cut_near_zero_tangent_corners": 0,
+          "mikkt_cut_near_zero_binormal_corners": 0,
+          "mikkt_cut_affected_polys": 0
+        },
+        "splitB": {
+          "tri_count": 43696,
+          "min_area_cm2": 0.015773189351470932,
+          "min_abs_uv_det": 1.434545326972625e-07,
+          "min_sin_angle_T_B": 0.035964235299239505,
+          "tris_area_lt_1e4": 0,
+          "tris_uv_det_le_1e8": 0,
+          "tris_uv_det_f32_le_flt_eps": 0,
+          "tris_uv_det_lt_1e6": 1809,
+          "ue_formula_near_zero_tangent_corners": 0,
+          "ue_formula_near_zero_binormal_corners": 0,
+          "ue_formula_affected_polys": 0,
+          "mikkt_cut_near_zero_tangent_corners": 0,
+          "mikkt_cut_near_zero_binormal_corners": 0,
+          "mikkt_cut_affected_polys": 0
+        },
+        "shortest_diag": {
+          "tri_count": 43696,
+          "min_area_cm2": 0.02368236270477342,
+          "min_abs_uv_det": 2.0900513364452422e-07,
+          "min_sin_angle_T_B": 0.12497034439831599,
+          "tris_area_lt_1e4": 0,
+          "tris_uv_det_le_1e8": 0,
+          "tris_uv_det_f32_le_flt_eps": 0,
+          "tris_uv_det_lt_1e6": 1826,
+          "ue_formula_near_zero_tangent_corners": 0,
+          "ue_formula_near_zero_binormal_corners": 0,
+          "ue_formula_affected_polys": 0,
+          "mikkt_cut_near_zero_tangent_corners": 0,
+          "mikkt_cut_near_zero_binormal_corners": 0,
+          "mikkt_cut_affected_polys": 0
+        }
+      },
+      "traceable_face": {
+        "classification": "structural_uv_risk_no_offline_1e4_repro",
+        "note": "No triangle has |uv_det| <= 1e-8 or <= FLT_EPSILON offline; localized self-intersecting UV0 bowtie quad (det1*det2 <= 0 in BOTH diagonal splits) on soft-subdivided _frame.",
+        "poly_index": 16917,
+        "valence": 4,
+        "smoothing": 1,
+        "material_index": 4,
+        "material_name": "M_ShellPlate",
+        "component_id": 15,
+        "component_poly_count": 2176,
+        "min_edge_cm": 0.27431405440911566,
+        "max_edge_cm": 5.957829436195359,
+        "corners": [
+          {
+            "local_corner": 0,
+            "mesh_corner_index": 67700,
+            "vertex_index": 17410,
+            "uv_index": 8830,
+            "normal_index": 3220,
+            "pos_cm": [
+              62.813221,
+              151.729492,
+              263.631744
+            ],
+            "uv0": [
+              0.37932372,
+              0.65907937
+            ],
+            "stored_normal": [
+              0.710169,
+              0.557944,
+              0.42937
+            ]
+          },
+          {
+            "local_corner": 1,
+            "mesh_corner_index": 67701,
+            "vertex_index": 17413,
+            "uv_index": 8824,
+            "normal_index": 6340,
+            "pos_cm": [
+              62.558338,
+              151.793396,
+              263.553009
+            ],
+            "uv0": [
+              0.37948349,
+              0.6588825
+            ],
+            "stored_normal": [
+              -0.13319,
+              0.662562,
+              0.73707
+            ]
+          },
+          {
+            "local_corner": 2,
+            "mesh_corner_index": 67702,
+            "vertex_index": 17414,
+            "uv_index": 8894,
+            "normal_index": 8085,
+            "pos_cm": [
+              63.365719,
+              148.36525,
+              266.697113
+            ],
+            "uv0": [
+              0.37091312,
+              0.6667428
+            ],
+            "stored_normal": [
+              0.443288,
+              0.638972,
+              0.628657
+            ]
+          },
+          {
+            "local_corner": 3,
+            "mesh_corner_index": 67703,
+            "vertex_index": 17411,
+            "uv_index": 8902,
+            "normal_index": 18146,
+            "pos_cm": [
+              63.698776,
+              146.959961,
+              267.090515
+            ],
+            "uv0": [
+              0.3673999,
+              0.66772628
+            ],
+            "stored_normal": [
+              0.984256,
+              0.174775,
+              0.026332
+            ]
+          }
+        ],
+        "quad_splits": {
+          "splitA": {
+            "triangles": [
+              {
+                "corners": [
+                  0,
+                  1,
+                  2
+                ],
+                "area_cm2": 0.5534219690752327,
+                "uv_det_f64": -4.314422739071233e-07,
+                "uv_det_f32": -4.314423449613969e-07
+              },
+              {
+                "corners": [
+                  0,
+                  2,
+                  3
+                ],
+                "area_cm2": 1.5548114448605361,
+                "uv_det_f64": 1.8651656688462026e-05,
+                "uv_det_f32": 1.8651655409485102e-05
+              }
+            ],
+            "normal_cos": 0.19462713734884576
+          },
+          "splitB": {
+            "triangles": [
+              {
+                "corners": [
+                  1,
+                  2,
+                  3
+                ],
+                "area_cm2": 1.5776207194506884,
+                "uv_det_f64": 1.918618795571092e-05,
+                "uv_det_f32": 1.91861909115687e-05
+              },
+              {
+                "corners": [
+                  1,
+                  3,
+                  0
+                ],
+                "area_cm2": 0.7117674148560089,
+                "uv_det_f64": -9.659735411560177e-07,
+                "uv_det_f32": -9.65973526945163e-07
+              }
+            ],
+            "normal_cos": 0.028121363097658687
+          }
+        }
+      },
+      "file": {
+        "relative_path": "Art/Export/MapKit/SM_SB_Kit_KeelShell_WallBayVent.fbx",
+        "size_bytes": 1054540,
+        "sha256": "da427ee74014660e4c0a04c19b329a4c3f22baed7bea7659f928fa494410d171"
+      }
+    },
+    "WallBayWindow": {
+      "label": "WallBayWindow",
+      "warned_in_ue_import_log": true,
+      "audit_status": "no_offline_1e4_repro_structural_uv_risk",
+      "fbx_metadata": {
+        "fbx_version": 7400,
+        "creator": "Blender (stable FBX IO) - 4.5.15 LTS - 5.13.1",
+        "model_transforms": [
+          {
+            "name": "SM_SB_Kit_KeelShell_WallBayWindow",
+            "Lcl Rotation": [
+              180.000005,
+              -0.0,
+              -0.0
+            ],
+            "Lcl Scaling": [
+              -1.0,
+              -1.0,
+              -1.0
+            ]
+          }
+        ],
+        "uv_channel_count": 1,
+        "uv0_name": "UVMap",
+        "uv0_mapping": "ByPolygonVertex",
+        "uv0_reference": "IndexToDirect",
+        "normal_channel_count": 1,
+        "normal_mapping": "ByPolygonVertex",
+        "normal_reference": "IndexToDirect",
+        "tangent_channel_count": 0,
+        "binormal_channel_count": 0,
+        "material_names": [
+          "M_ShellSteel",
+          "M_ShellHull",
+          "M_ShellGlowCyan",
+          "M_ShellGlowBlue",
+          "M_ShellPlate"
+        ]
+      },
+      "topology": {
+        "vertices": 18038,
+        "polygons": 17878,
+        "corners": 71524,
+        "triangles": 35768,
+        "valence_histogram": {
+          "3": 64,
+          "4": 17802,
+          "6": 8,
+          "8": 2,
+          "30": 2
+        },
+        "connected_components": 30,
+        "boundary_edges": 192,
+        "nonmanifold_edges": 0,
+        "duplicate_vertex_polygons": 0,
+        "smoothing_histogram": {
+          "0": 582,
+          "1": 17296
+        }
+      },
+      "integrity": {
+        "non_finite_verts": 0,
+        "non_finite_uvs": 0,
+        "non_finite_normals": 0,
+        "bad_vert_indices": 0,
+        "bad_uv_indices": 0,
+        "bad_normal_indices": 0,
+        "near_zero_stored_normals": 0,
+        "min_stored_normal_len": 0.9999998821830723,
+        "max_stored_normal_len": 1.0000001355648596
+      },
+      "geometry_vs_uv": {
+        "min_edge_cm": 0.10075615078938313,
+        "edges_lt_1e3_cm": 0,
+        "min_uv_edge": 4.4223885003351995e-05,
+        "uv_edges_lt_1e6": 0,
+        "quad_uv_classes": {
+          "bowtie": 16,
+          "concave": 20,
+          "convex": 17766
+        },
+        "quad_newell_2d_classes": {
+          "bowtie": 12,
+          "concave": 20,
+          "convex": 17770
+        },
+        "folded_quads_splitA": 28,
+        "folded_quads_both_splits": 24,
+        "min_quad_normal_cos": -0.977174349978837,
+        "uv_bowtie_quads_both_splits": 16,
+        "collinear_ngon_count": 2,
+        "collinear_ngons": [
+          {
+            "poly_index": 8,
+            "valence": 8,
+            "comp_id": 0,
+            "collinear_corner_positions": [
+              2,
+              3,
+              6,
+              7
+            ]
+          },
+          {
+            "poly_index": 9,
+            "valence": 8,
+            "comp_id": 0,
+            "collinear_corner_positions": [
+              2,
+              3,
+              6,
+              7
+            ]
+          }
+        ],
+        "naive_fan_zero_area_tris": 1,
+        "naive_fan_zero_det_tris": 4,
+        "worst_grazing_T_B_splitA": {
+          "poly_index": 14623,
+          "sin_angle_T_B": 0.034827908905955274,
+          "area_cm2": 4.020143122460636,
+          "uv_det": -8.176561978601171e-07,
+          "T": [
+            0.999805,
+            0.01977,
+            2.1e-05
+          ],
+          "B": [
+            0.999588,
+            1.9e-05,
+            0.028713
+          ]
+        }
+      },
+      "tangent_evaluation": {
+        "splitA": {
+          "tri_count": 35768,
+          "min_area_cm2": 0.024622509864380474,
+          "min_abs_uv_det": 1.556533701929652e-07,
+          "min_sin_angle_T_B": 0.034827908905955274,
+          "tris_area_lt_1e4": 0,
+          "tris_uv_det_le_1e8": 0,
+          "tris_uv_det_f32_le_flt_eps": 0,
+          "tris_uv_det_lt_1e6": 1409,
+          "ue_formula_near_zero_tangent_corners": 0,
+          "ue_formula_near_zero_binormal_corners": 0,
+          "ue_formula_affected_polys": 0,
+          "mikkt_cut_near_zero_tangent_corners": 0,
+          "mikkt_cut_near_zero_binormal_corners": 0,
+          "mikkt_cut_affected_polys": 0
+        },
+        "splitB": {
+          "tri_count": 35768,
+          "min_area_cm2": 0.015773189351470932,
+          "min_abs_uv_det": 1.434545326972625e-07,
+          "min_sin_angle_T_B": 0.03494275709931059,
+          "tris_area_lt_1e4": 0,
+          "tris_uv_det_le_1e8": 0,
+          "tris_uv_det_f32_le_flt_eps": 0,
+          "tris_uv_det_lt_1e6": 1399,
+          "ue_formula_near_zero_tangent_corners": 0,
+          "ue_formula_near_zero_binormal_corners": 0,
+          "ue_formula_affected_polys": 0,
+          "mikkt_cut_near_zero_tangent_corners": 0,
+          "mikkt_cut_near_zero_binormal_corners": 0,
+          "mikkt_cut_affected_polys": 0
+        },
+        "shortest_diag": {
+          "tri_count": 35768,
+          "min_area_cm2": 0.024622509864380474,
+          "min_abs_uv_det": 1.769369877280269e-07,
+          "min_sin_angle_T_B": 0.03600820216292148,
+          "tris_area_lt_1e4": 0,
+          "tris_uv_det_le_1e8": 0,
+          "tris_uv_det_f32_le_flt_eps": 0,
+          "tris_uv_det_lt_1e6": 1404,
+          "ue_formula_near_zero_tangent_corners": 0,
+          "ue_formula_near_zero_binormal_corners": 0,
+          "ue_formula_affected_polys": 0,
+          "mikkt_cut_near_zero_tangent_corners": 0,
+          "mikkt_cut_near_zero_binormal_corners": 0,
+          "mikkt_cut_affected_polys": 0
+        }
+      },
+      "traceable_face": {
+        "classification": "structural_uv_risk_no_offline_1e4_repro",
+        "note": "No triangle has |uv_det| <= 1e-8 or <= FLT_EPSILON offline; localized self-intersecting UV0 bowtie quad (det1*det2 <= 0 in BOTH diagonal splits) on soft-subdivided _frame.",
+        "poly_index": 15452,
+        "valence": 4,
+        "smoothing": 1,
+        "material_index": 4,
+        "material_name": "M_ShellPlate",
+        "component_id": 17,
+        "component_poly_count": 2176,
+        "min_edge_cm": 0.10075615078938313,
+        "max_edge_cm": 12.935696306698748,
+        "corners": [
+          {
+            "local_corner": 0,
+            "mesh_corner_index": 61820,
+            "vertex_index": 15827,
+            "uv_index": 4057,
+            "normal_index": 671,
+            "pos_cm": [
+              53.021717,
+              139.435715,
+              173.874908
+            ],
+            "uv0": [
+              0.3485893,
+              0.43468726
+            ],
+            "stored_normal": [
+              0.958498,
+              0.028915,
+              -0.283628
+            ]
+          },
+          {
+            "local_corner": 1,
+            "mesh_corner_index": 61821,
+            "vertex_index": 15830,
+            "uv_index": 4065,
+            "normal_index": 153,
+            "pos_cm": [
+              53.101215,
+              140.756042,
+              174.576141
+            ],
+            "uv0": [
+              0.35189012,
+              0.43644035
+            ],
+            "stored_normal": [
+              0.041012,
+              0.675165,
+              -0.736526
+            ]
+          },
+          {
+            "local_corner": 2,
+            "mesh_corner_index": 61822,
+            "vertex_index": 15831,
+            "uv_index": 4175,
+            "normal_index": 6884,
+            "pos_cm": [
+              55.136887,
+              148.934967,
+              182.345154
+            ],
+            "uv0": [
+              0.37233743,
+              0.45586288
+            ],
+            "stored_normal": [
+              -0.035525,
+              0.698035,
+              -0.715182
+            ]
+          },
+          {
+            "local_corner": 3,
+            "mesh_corner_index": 61823,
+            "vertex_index": 15828,
+            "uv_index": 4176,
+            "normal_index": 6698,
+            "pos_cm": [
+              55.236076,
+              148.949402,
+              182.355392
+            ],
+            "uv0": [
+              0.37237349,
+              0.45588848
+            ],
+            "stored_normal": [
+              0.929023,
+              0.109785,
+              -0.353359
+            ]
+          }
+        ],
+        "quad_splits": {
+          "splitA": {
+            "triangles": [
+              {
+                "corners": [
+                  0,
+                  1,
+                  2
+                ],
+                "area_cm2": 2.512904252437998,
+                "uv_det_f64": 2.8264179647408127e-05,
+                "uv_det_f32": 2.8264177672099322e-05
+              },
+              {
+                "corners": [
+                  0,
+                  2,
+                  3
+                ],
+                "area_cm2": 0.6127328962095369,
+                "uv_det_f64": -1.556533701929652e-07,
+                "uv_det_f32": -1.5564728528261185e-07
+              }
+            ],
+            "normal_cos": 0.39087839971093824
+          },
+          "splitB": {
+            "triangles": [
+              {
+                "corners": [
+                  1,
+                  2,
+                  3
+                ],
+                "area_cm2": 0.5418234569089889,
+                "uv_det_f64": -1.769369877280269e-07,
+                "uv_det_f32": -1.7692218534648418e-07
+              },
+              {
+                "corners": [
+                  1,
+                  3,
+                  0
+                ],
+                "area_cm2": 2.5471261963304035,
+                "uv_det_f64": 2.828546326494319e-05,
+                "uv_det_f32": 2.828545984812081e-05
+              }
+            ],
+            "normal_cos": 0.40301871020913776
+          }
+        }
+      },
+      "file": {
+        "relative_path": "Art/Export/MapKit/SM_SB_Kit_KeelShell_WallBayWindow.fbx",
+        "size_bytes": 863388,
+        "sha256": "49da4907cd0c35ec04afdd88d1577c30a42a497c0290d9f9a2420cc4446528fe"
+      }
+    },
+    "CatwalkTruss": {
+      "label": "CatwalkTruss",
+      "warned_in_ue_import_log": false,
+      "audit_status": "clean_control",
+      "fbx_metadata": {
+        "fbx_version": 7400,
+        "creator": "Blender (stable FBX IO) - 5.3.0 - 5.15.0",
+        "model_transforms": [
+          {
+            "name": "SM_SB_Kit_KeelShell_CatwalkTruss",
+            "Lcl Rotation": [
+              180.000005,
+              -0.0,
+              -0.0
+            ],
+            "Lcl Scaling": [
+              -1.0,
+              -1.0,
+              -1.0
+            ]
+          }
+        ],
+        "uv_channel_count": 1,
+        "uv0_name": "UVMap",
+        "uv0_mapping": "ByPolygonVertex",
+        "uv0_reference": "IndexToDirect",
+        "normal_channel_count": 1,
+        "normal_mapping": "ByPolygonVertex",
+        "normal_reference": "IndexToDirect",
+        "tangent_channel_count": 0,
+        "binormal_channel_count": 0,
+        "material_names": [
+          "M_ShellGrate",
+          "M_ShellHull",
+          "M_ShellSteel",
+          "M_ShellPlate",
+          "M_ShellGlowBlue",
+          "M_ShellLamp"
+        ]
+      },
+      "topology": {
+        "vertices": 1268,
+        "polygons": 1220,
+        "corners": 4652,
+        "triangles": 2212,
+        "valence_histogram": {
+          "3": 268,
+          "4": 938,
+          "6": 8,
+          "8": 6
+        },
+        "connected_components": 81,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "duplicate_vertex_polygons": 0,
+        "smoothing_histogram": {
+          "0": 792,
+          "1": 428
+        }
+      },
+      "integrity": {
+        "non_finite_verts": 0,
+        "non_finite_uvs": 0,
+        "non_finite_normals": 0,
+        "bad_vert_indices": 0,
+        "bad_uv_indices": 0,
+        "bad_normal_indices": 0,
+        "near_zero_stored_normals": 0,
+        "min_stored_normal_len": 0.9999998388121888,
+        "max_stored_normal_len": 1.0000001407394172
+      },
+      "geometry_vs_uv": {
+        "min_edge_cm": 0.5667399797374233,
+        "edges_lt_1e3_cm": 0,
+        "min_uv_edge": 0.001387525349855423,
+        "uv_edges_lt_1e6": 0,
+        "quad_uv_classes": {
+          "convex": 938
+        },
+        "quad_newell_2d_classes": {
+          "convex": 938
+        },
+        "folded_quads_splitA": 0,
+        "folded_quads_both_splits": 0,
+        "min_quad_normal_cos": 0.9999999999981962,
+        "uv_bowtie_quads_both_splits": 0,
+        "collinear_ngon_count": 0,
+        "collinear_ngons": [],
+        "naive_fan_zero_area_tris": 0,
+        "naive_fan_zero_det_tris": 0,
+        "worst_grazing_T_B_splitA": {
+          "poly_index": 316,
+          "sin_angle_T_B": 0.8660254037844386,
+          "area_cm2": 3.4641016151377544,
+          "uv_det": 2.4999970942740646e-05,
+          "T": [
+            0.707107,
+            0.0,
+            0.707107
+          ],
+          "B": [
+            0.0,
+            0.707107,
+            -0.707107
+          ]
+        }
+      },
+      "tangent_evaluation": {
+        "splitA": {
+          "tri_count": 2212,
+          "min_area_cm2": 0.8660254037844386,
+          "min_abs_uv_det": 6.249988079076729e-06,
+          "min_sin_angle_T_B": 0.8660254037844386,
+          "tris_area_lt_1e4": 0,
+          "tris_uv_det_le_1e8": 0,
+          "tris_uv_det_f32_le_flt_eps": 0,
+          "tris_uv_det_lt_1e6": 0,
+          "ue_formula_near_zero_tangent_corners": 0,
+          "ue_formula_near_zero_binormal_corners": 0,
+          "ue_formula_affected_polys": 0,
+          "mikkt_cut_near_zero_tangent_corners": 0,
+          "mikkt_cut_near_zero_binormal_corners": 0,
+          "mikkt_cut_affected_polys": 0
+        },
+        "splitB": {
+          "tri_count": 2212,
+          "min_area_cm2": 0.8660254037844386,
+          "min_abs_uv_det": 6.249988079076729e-06,
+          "min_sin_angle_T_B": 0.8660254037844386,
+          "tris_area_lt_1e4": 0,
+          "tris_uv_det_le_1e8": 0,
+          "tris_uv_det_f32_le_flt_eps": 0,
+          "tris_uv_det_lt_1e6": 0,
+          "ue_formula_near_zero_tangent_corners": 0,
+          "ue_formula_near_zero_binormal_corners": 0,
+          "ue_formula_affected_polys": 0,
+          "mikkt_cut_near_zero_tangent_corners": 0,
+          "mikkt_cut_near_zero_binormal_corners": 0,
+          "mikkt_cut_affected_polys": 0
+        },
+        "shortest_diag": {
+          "tri_count": 2212,
+          "min_area_cm2": 0.8660254037844386,
+          "min_abs_uv_det": 6.249988079076729e-06,
+          "min_sin_angle_T_B": 0.8660254037844386,
+          "tris_area_lt_1e4": 0,
+          "tris_uv_det_le_1e8": 0,
+          "tris_uv_det_f32_le_flt_eps": 0,
+          "tris_uv_det_lt_1e6": 0,
+          "ue_formula_near_zero_tangent_corners": 0,
+          "ue_formula_near_zero_binormal_corners": 0,
+          "ue_formula_affected_polys": 0,
+          "mikkt_cut_near_zero_tangent_corners": 0,
+          "mikkt_cut_near_zero_binormal_corners": 0,
+          "mikkt_cut_affected_polys": 0
+        }
+      },
+      "traceable_face": null,
+      "file": {
+        "relative_path": "Art/Export/MapKit/SM_SB_Kit_KeelShell_CatwalkTruss.fbx",
+        "size_bytes": 62940,
+        "sha256": "14de8d22c57b61aaae73c23b36cd93c0b67e5c988a85c7dd1af4d2e9cc3b1a53"
+      }
+    }
+  },
+  "real_control_passed": true
+}
