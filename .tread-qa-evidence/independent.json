@@ -1,0 +1,187 @@
+{
+  "verdict": "PASS",
+  "mesh": {
+    "vertices": 296,
+    "triangles": 508,
+    "bounds": [
+      [
+        -200.0,
+        200.0
+      ],
+      [
+        -200.0,
+        200.0
+      ],
+      [
+        -16.0,
+        0.8
+      ]
+    ],
+    "closed_components": {
+      "M_ShellGrate": 1,
+      "M_ShellHull": 4,
+      "M_ShellSteel": 16
+    },
+    "faces_by_material": {
+      "M_ShellGrate": 12,
+      "M_ShellHull": 176,
+      "M_ShellSteel": 320
+    },
+    "minimum_piece_signed_volume_cm3": 713.7706666666655,
+    "min_area_cm2": 0.7919595949289101,
+    "min_uv_area": 3.5e-06,
+    "min_normal_alignment": 0.9999999416959982,
+    "uv_bounds": [
+      [
+        -0.5,
+        0.5
+      ],
+      [
+        -0.5,
+        0.5
+      ]
+    ],
+    "height_cm": "1.40",
+    "tread_centers": [
+      [
+        -100.0,
+        -156.0
+      ],
+      [
+        -100.0,
+        -116.0
+      ],
+      [
+        -100.0,
+        -76.0
+      ],
+      [
+        -100.0,
+        -36.0
+      ],
+      [
+        -100.0,
+        36.0
+      ],
+      [
+        -100.0,
+        76.0
+      ],
+      [
+        -100.0,
+        116.0
+      ],
+      [
+        -100.0,
+        156.0
+      ],
+      [
+        100.0,
+        -156.0
+      ],
+      [
+        100.0,
+        -116.0
+      ],
+      [
+        100.0,
+        -76.0
+      ],
+      [
+        100.0,
+        -36.0
+      ],
+      [
+        100.0,
+        36.0
+      ],
+      [
+        100.0,
+        76.0
+      ],
+      [
+        100.0,
+        116.0
+      ],
+      [
+        100.0,
+        156.0
+      ]
+    ]
+  },
+  "controls": {
+    "808 tris": "budget",
+    "raised tread +0.2 cm": "height",
+    "wrong footprint": "footprint",
+    "missing face": "edge/winding (292, 295)",
+    "reverse one face": "normal direction/unit",
+    "degenerate UV": "UV area",
+    "collapsed tread material": "material library/slots",
+    "zero-area face": "area",
+    "one missing strip": "mirror",
+    "missing plan tile": "fit count",
+    "legacy +1.0 cm lift": "fit lift"
+  },
+  "fit": {
+    "transform_view6_yaw0": {
+      "tiles": 140,
+      "max_edge_rounding_delta_cm": 8.61428572989098e-05,
+      "max_adjacent_gap_cm": 0.00017200000047523645,
+      "max_overlap_cm": 0,
+      "max_overhang_cm": 0,
+      "top_world_cm": "351.40"
+    },
+    "transform_cladtop_yaw90": {
+      "tiles": 140,
+      "max_edge_rounding_delta_cm": 8.61428572989098e-05,
+      "max_adjacent_gap_cm": 0.00017200000047523645,
+      "max_overlap_cm": 0,
+      "max_overhang_cm": 0,
+      "top_world_cm": "351.40"
+    },
+    "portal_clearance_cm": {
+      "portals": 8,
+      "sill": "1.6",
+      "sillglow": "2.1"
+    }
+  },
+  "fbx": {
+    "SM_SB_Kit_KeelShell_FloorPlate": {
+      "sha256": "7deb7ebaceeb4b34e0371af0a69eab0a54a93f8abbc917f7d71f39a728e03e97",
+      "vertices": 2128,
+      "polygon_arity": {
+        "4": 2022,
+        "3": 128
+      },
+      "triangles": 4172
+    },
+    "SM_H_FloorMetal": {
+      "sha256": "1451c388e4f5f8f30b7ae6fd4422a159571a19272ae0f6eb86f39a49b3523683",
+      "vertices": 104,
+      "polygon_arity": {
+        "4": 78,
+        "3": 32
+      },
+      "triangles": 188
+    }
+  },
+  "cost_140": {
+    "original": 584080,
+    "lite": 71120,
+    "fallback": 26320,
+    "saved": 512960,
+    "over_fallback": 44800,
+    "reduction_pct": 87.823585810163
+  },
+  "hashes": {
+    "docs/playtests/keel_deck_fit/keel_deck_fit_manifest.json": "644a867ceb7c6b0e34089492eed9e3ca57665368143befc688886c65375555e1",
+    "docs/playtests/keel_tread_lite/README.md": "aa65a87a0427539973197c69b7a655e7f1bb68054ec450cafbd5b0998fec27c9",
+    "docs/playtests/keel_tread_lite/SM_SB_Kit_KeelShell_FloorPlate_Lite.mtl": "f7f5dd7c4c4099714984804436981c2a93dcaa49cb24421ad7a9fbb84cdbd0e8",
+    "docs/playtests/keel_tread_lite/SM_SB_Kit_KeelShell_FloorPlate_Lite.obj": "12ca11d1d74fb36d7e17cedf7179f0aa6f36c9cb952dd70ecdfabc30fc59126f",
+    "docs/playtests/keel_tread_lite/keel_tread_lite_comparison.png": "11f72c7c82ba4513544894f7cc74af2b0cfcf25336173a6ddd8b97f962b62142",
+    "docs/playtests/keel_tread_lite/keel_tread_lite_comparison.svg": "df600388f8362415363bb8a27c0e43918f4f4be60bdfa9b4eacda7b27762dbd7",
+    "docs/playtests/keel_tread_lite/keel_tread_lite_gen.py": "a57d55476765e9a80e020108ca10171a7385051b959e1f7ffdcf813faa9deb81",
+    "docs/playtests/keel_tread_lite/keel_tread_lite_report.json": "7f29e2c730cb7c651545a065cc601ed03e090b41c47d940f1ae250a8b0ee6887",
+    "docs/playtests/keel_tread_lite/test_keel_tread_lite.py": "61e3e4144fa524397983947a04dfc27ee816e39dbc9de787656106ea64fd627e"
+  }
+}

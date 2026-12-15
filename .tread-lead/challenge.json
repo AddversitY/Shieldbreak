@@ -1,0 +1,9 @@
+{
+  "baseline": "pass",
+  "qa_rejections": {
+    "four mirrored strips missing": "piece distribution",
+    "closed inward base with matching normals": "outward convex support",
+    "nondegenerate wrong UV scale": "UV projection/scale",
+    "unswapped scale on last 90-degree tile only": "serialized fit rect"
+  }
+}

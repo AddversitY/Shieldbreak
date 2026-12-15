@@ -1,0 +1,115 @@
++ cd /home/addversity/projects/Shieldbreak-fps-precision/tread-review
++ export GIT_NO_LAZY_FETCH=1 GIT_LFS_SKIP_SMUDGE=1 GIT_OPTIONAL_LOCKS=0 GIT_ALLOW_PROTOCOL=none
++ GIT_NO_LAZY_FETCH=1
++ GIT_LFS_SKIP_SMUDGE=1
++ GIT_OPTIONAL_LOCKS=0
++ GIT_ALLOW_PROTOCOL=none
++ D=.tread-lead
++ q=.tread-qa-evidence
++ p=docs/playtests/keel_tread_lite
++ fit=docs/playtests/keel_deck_fit
++ head=1aff5ebd379106ea9bdd4e18138569f7343efc5d
++ base=460010034bbdc48e8674a901eb8844e14804bcb0
++ live=c91559ef1c7d29367ad0064d3cd1bf9396abd9c8
++ separate=3c51b0282ceb31834b244f7a70f3ef4cc72683d9
+++ git rev-parse HEAD
++ test 1aff5ebd379106ea9bdd4e18138569f7343efc5d = 1aff5ebd379106ea9bdd4e18138569f7343efc5d
+++ git rev-parse refs/heads/visuals/keel-tread-lite
++ test 1aff5ebd379106ea9bdd4e18138569f7343efc5d = 1aff5ebd379106ea9bdd4e18138569f7343efc5d
+++ git rev-parse 'HEAD^'
++ test 460010034bbdc48e8674a901eb8844e14804bcb0 = 460010034bbdc48e8674a901eb8844e14804bcb0
+++ git rev-parse 'HEAD^^'
++ test c91559ef1c7d29367ad0064d3cd1bf9396abd9c8 = c91559ef1c7d29367ad0064d3cd1bf9396abd9c8
+++ git merge-base 3c51b0282ceb31834b244f7a70f3ef4cc72683d9 HEAD
++ test c91559ef1c7d29367ad0064d3cd1bf9396abd9c8 = c91559ef1c7d29367ad0064d3cd1bf9396abd9c8
++ git diff --name-status 460010034bbdc48e8674a901eb8844e14804bcb0 HEAD
+A	docs/playtests/keel_tread_lite/README.md
+A	docs/playtests/keel_tread_lite/SM_SB_Kit_KeelShell_FloorPlate_Lite.mtl
+A	docs/playtests/keel_tread_lite/SM_SB_Kit_KeelShell_FloorPlate_Lite.obj
+A	docs/playtests/keel_tread_lite/keel_tread_lite_comparison.png
+A	docs/playtests/keel_tread_lite/keel_tread_lite_comparison.svg
+A	docs/playtests/keel_tread_lite/keel_tread_lite_gen.py
+A	docs/playtests/keel_tread_lite/keel_tread_lite_report.json
+A	docs/playtests/keel_tread_lite/test_keel_tread_lite.py
+++ git diff --diff-filter=A --name-only 460010034bbdc48e8674a901eb8844e14804bcb0 HEAD
+++ wc -l
++ test 8 -eq 8
++ git diff --check 460010034bbdc48e8674a901eb8844e14804bcb0 HEAD
++ git diff --exit-code 460010034bbdc48e8674a901eb8844e14804bcb0 HEAD -- . ':!docs/playtests/keel_tread_lite'
++ git diff --exit-code c91559ef1c7d29367ad0064d3cd1bf9396abd9c8 HEAD -- . ':!docs/playtests/keel_tread_lite' ':!docs/playtests/keel_deck_fit'
++ for f in "$p"/*
++ git cat-file blob HEAD:docs/playtests/keel_tread_lite/README.md
++ cmp - docs/playtests/keel_tread_lite/README.md
++ for f in "$p"/*
++ git cat-file blob HEAD:docs/playtests/keel_tread_lite/SM_SB_Kit_KeelShell_FloorPlate_Lite.mtl
++ cmp - docs/playtests/keel_tread_lite/SM_SB_Kit_KeelShell_FloorPlate_Lite.mtl
++ for f in "$p"/*
++ git cat-file blob HEAD:docs/playtests/keel_tread_lite/SM_SB_Kit_KeelShell_FloorPlate_Lite.obj
++ cmp - docs/playtests/keel_tread_lite/SM_SB_Kit_KeelShell_FloorPlate_Lite.obj
++ for f in "$p"/*
++ git cat-file blob HEAD:docs/playtests/keel_tread_lite/keel_tread_lite_comparison.png
++ cmp - docs/playtests/keel_tread_lite/keel_tread_lite_comparison.png
++ for f in "$p"/*
++ git cat-file blob HEAD:docs/playtests/keel_tread_lite/keel_tread_lite_comparison.svg
++ cmp - docs/playtests/keel_tread_lite/keel_tread_lite_comparison.svg
++ for f in "$p"/*
++ git cat-file blob HEAD:docs/playtests/keel_tread_lite/keel_tread_lite_gen.py
++ cmp - docs/playtests/keel_tread_lite/keel_tread_lite_gen.py
++ for f in "$p"/*
++ git cat-file blob HEAD:docs/playtests/keel_tread_lite/keel_tread_lite_report.json
++ cmp - docs/playtests/keel_tread_lite/keel_tread_lite_report.json
++ for f in "$p"/*
++ git cat-file blob HEAD:docs/playtests/keel_tread_lite/test_keel_tread_lite.py
++ cmp - docs/playtests/keel_tread_lite/test_keel_tread_lite.py
++ for f in "$fit"/keel_deck_fit_{plan.png,manifest.json} Art/Export/MapKit/*.fbx Art/Export/palette.json Art/blender/build_keel_shell_kit.py
++ git cat-file blob 460010034bbdc48e8674a901eb8844e14804bcb0:docs/playtests/keel_deck_fit/keel_deck_fit_plan.png
++ cmp - docs/playtests/keel_deck_fit/keel_deck_fit_plan.png
++ for f in "$fit"/keel_deck_fit_{plan.png,manifest.json} Art/Export/MapKit/*.fbx Art/Export/palette.json Art/blender/build_keel_shell_kit.py
++ git cat-file blob 460010034bbdc48e8674a901eb8844e14804bcb0:docs/playtests/keel_deck_fit/keel_deck_fit_manifest.json
++ cmp - docs/playtests/keel_deck_fit/keel_deck_fit_manifest.json
++ for f in "$fit"/keel_deck_fit_{plan.png,manifest.json} Art/Export/MapKit/*.fbx Art/Export/palette.json Art/blender/build_keel_shell_kit.py
++ git cat-file blob 460010034bbdc48e8674a901eb8844e14804bcb0:Art/Export/MapKit/SM_H_FloorMetal.fbx
++ cmp - Art/Export/MapKit/SM_H_FloorMetal.fbx
++ for f in "$fit"/keel_deck_fit_{plan.png,manifest.json} Art/Export/MapKit/*.fbx Art/Export/palette.json Art/blender/build_keel_shell_kit.py
++ git cat-file blob 460010034bbdc48e8674a901eb8844e14804bcb0:Art/Export/MapKit/SM_SB_Kit_KeelShell_FloorPlate.fbx
++ cmp - Art/Export/MapKit/SM_SB_Kit_KeelShell_FloorPlate.fbx
++ for f in "$fit"/keel_deck_fit_{plan.png,manifest.json} Art/Export/MapKit/*.fbx Art/Export/palette.json Art/blender/build_keel_shell_kit.py
++ git cat-file blob 460010034bbdc48e8674a901eb8844e14804bcb0:Art/Export/palette.json
++ cmp - Art/Export/palette.json
++ for f in "$fit"/keel_deck_fit_{plan.png,manifest.json} Art/Export/MapKit/*.fbx Art/Export/palette.json Art/blender/build_keel_shell_kit.py
++ git cat-file blob 460010034bbdc48e8674a901eb8844e14804bcb0:Art/blender/build_keel_shell_kit.py
++ cmp - Art/blender/build_keel_shell_kit.py
++ printf '%s  %s\n' 9e4730fff9e5fc95af7bc250eea9fe69124192871b24e65ca85f3b219ef4cffe .tread-lead/t_b30268b4-qa.tar.gz
++ sha256sum -c -
+.tread-lead/t_b30268b4-qa.tar.gz: OK
++ for f in independent.py independent.json replay.sh replay.log
++ tar -xOzf .tread-lead/t_b30268b4-qa.tar.gz independent.py
++ cmp - .tread-lead/qa/independent.py
++ for f in independent.py independent.json replay.sh replay.log
++ tar -xOzf .tread-lead/t_b30268b4-qa.tar.gz independent.json
++ cmp - .tread-lead/qa/independent.json
++ for f in independent.py independent.json replay.sh replay.log
++ tar -xOzf .tread-lead/t_b30268b4-qa.tar.gz replay.sh
++ cmp - .tread-lead/qa/replay.sh
++ for f in independent.py independent.json replay.sh replay.log
++ tar -xOzf .tread-lead/t_b30268b4-qa.tar.gz replay.log
++ cmp - .tread-lead/qa/replay.log
++ cmp .tread-qa-evidence/independent.py .tread-lead/qa/independent.py
++ cmp .tread-qa-evidence/independent.json .tread-lead/qa/independent.json
++ nice -n 19 python3 -IB .tread-qa-evidence/independent.py
++ cmp - .tread-lead/qa/independent.json
++ nice -n 19 python3 -IB .tread-lead/challenge.py
++ cmp - .tread-lead/challenge.json
++ nice -n 19 python3 -IB .tread-lead/sections.py
++ cmp - .tread-lead/sections.json
++ python3 -IB -c $'import contextlib,runpy,io,math,json,pathlib,xml.etree.ElementTree as ET\nfrom itertools import pairwise\nwith contextlib.redirect_stdout(io.StringIO()): d=runpy.run_path(".tread-lead/sections.py")\ntop=[]\nfor m,poly in d["orig"]:\n if m==d["H"]:\n  for a,b in pairwise(poly+poly[:1]):\n   if abs(a[1]-100)<.0001 and abs(b[1]-100)<.0001 and a[0]<11<b[0]:\n    z=a[2]+(11-a[0])*(b[2]-a[2])/(b[0]-a[0]); print("FBX edge near Y=100",a,b,"X=11 interpolated Z=",z); top.append(z)\nassert len(top)==2 and abs(max(top)-d["actual"])<.00001\nsvg=ET.parse(d["P"]/"keel_tread_lite_comparison.svg"); orig=svg.find(".//{*}polyline"); x,y=map(float,orig.attrib["points"].split()[-1].split(","))\nassert x==764 and abs(832-(d["drawn"]+2.3)/2.55*216-y)<.051\nprint("Panel 4 SVG endpoint",x,y,"drawn local Z",d["drawn"],"vs interpolated",max(top))\nqa=json.loads(pathlib.Path(".tread-lead/qa/independent.json").read_text()); lead=json.loads(pathlib.Path(".tread-lead/challenge.json").read_text()); assert len(qa["controls"])==11 and len(lead["qa_rejections"])==4\nlogs=[pathlib.Path(".tread-lead/"+prefix+"replay.log").read_text().splitlines() for prefix in ("qa/", "")]; tests=[[s for s in log if s.startswith("test_") and s.endswith(" ... ok")] for log in logs]; assert tests[0]==tests[1] and len(set(tests[0]))==21\nfor log in logs:\n assert all(k+" exit: 0" in log for k in ["independent probe","replay A","replay B","all byte comparisons","upstream suite"])\n assert sum(s.startswith("+ cmp ") for s in log)==10\nprint("Reproduced QA JSON, controls and lead results; QA and Lead identical 21 test names/outcomes and 10 file comparisons each.")'
+FBX edge near Y=100 (7.594991683959961, 100.00000762939453, -1.86410391330719) (29.39263153076172, 100.00000762939453, -1.952091097831726) X=11 interpolated Z= -1.877848387347344
+FBX edge near Y=100 (7.5949907302856445, 100.00000762939453, -0.13589629530906677) (29.39263153076172, 100.00000762939453, -0.04790916666388512) X=11 interpolated Z= -0.12215182674961378
+Panel 4 SVG endpoint 764.0 641.2 drawn local Z -0.0479 vs interpolated -0.12215182674961378
+Reproduced QA JSON, controls and lead results; QA and Lead identical 21 test names/outcomes and 10 file comparisons each.
++ git diff --exit-code HEAD -- .
++ git status --porcelain=v1
+?? .tread-lead/
+?? .tread-qa-evidence/
++ printf 'PASS t_4073c5bc local geometry evidence only\n'
+PASS t_4073c5bc local geometry evidence only

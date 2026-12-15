@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/addversity/projects/Shieldbreak-fps-precision/tread-review/.tread-lead/sections.initial.py", line 134, in <module>
+    assert z+F(str(profile['prototype_lite']['bounds_cm'][2][1]))-slab['collision_top_z_cm']==F('1.4')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
