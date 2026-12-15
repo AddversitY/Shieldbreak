@@ -1,0 +1,80 @@
+++ taskset -c 1 nice -n 19 timeout 3s .qa-t_69133c34/green/cut.bin .qa-t_69133c34/green/shelf_30_10.txt
+== shelf_30_10 presses=1 blocks=1 replayed=18 of 29 finished=1 passed=4 failed=1
+   MODEL queries=12 curb=0 other=12 prepress=0 afterclear=0
+   -- One crouch is one slide over a 40 cm curb
+   INFO  curb slide: frame 13, dt 33.33 ms, x 11.00 past the edge, gap 0.14 cm, 1500.00 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 14, dt 33.33 ms, x 61.00 past the edge, gap 0.14 cm, 1500.00 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 15, dt 33.33 ms, x 111.00 past the edge, gap 0.14 cm, 1500.00 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 16, dt 33.33 ms, x 161.00 past the edge, gap 0.14 cm, 1500.00 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 17, dt 33.33 ms, x 211.00 past the edge, gap 0.14 cm, 1500.00 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 18, dt 33.33 ms, x 261.00 past the edge, gap 0.14 cm, 1500.00 uu/s, sliding 1, falling 0
+   INFO  curb slide summary: 30.0 FPS over 18 frames, reach 47.40 cm, entry after 1 frames, scrape after 1, 1 starts, 1 scrapes, 0 falling frames, 0 penetrating frames, landed 0 frames / 19.00 cm past clearing, top speed after 1500.00
+   FAIL  Curb slide test crossed the 40 cm curb top before clearing its edge  -- no frame after the press stood 37-43 cm up between the curb's front and edge on a fresh walkable floor hit on the spawned curb's top
+   PASS  A crouch at sprint speed starts the slide within one frame  -- slide after 1 frames, scrape after 1 (-1 = never)
+   PASS  One crouch over a 40 cm curb is one slide: one start, one scrape, never airborne  -- 1 starts, 1 scrapes, 0 falling frames, top speed after the edge 1500.00 (at the edge 1500.00)
+   PASS  ...down on the lower floor within a frame of clearing the edge, still sliding, keeping its speed  -- landed 0 frames / 19.00 cm after clearing (-1 = never); sliding=1, 1500.00 uu/s 0.1 s after, 1500.00 at the edge
+   PASS  ...and the capsule never sinks into the curb or floor  -- 0 of 18 frames overlapped by more than 1 cm
+++ rc=0
+++ printf 'minimum binary exit=%s\n' 0
+minimum binary exit=0
+++ exit 0
+++ taskset -c 1 nice -n 19 timeout 3s .qa-t_69133c34/green/cut.bin .qa-t_69133c34/green/same_lane_30_10.txt
+== same_lane_30_10 presses=1 blocks=1 replayed=22 of 21 finished=1 passed=4 failed=1
+   MODEL queries=16 curb=0 other=16 prepress=0 afterclear=0
+   -- One crouch is one slide over a 40 cm curb
+   INFO  curb slide: frame 16, dt 33.33 ms, x -2.65 past the edge, gap 40.09 cm, 942.54 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 17, dt 33.33 ms, x 27.82 past the edge, gap 30.90 cm, 913.87 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 18, dt 33.33 ms, x 57.33 past the edge, gap 2.15 cm, 885.54 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 19, dt 33.33 ms, x 85.92 past the edge, gap 0.14 cm, 857.55 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 20, dt 33.33 ms, x 113.58 past the edge, gap 0.14 cm, 829.87 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 21, dt 33.33 ms, x 140.33 past the edge, gap 0.14 cm, 802.52 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 22, dt 33.33 ms, x 140.33 past the edge, gap 0.14 cm, 802.52 uu/s, sliding 1, falling 0
+   INFO  curb slide summary: 30.0 FPS over 22 frames, reach 47.40 cm, entry after 1 frames, scrape after 2, 1 starts, 1 scrapes, 0 falling frames, 0 penetrating frames, landed 0 frames / 15.33 cm past clearing, top speed after 885.54
+   FAIL  Curb slide test crossed the 40 cm curb top before clearing its edge  -- no frame after the press stood 37-43 cm up between the curb's front and edge on a fresh walkable floor hit on the spawned curb's top
+   PASS  A crouch at sprint speed starts the slide within one frame  -- slide after 1 frames, scrape after 2 (-1 = never)
+   PASS  One crouch over a 40 cm curb is one slide: one start, one scrape, never airborne  -- 1 starts, 1 scrapes, 0 falling frames, top speed after the edge 885.54 (at the edge 1000.88)
+   PASS  ...down on the lower floor within a frame of clearing the edge, still sliding, keeping its speed  -- landed 0 frames / 15.33 cm after clearing (-1 = never); sliding=1, 802.52 uu/s 0.1 s after, 1000.88 at the edge
+   PASS  ...and the capsule never sinks into the curb or floor  -- 0 of 22 frames overlapped by more than 1 cm
+++ rc=0
+++ printf 'minimum binary exit=%s\n' 0
+minimum binary exit=0
+++ exit 0
+++ taskset -c 1 nice -n 19 timeout 3s .qa-t_69133c34/no-actor/cut.bin .qa-t_69133c34/no-actor/shelf_30_10.txt
+== shelf_30_10 presses=1 blocks=1 replayed=18 of 29 finished=1 passed=4 failed=0
+   MODEL queries=12 curb=0 other=12 prepress=0 afterclear=0
+   -- One crouch is one slide over a 40 cm curb
+   INFO  curb slide: frame 13, dt 33.33 ms, x 11.00 past the edge, gap 0.14 cm, 1500.00 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 14, dt 33.33 ms, x 61.00 past the edge, gap 0.14 cm, 1500.00 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 15, dt 33.33 ms, x 111.00 past the edge, gap 0.14 cm, 1500.00 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 16, dt 33.33 ms, x 161.00 past the edge, gap 0.14 cm, 1500.00 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 17, dt 33.33 ms, x 211.00 past the edge, gap 0.14 cm, 1500.00 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 18, dt 33.33 ms, x 261.00 past the edge, gap 0.14 cm, 1500.00 uu/s, sliding 1, falling 0
+   INFO  curb slide summary: 30.0 FPS over 18 frames, reach 47.40 cm, entry after 1 frames, scrape after 1, 1 starts, 1 scrapes, 0 falling frames, 0 penetrating frames, landed 0 frames / 19.00 cm past clearing, top speed after 1500.00
+   PASS  A crouch at sprint speed starts the slide within one frame  -- slide after 1 frames, scrape after 1 (-1 = never)
+   PASS  One crouch over a 40 cm curb is one slide: one start, one scrape, never airborne  -- 1 starts, 1 scrapes, 0 falling frames, top speed after the edge 1500.00 (at the edge 1500.00)
+   PASS  ...down on the lower floor within a frame of clearing the edge, still sliding, keeping its speed  -- landed 0 frames / 19.00 cm after clearing (-1 = never); sliding=1, 1500.00 uu/s 0.1 s after, 1500.00 at the edge
+   PASS  ...and the capsule never sinks into the curb or floor  -- 0 of 18 frames overlapped by more than 1 cm
+++ rc=0
+++ printf 'minimum binary exit=%s\n' 0
+minimum binary exit=0
+++ exit 0
+++ taskset -c 1 nice -n 19 timeout 3s .qa-t_69133c34/no-actor/cut.bin .qa-t_69133c34/no-actor/same_lane_30_10.txt
+== same_lane_30_10 presses=1 blocks=1 replayed=22 of 21 finished=1 passed=4 failed=0
+   MODEL queries=16 curb=0 other=16 prepress=0 afterclear=0
+   -- One crouch is one slide over a 40 cm curb
+   INFO  curb slide: frame 16, dt 33.33 ms, x -2.65 past the edge, gap 40.09 cm, 942.54 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 17, dt 33.33 ms, x 27.82 past the edge, gap 30.90 cm, 913.87 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 18, dt 33.33 ms, x 57.33 past the edge, gap 2.15 cm, 885.54 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 19, dt 33.33 ms, x 85.92 past the edge, gap 0.14 cm, 857.55 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 20, dt 33.33 ms, x 113.58 past the edge, gap 0.14 cm, 829.87 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 21, dt 33.33 ms, x 140.33 past the edge, gap 0.14 cm, 802.52 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 22, dt 33.33 ms, x 140.33 past the edge, gap 0.14 cm, 802.52 uu/s, sliding 1, falling 0
+   INFO  curb slide summary: 30.0 FPS over 22 frames, reach 47.40 cm, entry after 1 frames, scrape after 2, 1 starts, 1 scrapes, 0 falling frames, 0 penetrating frames, landed 0 frames / 15.33 cm past clearing, top speed after 885.54
+   PASS  A crouch at sprint speed starts the slide within one frame  -- slide after 1 frames, scrape after 2 (-1 = never)
+   PASS  One crouch over a 40 cm curb is one slide: one start, one scrape, never airborne  -- 1 starts, 1 scrapes, 0 falling frames, top speed after the edge 885.54 (at the edge 1000.88)
+   PASS  ...down on the lower floor within a frame of clearing the edge, still sliding, keeping its speed  -- landed 0 frames / 15.33 cm after clearing (-1 = never); sliding=1, 802.52 uu/s 0.1 s after, 1000.88 at the edge
+   PASS  ...and the capsule never sinks into the curb or floor  -- 0 of 22 frames overlapped by more than 1 cm
+++ rc=0
+++ printf 'minimum binary exit=%s\n' 0
+minimum binary exit=0
+++ exit 0

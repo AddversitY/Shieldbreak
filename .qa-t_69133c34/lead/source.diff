@@ -1,0 +1,56 @@
+diff --git a/Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp b/Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp
+index 45e1c30..48576de 100644
+--- a/Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp
++++ b/Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp
+@@ -5149,6 +5149,7 @@ void AShieldbreakSelfTest::BuildFeelSteps()
+ 			int32 EntryFrames = -1, ScrapeFrames = -1, LandFrames = -1, Entries0 = 0, Scrapes0 = 0;
+ 			int32 FallFrames = 0, PenFrames = 0, Frames = 0; float SumDt = 0.f; FString PenWith;
+ 			float ClearAt = -1.f, LandedX = -1.f, SpeedEdge = 0.f, SpeedAfter = -1.f, MaxSpeedAfter = 0.f;
++			bool bCurb = false; int32 TopFrames = 0;
+ 		};
+ 		TSharedRef<FCurbSlide> S = MakeShared<FCurbSlide>();
+ 		Steps.Add({ TEXT("One crouch is one slide over a 40 cm curb"),
+@@ -5159,7 +5160,7 @@ void AShieldbreakSelfTest::BuildFeelSteps()
+ 				const float Floor = FloorZ(RunwayStart);
+ 				// A 40 cm platform from 3 m to 10 m ahead; the runner walks up onto it (the walk climbs 45 cm), slides along it
+ 				// and off its far edge.
+-				SpawnTestBlock(FVector(RunwayStart.X + 650.f, RunwayStart.Y, Floor), FVector(700.f, 400.f, 40.f));
++				S->bCurb = SpawnTestBlock(FVector(RunwayStart.X + 650.f, RunwayStart.Y, Floor), FVector(700.f, 400.f, 40.f)) != nullptr;
+ 				A = SpawnDummy(RunwayStart, 0.f, true);
+ 			},
+ 			[this, S](float Elapsed)
+@@ -5168,6 +5169,7 @@ void AShieldbreakSelfTest::BuildFeelSteps()
+ 				const UShieldbreakCharacterAudio* Audio = A ? A->FindComponentByClass<UShieldbreakCharacterAudio>() : nullptr;
+ 				const UCapsuleComponent* Capsule = A ? A->GetCapsuleComponent() : nullptr;
+ 				if (!Move || !Audio || !Capsule) { Check(TEXT("Curb slide test has a moving pawn with audio"), false); return true; }
++				if (!S->bCurb) { Check(TEXT("Curb slide test spawned its 40 cm curb"), false, TEXT("SpawnTestBlock returned null")); return true; }
+ 				const float Floor = FloorZ(RunwayStart);
+ 				const float Edge = RunwayStart.X + 1000.f;
+ 				const float Speed = static_cast<float>(A->GetVelocity().Size2D());
+@@ -5223,6 +5225,13 @@ void AShieldbreakSelfTest::BuildFeelSteps()
+ 						if (S->PenWith.IsEmpty() && Overlaps.Num() > 0 && Overlaps[0].GetActor()) { S->PenWith = Overlaps[0].GetActor()->GetName(); }
+ 					}
+ 				}
++				// Traversal witness: a supported frame on the 40 cm top (whole capsule past the curb's front, centre short of
++				// its edge), after the press and before clearing. Any one frame on the 7 m top will do, so a low frame rate
++				// needs no sample in the few cm by the edge. A null, missing, flat or wrong-height curb never counts.
++				if (S->ClearAt < 0.f && X > RunwayStart.X + 300.f + Radius && X < Edge && FMath::Abs(Gap - 40.f) <= 3.f && !Move->IsFalling())
++				{
++					++S->TopFrames;
++				}
+ 				if (X < Edge - 40.f) { S->SpeedEdge = Speed; }
+ 				if (X > Edge - 20.f && X < Clear + 400.f)
+ 				{
+@@ -5246,6 +5255,12 @@ void AShieldbreakSelfTest::BuildFeelSteps()
+ 						TEXT("%d starts, %d scrapes, %d falling frames, %d penetrating frames%s, landed %d frames / %s cm past clearing, top speed after %s"),
+ 						Fps, S->Frames, *Num(Move->GetSlideFloorReach()), S->EntryFrames, S->ScrapeFrames, Entries, Scrapes, S->FallFrames,
+ 						S->PenFrames, S->PenWith.IsEmpty() ? TEXT("") : *FString::Printf(TEXT(" (%s)"), *S->PenWith), S->LandFrames, *Num(S->LandedX), *Num(S->MaxSpeedAfter)));
++					// Only reported when it fails, so a valid run still records exactly the four checks below (MinChecks 4).
++					if (S->TopFrames <= 0)
++					{
++						Check(TEXT("Curb slide test crossed the 40 cm curb top before clearing its edge"), false,
++							TEXT("no supported frame after the press stood 37-43 cm up between the curb's front and edge"));
++					}
+ 					Check(TEXT("A crouch at sprint speed starts the slide within one frame"), S->EntryFrames >= 0 && S->EntryFrames <= 1,
+ 						FString::Printf(TEXT("slide after %d frames, scrape after %d (-1 = never)"), S->EntryFrames, S->ScrapeFrames));
+ 					Check(TEXT("One crouch over a 40 cm curb is one slide: one start, one scrape, never airborne"),

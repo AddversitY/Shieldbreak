@@ -1,0 +1,49 @@
+	if (StepIndex >= 0 && Steps.IsValidIndex(StepIndex))
+	{
+		FStep& Step = Steps[StepIndex];
+		const float Elapsed = Now() - StepStartTime;
+		bool bDone = false;
+		if (Step.Update)
+		{
+			bDone = Step.Update(Elapsed);
+		}
+		else
+		{
+			bDone = true;
+		}
+		bool bTimedOut = false;
+		if (!bDone && Elapsed > Step.Timeout)
+		{
+			Check(Step.Name + TEXT(" finished in time"), false, FString::Printf(TEXT("timed out after %.1f s (phase %d)"), Step.Timeout, Phase));
+			bDone = true;
+			bTimedOut = true;
+		}
+		if (!bDone)
+		{
+			return;
+		}
+		// Fail closed: a step that ends before its checks ran (an early return true, a timeout) must not read as green.
+		// The timeout FAIL above is not one of the step's checks, so a timed-out step fails this too.
+		const int32 ChecksRun = Passed + Failed - StepChecksAtStart - (bTimedOut ? 1 : 0);
+		if (Step.MinChecks > 0 && ChecksRun < Step.MinChecks)
+		{
+			Check(Step.Name + TEXT(" ran all its checks"), false,
+				FString::Printf(TEXT("%d of %d checks ran before the step ended after %.2f s"), ChecksRun, Step.MinChecks, Elapsed));
+		}
+	}
+
+	++StepIndex;
+	if (!Steps.IsValidIndex(StepIndex))
+	{
+		Finish();
+		return;
+	}
+
+	Lines.Add(FString::Printf(TEXT("-- %s"), *Steps[StepIndex].Name));
+	UE_LOG(LogShieldbreak, Log, TEXT("SelfTest: step %s"), *Steps[StepIndex].Name);
+	StepStartTime = Now();
+	StepChecksAtStart = Passed + Failed;
+	if (Steps[StepIndex].Begin)
+	{
+		Steps[StepIndex].Begin();
+	}

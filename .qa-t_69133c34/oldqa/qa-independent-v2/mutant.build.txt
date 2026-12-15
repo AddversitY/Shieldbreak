@@ -1,0 +1,2 @@
+timeout 10s nice -n 19 g++ -std=c++17 -O0 -Wall -Wextra /home/addversity/.hermes/profiles/shieldbreak-qa/cache/scratch/t_3f7b8ec3.0gJTFNxj/qa-independent-v2/mutant.cpp -o /home/addversity/.hermes/profiles/shieldbreak-qa/cache/scratch/t_3f7b8ec3.0gJTFNxj/qa-independent-v2/mutant.bin
+exit=0

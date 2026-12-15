@@ -1,0 +1,2 @@
+nice -n 19 timeout 180 g++ -std=c++17 -O0 -Wall -Wextra -o /home/addversity/.hermes/profiles/shieldbreak-lead/cache/scratch/t_dc63ec5f.hbiGnpvr/engine/out/base.bin /home/addversity/.hermes/profiles/shieldbreak-lead/cache/scratch/t_dc63ec5f.hbiGnpvr/engine/out/base.cpp
+exit 0

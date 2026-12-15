@@ -1,0 +1,40 @@
++ date -Is
+2026-12-12T11:23:47-05:00
++ timeout 4s python3 -I -B /home/addversity/.hermes/profiles/shieldbreak-lead/cache/scratch/t_dc63ec5f.hbiGnpvr/gate.py
+2026-12-12T11:23:47.482656-05:00 nice 19 CPU {1}
+t_dc63ec5f running None 157 Lead: review 40 cm platform witness without changing movement acceptance
+t_97bce31f scheduled 2026-12-12 11:45:00-05:00 None Keel independent QA: corrected default, painted fallback and #25 follow-ups
+#156 — timed automatic retry after Grip 11:30 EST; no preemption, no human input wait. Revalidated exact c91559ef1c7d29367ad0064d3cd1bf9396abd9c8, 8 inputs, DLL, 34 working/archive package pairs, and absent photos. Retain build, 25 imported/Nanite and filtered smoke 4/0. Initial wrapper lock existence refused; one retry proved read-only share-none open/close, rechecked free claims/lease and no conflicting builds. Retry passive replay passed 120.4618736 s, 905 desktop samples, 113 adjacent GPU pairs, peak external 1.250296% per engine. C: 55,984,734,208 B at passive exit; not sustained child capacity. No lease acquisition or Unreal launch; both claims and lease read released. 11 real partial log markers and 8/8 rejection controls verified the bitmap trace parser only. Saved/QA/<SHA>/20261212-111727-391986-gate/QA-HANDOFF.md. Old live supervisor remains unqualified (typeperf): require integrated native continuous gate and exact child/event coverage, fresh occupancy/capacity/hashes/quiet and atomic lease before scoring. Matched visuals, #25 runtime/walking and repeated fixed/four-bot timing remain open.
+t_812d5d25 scheduled 2026-12-12 11:30:00-05:00 None Close only the missing rifle grip visual and fixed-view evidence at fed2dad
+#152 HOLD; staggered after Keel 11:15 EST, never preempt. Exact fed2dad inputs/status match #65; retain exit-0 zero-action UBT and narrow null-RHI 4/0 only. Both fresh attempts refused below 3 GiB available physical RAM despite sufficient disk/commit; verified archives 20261212-110458-684863 and 20261212-110510-086707. No lease claim or Unreal; lease and claims confirmed released. Recheck capacity, provenance, claims/locks and continuous strict desktop/GPU/child coverage. Matched v2 rest/walking and clean 20 s fixed-view pair remain outstanding; no sniper waiver, approval wait or RC clearance.
+t_7599bd1c scheduled 2026-12-12 18:31:00-05:00 None Keel art: prototype an original inset rim for the no-pack ceiling light
+t_38c9af52 scheduled 2026-12-12 18:51:00-05:00 None Keel audit erratum: separate TornRib cutoff flags from measured derivatives and UE warnings
+t_0e2f1cff scheduled 2026-12-12 11:42:00-05:00 None QA: verify long decimal API durations preserve exact timing
+t_303d2fcc done None None QA: verify Keel material parity and exact ramp lookup counts
+t_e926892c done None None Lead: review Keel lazy ramp probe and material parity
+    148   0 Ssl   0.5 hermes
+    675   0 Ssl   5.9 hermes
+    683   0 Ssl   1.0 hermes
+    965   0 Sl    0.0 python
+  20891   0 Ssl   0.3 python3
+  20944   0 Ssl   7.9 python3
+  21758  19 SN   50.0 python3
+conflicts []
+++ git status --porcelain
++ [[ -z '' ]]
++ case "$1" in
+++ git rev-parse HEAD
++ [[ b744d60a7a4506f772b0c8b8110a648485dd4a11 == b744d60a7a4506f772b0c8b8110a648485dd4a11 ]]
+++ git hash-object Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp
++ [[ 48576de0767bcca14306f183548953a0ea5cea7d == 48576de0767bcca14306f183548953a0ea5cea7d ]]
++ [[ engine == engine ]]
++ timeout 35s nice -n 19 python3 -I -B docs/playtests/curb_height_witness/harness/verify.py /home/addversity/.hermes/profiles/shieldbreak-lead/cache/scratch/t_dc63ec5f.hbiGnpvr/base.cpp Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp /home/addversity/.hermes/profiles/shieldbreak-lead/cache/scratch/t_dc63ec5f.hbiGnpvr/Saved/Logs /home/addversity/.hermes/profiles/shieldbreak-lead/cache/scratch/t_dc63ec5f.hbiGnpvr/engine/out
++ cmp /home/addversity/.hermes/profiles/shieldbreak-lead/cache/scratch/t_dc63ec5f.hbiGnpvr/engine/out/report.txt /home/addversity/.hermes/profiles/shieldbreak-lead/cache/scratch/t_dc63ec5f.hbiGnpvr/qa/qa-engine/report.txt
++ sha256sum /home/addversity/.hermes/profiles/shieldbreak-lead/cache/scratch/t_dc63ec5f.hbiGnpvr/engine/out/report.txt
+54a0a5f97c7463884f08465b799aad28594990a6d9219e37d2fa2bfa403cc189  /home/addversity/.hermes/profiles/shieldbreak-lead/cache/scratch/t_dc63ec5f.hbiGnpvr/engine/out/report.txt
++ sha256sum /home/addversity/.hermes/profiles/shieldbreak-lead/cache/scratch/t_dc63ec5f.hbiGnpvr/engine/result
+a30f734221cc4519d6e8c8ec0fa016df17f5e83becd34d4a5013d2c44497e0a6  /home/addversity/.hermes/profiles/shieldbreak-lead/cache/scratch/t_dc63ec5f.hbiGnpvr/engine/result
++ git status -sb
+## HEAD (no branch)
++ date -Is
+2026-12-12T11:23:52-05:00

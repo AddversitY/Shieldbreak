@@ -1,0 +1,18 @@
+2026-12-12T13:55:54.572670-05:00 nice 19 CPU {1}
+t_69133c34 running None 193 QA: distinguish the spawned curb from a substitute support after rework
+t_97bce31f scheduled 2026-12-12 14:15:00-05:00 None Keel independent QA: corrected default, painted fallback and #25 follow-ups
+#192 — automatic stagger after Grip 14:00 EST, no preemption or human input hold. Revalidated exact c91559ef1c7d29367ad0064d3cd1bf9396abd9c8, 8 inputs, DLL, 34 generated package pairs and absent photos twice. Retain #63 build, 25 imported/Nanite and filtered smoke 4/0. A stopped at endpoint 30 after 29 valid pairs: 18 external instances for PID 28832 disappeared. B stopped at endpoint 0: PDH UTC 1.5993 ms before start vs unchanged 1 ms allowance. Both exit 2 and absent; claims and lease read back released. No Unreal, PNGs, reports or timing. Verified 6+6 raw hashes and reproduced both refusal reasons. Saved/QA/<SHA>/20261212-134726-576070-default-live/QA-HANDOFF.md. Recheck fresh capacity/occupancy/fingerprints and continuous quiet; require exact live-child/event coverage. Matched images, #25 runtime/walking and repeated fixed/four-bot timing remain open.
+t_812d5d25 scheduled 2026-12-12 14:00:00-05:00 None Close only the missing rifle grip visual and fixed-view evidence at fed2dad
+#189 HOLD; staggered same-card retry after Keel 13:45 EST, never preempt. Exact fed2dad fingerprints/status match #65; retain only exit-0 zero-action UBT and narrow null-RHI smoke 4/0. Capacity qualified. Fixed escape-65 trial 1 refused 9.516 s idle. Bounded recovery waited 111.484 s; trial 2 reached 123.407 s on unchanged tick and unlocked console but independent presence was 0 vs required 2. Both stop before PDH/Unreal, no new evidence. Supervisor exit 2, both claims and lease read back released. Verified archive 20261212-133233-046275 and run189-audit.txt. Recheck sustained quiet/capacity/occupancy and exact child coverage. Matched v2 rest/movement and clean 20 s A/B outstanding; both filtered sniper failures and prior FPS dispositions remain; no manual approval wait or RC clearance.
+t_7599bd1c scheduled 2026-12-12 18:31:00-05:00 None Keel art: prototype an original inset rim for the no-pack ceiling light
+t_38c9af52 scheduled 2026-12-12 18:51:00-05:00 None Keel audit erratum: separate TornRib cutoff flags from measured derivatives and UE warnings
+t_303d2fcc done None None QA: verify Keel material parity and exact ramp lookup counts
+t_e926892c done None None Lead: review Keel lazy ramp probe and material parity
+    148   0 Ssl   0.2 hermes
+    675   0 Ssl   5.5 hermes
+    683   0 Ssl   0.8 hermes
+    965   0 Sl    0.0 python
+  61130   0 Ssl   0.3 python3
+  61202   0 Ssl   7.9 python3
+  62018  19 SN   50.0 python3
+conflicts []

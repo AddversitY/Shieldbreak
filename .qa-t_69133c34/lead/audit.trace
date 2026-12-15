@@ -1,0 +1,29 @@
++ date -Is
+2026-12-12T11:25:57-05:00
++ timeout 4s python3 -I -B /home/addversity/.hermes/profiles/shieldbreak-lead/cache/scratch/t_dc63ec5f.hbiGnpvr/gate.py
+2026-12-12T11:25:57.972566-05:00 nice 19 CPU {1}
+t_dc63ec5f running None 157 Lead: review 40 cm platform witness without changing movement acceptance
+t_97bce31f scheduled 2026-12-12 11:45:00-05:00 None Keel independent QA: corrected default, painted fallback and #25 follow-ups
+#156 — timed automatic retry after Grip 11:30 EST; no preemption, no human input wait. Revalidated exact c91559ef1c7d29367ad0064d3cd1bf9396abd9c8, 8 inputs, DLL, 34 working/archive package pairs, and absent photos. Retain build, 25 imported/Nanite and filtered smoke 4/0. Initial wrapper lock existence refused; one retry proved read-only share-none open/close, rechecked free claims/lease and no conflicting builds. Retry passive replay passed 120.4618736 s, 905 desktop samples, 113 adjacent GPU pairs, peak external 1.250296% per engine. C: 55,984,734,208 B at passive exit; not sustained child capacity. No lease acquisition or Unreal launch; both claims and lease read released. 11 real partial log markers and 8/8 rejection controls verified the bitmap trace parser only. Saved/QA/<SHA>/20261212-111727-391986-gate/QA-HANDOFF.md. Old live supervisor remains unqualified (typeperf): require integrated native continuous gate and exact child/event coverage, fresh occupancy/capacity/hashes/quiet and atomic lease before scoring. Matched visuals, #25 runtime/walking and repeated fixed/four-bot timing remain open.
+t_812d5d25 scheduled 2026-12-12 11:30:00-05:00 None Close only the missing rifle grip visual and fixed-view evidence at fed2dad
+#152 HOLD; staggered after Keel 11:15 EST, never preempt. Exact fed2dad inputs/status match #65; retain exit-0 zero-action UBT and narrow null-RHI 4/0 only. Both fresh attempts refused below 3 GiB available physical RAM despite sufficient disk/commit; verified archives 20261212-110458-684863 and 20261212-110510-086707. No lease claim or Unreal; lease and claims confirmed released. Recheck capacity, provenance, claims/locks and continuous strict desktop/GPU/child coverage. Matched v2 rest/walking and clean 20 s fixed-view pair remain outstanding; no sniper waiver, approval wait or RC clearance.
+t_7599bd1c scheduled 2026-12-12 18:31:00-05:00 None Keel art: prototype an original inset rim for the no-pack ceiling light
+t_38c9af52 scheduled 2026-12-12 18:51:00-05:00 None Keel audit erratum: separate TornRib cutoff flags from measured derivatives and UE warnings
+t_0e2f1cff scheduled 2026-12-12 11:42:00-05:00 None QA: verify long decimal API durations preserve exact timing
+t_303d2fcc done None None QA: verify Keel material parity and exact ramp lookup counts
+t_e926892c done None None Lead: review Keel lazy ramp probe and material parity
+    148   0 Ssl   0.4 hermes
+    675   0 Ssl   5.9 hermes
+    683   0 Ssl   1.0 hermes
+    965   0 Sl    0.0 python
+  20891   0 Ssl   0.1 python3
+  20944   0 Ssl   4.2 python3
+  22345  19 SN   50.0 python3
+conflicts []
++ git diff --no-ext-diff --no-textconv b951fbe32615f186dabb29a1b6701e8e0a8d2c37 HEAD -- Source
++ timeout 4s python3 -I -B /home/addversity/.hermes/profiles/shieldbreak-lead/cache/scratch/t_dc63ec5f.hbiGnpvr/audit.py
++ sha256sum /home/addversity/.hermes/profiles/shieldbreak-lead/cache/scratch/t_dc63ec5f.hbiGnpvr/audit.result /home/addversity/.hermes/profiles/shieldbreak-lead/cache/scratch/t_dc63ec5f.hbiGnpvr/source.diff
+7da0ab85f1c29ae33aaaf4af411cbb03fa7704d83f0d13446e610b6c55ca3af5  /home/addversity/.hermes/profiles/shieldbreak-lead/cache/scratch/t_dc63ec5f.hbiGnpvr/audit.result
+8a52c5e06a5d0b7fcaf40500d10ed7590d2fee9657f26dd4a1e087f615185569  /home/addversity/.hermes/profiles/shieldbreak-lead/cache/scratch/t_dc63ec5f.hbiGnpvr/source.diff
++ date -Is
+2026-12-12T11:25:58-05:00

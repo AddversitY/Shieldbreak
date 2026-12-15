@@ -1,0 +1,28 @@
+== valid_30 presses=1 blocks=1 replayed=18 of 29 finished=1 passed=4 failed=0
+   MODEL curb_contacts=12 other_top_contacts=0
+   -- One crouch is one slide over a 40 cm curb
+   INFO  curb slide: frame 13, dt 33.33 ms, x 11.00 past the edge, gap 0.14 cm, 1500.00 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 14, dt 33.33 ms, x 61.00 past the edge, gap 0.14 cm, 1500.00 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 15, dt 33.33 ms, x 111.00 past the edge, gap 0.14 cm, 1500.00 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 16, dt 33.33 ms, x 161.00 past the edge, gap 0.14 cm, 1500.00 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 17, dt 33.33 ms, x 211.00 past the edge, gap 0.14 cm, 1500.00 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 18, dt 33.33 ms, x 261.00 past the edge, gap 0.14 cm, 1500.00 uu/s, sliding 1, falling 0
+   INFO  curb slide summary: 30.0 FPS over 18 frames, reach 47.40 cm, entry after 1 frames, scrape after 1, 1 starts, 1 scrapes, 0 falling frames, 0 penetrating frames, landed 0 frames / 19.00 cm past clearing, top speed after 1500.00
+   PASS  A crouch at sprint speed starts the slide within one frame  -- slide after 1 frames, scrape after 1 (-1 = never)
+   PASS  One crouch over a 40 cm curb is one slide: one start, one scrape, never airborne  -- 1 starts, 1 scrapes, 0 falling frames, top speed after the edge 1500.00 (at the edge 1500.00)
+   PASS  ...down on the lower floor within a frame of clearing the edge, still sliding, keeping its speed  -- landed 0 frames / 19.00 cm after clearing (-1 = never); sliding=1, 1500.00 uu/s 0.1 s after, 1500.00 at the edge
+   PASS  ...and the capsule never sinks into the curb or floor  -- 0 of 18 frames overlapped by more than 1 cm
+== parallel_shelf_never_contacts_spawned_curb_30 presses=1 blocks=1 replayed=18 of 29 finished=1 passed=4 failed=0
+   MODEL curb_contacts=0 other_top_contacts=12
+   -- One crouch is one slide over a 40 cm curb
+   INFO  curb slide: frame 13, dt 33.33 ms, x 11.00 past the edge, gap 0.14 cm, 1500.00 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 14, dt 33.33 ms, x 61.00 past the edge, gap 0.14 cm, 1500.00 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 15, dt 33.33 ms, x 111.00 past the edge, gap 0.14 cm, 1500.00 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 16, dt 33.33 ms, x 161.00 past the edge, gap 0.14 cm, 1500.00 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 17, dt 33.33 ms, x 211.00 past the edge, gap 0.14 cm, 1500.00 uu/s, sliding 1, falling 0
+   INFO  curb slide: frame 18, dt 33.33 ms, x 261.00 past the edge, gap 0.14 cm, 1500.00 uu/s, sliding 1, falling 0
+   INFO  curb slide summary: 30.0 FPS over 18 frames, reach 47.40 cm, entry after 1 frames, scrape after 1, 1 starts, 1 scrapes, 0 falling frames, 0 penetrating frames, landed 0 frames / 19.00 cm past clearing, top speed after 1500.00
+   PASS  A crouch at sprint speed starts the slide within one frame  -- slide after 1 frames, scrape after 1 (-1 = never)
+   PASS  One crouch over a 40 cm curb is one slide: one start, one scrape, never airborne  -- 1 starts, 1 scrapes, 0 falling frames, top speed after the edge 1500.00 (at the edge 1500.00)
+   PASS  ...down on the lower floor within a frame of clearing the edge, still sliding, keeping its speed  -- landed 0 frames / 19.00 cm after clearing (-1 = never); sliding=1, 1500.00 uu/s 0.1 s after, 1500.00 at the edge
+   PASS  ...and the capsule never sinks into the curb or floor  -- 0 of 18 frames overlapped by more than 1 cm

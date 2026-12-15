@@ -1,0 +1,101 @@
+base                        60 scenarios,  30 not as a correct fixture should: RED
+    elevated_only_after_clearing_fps120          PASSED although it must fail
+    elevated_only_after_clearing_fps30           PASSED although it must fail
+    elevated_only_after_clearing_fps60           PASSED although it must fail
+    flat_no_top_contact_fps120                   PASSED although it must fail
+    flat_no_top_contact_fps30                    PASSED although it must fail
+    flat_no_top_contact_fps60                    PASSED although it must fail
+    invalid_nan_top_samples_fps120               PASSED although it must fail
+    invalid_nan_top_samples_fps30                PASSED although it must fail
+    invalid_nan_top_samples_fps60                PASSED although it must fail
+    null_spawn_flat_fps120                       PASSED although it must fail
+    null_spawn_flat_fps30                        PASSED although it must fail
+    null_spawn_flat_fps60                        PASSED although it must fail
+    null_spawn_recorded_path_fps120              PASSED although it must fail
+    null_spawn_recorded_path_fps30               PASSED although it must fail
+    null_spawn_recorded_path_fps60               PASSED although it must fail
+    wrong_height_20.09cm_fps120                  PASSED although it must fail
+    wrong_height_20.09cm_fps30                   PASSED although it must fail
+    wrong_height_20.09cm_fps60                   PASSED although it must fail
+    wrong_height_30.09cm_fps120                  PASSED although it must fail
+    wrong_height_30.09cm_fps30                   PASSED although it must fail
+    wrong_height_30.09cm_fps60                   PASSED although it must fail
+    wrong_height_36.5cm_fps120                   PASSED although it must fail
+    wrong_height_36.5cm_fps30                    PASSED although it must fail
+    wrong_height_36.5cm_fps60                    PASSED although it must fail
+    wrong_height_43.6cm_fps120                   PASSED although it must fail
+    wrong_height_43.6cm_fps30                    PASSED although it must fail
+    wrong_height_43.6cm_fps60                    PASSED although it must fail
+    wrong_height_60.09cm_fps120                  PASSED although it must fail
+    wrong_height_60.09cm_fps30                   PASSED although it must fail
+    wrong_height_60.09cm_fps60                   PASSED although it must fail
+cand                        60 scenarios,   0 not as a correct fixture should: GREEN
+m1_no_witness_check         60 scenarios,  24 not as a correct fixture should: RED
+    elevated_only_after_clearing_fps120          PASSED although it must fail
+    elevated_only_after_clearing_fps30           PASSED although it must fail
+    elevated_only_after_clearing_fps60           PASSED although it must fail
+    flat_no_top_contact_fps120                   PASSED although it must fail
+    flat_no_top_contact_fps30                    PASSED although it must fail
+    flat_no_top_contact_fps60                    PASSED although it must fail
+    invalid_nan_top_samples_fps120               PASSED although it must fail
+    invalid_nan_top_samples_fps30                PASSED although it must fail
+    invalid_nan_top_samples_fps60                PASSED although it must fail
+    wrong_height_20.09cm_fps120                  PASSED although it must fail
+    wrong_height_20.09cm_fps30                   PASSED although it must fail
+    wrong_height_20.09cm_fps60                   PASSED although it must fail
+    wrong_height_30.09cm_fps120                  PASSED although it must fail
+    wrong_height_30.09cm_fps30                   PASSED although it must fail
+    wrong_height_30.09cm_fps60                   PASSED although it must fail
+    wrong_height_36.5cm_fps120                   PASSED although it must fail
+    wrong_height_36.5cm_fps30                    PASSED although it must fail
+    wrong_height_36.5cm_fps60                    PASSED although it must fail
+    wrong_height_43.6cm_fps120                   PASSED although it must fail
+    wrong_height_43.6cm_fps30                    PASSED although it must fail
+    wrong_height_43.6cm_fps60                    PASSED although it must fail
+    wrong_height_60.09cm_fps120                  PASSED although it must fail
+    wrong_height_60.09cm_fps30                   PASSED although it must fail
+    wrong_height_60.09cm_fps60                   PASSED although it must fail
+m2_no_null_guard            60 scenarios,   3 not as a correct fixture should: RED
+    null_spawn_recorded_path_fps120              PASSED although it must fail
+    null_spawn_recorded_path_fps30               PASSED although it must fail
+    null_spawn_recorded_path_fps60               PASSED although it must fail
+m3_no_height_band           60 scenarios,  24 not as a correct fixture should: RED
+    elevated_only_after_clearing_fps120          PASSED although it must fail
+    elevated_only_after_clearing_fps30           PASSED although it must fail
+    elevated_only_after_clearing_fps60           PASSED although it must fail
+    flat_no_top_contact_fps120                   PASSED although it must fail
+    flat_no_top_contact_fps30                    PASSED although it must fail
+    flat_no_top_contact_fps60                    PASSED although it must fail
+    invalid_nan_top_samples_fps120               PASSED although it must fail
+    invalid_nan_top_samples_fps30                PASSED although it must fail
+    invalid_nan_top_samples_fps60                PASSED although it must fail
+    wrong_height_20.09cm_fps120                  PASSED although it must fail
+    wrong_height_20.09cm_fps30                   PASSED although it must fail
+    wrong_height_20.09cm_fps60                   PASSED although it must fail
+    wrong_height_30.09cm_fps120                  PASSED although it must fail
+    wrong_height_30.09cm_fps30                   PASSED although it must fail
+    wrong_height_30.09cm_fps60                   PASSED although it must fail
+    wrong_height_36.5cm_fps120                   PASSED although it must fail
+    wrong_height_36.5cm_fps30                    PASSED although it must fail
+    wrong_height_36.5cm_fps60                    PASSED although it must fail
+    wrong_height_43.6cm_fps120                   PASSED although it must fail
+    wrong_height_43.6cm_fps30                    PASSED although it must fail
+    wrong_height_43.6cm_fps60                    PASSED although it must fail
+    wrong_height_60.09cm_fps120                  PASSED although it must fail
+    wrong_height_60.09cm_fps30                   PASSED although it must fail
+    wrong_height_60.09cm_fps60                   PASSED although it must fail
+m4_counts_falling_frames    60 scenarios,   0 not as a correct fixture should: GREEN
+m5_counts_after_clearing    60 scenarios,   6 not as a correct fixture should: RED
+    elevated_only_after_clearing_fps120          PASSED although it must fail
+    elevated_only_after_clearing_fps30           PASSED although it must fail
+    elevated_only_after_clearing_fps60           PASSED although it must fail
+    invalid_nan_top_samples_fps120               PASSED although it must fail
+    invalid_nan_top_samples_fps60                PASSED although it must fail
+    wrong_height_43.6cm_fps120                   PASSED although it must fail
+base RED reproduced (only must-fail scenarios pass, replays match): True
+candidate GREEN: True
+mutant m1_no_witness_check        CAUGHT
+mutant m2_no_null_guard           CAUGHT
+mutant m3_no_height_band          CAUGHT
+mutant m4_counts_falling_frames   EQUIVALENT (falling samples still FAIL never-airborne in 18 runs)
+mutant m5_counts_after_clearing   CAUGHT

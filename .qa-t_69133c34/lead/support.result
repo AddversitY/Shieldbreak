@@ -1,0 +1,15 @@
+/home/addversity/.hermes/profiles/shieldbreak-lead/cache/scratch/t_dc63ec5f.hbiGnpvr/support timeout 10s nice -n 19 g++ -std=c++17 -O0 -Wall -Wextra lead.cpp -o lead.bin exit 0
+/home/addversity/.hermes/profiles/shieldbreak-lead/cache/scratch/t_dc63ec5f.hbiGnpvr/support timeout 3s nice -n 19 ./lead.bin input.txt exit 0
+control_30_on curb 16 substitute 0 pass 4 fail 0
+swap_30_on curb 0 substitute 16 pass 4 fail 0
+  identical fixture output: True
+control_30_off curb 16 substitute 0 pass 2 fail 2
+control_60_on curb 32 substitute 0 pass 4 fail 0
+swap_60_on curb 0 substitute 32 pass 4 fail 0
+  identical fixture output: True
+control_60_off curb 32 substitute 0 pass 2 fail 2
+control_120_on curb 64 substitute 0 pass 4 fail 0
+swap_120_on curb 0 substitute 64 pass 4 fail 0
+  identical fixture output: True
+control_120_off curb 63 substitute 0 pass 2 fail 2
+FALSE GREEN: ['swap_30_on', 'swap_60_on', 'swap_120_on']

@@ -1,0 +1,80 @@
+fragment 5152 b'bool bCurb = false; int32 TopFrames = 0;'
+fragment 5163 b'S->bCurb = SpawnTestBlock(FVector(RunwayStart.X + 650.f, RunwayStart.Y, Floor), FVector(700.f, 400.f, 40.f)) != nullptr;'
+fragment 5172 b'if (!S->bCurb) { Check(TEXT("Curb slide test spawned its 40 cm curb"), false, TEXT("SpawnTestBlock returned null")); return true; }'
+fragment 5228 b"// Traversal witness: a supported frame on the 40 cm top (whole capsule past the curb's front, centre short of"
+fragment 5258 b'// Only reported when it fails, so a valid run still records exactly the four checks below (MinChecks 4).'
+Bytes unchanged outside witness edits: runner, phase/press, camera/filter, 8s/MinChecks 4, four checks, timings and thresholds
+source SHA256s 870f68c3c04d447771f8afcb22f422af0a0f088a15252c353d86529a9d153faa 8ac635f821af00840bfe73b43ab9bc12df708c6d744cac5eb5039b1bb698d594
+runner verbatim all three d5a97b9ac727035e02f5fceb30b4ea81a54ff5d5845f0615c62d52b92f33608c
+curb verbatim all three 12ccfe5936fa949f62b99420dac7b47a7a09b1f602574600b3c430ba498c8b49
+QA minimum byte identical, candidate and mutant outputs identical excluding path-bearing command
+base (presses,passes,failures):count 60 x6 origins
+flat_no_top_contact_fps30 {(1, 4, 0): 6}
+flat_no_top_contact_fps60 {(1, 4, 0): 6}
+flat_no_top_contact_fps120 {(1, 4, 0): 6}
+cand (presses,passes,failures):count 60 x6 origins
+replay_fps30_on {(1, 4, 0): 6}
+replay_fps30_off {(1, 2, 2): 6}
+valid_no_edge_window_sample_fps30 {(1, 4, 0): 6}
+valid_top_37.5cm_fps30 {(1, 4, 0): 6}
+valid_top_42.5cm_fps30 {(1, 4, 0): 6}
+flat_no_top_contact_fps30 {(1, 4, 1): 6}
+null_spawn_recorded_path_fps30 {(0, 0, 2): 6}
+null_spawn_flat_fps30 {(0, 0, 2): 6}
+wrong_height_20.09cm_fps30 {(1, 4, 1): 6}
+wrong_height_30.09cm_fps30 {(1, 4, 1): 6}
+wrong_height_36.5cm_fps30 {(1, 4, 1): 6}
+wrong_height_43.6cm_fps30 {(1, 4, 1): 6}
+wrong_height_60.09cm_fps30 {(1, 4, 1): 6}
+invalid_nan_top_samples_fps30 {(1, 4, 1): 6}
+invalid_falling_top_samples_fps30 {(1, 3, 2): 6}
+elevated_only_after_clearing_fps30 {(1, 4, 1): 6}
+early_end_on_top_fps30 {(1, 3, 1): 6}
+unpressed_no_slide_fps30 {(1, 1, 3): 6}
+null_pawn_fps30 {(0, 0, 2): 6}
+timeout_hitch_fps30 {(1, 0, 2): 6}
+replay_fps60_on {(1, 4, 0): 6}
+replay_fps60_off {(1, 2, 2): 6}
+valid_no_edge_window_sample_fps60 {(1, 4, 0): 6}
+valid_top_37.5cm_fps60 {(1, 4, 0): 6}
+valid_top_42.5cm_fps60 {(1, 4, 0): 6}
+flat_no_top_contact_fps60 {(1, 4, 1): 6}
+null_spawn_recorded_path_fps60 {(0, 0, 2): 6}
+null_spawn_flat_fps60 {(0, 0, 2): 6}
+wrong_height_20.09cm_fps60 {(1, 4, 1): 6}
+wrong_height_30.09cm_fps60 {(1, 4, 1): 6}
+wrong_height_36.5cm_fps60 {(1, 4, 1): 6}
+wrong_height_43.6cm_fps60 {(1, 4, 1): 6}
+wrong_height_60.09cm_fps60 {(1, 4, 1): 6}
+invalid_nan_top_samples_fps60 {(1, 4, 1): 6}
+invalid_falling_top_samples_fps60 {(1, 3, 2): 6}
+elevated_only_after_clearing_fps60 {(1, 4, 1): 6}
+early_end_on_top_fps60 {(1, 3, 1): 6}
+unpressed_no_slide_fps60 {(1, 1, 3): 6}
+null_pawn_fps60 {(0, 0, 2): 6}
+timeout_hitch_fps60 {(1, 0, 2): 6}
+replay_fps120_on {(1, 4, 0): 6}
+replay_fps120_off {(1, 2, 2): 6}
+valid_no_edge_window_sample_fps120 {(1, 4, 0): 6}
+valid_top_37.5cm_fps120 {(1, 4, 0): 6}
+valid_top_42.5cm_fps120 {(1, 4, 0): 6}
+flat_no_top_contact_fps120 {(1, 4, 1): 6}
+null_spawn_recorded_path_fps120 {(0, 0, 2): 6}
+null_spawn_flat_fps120 {(0, 0, 2): 6}
+wrong_height_20.09cm_fps120 {(1, 4, 1): 6}
+wrong_height_30.09cm_fps120 {(1, 4, 1): 6}
+wrong_height_36.5cm_fps120 {(1, 4, 1): 6}
+wrong_height_43.6cm_fps120 {(1, 4, 1): 6}
+wrong_height_60.09cm_fps120 {(1, 4, 1): 6}
+invalid_nan_top_samples_fps120 {(1, 4, 1): 6}
+invalid_falling_top_samples_fps120 {(1, 3, 2): 6}
+elevated_only_after_clearing_fps120 {(1, 4, 1): 6}
+early_end_on_top_fps120 {(1, 3, 1): 6}
+unpressed_no_slide_fps120 {(1, 1, 3): 6}
+null_pawn_fps120 {(0, 0, 2): 6}
+timeout_hitch_fps120 {(1, 0, 2): 6}
+m1_no_witness_check (presses,passes,failures):count 60 x6 origins
+flat_no_top_contact_fps30 {(1, 4, 0): 6}
+flat_no_top_contact_fps60 {(1, 4, 0): 6}
+flat_no_top_contact_fps120 {(1, 4, 0): 6}
+audit OK

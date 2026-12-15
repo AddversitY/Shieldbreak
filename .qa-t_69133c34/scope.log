@@ -1,0 +1,85 @@
+## HEAD (no branch)
+2121bcf1c43a9d02a90e3f32a70ae0732065c42e
+f5ce7a5c71cf06171669af62f1090a8ab9f2488d
+9c753acc1591dd6ed6e02f03e2fa3da59e3ab06e9c88a2195b0557eb6531ac7e  Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp
+ Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp    |  19 +-
+ docs/COORDINATION.md                               |   2 +
+ .../curb_height_witness/attribution/README.md      | 106 +++++++
+ .../curb_height_witness/attribution/attribution.py | 324 +++++++++++++++++++++
+ .../attribution/evidence/green_SHA256SUMS          |  28 ++
+ .../green_build_a1_no_actor_attribution.log        |   2 +
+ .../green_build_a2_cached_current_floor.log        |   2 +
+ .../green_build_a3_no_walkable_blocking.log        |   2 +
+ .../evidence/green_build_a4_no_top_hit_height.log  |   2 +
+ .../evidence/green_build_a5_no_null_curb_check.log |   2 +
+ .../attribution/evidence/green_build_b744d60.log   |   2 +
+ .../attribution/evidence/green_build_b951fbe.log   |   2 +
+ .../attribution/evidence/green_build_cand.log      |   2 +
+ .../evidence/green_build_m1_no_witness_check.log   |   2 +
+ .../evidence/green_build_m2_no_null_guard.log      |   2 +
+ .../evidence/green_build_m3_no_height_band.log     |   2 +
+ .../green_build_m4_counts_falling_frames.log       |   2 +
+ .../green_build_m5_counts_after_clearing.log       |   2 +
+ .../attribution/evidence/green_report.txt          | 269 +++++++++++++++++
+ .../attribution/evidence/green_stdout.txt          | 286 ++++++++++++++++++
+ .../attribution/evidence/red_SHA256SUMS            |   6 +
+ .../attribution/evidence/red_build_b744d60.log     |   2 +
+ .../attribution/evidence/red_build_b951fbe.log     |   2 +
+ .../evidence/red_lead_support_b744d60.txt          |  15 +
+ .../evidence/red_qa_independent_b744d60.txt        |  72 +++++
+ .../attribution/evidence/red_report.txt            | 149 ++++++++++
+ .../attribution/evidence/red_stdout.txt            | 155 ++++++++++
+ 27 files changed, 1457 insertions(+), 4 deletions(-)
+diff --git a/Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp b/Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp
+index 48576de..f5ce7a5 100644
+--- a/Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp
++++ b/Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp
+@@ -5149,7 +5149,7 @@ void AShieldbreakSelfTest::BuildFeelSteps()
+ 			int32 EntryFrames = -1, ScrapeFrames = -1, LandFrames = -1, Entries0 = 0, Scrapes0 = 0;
+ 			int32 FallFrames = 0, PenFrames = 0, Frames = 0; float SumDt = 0.f; FString PenWith;
+ 			float ClearAt = -1.f, LandedX = -1.f, SpeedEdge = 0.f, SpeedAfter = -1.f, MaxSpeedAfter = 0.f;
+-			bool bCurb = false; int32 TopFrames = 0;
++			bool bCurb = false; int32 TopFrames = 0; TWeakObjectPtr<AActor> Curb;
+ 		};
+ 		TSharedRef<FCurbSlide> S = MakeShared<FCurbSlide>();
+ 		Steps.Add({ TEXT("One crouch is one slide over a 40 cm curb"),
+@@ -5160,7 +5160,8 @@ void AShieldbreakSelfTest::BuildFeelSteps()
+ 				const float Floor = FloorZ(RunwayStart);
+ 				// A 40 cm platform from 3 m to 10 m ahead; the runner walks up onto it (the walk climbs 45 cm), slides along it
+ 				// and off its far edge.
+-				S->bCurb = SpawnTestBlock(FVector(RunwayStart.X + 650.f, RunwayStart.Y, Floor), FVector(700.f, 400.f, 40.f)) != nullptr;
++				S->Curb = SpawnTestBlock(FVector(RunwayStart.X + 650.f, RunwayStart.Y, Floor), FVector(700.f, 400.f, 40.f));
++				S->bCurb = S->Curb.IsValid();
+ 				A = SpawnDummy(RunwayStart, 0.f, true);
+ 			},
+ 			[this, S](float Elapsed)
+@@ -5228,9 +5229,19 @@ void AShieldbreakSelfTest::BuildFeelSteps()
+ 				// Traversal witness: a supported frame on the 40 cm top (whole capsule past the curb's front, centre short of
+ 				// its edge), after the press and before clearing. Any one frame on the 7 m top will do, so a low frame rate
+ 				// needs no sample in the few cm by the edge. A null, missing, flat or wrong-height curb never counts.
++				// The support must be the spawned curb itself: a fresh floor query this frame (not the cached CurrentFloor)
++				// must find a walkable blocking hit on that actor's 40 cm top. Another 40 cm surface, beside the curb or in
++				// its place in the same lane, at the same height and X, never counts.
+ 				if (S->ClearAt < 0.f && X > RunwayStart.X + 300.f + Radius && X < Edge && FMath::Abs(Gap - 40.f) <= 3.f && !Move->IsFalling())
+ 				{
+-					++S->TopFrames;
++					const AActor* CurbActor = S->Curb.Get();
++					FFindFloorResult Support;
++					Move->FindFloor(Loc, Support, false);
++					if (CurbActor && Support.IsWalkableFloor() && Support.HitResult.GetActor() == CurbActor
++						&& FMath::Abs(static_cast<float>(Support.HitResult.ImpactPoint.Z) - Floor - 40.f) <= 3.f)
++					{
++						++S->TopFrames;
++					}
+ 				}
+ 				if (X < Edge - 40.f) { S->SpeedEdge = Speed; }
+ 				if (X > Edge - 20.f && X < Clear + 400.f)
+@@ -5259,7 +5270,7 @@ void AShieldbreakSelfTest::BuildFeelSteps()
+ 					if (S->TopFrames <= 0)
+ 					{
+ 						Check(TEXT("Curb slide test crossed the 40 cm curb top before clearing its edge"), false,
+-							TEXT("no supported frame after the press stood 37-43 cm up between the curb's front and edge"));
++							TEXT("no frame after the press stood 37-43 cm up between the curb's front and edge on a fresh walkable floor hit on the spawned curb's top"));
+ 					}
+ 					Check(TEXT("A crouch at sprint speed starts the slide within one frame"), S->EntryFrames >= 0 && S->EntryFrames <= 1,
+ 						FString::Printf(TEXT("slide after %d frames, scrape after %d (-1 = never)"), S->EntryFrames, S->ScrapeFrames));
