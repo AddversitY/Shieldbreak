@@ -1,0 +1,4 @@
+usage: gpu_samples.py replay [-h] [--max-gap MAX_GAP] [--max-age MAX_AGE]
+                             [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
+                             journal
+gpu_samples.py replay: error: argument --max-interval: expected one argument

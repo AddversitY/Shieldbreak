@@ -1,0 +1,16 @@
+timeout 18s nice -n 15 taskset -c 0 bash "$qa/minimum.sh" "$qa" (on ce4cac5)
+red harness exit=0
+timeout 18s nice -n 15 taskset -c 0 bash /home/addversity/projects/Shieldbreak-fps-precision/gpu-limit-inputs-qa/.qa-t_2357b2e0/original/minimum.sh /home/addversity/projects/Shieldbreak-fps-precision/gpu-limit-inputs-qa/.qa-t_2357b2e0/original 
+minimum exit=0
+timeout 60s nice -n 15 taskset -c 0 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-limit-inputs-qa/.qa-t_2357b2e0/original/decimal_oracle.py docs/playtests/qa_gpu_samples/gpu_samples.py /home/addversity/projects/Shieldbreak-fps-precision/gpu-limit-inputs-qa/.qa-t_2357b2e0/oracle 
+oracle exit=0
+timeout 130s nice -n 15 taskset -c 0 bash /home/addversity/projects/Shieldbreak-fps-precision/gpu-limit-inputs-qa/.qa-t_2357b2e0/original/suites.sh /home/addversity/projects/Shieldbreak-fps-precision/gpu-limit-inputs-qa/.qa-t_2357b2e0/original/input /home/addversity/projects/Shieldbreak-fps-precision/gpu-limit-inputs-qa/.qa-t_2357b2e0/suites 
+suites exit=0
+timeout 5s nice -n 15 taskset -c 0 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-limit-inputs-qa/.qa-t_2357b2e0/original/check_suites.py /home/addversity/projects/Shieldbreak-fps-precision/gpu-limit-inputs-qa/.qa-t_2357b2e0 
+check exit=0
+timeout 15s nice -n 15 taskset -c 0 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-limit-inputs-qa/.qa-t_2357b2e0/independent.py /home/addversity/projects/Shieldbreak-fps-precision/gpu-limit-inputs-qa/.qa-t_2357b2e0/parent_adapter.py /home/addversity/projects/Shieldbreak-fps-precision/gpu-limit-inputs-qa/.qa-t_2357b2e0/original/minimum-fixture.jsonl extended 
+independent_parent exit=1
+timeout 15s nice -n 15 taskset -c 0 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-limit-inputs-qa/.qa-t_2357b2e0/independent.py docs/playtests/qa_gpu_samples/gpu_samples.py /home/addversity/projects/Shieldbreak-fps-precision/gpu-limit-inputs-qa/.qa-t_2357b2e0/original/minimum-fixture.jsonl extended 
+independent_final exit=1
+timeout 5s nice -n 15 taskset -c 0 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-limit-inputs-qa/.qa-t_2357b2e0/return_minimum.py /home/addversity/projects/Shieldbreak-fps-precision/gpu-limit-inputs-qa/.qa-t_2357b2e0/parent_adapter.py docs/playtests/qa_gpu_samples/gpu_samples.py 
+return_minimum exit=0

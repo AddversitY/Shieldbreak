@@ -1,0 +1,7 @@
+{
+ "verdict": "INVALID",
+ "scoring": "refused",
+ "reasons": [
+  "configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-1; at most 64 characters, exponent at most 3 digits; no sign, spaces, '_', hex, nan or inf), got 'nan'"
+ ]
+}

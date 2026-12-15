@@ -1,0 +1,1888 @@
+diff --git a/docs/COORDINATION.md b/docs/COORDINATION.md
+index 6f4feab..09043ae 100644
+--- a/docs/COORDINATION.md
++++ b/docs/COORDINATION.md
+@@ -1,3 +1,7 @@
++**QA GPU adapter #120 follow-up: duration limits validated at the CLI and API input boundary (shieldbreak-engine, 2026-12-12, branch `engine/qa-gpu-limit-inputs`, task `t_0a8b5e02`, base `ce4cac5f`, red controls `badb872`, fix `9903f56`; local only).**
++- **Change:** limits are untrusted at both public boundaries. API: `_limit` is the only way in, for `Monitor`, `Monitor.max_*_s` assignment (now validated properties), `replay` and `evaluate_snapshot`. A caller's pre-built `Limit` is revalidated from its exact value (finite, > 0, no larger than the largest double, exact decimal, exact type) and copied, never trusted. Before, `Limit(10**400)` scored a 5.0000001 s stale sample QUIET for age and raised `OverflowError` for interval/gap, and zero/negative `Limit`s were accepted. CLI: `take_limit_args` takes split, joined or abbreviated `--max-*` values before argparse, so split `-inf`, a missing value and an ambiguous `--max` give strict JSON INVALID with exit 2 instead of usage text. Valid limits, decimals, float semantics, defaults, gates, owner/coverage rules and the collector are unchanged; no tolerance.
++- **Offline results:** new `input_controls` 96/231 → 231/231. QA's unmodified `decimal_oracle.py` 291/303 → 303/303, and `minimum.sh` now gives INVALID for every case. QA's unmodified `suites.sh` + `check_suites.py` pass: #112 59/59 (red 56/59), exact 22/22, tick 39/39, run 80/80, window 97/97, decimal 234/234, #84 33-tuple parity (known v1 mismatch), passive 2/2/2, minimum 2/0/2. Logs: `docs/playtests/qa_gpu_samples/evidence/w120_*.log`. WSL only; `watch` was exercised in-process with a collector tripwire, with no Windows, provider or supervisor.
++
+ **QA GPU adapter #112 follow-up: duration limits exact and inclusive (shieldbreak-engine, 2026-12-12, branch `engine/qa-gpu-bounds`, task `t_52ef5972`, base `9e3952a2`, red controls `52a0444`, fix `00135b1`; local only).**
+ - **Change:** after #104 durations were exact but limits were `float`, so an interval, gap or age of exactly 0.3 s was refused against `float("0.3")` (just below 3/10). Limits are now exact `Fraction`s and every check stays `duration > limit` (inclusive, no tolerance). CLI limit text is parsed as an exact decimal, never via `float()`, so `0.29999999999999999999` stays below 0.3; unsupported spellings (sign, spaces, `.3`, `3.`, `_`, hex, non-ASCII digits, nan/inf, 4+ digit exponents, overflow, >64 chars) are a structured INVALID, exit 2. API floats mean their shortest `repr` (`0.3` is exactly 0.3 s); bool/str/None/other types and `10**400` raise `ValueError` (was `OverflowError`). Defaults, gates, owner rules, sampling and the collector are unchanged.
+ - **Offline results:** QA minimum repro (CLI `--max-interval/--max-gap/--max-age 0.3`) exits 2/2/2 → 0/0/0, matching base `643e675`; 0.2999999 s 0/0/0 and 0.3000001 s 2/2/2. New `limit_controls` 190/234 → 234/234; unmodified QA `independent_ticks.py` 59/59; `exact_controls.py` 22/22; `tick_controls` 39/39; `run_controls` 80/80; `window_controls` 97/97; `independent.py` 32/33 with all 33 outcome tuples identical to QA's #112 run (known v1 churn mismatch); examples 2/2/2; #104 minimum 2/0/2. Logs: `docs/playtests/qa_gpu_samples/evidence/w112_*.log`. WSL only; no Windows, real provider or run-80 capture replay.
+diff --git a/docs/playtests/qa_gpu_samples/README.md b/docs/playtests/qa_gpu_samples/README.md
+index 6c794f1..bce0bd4 100644
+--- a/docs/playtests/qa_gpu_samples/README.md
++++ b/docs/playtests/qa_gpu_samples/README.md
+@@ -165,6 +165,33 @@ inclusive, one tick more is over it, and there is no tolerance.
+   `interval_limit_s`/`gap_limit_s` as JSON numbers (`float` of the limit); decisions never use that float.
+ - Defaults (15 s gap, 5 s age, 2 s interval), gates, owner rules, sampling and the collector are unchanged.
+ 
++### Limit input boundary (QA #120, task `t_0a8b5e02`)
++
++QA #120 found two public paths that skipped validation. An API caller could pass a pre-built `Limit`,
++which was trusted as-is: `Limit(10**400, '1e400')` scored a sample 5.0000001 s stale as QUIET/eligible
++for `max_age_s` and raised `OverflowError` for interval/gap. And split CLI `--max-interval -inf` was taken
++by argparse as an option, so it exited 2 with usage text and no JSON. The fix keeps untrusted input apart
++from normalized configuration and validates at exactly two boundaries:
++
++- **API: `_limit` is the only way in.** `Monitor(...)`, assigning `Monitor.max_gap_s`/`max_age_s`/
++  `max_interval_s` after construction, `replay()` and `evaluate_snapshot()` all go through it. It accepts
++  `int`, `float` (the decimal of its shortest repr) or an exact-type `Limit`. A `Limit` gets the same
++  checks as any other value, using its exact numerator and denominator, and its display text is ignored.
++  The value must be finite, > 0, no larger than the largest double, and an exact decimal. The result is
++  always a new normalized `Limit`, so a caller's object is never kept or trusted. Zero, negative, out-of-
++  range, non-decimal (`1/3`), malformed or empty `Limit`s and `Limit` subclasses raise `ValueError`
++  (`Monitor`, `evaluate_snapshot`) or return a configuration INVALID (`replay`). They never produce QUIET or
++  another exception type. Error text never calls `str()` on a huge int.
++- **CLI: limits are taken out before argparse.** `take_limit_args` removes every `--max-gap`/`--max-age`/
++  `--max-interval` occurrence and checks it with `limit_from_text`. That covers split, joined and
++  unambiguous abbreviations (`--max-a`, as argparse allows). A split value is always the next token, even
++  `-inf` or `--`. A missing value or an ambiguous prefix (`--max`) is also a configuration INVALID. Every
++  occurrence must be valid, and the last one is used. Scanning stops at `--`. Failures give strict JSON
++  INVALID, `scoring: "refused"` and exit 2, for both `replay` and `watch`, before any sampling. Other
++  arguments still go to argparse unchanged.
++- Valid values are unchanged: exact decimal text, float semantics, inclusive comparisons with no tolerance,
++  and the same defaults and diagnostics.
++
+ ## Collector
+ 
+ The collector makes one bounded call per sample: `powershell.exe -NoLogo -NoProfile -NonInteractive
+@@ -190,6 +217,8 @@ Run these from this folder with `python3 -I -B`.
+ | `controls/tick_controls.py --module <643e675 copy>/gpu_samples.py --out <new-dir>` | exit 1 (red, 18/39) |
+ | `controls/limit_controls.py --out <new-dir>` | exit 0 (green, 234/234; QA #112) |
+ | `controls/limit_controls.py --module <9e3952a copy>/gpu_samples.py --out <new-dir>` | exit 1 (red, 190/234) |
++| `controls/input_controls.py --out <new-dir>` | exit 0 (green, 231/231; QA #120) |
++| `controls/input_controls.py --module <ce4cac5 copy>/gpu_samples.py --out <new-dir>` | exit 1 (red, 96/231) |
+ | `controls/replay_run80.py <run80 archive dir>` | exit 0 (real rows; read-only) |
+ | `gpu_samples.py replay examples/watch-ok.jsonl` | exit 2 since #84 (was 0): sb/1 points, scoring refused, `passive` QUIET |
+ | `gpu_samples.py replay examples/watch-busy.jsonl` | exit 2 since #84 (was 3): refused, busy evidence kept, `passive` BUSY |
+@@ -215,6 +244,13 @@ green suites, the QA minimum repro for all three limits (exits 0/0/0 at 0.3 s, 0
+ `exact_controls.py` 22/22 and `independent.py` (sha256 `6c55adae…2eb2`) 32/33 with all 33 outcome tuples
+ identical to QA's #112 run.
+ 
++The QA #120 runs are in `evidence/w120_*.log`. `input_controls` is red on `ce4cac5` (96/231) and green
++(231/231). QA's unmodified `minimum.sh` shows the stale `Limit` age QUIET and the interval
++`OverflowError` turning into configuration INVALID, and split `-inf` now returns JSON. QA's unmodified
++`decimal_oracle.py` goes from 291/303 (red, the same 12 failures QA reported) to 303/303. QA's unmodified
++`suites.sh` and `check_suites.py` pass: #112 59/59 (red 56/59), exact 22/22, tick 39/39, run 80/80, window
++97/97, decimal 234/234, #84 33-tuple parity with the known v1 mismatch, passive 2/2/2 and minimum 2/0/2.
++
+ Live, counter-only check for independent QA on Windows (bounded to at most 30 samples; not run by the author):
+ 
+ ```
+diff --git a/docs/playtests/qa_gpu_samples/controls/input_controls.py b/docs/playtests/qa_gpu_samples/controls/input_controls.py
+new file mode 100644
+index 0000000..bea03cb
+--- /dev/null
++++ b/docs/playtests/qa_gpu_samples/controls/input_controls.py
+@@ -0,0 +1,305 @@
++"""QA #120 controls (t_0a8b5e02): duration limits are untrusted public input at the CLI and API boundary.
++
++  python3 -I -B controls/input_controls.py --out <new-dir> [--module <adapter.py>]
++
++max_interval_s, max_gap_s and max_age_s enter the adapter at two public boundaries:
++CLI option text (--max-interval/--max-gap/--max-age, split "--opt v" or joined "--opt=v", or an
++unambiguous abbreviation) and the API (replay(), Monitor(...) and its limit attributes,
++evaluate_snapshot()). Everything reaching either boundary is untrusted, including an
++already-built Limit: it must be revalidated (finite, > 0, <= largest double, exact decimal) and
++copied into a fresh normalized Limit, or refused. Invalid input is a configuration refusal:
++structured INVALID / "configuration invalid:" (replay, CLI exit 2, strict JSON, empty stderr,
++no argparse usage) or ValueError (Monitor/evaluate_snapshot). Never QUIET/eligible, never an
++uncaught TypeError/OverflowError/AttributeError.
++
++Paired positives keep valid limits exact and inclusive (0.3 s within 0.3, one tick more over it)
++on the split CLI form, abbreviations and pre-built valid Limits. No tolerance anywhere.
++
++The watch subcommand is only exercised in-process with collect() replaced by a tripwire, so no
++collector or Windows process can start. Offline only; synthetic sb-gpu-sample/2 documents model a
++HYPOTHETICAL interval-proving provider.
++"""
++import argparse, contextlib, importlib.util, io, json, os, subprocess, sys
++from fractions import Fraction
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++DAY = "2026-12-12T16:00:"
++G = OUT = None
++ROWS = []
++KEYS = ("max_interval_s", "max_gap_s", "max_age_s")
++OPT = {"max_interval_s": "--max-interval", "max_gap_s": "--max-gap", "max_age_s": "--max-age"}
++WORD = {"max_interval_s": "max_interval", "max_gap_s": "coverage gap", "max_age_s": "stale"}
++
++
++def ts(sec, tick=0):
++    whole, us = divmod(round(sec * 1_000_000), 1_000_000)
++    return f"{DAY}{whole:02d}.{us:06d}{tick}Z"
++
++
++def row(pid, value="0.05", eng=0):
++    name = f"pid_{pid}_luid_0x00000000_0x0000f0a1_phys_0_eng_{eng}_engtype_3d"
++    return dict(path=f"\\gpu engine({name})\\utilization percentage", instance=name, value=value, status=0)
++
++
++def doc(t, istart, seq, qid="q-120-inputs-a"):
++    rd = [row(4), row(91), row(91, eng=1)]
++    return json.dumps(dict(schema="sb-gpu-sample/2", timestamp_utc=t, collected_utc=t, query_id=qid, seq=seq,
++                           interval_start_utc=istart, live_pids=[4, 91], count=len(rd), readings=rd))
++
++
++def journal(points, start, end, recvs=None):
++    lines = [dict(kind="start", utc=start, gate="keel", require_owner=False)]
++    for k, t in enumerate(points):
++        ist = points[k - 1] if k else "2026-12-12T15:59:59.0000000Z"
++        lines.append(dict(kind="sample", received_utc=(recvs or {}).get(k, t), own_pid=None, own_alive=False,
++                          collector_error=None, raw=doc(t, ist, k + 1)))
++    lines.append(dict(kind="end", utc=end))
++    return "".join(json.dumps(r) + "\n" for r in lines)
++
++
++D = {"0.3": (0.3, 0), "0.3000001": (0.3, 1)}
++
++
++def make(key, d):
++    """A journal whose interval/gap (or the age of sample 2) is exactly d."""
++    sec, tick = D[d]
++    if key == "max_age_s":
++        return journal([ts(0), ts(1)], ts(0), ts(1), recvs={1: ts(1 + sec, tick)})
++    t1 = ts(sec, tick)
++    return journal([ts(0), t1], ts(0), t1)
++
++
++# QA #120 minimum: valid linked 1 s interval whose second sample arrives 5.0000001 s late.
++STALE = journal([ts(0), ts(1)], ts(0), ts(1), recvs={1: ts(6, 1)})
++GOOD = journal([ts(k) for k in range(3)], ts(0), ts(2))
++
++
++def record(name, expect, got, why, must=None):
++    if must and got == expect and expect not in ("QUIET", "ACCEPTED") and must.lower() not in why.lower():
++        got += f"/no-reason:{must}"
++    ok = got == expect and (got in ("QUIET", "ACCEPTED") or bool(why.strip()))
++    ROWS.append((name, expect, got, why, ok))
++
++
++def strict_loads(text):
++    return json.loads(text, parse_constant=lambda c: (_ for _ in ()).throw(ValueError(f"constant {c}")))
++
++
++def judge_cli(code, stdout, stderr, config):
++    """QUIET/INVALID only if exit code, one strict-JSON stdout document, verdict, scoring and empty
++    stderr agree; a configuration refusal must lead with 'configuration invalid:'."""
++    try:
++        out = strict_loads(stdout)
++        verdict = out.get("verdict") if isinstance(out, dict) else None
++    except ValueError as e:
++        out, verdict = None, f"non-JSON stdout ({str(e)[:40]})"
++    want = {0: "QUIET", 2: "INVALID", 3: "BUSY"}.get(code)
++    reasons = out.get("reasons", []) if isinstance(out, dict) else []
++    scoring = out.get("scoring") if isinstance(out, dict) else None
++    good = want and verdict == want and not stderr.strip() and scoring == ("eligible" if want == "QUIET" else "refused")
++    if good and config and not (reasons and reasons[0].startswith("configuration invalid:")):
++        good = False
++        verdict = f"{verdict}:not-config"
++    got = want if good else f"exit{code}:{verdict}" + (":usage" if "usage:" in stderr else "") + \
++        (":traceback" if "Traceback" in stderr else ":stderr" if stderr.strip() else "")
++    why = "; ".join(reasons) or (stderr.strip()[-160:] if stderr.strip() else json.dumps((out or {}).get("coverage")))
++    return got, why
++
++
++def cli(name, expect, content, extra, must=None, config=False):
++    jp = os.path.join(OUT, f"journal-{len(ROWS):03d}.jsonl")
++    with open(jp, "x", encoding="utf-8", newline="\n") as f:
++        f.write(content)
++    p = subprocess.run([sys.executable, "-I", "-B", G.__file__, "replay", jp, *extra],
++                       capture_output=True, text=True, timeout=30)
++    got, why = judge_cli(p.returncode, p.stdout, p.stderr, config)
++    record(name, expect, got, why, must)
++
++
++def cli_watch(name, extra):
++    """watch is judged in-process with the collector replaced by a tripwire: nothing is launched."""
++    def tripwire(*a, **k):
++        raise AssertionError("collector called: limits were not refused before sampling")
++    saved = G.collect
++    G.collect = tripwire
++    so, se = io.StringIO(), io.StringIO()
++    try:
++        with contextlib.redirect_stdout(so), contextlib.redirect_stderr(se):
++            try:
++                code = G._cli(["watch", "--gate", "keel", "--samples", "1", "--interval", "0", *extra])
++            except SystemExit as e:
++                code = e.code
++    except AssertionError as e:
++        code, se = None, io.StringIO(str(e))
++    finally:
++        G.collect = saved
++    got, why = judge_cli(code, so.getvalue(), se.getvalue(), True)
++    record(name, "INVALID", got, why, None)
++
++
++def api(name, expect, fn, must=None):
++    try:
++        got, why = fn()
++    except ValueError as e:
++        got, why = "REJECTED", str(e)
++    except Exception as e:  # TypeError/OverflowError/AttributeError here is the defect, not a pass
++        got, why = f"ERROR:{type(e).__name__}", str(e)
++    record(name, expect, got, why or "-", must)
++
++
++def api_replay(content, config=False, **lim):
++    def fn():
++        r = G.replay(content.splitlines(), **lim)
++        json.dumps(r, allow_nan=False)
++        v = r["verdict"]
++        if r.get("scoring") != ("eligible" if v == "QUIET" else "refused"):
++            v += ":scoring-mismatch"
++        if config and v == "INVALID" and not r["reasons"][0].startswith("configuration invalid:"):
++            v += ":not-config"
++        return v, "; ".join(r.get("reasons", []))
++    return fn
++
++
++def accepted(fn):
++    def run():
++        fn()
++        return "ACCEPTED", "no error"
++    return run
++
++
++def bad_limits():
++    """Pre-built Limit objects a caller can construct; none is a valid configuration."""
++    L = G.Limit
++    out = [("Limit(10**400,'1e400') out of range", L(10 ** 400, "1e400")),
++           ("Limit(0,'0') zero", L(0, "0")),
++           ("Limit(-1,'-1') negative", L(-1, "-1")),
++           ("Limit(-3/10,'0.3') negative behind valid text", L(Fraction(-3, 10), "0.3")),
++           ("Limit(1/3) not an exact decimal", L(Fraction(1, 3), "0.3")),
++           ("Limit(10**5000) huge numerator", L(10 ** 5000, "1")),
++           ("Limit(-10**5000) huge negative", L(-10 ** 5000, "1"))]
++
++    class Sub(L):
++        pass
++    out.append(("Limit subclass (valid 0.3 value)", Sub(Fraction(3, 10), "0.3")))
++    out.append(("bare Limit with no value (object.__new__)", object.__new__(L)))
++    return out
++
++
++def cases():
++    # ---- QA #120 minimum: stale 5.0000001 s sample ----
++    api("#120 minimum replay() defaults on 5.0000001 s stale", "INVALID", api_replay(STALE), must="stale")
++    api("#120 minimum replay(max_age_s=10**400)", "INVALID", api_replay(STALE, True, max_age_s=10 ** 400),
++        must="max_age_s")
++    api("#120 minimum replay(max_age_s=Limit(10**400,'1e400'))", "INVALID",
++        api_replay(STALE, True, max_age_s=G.Limit(10 ** 400, "1e400")), must="max_age_s")
++    for key in KEYS:
++        if key != "max_age_s":
++            api(f"#120 minimum replay({key}=Limit(10**400,'1e400'))", "INVALID",
++                api_replay(STALE, True, **{key: G.Limit(10 ** 400, "1e400")}), must=key)
++
++    # ---- API: every pre-built invalid Limit refused at every public entry point ----
++    for key in KEYS:
++        for label, v in bad_limits():
++            api(f"API replay({key}={label})", "INVALID", api_replay(GOOD, True, **{key: v}), must=key)
++            api(f"API Monitor({key}={label})", "REJECTED",
++                accepted(lambda k=key, b=v: G.Monitor(gate="keel", require_owner=False, **{k: b})), must=key)
++
++            def assign(k=key, b=v):
++                m = G.Monitor(gate="keel", require_owner=False)
++                setattr(m, k, b)
++            api(f"API Monitor().{key} = {label}", "REJECTED", accepted(assign), must=key)
++    for label, v in bad_limits():
++        api(f"API evaluate_snapshot(max_age_s={label})", "REJECTED",
++            accepted(lambda b=v: G.evaluate_snapshot(doc(ts(1), ts(0), 2), G.parse_utc(ts(1), "r"), None, gate="keel",
++                                                     require_owner=False, max_age_s=b)), must="max_age_s")
++    for key in KEYS:
++        def assign_raw(k=key):
++            m = G.Monitor(gate="keel", require_owner=False)
++            setattr(m, k, -1)
++        api(f"API Monitor().{key} = -1 (raw int after construction)", "REJECTED", accepted(assign_raw), must=key)
++        api(f"API replay({key}=10**5000) huge int", "INVALID", api_replay(GOOD, True, **{key: 10 ** 5000}), must=key)
++
++    # ---- API positives: valid pre-built Limits stay exact and inclusive, and are copied ----
++    for key in KEYS:
++        for d, want in (("0.3", "QUIET"), ("0.3000001", "INVALID")):
++            api(f"API replay({key}=limit_from_text('0.3')) on {d} s", want,
++                api_replay(make(key, d), **{key: G.limit_from_text(key, "0.3")}), must=WORD[key])
++            api(f"API replay({key}=Limit(3/10, shown=None)) on {d} s", want,
++                api_replay(make(key, d), **{key: G.Limit(Fraction(3, 10), None)}), must=WORD[key])
++
++        def copied(k=key):
++            lim = G.limit_from_text(k, "0.3")
++            m = G.Monitor(gate="keel", require_owner=False, **{k: lim})
++            lim.shown = "forged"
++            got = getattr(m, k)
++            ok = got is not lim and type(got) is G.Limit and got == Fraction(3, 10) and str(got) == "0.3"
++            return ("ACCEPTED" if ok else "NOT-COPIED"), f"{type(got).__name__} {got!s}"
++        api(f"API Monitor({key}=Limit) keeps a normalized copy", "ACCEPTED", copied)
++
++        def assign_ok(k=key):
++            m = G.Monitor(gate="keel", require_owner=False)
++            setattr(m, k, 0.3)
++            got = getattr(m, k)
++            return ("ACCEPTED" if type(got) is G.Limit and got == Fraction(3, 10) else "NOT-NORMALIZED"), repr(got)
++        api(f"API Monitor().{key} = 0.3 normalized (positive)", "ACCEPTED", assign_ok)
++
++    # ---- CLI: split and joined negative nonfinite / invalid values give strict JSON INVALID ----
++    for key in KEYS:
++        opt = OPT[key]
++        for text in ("-inf", "-nan", "-Infinity", "-NaN", "-1", "-0.3", "-0", "0", "1e400", "-x", "--", "--max-age"):
++            cli(f"CLI split {opt} {text}", "INVALID", GOOD, (opt, text), must=key, config=True)
++            if text not in ("--",):
++                cli(f"CLI joined {opt}={text}", "INVALID", GOOD, (f"{opt}={text}",), must=key, config=True)
++        abbrev = opt[:7]  # --max-i / --max-g / --max-a: argparse accepts unambiguous prefixes
++        cli(f"CLI abbreviated split {abbrev} -inf", "INVALID", GOOD, (abbrev, "-inf"), must=key, config=True)
++        cli(f"CLI abbreviated joined {abbrev}=-inf", "INVALID", GOOD, (f"{abbrev}=-inf",), must=key, config=True)
++        cli(f"CLI split {opt} with no value (last token)", "INVALID", GOOD, (opt,), must=key, config=True)
++        cli(f"CLI split {opt} -inf then {opt} 0.3: every occurrence is validated", "INVALID", GOOD,
++            (opt, "-inf", opt, "0.3"), must=key, config=True)
++        cli_watch(f"CLI watch split {opt} -inf (collector tripwire)", (opt, "-inf"))
++        cli_watch(f"CLI watch joined {opt}=-inf (collector tripwire)", (f"{opt}=-inf",))
++    cli("CLI ambiguous --max -inf", "INVALID", GOOD, ("--max", "-inf"), must="ambiguous", config=True)
++
++    # ---- CLI positives: split, joined and abbreviated valid limits stay exact and inclusive ----
++    for key in KEYS:
++        opt = OPT[key]
++        for d, want in (("0.3", "QUIET"), ("0.3000001", "INVALID")):
++            cli(f"CLI split {opt} 0.3 on {d} s", want, make(key, d), (opt, "0.3"), must=WORD[key])
++            cli(f"CLI joined {opt}=0.3 on {d} s", want, make(key, d), (f"{opt}=0.3",), must=WORD[key])
++            cli(f"CLI abbreviated {opt[:7]} 3e-1 on {d} s", want, make(key, d), (opt[:7], "3e-1"), must=WORD[key])
++        cli(f"CLI split {opt} 0.29999999999999999999 on 0.3 s (exact text kept)", "INVALID", make(key, "0.3"),
++            (opt, "0.29999999999999999999"), must=WORD[key])
++    cli("CLI repeated option: last value wins (0.3000001 then 0.3 on 0.3000001 s)", "INVALID",
++        make("max_interval_s", "0.3000001"), ("--max-interval", "1", "--max-interval", "0.3"), must="max_interval")
++    cli("CLI defaults unchanged on a valid 1 s chain (positive)", "QUIET", GOOD, ())
++    cli("CLI default --max-age 5 on 5.0000001 s stale", "INVALID", STALE, (), must="(limit 5.0s)")
++
++
++def main():
++    global G, OUT
++    ap = argparse.ArgumentParser()
++    ap.add_argument("--module", default=os.path.join(os.path.dirname(HERE), "gpu_samples.py"))
++    ap.add_argument("--out", required=True, help="new directory for journals")
++    a = ap.parse_args()
++    if os.path.exists(a.out):
++        ap.error("--out must name a new directory")
++    os.makedirs(a.out)
++    OUT = a.out
++    spec = importlib.util.spec_from_file_location("gpu_samples_under_test", a.module)
++    G = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(G)
++    print(f"# input_controls module={os.path.basename(os.path.dirname(os.path.abspath(a.module)))}/"
++          f"{os.path.basename(a.module)}")
++    cases()
++    fails = 0
++    for name, expect, got, why, ok in ROWS:
++        fails += not ok
++        print(f"{'PASS' if ok else 'FAIL'}  {name:<74} expect={expect:<9} got={got:<9} {why[:150]}".rstrip())
++    print(f"RESULT input_controls {len(ROWS) - fails}/{len(ROWS)} passed, {fails} failed")
++    with open(os.path.join(OUT, "results.json"), "w", encoding="utf-8") as f:
++        json.dump([dict(case=r[0], expect=r[1], got=r[2], reason=r[3], ok=r[4]) for r in ROWS], f, indent=1)
++    return 1 if fails else 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/docs/playtests/qa_gpu_samples/evidence/w120_input_green.log b/docs/playtests/qa_gpu_samples/evidence/w120_input_green.log
+new file mode 100644
+index 0000000..84efc1e
+--- /dev/null
++++ b/docs/playtests/qa_gpu_samples/evidence/w120_input_green.log
+@@ -0,0 +1,233 @@
++# input_controls module=qa_gpu_samples/gpu_samples.py
++PASS  #120 minimum replay() defaults on 5.0000001 s stale                        expect=INVALID   got=INVALID   sample 2: stale sample: timestamp 5.0000001s before receipt (limit 5.0s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00
++PASS  #120 minimum replay(max_age_s=10**400)                                     expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got '1000000000000000000000000000000000000000'
++PASS  #120 minimum replay(max_age_s=Limit(10**400,'1e400'))                      expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got Limit(<1329-bit numerator>/<1-bit denominat
++PASS  #120 minimum replay(max_interval_s=Limit(10**400,'1e400'))                 expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got Limit(<1329-bit numerator>/<1-bit deno
++PASS  #120 minimum replay(max_gap_s=Limit(10**400,'1e400'))                      expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got Limit(<1329-bit numerator>/<1-bit denominat
++PASS  API replay(max_interval_s=Limit(10**400,'1e400') out of range)             expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got Limit(<1329-bit numerator>/<1-bit deno
++PASS  API Monitor(max_interval_s=Limit(10**400,'1e400') out of range)            expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got Limit(<1329-bit numerator>/<1-bit denominator>) (out of range
++PASS  API Monitor().max_interval_s = Limit(10**400,'1e400') out of range         expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got Limit(<1329-bit numerator>/<1-bit denominator>) (out of range
++PASS  API replay(max_interval_s=Limit(0,'0') zero)                               expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got Limit(0/1)
++PASS  API Monitor(max_interval_s=Limit(0,'0') zero)                              expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0, got Limit(0/1)
++PASS  API Monitor().max_interval_s = Limit(0,'0') zero                           expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0, got Limit(0/1)
++PASS  API replay(max_interval_s=Limit(-1,'-1') negative)                         expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got Limit(-1/1)
++PASS  API Monitor(max_interval_s=Limit(-1,'-1') negative)                        expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0, got Limit(-1/1)
++PASS  API Monitor().max_interval_s = Limit(-1,'-1') negative                     expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0, got Limit(-1/1)
++PASS  API replay(max_interval_s=Limit(-3/10,'0.3') negative behind valid text)   expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got Limit(-3/10)
++PASS  API Monitor(max_interval_s=Limit(-3/10,'0.3') negative behind valid text)  expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0, got Limit(-3/10)
++PASS  API Monitor().max_interval_s = Limit(-3/10,'0.3') negative behind valid text expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0, got Limit(-3/10)
++PASS  API replay(max_interval_s=Limit(1/3) not an exact decimal)                 expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 and an exact decimal, got a malformed or non-decimal Limit Limit(1/3)
++PASS  API Monitor(max_interval_s=Limit(1/3) not an exact decimal)                expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0 and an exact decimal, got a malformed or non-decimal Limit Limit(1/3)
++PASS  API Monitor().max_interval_s = Limit(1/3) not an exact decimal             expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0 and an exact decimal, got a malformed or non-decimal Limit Limit(1/3)
++PASS  API replay(max_interval_s=Limit(10**5000) huge numerator)                  expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got Limit(<16610-bit numerator>/<1-bit den
++PASS  API Monitor(max_interval_s=Limit(10**5000) huge numerator)                 expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got Limit(<16610-bit numerator>/<1-bit denominator>) (out of rang
++PASS  API Monitor().max_interval_s = Limit(10**5000) huge numerator              expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got Limit(<16610-bit numerator>/<1-bit denominator>) (out of rang
++PASS  API replay(max_interval_s=Limit(-10**5000) huge negative)                  expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got Limit(<16610-bit numerator, negative>/<1-bit denominator>)
++PASS  API Monitor(max_interval_s=Limit(-10**5000) huge negative)                 expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0, got Limit(<16610-bit numerator, negative>/<1-bit denominator>)
++PASS  API Monitor().max_interval_s = Limit(-10**5000) huge negative              expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0, got Limit(<16610-bit numerator, negative>/<1-bit denominator>)
++PASS  API replay(max_interval_s=Limit subclass (valid 0.3 value))                expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got Limit(0.3)
++PASS  API Monitor(max_interval_s=Limit subclass (valid 0.3 value))               expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0, got Limit(0.3)
++PASS  API Monitor().max_interval_s = Limit subclass (valid 0.3 value)            expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0, got Limit(0.3)
++PASS  API replay(max_interval_s=bare Limit with no value (object.__new__))       expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got a Limit with no value
++PASS  API Monitor(max_interval_s=bare Limit with no value (object.__new__))      expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0, got a Limit with no value
++PASS  API Monitor().max_interval_s = bare Limit with no value (object.__new__)   expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0, got a Limit with no value
++PASS  API replay(max_gap_s=Limit(10**400,'1e400') out of range)                  expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got Limit(<1329-bit numerator>/<1-bit denominat
++PASS  API Monitor(max_gap_s=Limit(10**400,'1e400') out of range)                 expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got Limit(<1329-bit numerator>/<1-bit denominator>) (out of range)
++PASS  API Monitor().max_gap_s = Limit(10**400,'1e400') out of range              expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got Limit(<1329-bit numerator>/<1-bit denominator>) (out of range)
++PASS  API replay(max_gap_s=Limit(0,'0') zero)                                    expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got Limit(0/1)
++PASS  API Monitor(max_gap_s=Limit(0,'0') zero)                                   expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0, got Limit(0/1)
++PASS  API Monitor().max_gap_s = Limit(0,'0') zero                                expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0, got Limit(0/1)
++PASS  API replay(max_gap_s=Limit(-1,'-1') negative)                              expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got Limit(-1/1)
++PASS  API Monitor(max_gap_s=Limit(-1,'-1') negative)                             expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0, got Limit(-1/1)
++PASS  API Monitor().max_gap_s = Limit(-1,'-1') negative                          expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0, got Limit(-1/1)
++PASS  API replay(max_gap_s=Limit(-3/10,'0.3') negative behind valid text)        expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got Limit(-3/10)
++PASS  API Monitor(max_gap_s=Limit(-3/10,'0.3') negative behind valid text)       expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0, got Limit(-3/10)
++PASS  API Monitor().max_gap_s = Limit(-3/10,'0.3') negative behind valid text    expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0, got Limit(-3/10)
++PASS  API replay(max_gap_s=Limit(1/3) not an exact decimal)                      expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 and an exact decimal, got a malformed or non-decimal Limit Limit(1/3)
++PASS  API Monitor(max_gap_s=Limit(1/3) not an exact decimal)                     expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0 and an exact decimal, got a malformed or non-decimal Limit Limit(1/3)
++PASS  API Monitor().max_gap_s = Limit(1/3) not an exact decimal                  expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0 and an exact decimal, got a malformed or non-decimal Limit Limit(1/3)
++PASS  API replay(max_gap_s=Limit(10**5000) huge numerator)                       expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got Limit(<16610-bit numerator>/<1-bit denomina
++PASS  API Monitor(max_gap_s=Limit(10**5000) huge numerator)                      expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got Limit(<16610-bit numerator>/<1-bit denominator>) (out of range)
++PASS  API Monitor().max_gap_s = Limit(10**5000) huge numerator                   expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got Limit(<16610-bit numerator>/<1-bit denominator>) (out of range)
++PASS  API replay(max_gap_s=Limit(-10**5000) huge negative)                       expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got Limit(<16610-bit numerator, negative>/<1-bit denominator>)
++PASS  API Monitor(max_gap_s=Limit(-10**5000) huge negative)                      expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0, got Limit(<16610-bit numerator, negative>/<1-bit denominator>)
++PASS  API Monitor().max_gap_s = Limit(-10**5000) huge negative                   expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0, got Limit(<16610-bit numerator, negative>/<1-bit denominator>)
++PASS  API replay(max_gap_s=Limit subclass (valid 0.3 value))                     expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got Limit(0.3)
++PASS  API Monitor(max_gap_s=Limit subclass (valid 0.3 value))                    expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0, got Limit(0.3)
++PASS  API Monitor().max_gap_s = Limit subclass (valid 0.3 value)                 expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0, got Limit(0.3)
++PASS  API replay(max_gap_s=bare Limit with no value (object.__new__))            expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got a Limit with no value
++PASS  API Monitor(max_gap_s=bare Limit with no value (object.__new__))           expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0, got a Limit with no value
++PASS  API Monitor().max_gap_s = bare Limit with no value (object.__new__)        expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0, got a Limit with no value
++PASS  API replay(max_age_s=Limit(10**400,'1e400') out of range)                  expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got Limit(<1329-bit numerator>/<1-bit denominat
++PASS  API Monitor(max_age_s=Limit(10**400,'1e400') out of range)                 expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got Limit(<1329-bit numerator>/<1-bit denominator>) (out of range)
++PASS  API Monitor().max_age_s = Limit(10**400,'1e400') out of range              expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got Limit(<1329-bit numerator>/<1-bit denominator>) (out of range)
++PASS  API replay(max_age_s=Limit(0,'0') zero)                                    expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got Limit(0/1)
++PASS  API Monitor(max_age_s=Limit(0,'0') zero)                                   expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got Limit(0/1)
++PASS  API Monitor().max_age_s = Limit(0,'0') zero                                expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got Limit(0/1)
++PASS  API replay(max_age_s=Limit(-1,'-1') negative)                              expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got Limit(-1/1)
++PASS  API Monitor(max_age_s=Limit(-1,'-1') negative)                             expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got Limit(-1/1)
++PASS  API Monitor().max_age_s = Limit(-1,'-1') negative                          expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got Limit(-1/1)
++PASS  API replay(max_age_s=Limit(-3/10,'0.3') negative behind valid text)        expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got Limit(-3/10)
++PASS  API Monitor(max_age_s=Limit(-3/10,'0.3') negative behind valid text)       expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got Limit(-3/10)
++PASS  API Monitor().max_age_s = Limit(-3/10,'0.3') negative behind valid text    expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got Limit(-3/10)
++PASS  API replay(max_age_s=Limit(1/3) not an exact decimal)                      expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 and an exact decimal, got a malformed or non-decimal Limit Limit(1/3)
++PASS  API Monitor(max_age_s=Limit(1/3) not an exact decimal)                     expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0 and an exact decimal, got a malformed or non-decimal Limit Limit(1/3)
++PASS  API Monitor().max_age_s = Limit(1/3) not an exact decimal                  expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0 and an exact decimal, got a malformed or non-decimal Limit Limit(1/3)
++PASS  API replay(max_age_s=Limit(10**5000) huge numerator)                       expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got Limit(<16610-bit numerator>/<1-bit denomina
++PASS  API Monitor(max_age_s=Limit(10**5000) huge numerator)                      expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got Limit(<16610-bit numerator>/<1-bit denominator>) (out of range)
++PASS  API Monitor().max_age_s = Limit(10**5000) huge numerator                   expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got Limit(<16610-bit numerator>/<1-bit denominator>) (out of range)
++PASS  API replay(max_age_s=Limit(-10**5000) huge negative)                       expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got Limit(<16610-bit numerator, negative>/<1-bit denominator>)
++PASS  API Monitor(max_age_s=Limit(-10**5000) huge negative)                      expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got Limit(<16610-bit numerator, negative>/<1-bit denominator>)
++PASS  API Monitor().max_age_s = Limit(-10**5000) huge negative                   expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got Limit(<16610-bit numerator, negative>/<1-bit denominator>)
++PASS  API replay(max_age_s=Limit subclass (valid 0.3 value))                     expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got Limit(0.3)
++PASS  API Monitor(max_age_s=Limit subclass (valid 0.3 value))                    expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got Limit(0.3)
++PASS  API Monitor().max_age_s = Limit subclass (valid 0.3 value)                 expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got Limit(0.3)
++PASS  API replay(max_age_s=bare Limit with no value (object.__new__))            expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got a Limit with no value
++PASS  API Monitor(max_age_s=bare Limit with no value (object.__new__))           expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got a Limit with no value
++PASS  API Monitor().max_age_s = bare Limit with no value (object.__new__)        expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got a Limit with no value
++PASS  API evaluate_snapshot(max_age_s=Limit(10**400,'1e400') out of range)       expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got Limit(<1329-bit numerator>/<1-bit denominator>) (out of range)
++PASS  API evaluate_snapshot(max_age_s=Limit(0,'0') zero)                         expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got Limit(0/1)
++PASS  API evaluate_snapshot(max_age_s=Limit(-1,'-1') negative)                   expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got Limit(-1/1)
++PASS  API evaluate_snapshot(max_age_s=Limit(-3/10,'0.3') negative behind valid text) expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got Limit(-3/10)
++PASS  API evaluate_snapshot(max_age_s=Limit(1/3) not an exact decimal)           expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0 and an exact decimal, got a malformed or non-decimal Limit Limit(1/3)
++PASS  API evaluate_snapshot(max_age_s=Limit(10**5000) huge numerator)            expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got Limit(<16610-bit numerator>/<1-bit denominator>) (out of range)
++PASS  API evaluate_snapshot(max_age_s=Limit(-10**5000) huge negative)            expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got Limit(<16610-bit numerator, negative>/<1-bit denominator>)
++PASS  API evaluate_snapshot(max_age_s=Limit subclass (valid 0.3 value))          expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got Limit(0.3)
++PASS  API evaluate_snapshot(max_age_s=bare Limit with no value (object.__new__)) expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got a Limit with no value
++PASS  API Monitor().max_interval_s = -1 (raw int after construction)             expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0, got -1
++PASS  API replay(max_interval_s=10**5000) huge int                               expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got <16610-bit int> (out of range)
++PASS  API Monitor().max_gap_s = -1 (raw int after construction)                  expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0, got -1
++PASS  API replay(max_gap_s=10**5000) huge int                                    expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got <16610-bit int> (out of range)
++PASS  API Monitor().max_age_s = -1 (raw int after construction)                  expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got -1
++PASS  API replay(max_age_s=10**5000) huge int                                    expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got <16610-bit int> (out of range)
++PASS  API replay(max_interval_s=limit_from_text('0.3')) on 0.3 s                 expect=QUIET     got=QUIET     -
++PASS  API replay(max_interval_s=Limit(3/10, shown=None)) on 0.3 s                expect=QUIET     got=QUIET     -
++PASS  API replay(max_interval_s=limit_from_text('0.3')) on 0.3000001 s           expect=INVALID   got=INVALID   sample 2: provider interval 0.3000001s > max_interval 0.3s; a short burst would be diluted
++PASS  API replay(max_interval_s=Limit(3/10, shown=None)) on 0.3000001 s          expect=INVALID   got=INVALID   sample 2: provider interval 0.3000001s > max_interval 0.3s; a short burst would be diluted
++PASS  API Monitor(max_interval_s=Limit) keeps a normalized copy                  expect=ACCEPTED  got=ACCEPTED  Limit 0.3
++PASS  API Monitor().max_interval_s = 0.3 normalized (positive)                   expect=ACCEPTED  got=ACCEPTED  Limit(0.3)
++PASS  API replay(max_gap_s=limit_from_text('0.3')) on 0.3 s                      expect=QUIET     got=QUIET     -
++PASS  API replay(max_gap_s=Limit(3/10, shown=None)) on 0.3 s                     expect=QUIET     got=QUIET     -
++PASS  API replay(max_gap_s=limit_from_text('0.3')) on 0.3000001 s                expect=INVALID   got=INVALID   sample 2: coverage gap 0.3000001s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:00.3000001+00:00 (0.3000
++PASS  API replay(max_gap_s=Limit(3/10, shown=None)) on 0.3000001 s               expect=INVALID   got=INVALID   sample 2: coverage gap 0.3000001s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:00.3000001+00:00 (0.3000
++PASS  API Monitor(max_gap_s=Limit) keeps a normalized copy                       expect=ACCEPTED  got=ACCEPTED  Limit 0.3
++PASS  API Monitor().max_gap_s = 0.3 normalized (positive)                        expect=ACCEPTED  got=ACCEPTED  Limit(0.3)
++PASS  API replay(max_age_s=limit_from_text('0.3')) on 0.3 s                      expect=QUIET     got=QUIET     -
++PASS  API replay(max_age_s=Limit(3/10, shown=None)) on 0.3 s                     expect=QUIET     got=QUIET     -
++PASS  API replay(max_age_s=limit_from_text('0.3')) on 0.3000001 s                expect=INVALID   got=INVALID   sample 2: stale sample: timestamp 0.3000001s before receipt (limit 0.3s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00
++PASS  API replay(max_age_s=Limit(3/10, shown=None)) on 0.3000001 s               expect=INVALID   got=INVALID   sample 2: stale sample: timestamp 0.3000001s before receipt (limit 0.3s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00
++PASS  API Monitor(max_age_s=Limit) keeps a normalized copy                       expect=ACCEPTED  got=ACCEPTED  Limit 0.3
++PASS  API Monitor().max_age_s = 0.3 normalized (positive)                        expect=ACCEPTED  got=ACCEPTED  Limit(0.3)
++PASS  CLI split --max-interval -inf                                              expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI joined --max-interval=-inf                                             expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI split --max-interval -nan                                              expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI joined --max-interval=-nan                                             expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI split --max-interval -Infinity                                         expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI joined --max-interval=-Infinity                                        expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI split --max-interval -NaN                                              expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI joined --max-interval=-NaN                                             expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI split --max-interval -1                                                expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI joined --max-interval=-1                                               expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI split --max-interval -0.3                                              expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI joined --max-interval=-0.3                                             expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI split --max-interval -0                                                expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI joined --max-interval=-0                                               expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI split --max-interval 0                                                 expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got '0'
++PASS  CLI joined --max-interval=0                                                expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got '0'
++PASS  CLI split --max-interval 1e400                                             expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got '1e400' (out of range)
++PASS  CLI joined --max-interval=1e400                                            expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got '1e400' (out of range)
++PASS  CLI split --max-interval -x                                                expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI joined --max-interval=-x                                               expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI split --max-interval --                                                expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI split --max-interval --max-age                                         expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI joined --max-interval=--max-age                                        expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI abbreviated split --max-i -inf                                         expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI abbreviated joined --max-i=-inf                                        expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI split --max-interval with no value (last token)                        expect=INVALID   got=INVALID   configuration invalid: max_interval_s (--max-interval) needs a value: a finite number of seconds > 0
++PASS  CLI split --max-interval -inf then --max-interval 0.3: every occurrence is validated expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI watch split --max-interval -inf (collector tripwire)                   expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI watch joined --max-interval=-inf (collector tripwire)                  expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI split --max-gap -inf                                                   expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI joined --max-gap=-inf                                                  expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI split --max-gap -nan                                                   expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI joined --max-gap=-nan                                                  expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI split --max-gap -Infinity                                              expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI joined --max-gap=-Infinity                                             expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI split --max-gap -NaN                                                   expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI joined --max-gap=-NaN                                                  expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI split --max-gap -1                                                     expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI joined --max-gap=-1                                                    expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI split --max-gap -0.3                                                   expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI joined --max-gap=-0.3                                                  expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI split --max-gap -0                                                     expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI joined --max-gap=-0                                                    expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI split --max-gap 0                                                      expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got '0'
++PASS  CLI joined --max-gap=0                                                     expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got '0'
++PASS  CLI split --max-gap 1e400                                                  expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got '1e400' (out of range)
++PASS  CLI joined --max-gap=1e400                                                 expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got '1e400' (out of range)
++PASS  CLI split --max-gap -x                                                     expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI joined --max-gap=-x                                                    expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI split --max-gap --                                                     expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI split --max-gap --max-age                                              expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI joined --max-gap=--max-age                                             expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI abbreviated split --max-g -inf                                         expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI abbreviated joined --max-g=-inf                                        expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI split --max-gap with no value (last token)                             expect=INVALID   got=INVALID   configuration invalid: max_gap_s (--max-gap) needs a value: a finite number of seconds > 0
++PASS  CLI split --max-gap -inf then --max-gap 0.3: every occurrence is validated expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI watch split --max-gap -inf (collector tripwire)                        expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI watch joined --max-gap=-inf (collector tripwire)                       expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI split --max-age -inf                                                   expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI joined --max-age=-inf                                                  expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI split --max-age -nan                                                   expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI joined --max-age=-nan                                                  expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI split --max-age -Infinity                                              expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI joined --max-age=-Infinity                                             expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI split --max-age -NaN                                                   expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI joined --max-age=-NaN                                                  expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI split --max-age -1                                                     expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI joined --max-age=-1                                                    expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI split --max-age -0.3                                                   expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI joined --max-age=-0.3                                                  expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI split --max-age -0                                                     expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI joined --max-age=-0                                                    expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI split --max-age 0                                                      expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got '0'
++PASS  CLI joined --max-age=0                                                     expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got '0'
++PASS  CLI split --max-age 1e400                                                  expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got '1e400' (out of range)
++PASS  CLI joined --max-age=1e400                                                 expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got '1e400' (out of range)
++PASS  CLI split --max-age -x                                                     expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI joined --max-age=-x                                                    expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI split --max-age --                                                     expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI split --max-age --max-age                                              expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI joined --max-age=--max-age                                             expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI abbreviated split --max-a -inf                                         expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI abbreviated joined --max-a=-inf                                        expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI split --max-age with no value (last token)                             expect=INVALID   got=INVALID   configuration invalid: max_age_s (--max-age) needs a value: a finite number of seconds > 0
++PASS  CLI split --max-age -inf then --max-age 0.3: every occurrence is validated expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI watch split --max-age -inf (collector tripwire)                        expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI watch joined --max-age=-inf (collector tripwire)                       expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI ambiguous --max -inf                                                   expect=INVALID   got=INVALID   configuration invalid: ambiguous option '--max' could match --max-age, --max-gap, --max-interval
++PASS  CLI split --max-interval 0.3 on 0.3 s                                      expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 0.3, "in_window_span_s": 0.3, "provide
++PASS  CLI joined --max-interval=0.3 on 0.3 s                                     expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 0.3, "in_window_span_s": 0.3, "provide
++PASS  CLI abbreviated --max-i 3e-1 on 0.3 s                                      expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 0.3, "in_window_span_s": 0.3, "provide
++PASS  CLI split --max-interval 0.3 on 0.3000001 s                                expect=INVALID   got=INVALID   sample 2: provider interval 0.3000001s > max_interval 0.3s; a short burst would be diluted
++PASS  CLI joined --max-interval=0.3 on 0.3000001 s                               expect=INVALID   got=INVALID   sample 2: provider interval 0.3000001s > max_interval 0.3s; a short burst would be diluted
++PASS  CLI abbreviated --max-i 3e-1 on 0.3000001 s                                expect=INVALID   got=INVALID   sample 2: provider interval 0.3000001s > max_interval 0.3s; a short burst would be diluted
++PASS  CLI split --max-interval 0.29999999999999999999 on 0.3 s (exact text kept) expect=INVALID   got=INVALID   sample 2: provider interval 0.300s > max_interval 0.29999999999999999999s; a short burst would be diluted
++PASS  CLI split --max-gap 0.3 on 0.3 s                                           expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 0.3, "in_window_span_s": 0.3, "provide
++PASS  CLI joined --max-gap=0.3 on 0.3 s                                          expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 0.3, "in_window_span_s": 0.3, "provide
++PASS  CLI abbreviated --max-g 3e-1 on 0.3 s                                      expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 0.3, "in_window_span_s": 0.3, "provide
++PASS  CLI split --max-gap 0.3 on 0.3000001 s                                     expect=INVALID   got=INVALID   sample 2: coverage gap 0.3000001s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:00.3000001+00:00 (0.3000
++PASS  CLI joined --max-gap=0.3 on 0.3000001 s                                    expect=INVALID   got=INVALID   sample 2: coverage gap 0.3000001s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:00.3000001+00:00 (0.3000
++PASS  CLI abbreviated --max-g 3e-1 on 0.3000001 s                                expect=INVALID   got=INVALID   sample 2: coverage gap 0.3000001s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:00.3000001+00:00 (0.3000
++PASS  CLI split --max-gap 0.29999999999999999999 on 0.3 s (exact text kept)      expect=INVALID   got=INVALID   sample 2: coverage gap 0.300s > 0.29999999999999999999s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:00.300000
++PASS  CLI split --max-age 0.3 on 0.3 s                                           expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 1.0, "in_window_span_s": 1.0, "provide
++PASS  CLI joined --max-age=0.3 on 0.3 s                                          expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 1.0, "in_window_span_s": 1.0, "provide
++PASS  CLI abbreviated --max-a 3e-1 on 0.3 s                                      expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 1.0, "in_window_span_s": 1.0, "provide
++PASS  CLI split --max-age 0.3 on 0.3000001 s                                     expect=INVALID   got=INVALID   sample 2: stale sample: timestamp 0.3000001s before receipt (limit 0.3s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00
++PASS  CLI joined --max-age=0.3 on 0.3000001 s                                    expect=INVALID   got=INVALID   sample 2: stale sample: timestamp 0.3000001s before receipt (limit 0.3s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00
++PASS  CLI abbreviated --max-a 3e-1 on 0.3000001 s                                expect=INVALID   got=INVALID   sample 2: stale sample: timestamp 0.3000001s before receipt (limit 0.3s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00
++PASS  CLI split --max-age 0.29999999999999999999 on 0.3 s (exact text kept)      expect=INVALID   got=INVALID   sample 2: stale sample: timestamp 0.300s before receipt (limit 0.29999999999999999999s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12
++PASS  CLI repeated option: last value wins (0.3000001 then 0.3 on 0.3000001 s)   expect=INVALID   got=INVALID   sample 2: provider interval 0.3000001s > max_interval 0.3s; a short burst would be diluted
++PASS  CLI defaults unchanged on a valid 1 s chain (positive)                     expect=QUIET     got=QUIET     {"samples": 3, "in_window": 3, "outside_window": 0, "valid_in_window": 3, "owner_attributed": null, "window_s": 2.0, "in_window_span_s": 2.0, "provide
++PASS  CLI default --max-age 5 on 5.0000001 s stale                               expect=INVALID   got=INVALID   sample 2: stale sample: timestamp 5.0000001s before receipt (limit 5.0s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00
++RESULT input_controls 231/231 passed, 0 failed
+diff --git a/docs/playtests/qa_gpu_samples/evidence/w120_input_red_ce4cac5.log b/docs/playtests/qa_gpu_samples/evidence/w120_input_red_ce4cac5.log
+new file mode 100644
+index 0000000..0d68bca
+--- /dev/null
++++ b/docs/playtests/qa_gpu_samples/evidence/w120_input_red_ce4cac5.log
+@@ -0,0 +1,301 @@
++# input_controls module=red/gpu_samples.py
++PASS  #120 minimum replay() defaults on 5.0000001 s stale                        expect=INVALID   got=INVALID   sample 2: stale sample: timestamp 5.0000001s before receipt (limit 5.0s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00
++PASS  #120 minimum replay(max_age_s=10**400)                                     expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got '1000000000000000000000000000000000000000'
++FAIL  #120 minimum replay(max_age_s=Limit(10**400,'1e400'))                      expect=INVALID   got=QUIET     -
++FAIL  #120 minimum replay(max_interval_s=Limit(10**400,'1e400'))                 expect=INVALID   got=ERROR:OverflowError integer division result too large for a float
++FAIL  #120 minimum replay(max_gap_s=Limit(10**400,'1e400'))                      expect=INVALID   got=ERROR:OverflowError integer division result too large for a float
++FAIL  API replay(max_interval_s=Limit(10**400,'1e400') out of range)             expect=INVALID   got=ERROR:OverflowError integer division result too large for a float
++FAIL  API Monitor(max_interval_s=Limit(10**400,'1e400') out of range)            expect=REJECTED  got=ACCEPTED  no error
++FAIL  API Monitor().max_interval_s = Limit(10**400,'1e400') out of range         expect=REJECTED  got=ACCEPTED  no error
++FAIL  API replay(max_interval_s=Limit(0,'0') zero)                               expect=INVALID   got=INVALID:not-config sample 2: provider interval 1.000s > max_interval 0s; a short burst would be diluted; sample 3: provider interval 1.000s > max_interval 0s; a short bu
++FAIL  API Monitor(max_interval_s=Limit(0,'0') zero)                              expect=REJECTED  got=ACCEPTED  no error
++FAIL  API Monitor().max_interval_s = Limit(0,'0') zero                           expect=REJECTED  got=ACCEPTED  no error
++FAIL  API replay(max_interval_s=Limit(-1,'-1') negative)                         expect=INVALID   got=INVALID:not-config sample 2: provider interval 1.000s > max_interval -1s; a short burst would be diluted; sample 3: provider interval 1.000s > max_interval -1s; a short
++FAIL  API Monitor(max_interval_s=Limit(-1,'-1') negative)                        expect=REJECTED  got=ACCEPTED  no error
++FAIL  API Monitor().max_interval_s = Limit(-1,'-1') negative                     expect=REJECTED  got=ACCEPTED  no error
++FAIL  API replay(max_interval_s=Limit(-3/10,'0.3') negative behind valid text)   expect=INVALID   got=INVALID:not-config sample 2: provider interval 1.000s > max_interval 0.3s; a short burst would be diluted; sample 3: provider interval 1.000s > max_interval 0.3s; a shor
++FAIL  API Monitor(max_interval_s=Limit(-3/10,'0.3') negative behind valid text)  expect=REJECTED  got=ACCEPTED  no error
++FAIL  API Monitor().max_interval_s = Limit(-3/10,'0.3') negative behind valid text expect=REJECTED  got=ACCEPTED  no error
++FAIL  API replay(max_interval_s=Limit(1/3) not an exact decimal)                 expect=INVALID   got=INVALID:not-config sample 2: provider interval 1.000s > max_interval 0.3s; a short burst would be diluted; sample 3: provider interval 1.000s > max_interval 0.3s; a shor
++FAIL  API Monitor(max_interval_s=Limit(1/3) not an exact decimal)                expect=REJECTED  got=ACCEPTED  no error
++FAIL  API Monitor().max_interval_s = Limit(1/3) not an exact decimal             expect=REJECTED  got=ACCEPTED  no error
++FAIL  API replay(max_interval_s=Limit(10**5000) huge numerator)                  expect=INVALID   got=ERROR:OverflowError integer division result too large for a float
++FAIL  API Monitor(max_interval_s=Limit(10**5000) huge numerator)                 expect=REJECTED  got=ACCEPTED  no error
++FAIL  API Monitor().max_interval_s = Limit(10**5000) huge numerator              expect=REJECTED  got=ACCEPTED  no error
++FAIL  API replay(max_interval_s=Limit(-10**5000) huge negative)                  expect=INVALID   got=ERROR:OverflowError integer division result too large for a float
++FAIL  API Monitor(max_interval_s=Limit(-10**5000) huge negative)                 expect=REJECTED  got=ACCEPTED  no error
++FAIL  API Monitor().max_interval_s = Limit(-10**5000) huge negative              expect=REJECTED  got=ACCEPTED  no error
++PASS  API replay(max_interval_s=Limit subclass (valid 0.3 value))                expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got Limit(0.3)
++PASS  API Monitor(max_interval_s=Limit subclass (valid 0.3 value))               expect=REJECTED  got=REJECTED  max_interval_s must be a finite number > 0, got Limit(0.3)
++FAIL  API Monitor().max_interval_s = Limit subclass (valid 0.3 value)            expect=REJECTED  got=ACCEPTED  no error
++FAIL  API replay(max_interval_s=bare Limit with no value (object.__new__))       expect=INVALID   got=ERROR:AttributeError 'gpu_samples_under_test.Limit' object has no attribute '_numerator'
++FAIL  API Monitor(max_interval_s=bare Limit with no value (object.__new__))      expect=REJECTED  got=ACCEPTED  no error
++FAIL  API Monitor().max_interval_s = bare Limit with no value (object.__new__)   expect=REJECTED  got=ACCEPTED  no error
++FAIL  API replay(max_gap_s=Limit(10**400,'1e400') out of range)                  expect=INVALID   got=ERROR:OverflowError integer division result too large for a float
++FAIL  API Monitor(max_gap_s=Limit(10**400,'1e400') out of range)                 expect=REJECTED  got=ACCEPTED  no error
++FAIL  API Monitor().max_gap_s = Limit(10**400,'1e400') out of range              expect=REJECTED  got=ACCEPTED  no error
++FAIL  API replay(max_gap_s=Limit(0,'0') zero)                                    expect=INVALID   got=INVALID:not-config sample 2: coverage gap 1.000s > 0s between samples; sample 3: coverage gap 1.000s > 0s between samples; window uncovered from 2026-12-12T16:00:00+00:0
++FAIL  API Monitor(max_gap_s=Limit(0,'0') zero)                                   expect=REJECTED  got=ACCEPTED  no error
++FAIL  API Monitor().max_gap_s = Limit(0,'0') zero                                expect=REJECTED  got=ACCEPTED  no error
++FAIL  API replay(max_gap_s=Limit(-1,'-1') negative)                              expect=INVALID   got=INVALID:not-config sample 2: coverage gap 1.000s > -1s between samples; sample 3: coverage gap 1.000s > -1s between samples; window uncovered from 2026-12-12T16:00:00+00
++FAIL  API Monitor(max_gap_s=Limit(-1,'-1') negative)                             expect=REJECTED  got=ACCEPTED  no error
++FAIL  API Monitor().max_gap_s = Limit(-1,'-1') negative                          expect=REJECTED  got=ACCEPTED  no error
++FAIL  API replay(max_gap_s=Limit(-3/10,'0.3') negative behind valid text)        expect=INVALID   got=INVALID:not-config sample 2: coverage gap 1.000s > 0.3s between samples; sample 3: coverage gap 1.000s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+
++FAIL  API Monitor(max_gap_s=Limit(-3/10,'0.3') negative behind valid text)       expect=REJECTED  got=ACCEPTED  no error
++FAIL  API Monitor().max_gap_s = Limit(-3/10,'0.3') negative behind valid text    expect=REJECTED  got=ACCEPTED  no error
++FAIL  API replay(max_gap_s=Limit(1/3) not an exact decimal)                      expect=INVALID   got=INVALID:not-config sample 2: coverage gap 1.000s > 0.3s between samples; sample 3: coverage gap 1.000s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+
++FAIL  API Monitor(max_gap_s=Limit(1/3) not an exact decimal)                     expect=REJECTED  got=ACCEPTED  no error
++FAIL  API Monitor().max_gap_s = Limit(1/3) not an exact decimal                  expect=REJECTED  got=ACCEPTED  no error
++FAIL  API replay(max_gap_s=Limit(10**5000) huge numerator)                       expect=INVALID   got=ERROR:OverflowError integer division result too large for a float
++FAIL  API Monitor(max_gap_s=Limit(10**5000) huge numerator)                      expect=REJECTED  got=ACCEPTED  no error
++FAIL  API Monitor().max_gap_s = Limit(10**5000) huge numerator                   expect=REJECTED  got=ACCEPTED  no error
++FAIL  API replay(max_gap_s=Limit(-10**5000) huge negative)                       expect=INVALID   got=ERROR:OverflowError integer division result too large for a float
++FAIL  API Monitor(max_gap_s=Limit(-10**5000) huge negative)                      expect=REJECTED  got=ACCEPTED  no error
++FAIL  API Monitor().max_gap_s = Limit(-10**5000) huge negative                   expect=REJECTED  got=ACCEPTED  no error
++PASS  API replay(max_gap_s=Limit subclass (valid 0.3 value))                     expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got Limit(0.3)
++PASS  API Monitor(max_gap_s=Limit subclass (valid 0.3 value))                    expect=REJECTED  got=REJECTED  max_gap_s must be a finite number > 0, got Limit(0.3)
++FAIL  API Monitor().max_gap_s = Limit subclass (valid 0.3 value)                 expect=REJECTED  got=ACCEPTED  no error
++FAIL  API replay(max_gap_s=bare Limit with no value (object.__new__))            expect=INVALID   got=ERROR:AttributeError 'gpu_samples_under_test.Limit' object has no attribute '_numerator'
++FAIL  API Monitor(max_gap_s=bare Limit with no value (object.__new__))           expect=REJECTED  got=ACCEPTED  no error
++FAIL  API Monitor().max_gap_s = bare Limit with no value (object.__new__)        expect=REJECTED  got=ACCEPTED  no error
++FAIL  API replay(max_age_s=Limit(10**400,'1e400') out of range)                  expect=INVALID   got=QUIET     -
++FAIL  API Monitor(max_age_s=Limit(10**400,'1e400') out of range)                 expect=REJECTED  got=ACCEPTED  no error
++FAIL  API Monitor().max_age_s = Limit(10**400,'1e400') out of range              expect=REJECTED  got=ACCEPTED  no error
++FAIL  API replay(max_age_s=Limit(0,'0') zero)                                    expect=INVALID   got=QUIET     -
++FAIL  API Monitor(max_age_s=Limit(0,'0') zero)                                   expect=REJECTED  got=ACCEPTED  no error
++FAIL  API Monitor().max_age_s = Limit(0,'0') zero                                expect=REJECTED  got=ACCEPTED  no error
++FAIL  API replay(max_age_s=Limit(-1,'-1') negative)                              expect=INVALID   got=INVALID:not-config sample 1: stale sample: timestamp 0.000s before receipt (limit -1s); sample 2: stale sample: timestamp 0.000s before receipt (limit -1s); sample 3: st
++FAIL  API Monitor(max_age_s=Limit(-1,'-1') negative)                             expect=REJECTED  got=ACCEPTED  no error
++FAIL  API Monitor().max_age_s = Limit(-1,'-1') negative                          expect=REJECTED  got=ACCEPTED  no error
++FAIL  API replay(max_age_s=Limit(-3/10,'0.3') negative behind valid text)        expect=INVALID   got=INVALID:not-config sample 1: stale sample: timestamp 0.000s before receipt (limit 0.3s); sample 2: stale sample: timestamp 0.000s before receipt (limit 0.3s); sample 3:
++FAIL  API Monitor(max_age_s=Limit(-3/10,'0.3') negative behind valid text)       expect=REJECTED  got=ACCEPTED  no error
++FAIL  API Monitor().max_age_s = Limit(-3/10,'0.3') negative behind valid text    expect=REJECTED  got=ACCEPTED  no error
++FAIL  API replay(max_age_s=Limit(1/3) not an exact decimal)                      expect=INVALID   got=QUIET     -
++FAIL  API Monitor(max_age_s=Limit(1/3) not an exact decimal)                     expect=REJECTED  got=ACCEPTED  no error
++FAIL  API Monitor().max_age_s = Limit(1/3) not an exact decimal                  expect=REJECTED  got=ACCEPTED  no error
++FAIL  API replay(max_age_s=Limit(10**5000) huge numerator)                       expect=INVALID   got=QUIET     -
++FAIL  API Monitor(max_age_s=Limit(10**5000) huge numerator)                      expect=REJECTED  got=ACCEPTED  no error
++FAIL  API Monitor().max_age_s = Limit(10**5000) huge numerator                   expect=REJECTED  got=ACCEPTED  no error
++FAIL  API replay(max_age_s=Limit(-10**5000) huge negative)                       expect=INVALID   got=INVALID:not-config sample 1: stale sample: timestamp 0.000s before receipt (limit 1s); sample 2: stale sample: timestamp 0.000s before receipt (limit 1s); sample 3: stal
++FAIL  API Monitor(max_age_s=Limit(-10**5000) huge negative)                      expect=REJECTED  got=ACCEPTED  no error
++FAIL  API Monitor().max_age_s = Limit(-10**5000) huge negative                   expect=REJECTED  got=ACCEPTED  no error
++PASS  API replay(max_age_s=Limit subclass (valid 0.3 value))                     expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got Limit(0.3)
++PASS  API Monitor(max_age_s=Limit subclass (valid 0.3 value))                    expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got Limit(0.3)
++FAIL  API Monitor().max_age_s = Limit subclass (valid 0.3 value)                 expect=REJECTED  got=ACCEPTED  no error
++FAIL  API replay(max_age_s=bare Limit with no value (object.__new__))            expect=INVALID   got=ERROR:AttributeError 'gpu_samples_under_test.Limit' object has no attribute '_numerator'
++FAIL  API Monitor(max_age_s=bare Limit with no value (object.__new__))           expect=REJECTED  got=ACCEPTED  no error
++FAIL  API Monitor().max_age_s = bare Limit with no value (object.__new__)        expect=REJECTED  got=ACCEPTED  no error
++FAIL  API evaluate_snapshot(max_age_s=Limit(10**400,'1e400') out of range)       expect=REJECTED  got=ACCEPTED  no error
++FAIL  API evaluate_snapshot(max_age_s=Limit(0,'0') zero)                         expect=REJECTED  got=ACCEPTED  no error
++FAIL  API evaluate_snapshot(max_age_s=Limit(-1,'-1') negative)                   expect=REJECTED  got=ACCEPTED  no error
++FAIL  API evaluate_snapshot(max_age_s=Limit(-3/10,'0.3') negative behind valid text) expect=REJECTED  got=ACCEPTED  no error
++FAIL  API evaluate_snapshot(max_age_s=Limit(1/3) not an exact decimal)           expect=REJECTED  got=ACCEPTED  no error
++FAIL  API evaluate_snapshot(max_age_s=Limit(10**5000) huge numerator)            expect=REJECTED  got=ACCEPTED  no error
++FAIL  API evaluate_snapshot(max_age_s=Limit(-10**5000) huge negative)            expect=REJECTED  got=ACCEPTED  no error
++PASS  API evaluate_snapshot(max_age_s=Limit subclass (valid 0.3 value))          expect=REJECTED  got=REJECTED  max_age_s must be a finite number > 0, got Limit(0.3)
++FAIL  API evaluate_snapshot(max_age_s=bare Limit with no value (object.__new__)) expect=REJECTED  got=ERROR:AttributeError 'gpu_samples_under_test.Limit' object has no attribute '_numerator'
++FAIL  API Monitor().max_interval_s = -1 (raw int after construction)             expect=REJECTED  got=ACCEPTED  no error
++FAIL  API replay(max_interval_s=10**5000) huge int                               expect=INVALID   got=INVALID/no-reason:max_interval_s configuration invalid: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit
++FAIL  API Monitor().max_gap_s = -1 (raw int after construction)                  expect=REJECTED  got=ACCEPTED  no error
++FAIL  API replay(max_gap_s=10**5000) huge int                                    expect=INVALID   got=INVALID/no-reason:max_gap_s configuration invalid: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit
++FAIL  API Monitor().max_age_s = -1 (raw int after construction)                  expect=REJECTED  got=ACCEPTED  no error
++FAIL  API replay(max_age_s=10**5000) huge int                                    expect=INVALID   got=INVALID/no-reason:max_age_s configuration invalid: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit
++PASS  API replay(max_interval_s=limit_from_text('0.3')) on 0.3 s                 expect=QUIET     got=QUIET     -
++PASS  API replay(max_interval_s=Limit(3/10, shown=None)) on 0.3 s                expect=QUIET     got=QUIET     -
++PASS  API replay(max_interval_s=limit_from_text('0.3')) on 0.3000001 s           expect=INVALID   got=INVALID   sample 2: provider interval 0.3000001s > max_interval 0.3s; a short burst would be diluted
++FAIL  API replay(max_interval_s=Limit(3/10, shown=None)) on 0.3000001 s          expect=INVALID   got=ERROR:TypeError __format__ must return a str, not NoneType
++FAIL  API Monitor(max_interval_s=Limit) keeps a normalized copy                  expect=ACCEPTED  got=NOT-COPIED Limit forged
++FAIL  API Monitor().max_interval_s = 0.3 normalized (positive)                   expect=ACCEPTED  got=NOT-NORMALIZED 0.3
++PASS  API replay(max_gap_s=limit_from_text('0.3')) on 0.3 s                      expect=QUIET     got=QUIET     -
++PASS  API replay(max_gap_s=Limit(3/10, shown=None)) on 0.3 s                     expect=QUIET     got=QUIET     -
++PASS  API replay(max_gap_s=limit_from_text('0.3')) on 0.3000001 s                expect=INVALID   got=INVALID   sample 2: coverage gap 0.3000001s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:00.3000001+00:00 (0.3000
++FAIL  API replay(max_gap_s=Limit(3/10, shown=None)) on 0.3000001 s               expect=INVALID   got=ERROR:TypeError __format__ must return a str, not NoneType
++FAIL  API Monitor(max_gap_s=Limit) keeps a normalized copy                       expect=ACCEPTED  got=NOT-COPIED Limit forged
++FAIL  API Monitor().max_gap_s = 0.3 normalized (positive)                        expect=ACCEPTED  got=NOT-NORMALIZED 0.3
++PASS  API replay(max_age_s=limit_from_text('0.3')) on 0.3 s                      expect=QUIET     got=QUIET     -
++PASS  API replay(max_age_s=Limit(3/10, shown=None)) on 0.3 s                     expect=QUIET     got=QUIET     -
++PASS  API replay(max_age_s=limit_from_text('0.3')) on 0.3000001 s                expect=INVALID   got=INVALID   sample 2: stale sample: timestamp 0.3000001s before receipt (limit 0.3s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00
++FAIL  API replay(max_age_s=Limit(3/10, shown=None)) on 0.3000001 s               expect=INVALID   got=ERROR:TypeError __format__ must return a str, not NoneType
++FAIL  API Monitor(max_age_s=Limit) keeps a normalized copy                       expect=ACCEPTED  got=NOT-COPIED Limit forged
++FAIL  API Monitor().max_age_s = 0.3 normalized (positive)                        expect=ACCEPTED  got=NOT-NORMALIZED 0.3
++FAIL  CLI split --max-interval -inf                                              expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-interval: expected on
++PASS  CLI joined --max-interval=-inf                                             expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++FAIL  CLI split --max-interval -nan                                              expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-interval: expected on
++PASS  CLI joined --max-interval=-nan                                             expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++FAIL  CLI split --max-interval -Infinity                                         expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-interval: expected on
++PASS  CLI joined --max-interval=-Infinity                                        expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++FAIL  CLI split --max-interval -NaN                                              expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-interval: expected on
++PASS  CLI joined --max-interval=-NaN                                             expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI split --max-interval -1                                                expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI joined --max-interval=-1                                               expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI split --max-interval -0.3                                              expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI joined --max-interval=-0.3                                             expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI split --max-interval -0                                                expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI joined --max-interval=-0                                               expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++PASS  CLI split --max-interval 0                                                 expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got '0'
++PASS  CLI joined --max-interval=0                                                expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0, got '0'
++PASS  CLI split --max-interval 1e400                                             expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got '1e400' (out of range)
++PASS  CLI joined --max-interval=1e400                                            expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got '1e400' (out of range)
++FAIL  CLI split --max-interval -x                                                expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-interval: expected on
++PASS  CLI joined --max-interval=-x                                               expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++FAIL  CLI split --max-interval --                                                expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-interval: expected on
++FAIL  CLI split --max-interval --max-age                                         expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-interval: expected on
++PASS  CLI joined --max-interval=--max-age                                        expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++FAIL  CLI abbreviated split --max-i -inf                                         expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-interval: expected on
++PASS  CLI abbreviated joined --max-i=-inf                                        expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++FAIL  CLI split --max-interval with no value (last token)                        expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-interval: expected on
++FAIL  CLI split --max-interval -inf then --max-interval 0.3: every occurrence is validated expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-interval: expected on
++FAIL  CLI watch split --max-interval -inf (collector tripwire)                   expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr  [--max-interval MAX_INTERVAL]
++                               [--raw-dir RAW_DIR]
++input_controls.py watch: error: argument --max-interval: expected on
++PASS  CLI watch joined --max-interval=-inf (collector tripwire)                  expect=INVALID   got=INVALID   configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15
++FAIL  CLI split --max-gap -inf                                                   expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-gap: expected on
++PASS  CLI joined --max-gap=-inf                                                  expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++FAIL  CLI split --max-gap -nan                                                   expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-gap: expected on
++PASS  CLI joined --max-gap=-nan                                                  expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++FAIL  CLI split --max-gap -Infinity                                              expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-gap: expected on
++PASS  CLI joined --max-gap=-Infinity                                             expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++FAIL  CLI split --max-gap -NaN                                                   expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-gap: expected on
++PASS  CLI joined --max-gap=-NaN                                                  expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI split --max-gap -1                                                     expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI joined --max-gap=-1                                                    expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI split --max-gap -0.3                                                   expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI joined --max-gap=-0.3                                                  expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI split --max-gap -0                                                     expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI joined --max-gap=-0                                                    expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI split --max-gap 0                                                      expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got '0'
++PASS  CLI joined --max-gap=0                                                     expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0, got '0'
++PASS  CLI split --max-gap 1e400                                                  expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got '1e400' (out of range)
++PASS  CLI joined --max-gap=1e400                                                 expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got '1e400' (out of range)
++FAIL  CLI split --max-gap -x                                                     expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-gap: expected on
++PASS  CLI joined --max-gap=-x                                                    expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++FAIL  CLI split --max-gap --                                                     expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-gap: expected on
++FAIL  CLI split --max-gap --max-age                                              expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-gap: expected on
++PASS  CLI joined --max-gap=--max-age                                             expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++FAIL  CLI abbreviated split --max-g -inf                                         expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-gap: expected on
++PASS  CLI abbreviated joined --max-g=-inf                                        expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++FAIL  CLI split --max-gap with no value (last token)                             expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-gap: expected on
++FAIL  CLI split --max-gap -inf then --max-gap 0.3: every occurrence is validated expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-gap: expected on
++FAIL  CLI watch split --max-gap -inf (collector tripwire)                        expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr       [--max-interval MAX_INTERVAL]
++                               [--raw-dir RAW_DIR]
++input_controls.py watch: error: argument --max-gap: expected on
++PASS  CLI watch joined --max-gap=-inf (collector tripwire)                       expect=INVALID   got=INVALID   configuration invalid: max_gap_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++FAIL  CLI split --max-age -inf                                                   expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-age: expected on
++PASS  CLI joined --max-age=-inf                                                  expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++FAIL  CLI split --max-age -nan                                                   expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-age: expected on
++PASS  CLI joined --max-age=-nan                                                  expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++FAIL  CLI split --max-age -Infinity                                              expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-age: expected on
++PASS  CLI joined --max-age=-Infinity                                             expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++FAIL  CLI split --max-age -NaN                                                   expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-age: expected on
++PASS  CLI joined --max-age=-NaN                                                  expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI split --max-age -1                                                     expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI joined --max-age=-1                                                    expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI split --max-age -0.3                                                   expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI joined --max-age=-0.3                                                  expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI split --max-age -0                                                     expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI joined --max-age=-0                                                    expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++PASS  CLI split --max-age 0                                                      expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got '0'
++PASS  CLI joined --max-age=0                                                     expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0, got '0'
++PASS  CLI split --max-age 1e400                                                  expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got '1e400' (out of range)
++PASS  CLI joined --max-age=1e400                                                 expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got '1e400' (out of range)
++FAIL  CLI split --max-age -x                                                     expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-age: expected on
++PASS  CLI joined --max-age=-x                                                    expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++FAIL  CLI split --max-age --                                                     expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-age: expected on
++FAIL  CLI split --max-age --max-age                                              expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-age: expected on
++PASS  CLI joined --max-age=--max-age                                             expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++FAIL  CLI abbreviated split --max-a -inf                                         expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-age: expected on
++PASS  CLI abbreviated joined --max-a=-inf                                        expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++FAIL  CLI split --max-age with no value (last token)                             expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-age: expected on
++FAIL  CLI split --max-age -inf then --max-age 0.3: every occurrence is validated expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr   [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-age: expected on
++FAIL  CLI watch split --max-age -inf (collector tripwire)                        expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr       [--max-interval MAX_INTERVAL]
++                               [--raw-dir RAW_DIR]
++input_controls.py watch: error: argument --max-age: expected on
++PASS  CLI watch joined --max-age=-inf (collector tripwire)                       expect=INVALID   got=INVALID   configuration invalid: max_age_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-
++FAIL  CLI ambiguous --max -inf                                                   expect=INVALID   got=exit2:non-JSON stdout (Expecting value: line 1 column 1 (char 0):usage:stderr  [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: ambiguous option: --max could match --max-gap, --max-age, --ma
++PASS  CLI split --max-interval 0.3 on 0.3 s                                      expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 0.3, "in_window_span_s": 0.3, "provide
++PASS  CLI joined --max-interval=0.3 on 0.3 s                                     expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 0.3, "in_window_span_s": 0.3, "provide
++PASS  CLI abbreviated --max-i 3e-1 on 0.3 s                                      expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 0.3, "in_window_span_s": 0.3, "provide
++PASS  CLI split --max-interval 0.3 on 0.3000001 s                                expect=INVALID   got=INVALID   sample 2: provider interval 0.3000001s > max_interval 0.3s; a short burst would be diluted
++PASS  CLI joined --max-interval=0.3 on 0.3000001 s                               expect=INVALID   got=INVALID   sample 2: provider interval 0.3000001s > max_interval 0.3s; a short burst would be diluted
++PASS  CLI abbreviated --max-i 3e-1 on 0.3000001 s                                expect=INVALID   got=INVALID   sample 2: provider interval 0.3000001s > max_interval 0.3s; a short burst would be diluted
++PASS  CLI split --max-interval 0.29999999999999999999 on 0.3 s (exact text kept) expect=INVALID   got=INVALID   sample 2: provider interval 0.300s > max_interval 0.29999999999999999999s; a short burst would be diluted
++PASS  CLI split --max-gap 0.3 on 0.3 s                                           expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 0.3, "in_window_span_s": 0.3, "provide
++PASS  CLI joined --max-gap=0.3 on 0.3 s                                          expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 0.3, "in_window_span_s": 0.3, "provide
++PASS  CLI abbreviated --max-g 3e-1 on 0.3 s                                      expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 0.3, "in_window_span_s": 0.3, "provide
++PASS  CLI split --max-gap 0.3 on 0.3000001 s                                     expect=INVALID   got=INVALID   sample 2: coverage gap 0.3000001s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:00.3000001+00:00 (0.3000
++PASS  CLI joined --max-gap=0.3 on 0.3000001 s                                    expect=INVALID   got=INVALID   sample 2: coverage gap 0.3000001s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:00.3000001+00:00 (0.3000
++PASS  CLI abbreviated --max-g 3e-1 on 0.3000001 s                                expect=INVALID   got=INVALID   sample 2: coverage gap 0.3000001s > 0.3s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:00.3000001+00:00 (0.3000
++PASS  CLI split --max-gap 0.29999999999999999999 on 0.3 s (exact text kept)      expect=INVALID   got=INVALID   sample 2: coverage gap 0.300s > 0.29999999999999999999s between samples; window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:00.300000
++PASS  CLI split --max-age 0.3 on 0.3 s                                           expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 1.0, "in_window_span_s": 1.0, "provide
++PASS  CLI joined --max-age=0.3 on 0.3 s                                          expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 1.0, "in_window_span_s": 1.0, "provide
++PASS  CLI abbreviated --max-a 3e-1 on 0.3 s                                      expect=QUIET     got=QUIET     {"samples": 2, "in_window": 2, "outside_window": 0, "valid_in_window": 2, "owner_attributed": null, "window_s": 1.0, "in_window_span_s": 1.0, "provide
++PASS  CLI split --max-age 0.3 on 0.3000001 s                                     expect=INVALID   got=INVALID   sample 2: stale sample: timestamp 0.3000001s before receipt (limit 0.3s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00
++PASS  CLI joined --max-age=0.3 on 0.3000001 s                                    expect=INVALID   got=INVALID   sample 2: stale sample: timestamp 0.3000001s before receipt (limit 0.3s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00
++PASS  CLI abbreviated --max-a 3e-1 on 0.3000001 s                                expect=INVALID   got=INVALID   sample 2: stale sample: timestamp 0.3000001s before receipt (limit 0.3s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00
++PASS  CLI split --max-age 0.29999999999999999999 on 0.3 s (exact text kept)      expect=INVALID   got=INVALID   sample 2: stale sample: timestamp 0.300s before receipt (limit 0.29999999999999999999s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12
++PASS  CLI repeated option: last value wins (0.3000001 then 0.3 on 0.3000001 s)   expect=INVALID   got=INVALID   sample 2: provider interval 0.3000001s > max_interval 0.3s; a short burst would be diluted
++PASS  CLI defaults unchanged on a valid 1 s chain (positive)                     expect=QUIET     got=QUIET     {"samples": 3, "in_window": 3, "outside_window": 0, "valid_in_window": 3, "owner_attributed": null, "window_s": 2.0, "in_window_span_s": 2.0, "provide
++PASS  CLI default --max-age 5 on 5.0000001 s stale                               expect=INVALID   got=INVALID   sample 2: stale sample: timestamp 5.0000001s before receipt (limit 5.0s); window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00
++RESULT input_controls 96/231 passed, 135 failed
+diff --git a/docs/playtests/qa_gpu_samples/evidence/w120_minimum_green.log b/docs/playtests/qa_gpu_samples/evidence/w120_minimum_green.log
+new file mode 100644
+index 0000000..a03302b
+--- /dev/null
++++ b/docs/playtests/qa_gpu_samples/evidence/w120_minimum_green.log
+@@ -0,0 +1,22 @@
++CLI separate
++{
++ "verdict": "INVALID",
++ "scoring": "refused",
++ "reasons": [
++  "configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-1; at most 64 characters, exponent at most 3 digits; no sign, spaces, '_', hex, nan or inf), got '-inf'"
++ ]
++}
++CLI separate exit=2
++CLI joined
++{
++ "verdict": "INVALID",
++ "scoring": "refused",
++ "reasons": [
++  "configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-1; at most 64 characters, exponent at most 3 digits; no sign, spaces, '_', hex, nan or inf), got '-inf'"
++ ]
++}
++CLI joined exit=2
++default {"verdict": "INVALID", "scoring": "refused", "reasons": ["sample 2: stale sample: timestamp 5.0000001s before receipt (limit 5.0s)", "window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00 (1.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)"]}
++int_age_10pow400 {"verdict": "INVALID", "scoring": "refused", "reasons": ["configuration invalid: max_age_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got '1000000000000000000000000000000000000000' (out of range)"]}
++limit_age_10pow400 {"verdict": "INVALID", "scoring": "refused", "reasons": ["configuration invalid: max_age_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got Limit(<1329-bit numerator>/<1-bit denominator>) (out of range)"]}
++limit_interval_10pow400 {"verdict": "INVALID", "scoring": "refused", "reasons": ["configuration invalid: max_interval_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got Limit(<1329-bit numerator>/<1-bit denominator>) (out of range)"]}
+diff --git a/docs/playtests/qa_gpu_samples/evidence/w120_minimum_red_ce4cac5.log b/docs/playtests/qa_gpu_samples/evidence/w120_minimum_red_ce4cac5.log
+new file mode 100644
+index 0000000..eb5a76e
+--- /dev/null
++++ b/docs/playtests/qa_gpu_samples/evidence/w120_minimum_red_ce4cac5.log
+@@ -0,0 +1,19 @@
++CLI separate
++usage: gpu_samples.py replay [-h] [--max-gap MAX_GAP] [--max-age MAX_AGE]
++                             [--max-interval MAX_INTERVAL] [--raw-dir RAW_DIR]
++                             journal
++gpu_samples.py replay: error: argument --max-interval: expected one argument
++CLI separate exit=2
++CLI joined
++{
++ "verdict": "INVALID",
++ "scoring": "refused",
++ "reasons": [
++  "configuration invalid: max_interval_s must be a finite number > 0 written as plain decimal digits with an optional fraction and exponent (e.g. 0.3, 15, 3e-1; at most 64 characters, exponent at most 3 digits; no sign, spaces, '_', hex, nan or inf), got '-inf'"
++ ]
++}
++CLI joined exit=2
++default {"verdict": "INVALID", "scoring": "refused", "reasons": ["sample 2: stale sample: timestamp 5.0000001s before receipt (limit 5.0s)", "window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00 (1.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)"]}
++int_age_10pow400 {"verdict": "INVALID", "scoring": "refused", "reasons": ["configuration invalid: max_age_s must be a finite number > 0 no larger than 1.7976931348623157e+308 s, got '1000000000000000000000000000000000000000' (out of range)"]}
++limit_age_10pow400 {"verdict": "QUIET", "scoring": "eligible", "reasons": []}
++limit_interval_10pow400 OverflowError integer division result too large for a float
+diff --git a/docs/playtests/qa_gpu_samples/evidence/w120_oracle303_green.log b/docs/playtests/qa_gpu_samples/evidence/w120_oracle303_green.log
+new file mode 100644
+index 0000000..cb385d8
+--- /dev/null
++++ b/docs/playtests/qa_gpu_samples/evidence/w120_oracle303_green.log
+@@ -0,0 +1,304 @@
++PASS interval/-1/cli/base exit=0/0
++PASS interval/-1/cli/sci-eq exit=0/0
++PASS interval/-1/cli/sci-below exit=0/0
++PASS interval/-1/cli/sci-above exit=0/0
++PASS interval/-1/cli/plain-below exit=0/0
++PASS interval/-1/cli/plain-above exit=0/0
++PASS interval/-1/cli/one-tick-short exit=0/0
++PASS interval/-1/cli/one-tick-long exit=0/0
++PASS interval/-1/cli/tiny-positive exit=2/2
++PASS interval/-1/api/base exit=0/0
++PASS interval/-1/api/low-float exit=0/0
++PASS interval/-1/api/high-float exit=0/0
++PASS interval/-1/api/sum exit=0/0
++PASS interval/-1/api/whole-int exit=0/0
++PASS interval/-1/api/tiny exit=2/2
++PASS interval/0/cli/base exit=0/0
++PASS interval/0/cli/sci-eq exit=0/0
++PASS interval/0/cli/sci-below exit=2/2
++PASS interval/0/cli/sci-above exit=0/0
++PASS interval/0/cli/plain-below exit=2/2
++PASS interval/0/cli/plain-above exit=0/0
++PASS interval/0/cli/one-tick-short exit=2/2
++PASS interval/0/cli/one-tick-long exit=0/0
++PASS interval/0/cli/tiny-positive exit=2/2
++PASS interval/0/api/base exit=0/0
++PASS interval/0/api/low-float exit=2/2
++PASS interval/0/api/high-float exit=0/0
++PASS interval/0/api/sum exit=0/0
++PASS interval/0/api/whole-int exit=0/0
++PASS interval/0/api/tiny exit=2/2
++PASS interval/1/cli/base exit=2/2
++PASS interval/1/cli/sci-eq exit=2/2
++PASS interval/1/cli/sci-below exit=2/2
++PASS interval/1/cli/sci-above exit=2/2
++PASS interval/1/cli/plain-below exit=2/2
++PASS interval/1/cli/plain-above exit=2/2
++PASS interval/1/cli/one-tick-short exit=2/2
++PASS interval/1/cli/one-tick-long exit=0/0
++PASS interval/1/cli/tiny-positive exit=2/2
++PASS interval/1/api/base exit=2/2
++PASS interval/1/api/low-float exit=2/2
++PASS interval/1/api/high-float exit=2/2
++PASS interval/1/api/sum exit=2/2
++PASS interval/1/api/whole-int exit=0/0
++PASS interval/1/api/tiny exit=2/2
++PASS interval/malformed/separate/'NaN' exit=2/2
++PASS interval/malformed/joined/'NaN' exit=2/2
++PASS interval/malformed/separate/'inf' exit=2/2
++PASS interval/malformed/joined/'inf' exit=2/2
++PASS interval/malformed/separate/'-inf' exit=2/2
++PASS interval/malformed/joined/'-inf' exit=2/2
++PASS interval/malformed/separate/'0' exit=2/2
++PASS interval/malformed/joined/'0' exit=2/2
++PASS interval/malformed/separate/'-1' exit=2/2
++PASS interval/malformed/joined/'-1' exit=2/2
++PASS interval/malformed/separate/'-0.3' exit=2/2
++PASS interval/malformed/joined/'-0.3' exit=2/2
++PASS interval/malformed/separate/'-1e0' exit=2/2
++PASS interval/malformed/joined/'-1e0' exit=2/2
++PASS interval/malformed/separate/'-.3' exit=2/2
++PASS interval/malformed/joined/'-.3' exit=2/2
++PASS interval/malformed/separate/'1e400' exit=2/2
++PASS interval/malformed/joined/'1e400' exit=2/2
++PASS interval/malformed/separate/'1e1000' exit=2/2
++PASS interval/malformed/joined/'1e1000' exit=2/2
++PASS interval/malformed/separate/'1e9999999999' exit=2/2
++PASS interval/malformed/joined/'1e9999999999' exit=2/2
++PASS interval/malformed/separate/'1e-1000' exit=2/2
++PASS interval/malformed/joined/'1e-1000' exit=2/2
++PASS interval/malformed/separate/'.3' exit=2/2
++PASS interval/malformed/joined/'.3' exit=2/2
++PASS interval/malformed/separate/'+0.3' exit=2/2
++PASS interval/malformed/joined/'+0.3' exit=2/2
++PASS interval/malformed/separate/'0.3 ' exit=2/2
++PASS interval/malformed/joined/'0.3 ' exit=2/2
++PASS interval/malformed/separate/'0_3' exit=2/2
++PASS interval/malformed/joined/'0_3' exit=2/2
++PASS interval/malformed/separate/'٠.٣' exit=2/2
++PASS interval/malformed/joined/'٠.٣' exit=2/2
++PASS interval/malformed/separate/'0.3s' exit=2/2
++PASS interval/malformed/joined/'0.3s' exit=2/2
++PASS interval/malformed/separate/'0000000000000000000000000000000000000000000000000000000000000002.0' exit=2/2
++PASS interval/malformed/joined/'0000000000000000000000000000000000000000000000000000000000000002.0' exit=2/2
++PASS interval/malformed/api/nan exit=2/2
++PASS interval/malformed/api/inf exit=2/2
++PASS interval/malformed/api/-inf exit=2/2
++PASS interval/malformed/api/0 exit=2/2
++PASS interval/malformed/api/-0.0 exit=2/2
++PASS interval/malformed/api/negative exit=2/2
++PASS interval/malformed/api/bool exit=2/2
++PASS interval/malformed/api/none exit=2/2
++PASS interval/malformed/api/string exit=2/2
++PASS interval/malformed/api/list exit=2/2
++PASS interval/malformed/api/tuple exit=2/2
++PASS interval/malformed/api/dict exit=2/2
++PASS interval/malformed/api/decimal exit=2/2
++PASS interval/malformed/api/fraction exit=2/2
++PASS interval/malformed/api/huge-int exit=2/2
++PASS interval/malformed/api/limit-zero exit=2/2
++PASS interval/malformed/api/limit-negative exit=2/2
++PASS interval/malformed/api/limit-out-of-range exit=2/2
++PASS gap/-1/cli/base exit=0/0
++PASS gap/-1/cli/sci-eq exit=0/0
++PASS gap/-1/cli/sci-below exit=0/0
++PASS gap/-1/cli/sci-above exit=0/0
++PASS gap/-1/cli/plain-below exit=0/0
++PASS gap/-1/cli/plain-above exit=0/0
++PASS gap/-1/cli/one-tick-short exit=0/0
++PASS gap/-1/cli/one-tick-long exit=0/0
++PASS gap/-1/cli/tiny-positive exit=2/2
++PASS gap/-1/api/base exit=0/0
++PASS gap/-1/api/low-float exit=0/0
++PASS gap/-1/api/high-float exit=0/0
++PASS gap/-1/api/sum exit=0/0
++PASS gap/-1/api/whole-int exit=0/0
++PASS gap/-1/api/tiny exit=2/2
++PASS gap/0/cli/base exit=0/0
++PASS gap/0/cli/sci-eq exit=0/0
++PASS gap/0/cli/sci-below exit=2/2
++PASS gap/0/cli/sci-above exit=0/0
++PASS gap/0/cli/plain-below exit=2/2
++PASS gap/0/cli/plain-above exit=0/0
++PASS gap/0/cli/one-tick-short exit=2/2
++PASS gap/0/cli/one-tick-long exit=0/0
++PASS gap/0/cli/tiny-positive exit=2/2
++PASS gap/0/api/base exit=0/0
++PASS gap/0/api/low-float exit=2/2
++PASS gap/0/api/high-float exit=0/0
++PASS gap/0/api/sum exit=0/0
++PASS gap/0/api/whole-int exit=0/0
++PASS gap/0/api/tiny exit=2/2
++PASS gap/1/cli/base exit=2/2
++PASS gap/1/cli/sci-eq exit=2/2
++PASS gap/1/cli/sci-below exit=2/2
++PASS gap/1/cli/sci-above exit=2/2
++PASS gap/1/cli/plain-below exit=2/2
++PASS gap/1/cli/plain-above exit=2/2
++PASS gap/1/cli/one-tick-short exit=2/2
++PASS gap/1/cli/one-tick-long exit=0/0
++PASS gap/1/cli/tiny-positive exit=2/2
++PASS gap/1/api/base exit=2/2
++PASS gap/1/api/low-float exit=2/2
++PASS gap/1/api/high-float exit=2/2
++PASS gap/1/api/sum exit=2/2
++PASS gap/1/api/whole-int exit=0/0
++PASS gap/1/api/tiny exit=2/2
++PASS gap/malformed/separate/'NaN' exit=2/2
++PASS gap/malformed/joined/'NaN' exit=2/2
++PASS gap/malformed/separate/'inf' exit=2/2
++PASS gap/malformed/joined/'inf' exit=2/2
++PASS gap/malformed/separate/'-inf' exit=2/2
++PASS gap/malformed/joined/'-inf' exit=2/2
++PASS gap/malformed/separate/'0' exit=2/2
++PASS gap/malformed/joined/'0' exit=2/2
++PASS gap/malformed/separate/'-1' exit=2/2
++PASS gap/malformed/joined/'-1' exit=2/2
++PASS gap/malformed/separate/'-0.3' exit=2/2
++PASS gap/malformed/joined/'-0.3' exit=2/2
++PASS gap/malformed/separate/'-1e0' exit=2/2
++PASS gap/malformed/joined/'-1e0' exit=2/2
++PASS gap/malformed/separate/'-.3' exit=2/2
++PASS gap/malformed/joined/'-.3' exit=2/2
++PASS gap/malformed/separate/'1e400' exit=2/2
++PASS gap/malformed/joined/'1e400' exit=2/2
++PASS gap/malformed/separate/'1e1000' exit=2/2
++PASS gap/malformed/joined/'1e1000' exit=2/2
++PASS gap/malformed/separate/'1e9999999999' exit=2/2
++PASS gap/malformed/joined/'1e9999999999' exit=2/2
++PASS gap/malformed/separate/'1e-1000' exit=2/2
++PASS gap/malformed/joined/'1e-1000' exit=2/2
++PASS gap/malformed/separate/'.3' exit=2/2
++PASS gap/malformed/joined/'.3' exit=2/2
++PASS gap/malformed/separate/'+0.3' exit=2/2
++PASS gap/malformed/joined/'+0.3' exit=2/2
++PASS gap/malformed/separate/'0.3 ' exit=2/2
++PASS gap/malformed/joined/'0.3 ' exit=2/2
++PASS gap/malformed/separate/'0_3' exit=2/2
++PASS gap/malformed/joined/'0_3' exit=2/2
++PASS gap/malformed/separate/'٠.٣' exit=2/2
++PASS gap/malformed/joined/'٠.٣' exit=2/2
++PASS gap/malformed/separate/'0.3s' exit=2/2
++PASS gap/malformed/joined/'0.3s' exit=2/2
++PASS gap/malformed/separate/'0000000000000000000000000000000000000000000000000000000000000002.0' exit=2/2
++PASS gap/malformed/joined/'0000000000000000000000000000000000000000000000000000000000000002.0' exit=2/2
++PASS gap/malformed/api/nan exit=2/2
++PASS gap/malformed/api/inf exit=2/2
++PASS gap/malformed/api/-inf exit=2/2
++PASS gap/malformed/api/0 exit=2/2
++PASS gap/malformed/api/-0.0 exit=2/2
++PASS gap/malformed/api/negative exit=2/2
++PASS gap/malformed/api/bool exit=2/2
++PASS gap/malformed/api/none exit=2/2
++PASS gap/malformed/api/string exit=2/2
++PASS gap/malformed/api/list exit=2/2
++PASS gap/malformed/api/tuple exit=2/2
++PASS gap/malformed/api/dict exit=2/2
++PASS gap/malformed/api/decimal exit=2/2
++PASS gap/malformed/api/fraction exit=2/2
++PASS gap/malformed/api/huge-int exit=2/2
++PASS gap/malformed/api/limit-zero exit=2/2
++PASS gap/malformed/api/limit-negative exit=2/2
++PASS gap/malformed/api/limit-out-of-range exit=2/2
++PASS age/-1/cli/base exit=0/0
++PASS age/-1/cli/sci-eq exit=0/0
++PASS age/-1/cli/sci-below exit=0/0
++PASS age/-1/cli/sci-above exit=0/0
++PASS age/-1/cli/plain-below exit=0/0
++PASS age/-1/cli/plain-above exit=0/0
++PASS age/-1/cli/one-tick-short exit=0/0
++PASS age/-1/cli/one-tick-long exit=0/0
++PASS age/-1/cli/tiny-positive exit=2/2
++PASS age/-1/api/base exit=0/0
++PASS age/-1/api/low-float exit=0/0
++PASS age/-1/api/high-float exit=0/0
++PASS age/-1/api/sum exit=0/0
++PASS age/-1/api/whole-int exit=0/0
++PASS age/-1/api/tiny exit=2/2
++PASS age/0/cli/base exit=0/0
++PASS age/0/cli/sci-eq exit=0/0
++PASS age/0/cli/sci-below exit=2/2
++PASS age/0/cli/sci-above exit=0/0
++PASS age/0/cli/plain-below exit=2/2
++PASS age/0/cli/plain-above exit=0/0
++PASS age/0/cli/one-tick-short exit=2/2
++PASS age/0/cli/one-tick-long exit=0/0
++PASS age/0/cli/tiny-positive exit=2/2
++PASS age/0/api/base exit=0/0
++PASS age/0/api/low-float exit=2/2
++PASS age/0/api/high-float exit=0/0
++PASS age/0/api/sum exit=0/0
++PASS age/0/api/whole-int exit=0/0
++PASS age/0/api/tiny exit=2/2
++PASS age/1/cli/base exit=2/2
++PASS age/1/cli/sci-eq exit=2/2
++PASS age/1/cli/sci-below exit=2/2
++PASS age/1/cli/sci-above exit=2/2
++PASS age/1/cli/plain-below exit=2/2
++PASS age/1/cli/plain-above exit=2/2
++PASS age/1/cli/one-tick-short exit=2/2
++PASS age/1/cli/one-tick-long exit=0/0
++PASS age/1/cli/tiny-positive exit=2/2
++PASS age/1/api/base exit=2/2
++PASS age/1/api/low-float exit=2/2
++PASS age/1/api/high-float exit=2/2
++PASS age/1/api/sum exit=2/2
++PASS age/1/api/whole-int exit=0/0
++PASS age/1/api/tiny exit=2/2
++PASS age/malformed/separate/'NaN' exit=2/2
++PASS age/malformed/joined/'NaN' exit=2/2
++PASS age/malformed/separate/'inf' exit=2/2
++PASS age/malformed/joined/'inf' exit=2/2
++PASS age/malformed/separate/'-inf' exit=2/2
++PASS age/malformed/joined/'-inf' exit=2/2
++PASS age/malformed/separate/'0' exit=2/2
++PASS age/malformed/joined/'0' exit=2/2
++PASS age/malformed/separate/'-1' exit=2/2
++PASS age/malformed/joined/'-1' exit=2/2
++PASS age/malformed/separate/'-0.3' exit=2/2
++PASS age/malformed/joined/'-0.3' exit=2/2
++PASS age/malformed/separate/'-1e0' exit=2/2
++PASS age/malformed/joined/'-1e0' exit=2/2
++PASS age/malformed/separate/'-.3' exit=2/2
++PASS age/malformed/joined/'-.3' exit=2/2
++PASS age/malformed/separate/'1e400' exit=2/2
++PASS age/malformed/joined/'1e400' exit=2/2
++PASS age/malformed/separate/'1e1000' exit=2/2
++PASS age/malformed/joined/'1e1000' exit=2/2
++PASS age/malformed/separate/'1e9999999999' exit=2/2
++PASS age/malformed/joined/'1e9999999999' exit=2/2
++PASS age/malformed/separate/'1e-1000' exit=2/2
++PASS age/malformed/joined/'1e-1000' exit=2/2
++PASS age/malformed/separate/'.3' exit=2/2
++PASS age/malformed/joined/'.3' exit=2/2
++PASS age/malformed/separate/'+0.3' exit=2/2
++PASS age/malformed/joined/'+0.3' exit=2/2
++PASS age/malformed/separate/'0.3 ' exit=2/2
++PASS age/malformed/joined/'0.3 ' exit=2/2
++PASS age/malformed/separate/'0_3' exit=2/2
++PASS age/malformed/joined/'0_3' exit=2/2
++PASS age/malformed/separate/'٠.٣' exit=2/2
++PASS age/malformed/joined/'٠.٣' exit=2/2
++PASS age/malformed/separate/'0.3s' exit=2/2
++PASS age/malformed/joined/'0.3s' exit=2/2
++PASS age/malformed/separate/'0000000000000000000000000000000000000000000000000000000000000002.0' exit=2/2
++PASS age/malformed/joined/'0000000000000000000000000000000000000000000000000000000000000002.0' exit=2/2
++PASS age/malformed/api/nan exit=2/2
++PASS age/malformed/api/inf exit=2/2
++PASS age/malformed/api/-inf exit=2/2
++PASS age/malformed/api/0 exit=2/2
++PASS age/malformed/api/-0.0 exit=2/2
++PASS age/malformed/api/negative exit=2/2
++PASS age/malformed/api/bool exit=2/2
++PASS age/malformed/api/none exit=2/2
++PASS age/malformed/api/string exit=2/2
++PASS age/malformed/api/list exit=2/2
++PASS age/malformed/api/tuple exit=2/2
++PASS age/malformed/api/dict exit=2/2
++PASS age/malformed/api/decimal exit=2/2
++PASS age/malformed/api/fraction exit=2/2
++PASS age/malformed/api/huge-int exit=2/2
++PASS age/malformed/api/limit-zero exit=2/2
++PASS age/malformed/api/limit-negative exit=2/2
++PASS age/malformed/api/limit-out-of-range exit=2/2
++303/303
+diff --git a/docs/playtests/qa_gpu_samples/evidence/w120_oracle303_red_ce4cac5.log b/docs/playtests/qa_gpu_samples/evidence/w120_oracle303_red_ce4cac5.log
+new file mode 100644
+index 0000000..53176fd
+--- /dev/null
++++ b/docs/playtests/qa_gpu_samples/evidence/w120_oracle303_red_ce4cac5.log
+@@ -0,0 +1,304 @@
++PASS interval/-1/cli/base exit=0/0
++PASS interval/-1/cli/sci-eq exit=0/0
++PASS interval/-1/cli/sci-below exit=0/0
++PASS interval/-1/cli/sci-above exit=0/0
++PASS interval/-1/cli/plain-below exit=0/0
++PASS interval/-1/cli/plain-above exit=0/0
++PASS interval/-1/cli/one-tick-short exit=0/0
++PASS interval/-1/cli/one-tick-long exit=0/0
++PASS interval/-1/cli/tiny-positive exit=2/2
++PASS interval/-1/api/base exit=0/0
++PASS interval/-1/api/low-float exit=0/0
++PASS interval/-1/api/high-float exit=0/0
++PASS interval/-1/api/sum exit=0/0
++PASS interval/-1/api/whole-int exit=0/0
++PASS interval/-1/api/tiny exit=2/2
++PASS interval/0/cli/base exit=0/0
++PASS interval/0/cli/sci-eq exit=0/0
++PASS interval/0/cli/sci-below exit=2/2
++PASS interval/0/cli/sci-above exit=0/0
++PASS interval/0/cli/plain-below exit=2/2
++PASS interval/0/cli/plain-above exit=0/0
++PASS interval/0/cli/one-tick-short exit=2/2
++PASS interval/0/cli/one-tick-long exit=0/0
++PASS interval/0/cli/tiny-positive exit=2/2
++PASS interval/0/api/base exit=0/0
++PASS interval/0/api/low-float exit=2/2
++PASS interval/0/api/high-float exit=0/0
++PASS interval/0/api/sum exit=0/0
++PASS interval/0/api/whole-int exit=0/0
++PASS interval/0/api/tiny exit=2/2
++PASS interval/1/cli/base exit=2/2
++PASS interval/1/cli/sci-eq exit=2/2
++PASS interval/1/cli/sci-below exit=2/2
++PASS interval/1/cli/sci-above exit=2/2
++PASS interval/1/cli/plain-below exit=2/2
++PASS interval/1/cli/plain-above exit=2/2
++PASS interval/1/cli/one-tick-short exit=2/2
++PASS interval/1/cli/one-tick-long exit=0/0
++PASS interval/1/cli/tiny-positive exit=2/2
++PASS interval/1/api/base exit=2/2
++PASS interval/1/api/low-float exit=2/2
++PASS interval/1/api/high-float exit=2/2
++PASS interval/1/api/sum exit=2/2
++PASS interval/1/api/whole-int exit=0/0
++PASS interval/1/api/tiny exit=2/2
++PASS interval/malformed/separate/'NaN' exit=2/2
++PASS interval/malformed/joined/'NaN' exit=2/2
++PASS interval/malformed/separate/'inf' exit=2/2
++PASS interval/malformed/joined/'inf' exit=2/2
++FAIL interval/malformed/separate/'-inf' exit=2/2
++PASS interval/malformed/joined/'-inf' exit=2/2
++PASS interval/malformed/separate/'0' exit=2/2
++PASS interval/malformed/joined/'0' exit=2/2
++PASS interval/malformed/separate/'-1' exit=2/2
++PASS interval/malformed/joined/'-1' exit=2/2
++PASS interval/malformed/separate/'-0.3' exit=2/2
++PASS interval/malformed/joined/'-0.3' exit=2/2
++PASS interval/malformed/separate/'-1e0' exit=2/2
++PASS interval/malformed/joined/'-1e0' exit=2/2
++PASS interval/malformed/separate/'-.3' exit=2/2
++PASS interval/malformed/joined/'-.3' exit=2/2
++PASS interval/malformed/separate/'1e400' exit=2/2
++PASS interval/malformed/joined/'1e400' exit=2/2
++PASS interval/malformed/separate/'1e1000' exit=2/2
++PASS interval/malformed/joined/'1e1000' exit=2/2
++PASS interval/malformed/separate/'1e9999999999' exit=2/2
++PASS interval/malformed/joined/'1e9999999999' exit=2/2
++PASS interval/malformed/separate/'1e-1000' exit=2/2
++PASS interval/malformed/joined/'1e-1000' exit=2/2
++PASS interval/malformed/separate/'.3' exit=2/2
++PASS interval/malformed/joined/'.3' exit=2/2
++PASS interval/malformed/separate/'+0.3' exit=2/2
++PASS interval/malformed/joined/'+0.3' exit=2/2
++PASS interval/malformed/separate/'0.3 ' exit=2/2
++PASS interval/malformed/joined/'0.3 ' exit=2/2
++PASS interval/malformed/separate/'0_3' exit=2/2
++PASS interval/malformed/joined/'0_3' exit=2/2
++PASS interval/malformed/separate/'٠.٣' exit=2/2
++PASS interval/malformed/joined/'٠.٣' exit=2/2
++PASS interval/malformed/separate/'0.3s' exit=2/2
++PASS interval/malformed/joined/'0.3s' exit=2/2
++PASS interval/malformed/separate/'0000000000000000000000000000000000000000000000000000000000000002.0' exit=2/2
++PASS interval/malformed/joined/'0000000000000000000000000000000000000000000000000000000000000002.0' exit=2/2
++PASS interval/malformed/api/nan exit=2/2
++PASS interval/malformed/api/inf exit=2/2
++PASS interval/malformed/api/-inf exit=2/2
++PASS interval/malformed/api/0 exit=2/2
++PASS interval/malformed/api/-0.0 exit=2/2
++PASS interval/malformed/api/negative exit=2/2
++PASS interval/malformed/api/bool exit=2/2
++PASS interval/malformed/api/none exit=2/2
++PASS interval/malformed/api/string exit=2/2
++PASS interval/malformed/api/list exit=2/2
++PASS interval/malformed/api/tuple exit=2/2
++PASS interval/malformed/api/dict exit=2/2
++PASS interval/malformed/api/decimal exit=2/2
++PASS interval/malformed/api/fraction exit=2/2
++PASS interval/malformed/api/huge-int exit=2/2
++FAIL interval/malformed/api/limit-zero exit=2/2
++FAIL interval/malformed/api/limit-negative exit=2/2
++FAIL interval/malformed/api/limit-out-of-range exit=None/2
++PASS gap/-1/cli/base exit=0/0
++PASS gap/-1/cli/sci-eq exit=0/0
++PASS gap/-1/cli/sci-below exit=0/0
++PASS gap/-1/cli/sci-above exit=0/0
++PASS gap/-1/cli/plain-below exit=0/0
++PASS gap/-1/cli/plain-above exit=0/0
++PASS gap/-1/cli/one-tick-short exit=0/0
++PASS gap/-1/cli/one-tick-long exit=0/0
++PASS gap/-1/cli/tiny-positive exit=2/2
++PASS gap/-1/api/base exit=0/0
++PASS gap/-1/api/low-float exit=0/0
++PASS gap/-1/api/high-float exit=0/0
++PASS gap/-1/api/sum exit=0/0
++PASS gap/-1/api/whole-int exit=0/0
++PASS gap/-1/api/tiny exit=2/2
++PASS gap/0/cli/base exit=0/0
++PASS gap/0/cli/sci-eq exit=0/0
++PASS gap/0/cli/sci-below exit=2/2
++PASS gap/0/cli/sci-above exit=0/0
++PASS gap/0/cli/plain-below exit=2/2
++PASS gap/0/cli/plain-above exit=0/0
++PASS gap/0/cli/one-tick-short exit=2/2
++PASS gap/0/cli/one-tick-long exit=0/0
++PASS gap/0/cli/tiny-positive exit=2/2
++PASS gap/0/api/base exit=0/0
++PASS gap/0/api/low-float exit=2/2
++PASS gap/0/api/high-float exit=0/0
++PASS gap/0/api/sum exit=0/0
++PASS gap/0/api/whole-int exit=0/0
++PASS gap/0/api/tiny exit=2/2
++PASS gap/1/cli/base exit=2/2
++PASS gap/1/cli/sci-eq exit=2/2
++PASS gap/1/cli/sci-below exit=2/2
++PASS gap/1/cli/sci-above exit=2/2
++PASS gap/1/cli/plain-below exit=2/2
++PASS gap/1/cli/plain-above exit=2/2
++PASS gap/1/cli/one-tick-short exit=2/2
++PASS gap/1/cli/one-tick-long exit=0/0
++PASS gap/1/cli/tiny-positive exit=2/2
++PASS gap/1/api/base exit=2/2
++PASS gap/1/api/low-float exit=2/2
++PASS gap/1/api/high-float exit=2/2
++PASS gap/1/api/sum exit=2/2
++PASS gap/1/api/whole-int exit=0/0
++PASS gap/1/api/tiny exit=2/2
++PASS gap/malformed/separate/'NaN' exit=2/2
++PASS gap/malformed/joined/'NaN' exit=2/2
++PASS gap/malformed/separate/'inf' exit=2/2
++PASS gap/malformed/joined/'inf' exit=2/2
++FAIL gap/malformed/separate/'-inf' exit=2/2
++PASS gap/malformed/joined/'-inf' exit=2/2
++PASS gap/malformed/separate/'0' exit=2/2
++PASS gap/malformed/joined/'0' exit=2/2
++PASS gap/malformed/separate/'-1' exit=2/2
++PASS gap/malformed/joined/'-1' exit=2/2
++PASS gap/malformed/separate/'-0.3' exit=2/2
++PASS gap/malformed/joined/'-0.3' exit=2/2
++PASS gap/malformed/separate/'-1e0' exit=2/2
++PASS gap/malformed/joined/'-1e0' exit=2/2
++PASS gap/malformed/separate/'-.3' exit=2/2
++PASS gap/malformed/joined/'-.3' exit=2/2
++PASS gap/malformed/separate/'1e400' exit=2/2
++PASS gap/malformed/joined/'1e400' exit=2/2
++PASS gap/malformed/separate/'1e1000' exit=2/2
++PASS gap/malformed/joined/'1e1000' exit=2/2
++PASS gap/malformed/separate/'1e9999999999' exit=2/2
++PASS gap/malformed/joined/'1e9999999999' exit=2/2
++PASS gap/malformed/separate/'1e-1000' exit=2/2
++PASS gap/malformed/joined/'1e-1000' exit=2/2
++PASS gap/malformed/separate/'.3' exit=2/2
++PASS gap/malformed/joined/'.3' exit=2/2
++PASS gap/malformed/separate/'+0.3' exit=2/2
++PASS gap/malformed/joined/'+0.3' exit=2/2
++PASS gap/malformed/separate/'0.3 ' exit=2/2
++PASS gap/malformed/joined/'0.3 ' exit=2/2
++PASS gap/malformed/separate/'0_3' exit=2/2
++PASS gap/malformed/joined/'0_3' exit=2/2
++PASS gap/malformed/separate/'٠.٣' exit=2/2
++PASS gap/malformed/joined/'٠.٣' exit=2/2
++PASS gap/malformed/separate/'0.3s' exit=2/2
++PASS gap/malformed/joined/'0.3s' exit=2/2
++PASS gap/malformed/separate/'0000000000000000000000000000000000000000000000000000000000000002.0' exit=2/2
++PASS gap/malformed/joined/'0000000000000000000000000000000000000000000000000000000000000002.0' exit=2/2
++PASS gap/malformed/api/nan exit=2/2
++PASS gap/malformed/api/inf exit=2/2
++PASS gap/malformed/api/-inf exit=2/2
++PASS gap/malformed/api/0 exit=2/2
++PASS gap/malformed/api/-0.0 exit=2/2
++PASS gap/malformed/api/negative exit=2/2
++PASS gap/malformed/api/bool exit=2/2
++PASS gap/malformed/api/none exit=2/2
++PASS gap/malformed/api/string exit=2/2
++PASS gap/malformed/api/list exit=2/2
++PASS gap/malformed/api/tuple exit=2/2
++PASS gap/malformed/api/dict exit=2/2
++PASS gap/malformed/api/decimal exit=2/2
++PASS gap/malformed/api/fraction exit=2/2
++PASS gap/malformed/api/huge-int exit=2/2
++FAIL gap/malformed/api/limit-zero exit=2/2
++FAIL gap/malformed/api/limit-negative exit=2/2
++FAIL gap/malformed/api/limit-out-of-range exit=None/2
++PASS age/-1/cli/base exit=0/0
++PASS age/-1/cli/sci-eq exit=0/0
++PASS age/-1/cli/sci-below exit=0/0
++PASS age/-1/cli/sci-above exit=0/0
++PASS age/-1/cli/plain-below exit=0/0
++PASS age/-1/cli/plain-above exit=0/0
++PASS age/-1/cli/one-tick-short exit=0/0
++PASS age/-1/cli/one-tick-long exit=0/0
++PASS age/-1/cli/tiny-positive exit=2/2
++PASS age/-1/api/base exit=0/0
++PASS age/-1/api/low-float exit=0/0
++PASS age/-1/api/high-float exit=0/0
++PASS age/-1/api/sum exit=0/0
++PASS age/-1/api/whole-int exit=0/0
++PASS age/-1/api/tiny exit=2/2
++PASS age/0/cli/base exit=0/0
++PASS age/0/cli/sci-eq exit=0/0
++PASS age/0/cli/sci-below exit=2/2
++PASS age/0/cli/sci-above exit=0/0
++PASS age/0/cli/plain-below exit=2/2
++PASS age/0/cli/plain-above exit=0/0
++PASS age/0/cli/one-tick-short exit=2/2
++PASS age/0/cli/one-tick-long exit=0/0
++PASS age/0/cli/tiny-positive exit=2/2
++PASS age/0/api/base exit=0/0
++PASS age/0/api/low-float exit=2/2
++PASS age/0/api/high-float exit=0/0
++PASS age/0/api/sum exit=0/0
++PASS age/0/api/whole-int exit=0/0
++PASS age/0/api/tiny exit=2/2
++PASS age/1/cli/base exit=2/2
++PASS age/1/cli/sci-eq exit=2/2
++PASS age/1/cli/sci-below exit=2/2
++PASS age/1/cli/sci-above exit=2/2
++PASS age/1/cli/plain-below exit=2/2
++PASS age/1/cli/plain-above exit=2/2
++PASS age/1/cli/one-tick-short exit=2/2
++PASS age/1/cli/one-tick-long exit=0/0
++PASS age/1/cli/tiny-positive exit=2/2
++PASS age/1/api/base exit=2/2
++PASS age/1/api/low-float exit=2/2
++PASS age/1/api/high-float exit=2/2
++PASS age/1/api/sum exit=2/2
++PASS age/1/api/whole-int exit=0/0
++PASS age/1/api/tiny exit=2/2
++PASS age/malformed/separate/'NaN' exit=2/2
++PASS age/malformed/joined/'NaN' exit=2/2
++PASS age/malformed/separate/'inf' exit=2/2
++PASS age/malformed/joined/'inf' exit=2/2
++FAIL age/malformed/separate/'-inf' exit=2/2
++PASS age/malformed/joined/'-inf' exit=2/2
++PASS age/malformed/separate/'0' exit=2/2
++PASS age/malformed/joined/'0' exit=2/2
++PASS age/malformed/separate/'-1' exit=2/2
++PASS age/malformed/joined/'-1' exit=2/2
++PASS age/malformed/separate/'-0.3' exit=2/2
++PASS age/malformed/joined/'-0.3' exit=2/2
++PASS age/malformed/separate/'-1e0' exit=2/2
++PASS age/malformed/joined/'-1e0' exit=2/2
++PASS age/malformed/separate/'-.3' exit=2/2
++PASS age/malformed/joined/'-.3' exit=2/2
++PASS age/malformed/separate/'1e400' exit=2/2
++PASS age/malformed/joined/'1e400' exit=2/2
++PASS age/malformed/separate/'1e1000' exit=2/2
++PASS age/malformed/joined/'1e1000' exit=2/2
++PASS age/malformed/separate/'1e9999999999' exit=2/2
++PASS age/malformed/joined/'1e9999999999' exit=2/2
++PASS age/malformed/separate/'1e-1000' exit=2/2
++PASS age/malformed/joined/'1e-1000' exit=2/2
++PASS age/malformed/separate/'.3' exit=2/2
++PASS age/malformed/joined/'.3' exit=2/2
++PASS age/malformed/separate/'+0.3' exit=2/2
++PASS age/malformed/joined/'+0.3' exit=2/2
++PASS age/malformed/separate/'0.3 ' exit=2/2
++PASS age/malformed/joined/'0.3 ' exit=2/2
++PASS age/malformed/separate/'0_3' exit=2/2
++PASS age/malformed/joined/'0_3' exit=2/2
++PASS age/malformed/separate/'٠.٣' exit=2/2
++PASS age/malformed/joined/'٠.٣' exit=2/2
++PASS age/malformed/separate/'0.3s' exit=2/2
++PASS age/malformed/joined/'0.3s' exit=2/2
++PASS age/malformed/separate/'0000000000000000000000000000000000000000000000000000000000000002.0' exit=2/2
++PASS age/malformed/joined/'0000000000000000000000000000000000000000000000000000000000000002.0' exit=2/2
++PASS age/malformed/api/nan exit=2/2
++PASS age/malformed/api/inf exit=2/2
++PASS age/malformed/api/-inf exit=2/2
++PASS age/malformed/api/0 exit=2/2
++PASS age/malformed/api/-0.0 exit=2/2
++PASS age/malformed/api/negative exit=2/2
++PASS age/malformed/api/bool exit=2/2
++PASS age/malformed/api/none exit=2/2
++PASS age/malformed/api/string exit=2/2
++PASS age/malformed/api/list exit=2/2
++PASS age/malformed/api/tuple exit=2/2
++PASS age/malformed/api/dict exit=2/2
++PASS age/malformed/api/decimal exit=2/2
++PASS age/malformed/api/fraction exit=2/2
++PASS age/malformed/api/huge-int exit=2/2
++FAIL age/malformed/api/limit-zero exit=2/2
++FAIL age/malformed/api/limit-negative exit=2/2
++FAIL age/malformed/api/limit-out-of-range exit=0/2
++291/303
+diff --git a/docs/playtests/qa_gpu_samples/evidence/w120_suites_check.log b/docs/playtests/qa_gpu_samples/evidence/w120_suites_check.log
+new file mode 100644
+index 0000000..7d7da15
+--- /dev/null
++++ b/docs/playtests/qa_gpu_samples/evidence/w120_suites_check.log
+@@ -0,0 +1,15 @@
++#84 all 33 tuples unchanged; mismatch: ['valid owner-engine and external-PID churn']
++#104 22/22; changed observed results: []
++qa112red 56 /59 fail: ['decimal-gap-equality', 'decimal-interval-equality', 'decimal-age-equality']
++qa112 59 /59 fail: []
++tick39 RESULT tick_controls 39/39 passed, 0 failed
++run80 RESULT impl=adapter 80/80 passed, 0 failed, 0 not applicable
++window97 RESULT window_controls 97/97 passed, 0 failed
++engine234 RESULT limit_controls 234/234 passed, 0 failed
++passive ok QUIET 0
++passive busy BUSY 3
++passive nan INVALID 0
++minimum 100ns-gap INVALID ['sample 2: interval_start_utc 2026-12-12T16:00:00.0000001+00:00 does not equal previous provider timestamp 2026-12-12T16:00:00+00:00; interval not demonstrable', 'window uncovered from 2026-12-12T16:00:00+00:00 to 2026-12-12T16:00:01+00:00 (1.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)']
++minimum adjacent QUIET []
++minimum array-gate INVALID ["journal line 1: gate/require_owner invalid (gate must be one of ['grip', 'keel'] as a JSON string, got list)"]
++Default coverage gap/interval (green): 15.0 2.0
+diff --git a/docs/playtests/qa_gpu_samples/evidence/w120_suites_green.log b/docs/playtests/qa_gpu_samples/evidence/w120_suites_green.log
+new file mode 100644
+index 0000000..2af1b71
+--- /dev/null
++++ b/docs/playtests/qa_gpu_samples/evidence/w120_suites_green.log
+@@ -0,0 +1,46 @@
++old-interval timeout 5s nice -n 15 taskset -c 0 python3 -I -B <scratch>/q2/input/base.py replay <scratch>/q2/input/ticks-output/decimal-interval-equality.jsonl --max-interval 0.3
++old-interval exit=0 expected=0
++red-interval timeout 5s nice -n 15 taskset -c 0 python3 -I -B <scratch>/q2/red.py replay <scratch>/q2/input/ticks-output/decimal-interval-equality.jsonl --max-interval 0.3
++red-interval exit=2 expected=2
++green-interval timeout 5s nice -n 15 taskset -c 0 python3 -I -B <repo>/docs/playtests/qa_gpu_samples/gpu_samples.py replay <scratch>/q2/input/ticks-output/decimal-interval-equality.jsonl --max-interval 0.3
++green-interval exit=0 expected=0
++old-gap timeout 5s nice -n 15 taskset -c 0 python3 -I -B <scratch>/q2/input/base.py replay <scratch>/q2/input/ticks-output/decimal-gap-equality.jsonl --max-gap 0.3
++old-gap exit=0 expected=0
++red-gap timeout 5s nice -n 15 taskset -c 0 python3 -I -B <scratch>/q2/red.py replay <scratch>/q2/input/ticks-output/decimal-gap-equality.jsonl --max-gap 0.3
++red-gap exit=2 expected=2
++green-gap timeout 5s nice -n 15 taskset -c 0 python3 -I -B <repo>/docs/playtests/qa_gpu_samples/gpu_samples.py replay <scratch>/q2/input/ticks-output/decimal-gap-equality.jsonl --max-gap 0.3
++green-gap exit=0 expected=0
++old-age timeout 5s nice -n 15 taskset -c 0 python3 -I -B <scratch>/q2/input/base.py replay <scratch>/q2/input/ticks-output/decimal-age-equality.jsonl --max-age 0.3
++old-age exit=0 expected=0
++red-age timeout 5s nice -n 15 taskset -c 0 python3 -I -B <scratch>/q2/red.py replay <scratch>/q2/input/ticks-output/decimal-age-equality.jsonl --max-age 0.3
++red-age exit=2 expected=2
++green-age timeout 5s nice -n 15 taskset -c 0 python3 -I -B <repo>/docs/playtests/qa_gpu_samples/gpu_samples.py replay <scratch>/q2/input/ticks-output/decimal-age-equality.jsonl --max-age 0.3
++green-age exit=0 expected=0
++qa112red timeout 45s nice -n 15 taskset -c 0 python3 -I -B <scratch>/q2/input/independent_ticks.py <scratch>/q2/input/base.py <scratch>/q2/red.py <scratch>/q2/input/original/minimum/adjacent.jsonl <scratch>/q2/suites/qa112-red
++qa112red exit=1 expected=1
++qa112 timeout 45s nice -n 15 taskset -c 0 python3 -I -B <scratch>/q2/input/independent_ticks.py <scratch>/q2/input/base.py <repo>/docs/playtests/qa_gpu_samples/gpu_samples.py <scratch>/q2/input/original/minimum/adjacent.jsonl <scratch>/q2/suites/qa112
++qa112 exit=0 expected=0
++exact104 timeout 40s nice -n 15 taskset -c 0 python3 -I -B <scratch>/q2/input/original/exact_controls.py <repo>/docs/playtests/qa_gpu_samples/gpu_samples.py <scratch>/q2/suites/exact
++exact104 exit=0 expected=0
++old84 timeout 30s nice -n 15 taskset -c 0 python3 -I -B <scratch>/q2/input/original/independent.py <repo>/docs/playtests/qa_gpu_samples/gpu_samples.py
++old84 exit=1 expected=1
++tick39 timeout 60s nice -n 15 taskset -c 0 python3 -I -B <repo>/docs/playtests/qa_gpu_samples/controls/tick_controls.py --out <scratch>/q2/suites/tick-output
++tick39 exit=0 expected=0
++run80 timeout 60s nice -n 15 taskset -c 0 python3 -I -B <repo>/docs/playtests/qa_gpu_samples/controls/run_controls.py --impl adapter --out <scratch>/q2/suites/run-output
++run80 exit=0 expected=0
++window97 timeout 60s nice -n 15 taskset -c 0 python3 -I -B <repo>/docs/playtests/qa_gpu_samples/controls/window_controls.py --out <scratch>/q2/suites/window-output
++window97 exit=0 expected=0
++engine234 timeout 100s nice -n 15 taskset -c 0 python3 -I -B <repo>/docs/playtests/qa_gpu_samples/controls/limit_controls.py --out <scratch>/q2/suites/engine-limit-output
++engine234 exit=0 expected=0
++minimum-100ns-gap timeout 5s nice -n 15 taskset -c 0 python3 -I -B <repo>/docs/playtests/qa_gpu_samples/gpu_samples.py replay <scratch>/q2/input/original/minimum/100ns-gap.jsonl
++minimum-100ns-gap exit=2 expected=2
++minimum-adjacent timeout 5s nice -n 15 taskset -c 0 python3 -I -B <repo>/docs/playtests/qa_gpu_samples/gpu_samples.py replay <scratch>/q2/input/original/minimum/adjacent.jsonl
++minimum-adjacent exit=0 expected=0
++minimum-array-gate timeout 5s nice -n 15 taskset -c 0 python3 -I -B <repo>/docs/playtests/qa_gpu_samples/gpu_samples.py replay <scratch>/q2/input/original/minimum/array-gate.jsonl
++minimum-array-gate exit=2 expected=2
++passive-ok timeout 5s nice -n 15 taskset -c 0 python3 -I -B <repo>/docs/playtests/qa_gpu_samples/gpu_samples.py replay <repo>/docs/playtests/qa_gpu_samples/examples/watch-ok.jsonl
++passive-ok exit=2 expected=2
++passive-busy timeout 5s nice -n 15 taskset -c 0 python3 -I -B <repo>/docs/playtests/qa_gpu_samples/gpu_samples.py replay <repo>/docs/playtests/qa_gpu_samples/examples/watch-busy.jsonl
++passive-busy exit=2 expected=2
++passive-nan timeout 5s nice -n 15 taskset -c 0 python3 -I -B <repo>/docs/playtests/qa_gpu_samples/gpu_samples.py replay <repo>/docs/playtests/qa_gpu_samples/examples/watch-nan.jsonl
++passive-nan exit=2 expected=2
+diff --git a/docs/playtests/qa_gpu_samples/gpu_samples.py b/docs/playtests/qa_gpu_samples/gpu_samples.py
+index 728339a..d0d53ad 100644
+--- a/docs/playtests/qa_gpu_samples/gpu_samples.py
++++ b/docs/playtests/qa_gpu_samples/gpu_samples.py
+@@ -249,12 +249,30 @@ def _shown(q):
+     return f"{n // 10 ** z}e{z - k}"
+ 
+ 
++def _plain(value):
++    """True for given values whose str()/repr() is safe and was always shown (CLI text, float, an
++    int small enough for str(); Python refuses str() of ints over 4300 digits)."""
++    return type(value) in (str, float) or (type(value) is int and value.bit_length() <= 4000)
++
++
++def _given(value):
++    """Bounded description of an untrusted non-plain value (huge int, Limit) for an error message.
++    Never raises, and never shows a Limit's own display text, which is not trusted."""
++    if type(value) is int:
++        return f"<{'negative ' if value < 0 else ''}{value.bit_length()}-bit int>"
++    n, d = value.numerator, value.denominator
++    if max(n.bit_length(), d.bit_length()) > 200:
++        return f"Limit(<{n.bit_length()}-bit numerator{', negative' if n < 0 else ''}>/<{d.bit_length()}-bit denominator>)"
++    return f"Limit({n}/{d})"
++
++
+ def _exact_limit(name, q, given):
++    """The one constructor of normalized limits: exact q with 0 < q <= largest double."""
+     if q <= 0:
+-        raise ValueError(f"{name} must be a finite number > 0, got {given!r}")
++        raise ValueError(f"{name} must be a finite number > 0, got {repr(given) if _plain(given) else _given(given)}")
+     if q > _FLOAT_MAX:
+         raise ValueError(f"{name} must be a finite number > 0 no larger than {sys.float_info.max!r} s, "
+-                         f"got {str(given)[:40]!r} (out of range)")
++                         f"got {repr(str(given)[:40]) if _plain(given) else _given(given)} (out of range)")
+     return Limit(q, _shown(q))
+ 
+ 
+@@ -268,12 +286,33 @@ def limit_from_text(name, text):
+     return _exact_limit(name, Fraction(text), text)
+ 
+ 
++def _decimal_den(d):
++    """True if d = 2^a * 5^b, i.e. the value is an exact terminating decimal."""
++    d >>= (d & -d).bit_length() - 1
++    while d % 5 == 0:
++        d //= 5
++    return d == 1
++
++
+ def _limit(name, value):
+-    """API limits: int, or float meaning the decimal that is its shortest repr (the literal 0.3
+-    means exactly 0.3 s, 0.1 + 0.2 means 0.30000000000000004 s). bool, str, None and other types
+-    are rejected, as are nonfinite, zero, negative and out-of-range values."""
++    """THE public boundary for API limits (Monitor, its limit attributes, replay, evaluate_snapshot).
++    Input is untrusted; the result is always a NEW normalized Limit, so nothing a caller passed in
++    is kept by reference. Accepted: int; float, meaning the decimal of its shortest repr (the
++    literal 0.3 means exactly 0.3 s, 0.1 + 0.2 means 0.30000000000000004 s); and an exact-type
++    Limit, which is revalidated like any other value from its exact numerator/denominator (its
++    display text is ignored and recomputed). Every accepted value is finite, > 0, no larger than
++    the largest double and an exact decimal. bool, str, None, Fraction, Decimal, Limit subclasses
++    and other types are rejected, as are nonfinite, zero, negative and out-of-range values. Errors
++    are always ValueError."""
+     if type(value) is Limit:
+-        return value
++        try:
++            n, d = value.numerator, value.denominator
++        except AttributeError:
++            raise ValueError(f"{name} must be a finite number > 0, got a Limit with no value") from None
++        if type(n) is not int or type(d) is not int or d <= 0 or not _decimal_den(d):
++            raise ValueError(f"{name} must be a finite number > 0 and an exact decimal, got a malformed or "
++                             f"non-decimal Limit {_given(value) if type(n) is int and type(d) is int else ''}".rstrip())
++        return _exact_limit(name, Fraction(n, d), value)
+     if type(value) is float:
+         if not math.isfinite(value) or value <= 0:
+             raise ValueError(f"{name} must be a finite number > 0, got {value!r}")
+@@ -283,6 +322,18 @@ def _limit(name, value):
+     raise ValueError(f"{name} must be a finite number > 0, got {repr(value)[:60]}")
+ 
+ 
++def _limit_property(name):
++    """A limit attribute whose every assignment passes the _limit boundary; reads return the copy."""
++    slot = "_" + name
++
++    def get(self):
++        return self.__dict__[slot]
++
++    def put(self, value):
++        self.__dict__[slot] = _limit(name, value)
++    return property(get, put, doc=f"{name}: normalized exact Limit; each assignment is validated by _limit")
++
++
+ def _check_gate(gate):
+     # Type first: an unhashable gate ([] or {}) would raise TypeError on the membership test.
+     if type(gate) is not str or gate not in GATES:
+@@ -483,13 +534,19 @@ class Monitor:
+         if type(require_owner) is not bool:
+             raise ValueError("require_owner must be True or False")
+         self.gate, self.require_owner = gate, require_owner
+-        self.max_gap_s = _limit("max_gap_s", max_gap_s)
+-        self.max_age_s = _limit("max_age_s", max_age_s)
+-        self.max_interval_s = _limit("max_interval_s", max_interval_s)
++        self.max_gap_s = max_gap_s  # each assignment goes through _limit (properties below)
++        self.max_age_s = max_age_s
++        self.max_interval_s = max_interval_s
+         self.raw_dir = raw_dir
+         self.samples, self.last_ts, self.reasons, self.busy, self.max_gap = [], None, [], [], 0.0
+         self._meta = []
+ 
++    # Limits are public attributes, so assigning one is a public input like the constructor
++    # argument: it is normalized by _limit (ValueError if invalid) and only the copy is stored.
++    max_gap_s = _limit_property("max_gap_s")
++    max_age_s = _limit_property("max_age_s")
++    max_interval_s = _limit_property("max_interval_s")
++
+     def add(self, raw_text, received_utc, own_pid=None, collector_error=None):
+         """Judge one collector output. An ``own_pid`` given here is ASSERTED by the caller:
+         it is excluded from this sample's diagnostic verdict, but a window containing such
+@@ -742,6 +799,49 @@ def replay(lines, max_gap_s=15.0, max_age_s=5.0, raw_dir=None, max_interval_s=2.
+     return res
+ 
+ 
++LIMIT_OPTIONS = {"--max-gap": ("max_gap_s", "15"), "--max-age": ("max_age_s", "5"),
++                 "--max-interval": ("max_interval_s", "2")}
++
++
++def take_limit_args(args, options):
++    """CLI boundary for duration limits. ``args`` follow the subcommand; ``options`` are all of that
++    subcommand's long option strings. Every --max-gap/--max-age/--max-interval occurrence, whether
++    split ("--max-age -inf"), joined ("--max-age=-inf") or an unambiguous abbreviation as argparse
++    allows ("--max-a"), is removed and its raw text validated here with limit_from_text, so a value
++    that starts with '-' can never be mistaken for an option. Scanning stops at "--", as argparse
++    does. A limit option needs a value: the next token, taken verbatim like any argparse option value.
++    Returns (remaining args for argparse, {name: Limit}, last occurrence wins, defaults filled in).
++    Raises ValueError, which the CLI reports as a structured configuration INVALID (exit 2)."""
++    rest, texts, i = [], {}, 0
++    while i < len(args):
++        tok = args[i]
++        i += 1
++        if tok == "--":
++            rest += args[i - 1:]
++            break
++        if not tok.startswith("--"):
++            rest.append(tok)
++            continue
++        opt, eq, val = tok.partition("=")
++        hits = [opt] if opt in options else [o for o in options if o.startswith(opt)]
++        if len(hits) > 1 and any(h in LIMIT_OPTIONS for h in hits):
++            raise ValueError(f"ambiguous option {opt[:40]!r} could match {', '.join(sorted(hits))}")
++        if len(hits) != 1 or hits[0] not in LIMIT_OPTIONS:
++            rest.append(tok)
++            continue
++        name = LIMIT_OPTIONS[hits[0]][0]
++        if not eq:
++            if i >= len(args):
++                raise ValueError(f"{name} ({hits[0]}) needs a value: a finite number of seconds > 0")
++            val, i = args[i], i + 1
++        texts.setdefault(name, []).append(val)
++    lim = {}
++    for name, default in LIMIT_OPTIONS.values():
++        for text in texts.get(name, [default]):  # every occurrence must be valid; the last one is used
++            lim[name] = limit_from_text(name, text)
++    return rest, lim
++
++
+ def _cli(argv):
+     import argparse
+     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+@@ -753,13 +853,15 @@ def _cli(argv):
+     w.add_argument("--timeout", type=float, default=8.0, help="per-collector timeout, 2..20 s")
+     w.add_argument("--journal", help="write a replayable JSONL journal here (must not exist)")
+     w.add_argument("--powershell", default=POWERSHELL)
+-    for p in (w, sub.add_parser("replay", help="re-judge a watch journal offline")):
++    longs = {"watch": ["--gate", "--samples", "--interval", "--timeout", "--journal", "--powershell"], "replay": []}
++    for p, cmd in ((w, "watch"), (sub.add_parser("replay", help="re-judge a watch journal offline"), "replay")):
++        # Help text only: limit options are taken and validated by take_limit_args before argparse runs.
+         p.add_argument("--max-gap", default="15", help="finite seconds > 0 (default 15)")
+         p.add_argument("--max-age", default="5", help="finite seconds > 0 (default 5)")
+         p.add_argument("--max-interval", default="2", help="finite seconds > 0 per provider interval (default 2)")
+         p.add_argument("--raw-dir", help="keep redacted raw text of BUSY/INVALID samples here")
++        longs[cmd] += [*LIMIT_OPTIONS, "--raw-dir", "--help"]
+     sub.choices["replay"].add_argument("journal")
+-    a = ap.parse_args(argv)
+ 
+     def emit(res):
+         try:
+@@ -770,13 +872,19 @@ def _cli(argv):
+         print(text)
+         return EXIT[res["verdict"]]
+ 
+-    try:
+-        lim = {}
+-        for name, text in (("max_gap_s", a.max_gap), ("max_age_s", a.max_age), ("max_interval_s", a.max_interval)):
+-            # Exact decimal, never float(): float("0.29999999999999999999") is the double nearest 0.3.
+-            lim[name] = limit_from_text(name, text)
+-    except ValueError as e:
+-        return emit(_refused(f"configuration invalid: {e}"))
++    # Duration limits are taken from the raw argv and validated BEFORE argparse, so any limit value,
++    # including a split "-inf", gives a structured INVALID (exit 2) rather than an argparse usage
++    # error. Exact decimal, never float(): float("0.29999999999999999999") is the double nearest 0.3.
++    lim = None
++    if argv and argv[0] in longs:
++        try:
++            rest, lim = take_limit_args(list(argv[1:]), longs[argv[0]])
++        except ValueError as e:
++            return emit(_refused(f"configuration invalid: {e}"))
++        argv = [argv[0], *rest]
++    a = ap.parse_args(argv)
++    if lim is None:  # unreachable: argparse accepts only a subcommand in `longs` as the first token
++        return emit(_refused("configuration invalid: duration limits were not validated"))
+     if a.cmd == "replay":
+         try:
+             with open(a.journal, "rb") as f:

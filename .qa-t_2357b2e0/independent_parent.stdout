@@ -1,0 +1,92 @@
+{"case": "fresh default", "want": ["QUIET", "eligible", false, false], "actual": ["QUIET", "eligible", false, false], "ok": true}
+{"case": "stale 5.0000001 default", "want": ["INVALID", "refused", false, true], "actual": ["INVALID", "refused", false, true], "ok": true}
+{"case": "fresh default CLI", "want": [0, "QUIET", "eligible", false, false], "actual": [0, "QUIET", "eligible", false, false], "ok": true}
+{"case": "max_gap_s huge replay fresh", "want": ["INVALID", "refused", true, false], "actual": ["OverflowError", "integer division result too large for a float"], "ok": false}
+{"case": "max_gap_s huge replay stale", "want": ["INVALID", "refused", true, false], "actual": ["OverflowError", "integer division result too large for a float"], "ok": false}
+{"case": "max_gap_s huge constructor", "want": "ValueError", "actual": "accepted", "ok": false}
+{"case": "max_gap_s huge assignment", "want": "ValueError", "actual": "accepted", "ok": false}
+{"case": "max_gap_s huge unchanged on rejected assignment", "want": true, "actual": false, "ok": false}
+{"case": "max_gap_s zero replay fresh", "want": ["INVALID", "refused", true, false], "actual": ["INVALID", "refused", false, false], "ok": false}
+{"case": "max_gap_s zero replay stale", "want": ["INVALID", "refused", true, false], "actual": ["INVALID", "refused", false, true], "ok": false}
+{"case": "max_gap_s zero constructor", "want": "ValueError", "actual": "accepted", "ok": false}
+{"case": "max_gap_s zero assignment", "want": "ValueError", "actual": "accepted", "ok": false}
+{"case": "max_gap_s zero unchanged on rejected assignment", "want": true, "actual": false, "ok": false}
+{"case": "max_gap_s negative replay fresh", "want": ["INVALID", "refused", true, false], "actual": ["INVALID", "refused", false, false], "ok": false}
+{"case": "max_gap_s negative replay stale", "want": ["INVALID", "refused", true, false], "actual": ["INVALID", "refused", false, true], "ok": false}
+{"case": "max_gap_s negative constructor", "want": "ValueError", "actual": "accepted", "ok": false}
+{"case": "max_gap_s negative assignment", "want": "ValueError", "actual": "accepted", "ok": false}
+{"case": "max_gap_s negative unchanged on rejected assignment", "want": true, "actual": false, "ok": false}
+{"case": "max_gap_s valid wrapper replay", "want": ["QUIET", "eligible", false, false], "actual": ["QUIET", "eligible", false, false], "ok": true}
+{"case": "max_gap_s valid wrapper still stale", "want": ["INVALID", "refused", false, true], "actual": ["INVALID", "refused", false, true], "ok": true}
+{"case": "max_gap_s wrapper copy and exact semantics", "want": [true, true, "15.0"], "actual": [false, true, "misleading-display"], "ok": false}
+{"case": "max_gap_s shortest-repr float", "want": true, "actual": false, "ok": false}
+{"case": "--max-gap split -inf", "want": [2, "INVALID", "refused", true, false], "actual": [2, "not strict JSON", "usage: parent_adapter.py replay [-h] [--max-gap MAX_GAP] [--max-age MAX_AGE]\n                                [--max-interval MAX_INTERVAL]\n                                [--raw-dir RAW_DIR]\n                                journal\nparent_adapter.py replay: error: argument --max-gap: expected one argument\n"], "ok": false}
+{"case": "--max-gap joined -inf", "want": [2, "INVALID", "refused", true, false], "actual": [2, "INVALID", "refused", true, false], "ok": true}
+{"case": "--max-gap split -Infinity", "want": [2, "INVALID", "refused", true, false], "actual": [2, "not strict JSON", "usage: parent_adapter.py replay [-h] [--max-gap MAX_GAP] [--max-age MAX_AGE]\n                                [--max-interval MAX_INTERVAL]\n                                [--raw-dir RAW_DIR]\n                                journal\nparent_adapter.py replay: error: argument --max-gap: expected one argument\n"], "ok": false}
+{"case": "--max-gap joined -Infinity", "want": [2, "INVALID", "refused", true, false], "actual": [2, "INVALID", "refused", true, false], "ok": true}
+{"case": "--max-gap split -nan", "want": [2, "INVALID", "refused", true, false], "actual": [2, "not strict JSON", "usage: parent_adapter.py replay [-h] [--max-gap MAX_GAP] [--max-age MAX_AGE]\n                                [--max-interval MAX_INTERVAL]\n                                [--raw-dir RAW_DIR]\n                                journal\nparent_adapter.py replay: error: argument --max-gap: expected one argument\n"], "ok": false}
+{"case": "--max-gap joined -nan", "want": [2, "INVALID", "refused", true, false], "actual": [2, "INVALID", "refused", true, false], "ok": true}
+{"case": "--max-gap split -NaN", "want": [2, "INVALID", "refused", true, false], "actual": [2, "not strict JSON", "usage: parent_adapter.py replay [-h] [--max-gap MAX_GAP] [--max-age MAX_AGE]\n                                [--max-interval MAX_INTERVAL]\n                                [--raw-dir RAW_DIR]\n                                journal\nparent_adapter.py replay: error: argument --max-gap: expected one argument\n"], "ok": false}
+{"case": "--max-gap joined -NaN", "want": [2, "INVALID", "refused", true, false], "actual": [2, "INVALID", "refused", true, false], "ok": true}
+{"case": "--max-gap valid decimal", "want": [0, "QUIET", "eligible", false, false], "actual": [0, "QUIET", "eligible", false, false], "ok": true}
+{"case": "max_age_s huge replay fresh", "want": ["INVALID", "refused", true, false], "actual": ["QUIET", "eligible", false, false], "ok": false}
+{"case": "max_age_s huge replay stale", "want": ["INVALID", "refused", true, false], "actual": ["QUIET", "eligible", false, false], "ok": false}
+{"case": "max_age_s huge constructor", "want": "ValueError", "actual": "accepted", "ok": false}
+{"case": "max_age_s huge assignment", "want": "ValueError", "actual": "accepted", "ok": false}
+{"case": "max_age_s huge unchanged on rejected assignment", "want": true, "actual": false, "ok": false}
+{"case": "max_age_s huge snapshot", "want": "ValueError", "actual": ["AttributeError", "'str' object has no attribute 'isoformat'"], "ok": false}
+{"case": "max_age_s zero replay fresh", "want": ["INVALID", "refused", true, false], "actual": ["INVALID", "refused", false, true], "ok": false}
+{"case": "max_age_s zero replay stale", "want": ["INVALID", "refused", true, false], "actual": ["INVALID", "refused", false, true], "ok": false}
+{"case": "max_age_s zero constructor", "want": "ValueError", "actual": "accepted", "ok": false}
+{"case": "max_age_s zero assignment", "want": "ValueError", "actual": "accepted", "ok": false}
+{"case": "max_age_s zero unchanged on rejected assignment", "want": true, "actual": false, "ok": false}
+{"case": "max_age_s zero snapshot", "want": "ValueError", "actual": ["AttributeError", "'str' object has no attribute 'isoformat'"], "ok": false}
+{"case": "max_age_s negative replay fresh", "want": ["INVALID", "refused", true, false], "actual": ["INVALID", "refused", false, true], "ok": false}
+{"case": "max_age_s negative replay stale", "want": ["INVALID", "refused", true, false], "actual": ["INVALID", "refused", false, true], "ok": false}
+{"case": "max_age_s negative constructor", "want": "ValueError", "actual": "accepted", "ok": false}
+{"case": "max_age_s negative assignment", "want": "ValueError", "actual": "accepted", "ok": false}
+{"case": "max_age_s negative unchanged on rejected assignment", "want": true, "actual": false, "ok": false}
+{"case": "max_age_s negative snapshot", "want": "ValueError", "actual": ["AttributeError", "'str' object has no attribute 'isoformat'"], "ok": false}
+{"case": "max_age_s valid wrapper replay", "want": ["QUIET", "eligible", false, false], "actual": ["QUIET", "eligible", false, false], "ok": true}
+{"case": "max_age_s valid wrapper still stale", "want": ["INVALID", "refused", false, true], "actual": ["INVALID", "refused", false, true], "ok": true}
+{"case": "max_age_s wrapper copy and exact semantics", "want": [true, true, "5.0"], "actual": [false, true, "misleading-display"], "ok": false}
+{"case": "max_age_s shortest-repr float", "want": true, "actual": false, "ok": false}
+{"case": "--max-age split -inf", "want": [2, "INVALID", "refused", true, false], "actual": [2, "not strict JSON", "usage: parent_adapter.py replay [-h] [--max-gap MAX_GAP] [--max-age MAX_AGE]\n                                [--max-interval MAX_INTERVAL]\n                                [--raw-dir RAW_DIR]\n                                journal\nparent_adapter.py replay: error: argument --max-age: expected one argument\n"], "ok": false}
+{"case": "--max-age joined -inf", "want": [2, "INVALID", "refused", true, false], "actual": [2, "INVALID", "refused", true, false], "ok": true}
+{"case": "--max-age split -Infinity", "want": [2, "INVALID", "refused", true, false], "actual": [2, "not strict JSON", "usage: parent_adapter.py replay [-h] [--max-gap MAX_GAP] [--max-age MAX_AGE]\n                                [--max-interval MAX_INTERVAL]\n                                [--raw-dir RAW_DIR]\n                                journal\nparent_adapter.py replay: error: argument --max-age: expected one argument\n"], "ok": false}
+{"case": "--max-age joined -Infinity", "want": [2, "INVALID", "refused", true, false], "actual": [2, "INVALID", "refused", true, false], "ok": true}
+{"case": "--max-age split -nan", "want": [2, "INVALID", "refused", true, false], "actual": [2, "not strict JSON", "usage: parent_adapter.py replay [-h] [--max-gap MAX_GAP] [--max-age MAX_AGE]\n                                [--max-interval MAX_INTERVAL]\n                                [--raw-dir RAW_DIR]\n                                journal\nparent_adapter.py replay: error: argument --max-age: expected one argument\n"], "ok": false}
+{"case": "--max-age joined -nan", "want": [2, "INVALID", "refused", true, false], "actual": [2, "INVALID", "refused", true, false], "ok": true}
+{"case": "--max-age split -NaN", "want": [2, "INVALID", "refused", true, false], "actual": [2, "not strict JSON", "usage: parent_adapter.py replay [-h] [--max-gap MAX_GAP] [--max-age MAX_AGE]\n                                [--max-interval MAX_INTERVAL]\n                                [--raw-dir RAW_DIR]\n                                journal\nparent_adapter.py replay: error: argument --max-age: expected one argument\n"], "ok": false}
+{"case": "--max-age joined -NaN", "want": [2, "INVALID", "refused", true, false], "actual": [2, "INVALID", "refused", true, false], "ok": true}
+{"case": "--max-age valid decimal", "want": [0, "QUIET", "eligible", false, false], "actual": [0, "QUIET", "eligible", false, false], "ok": true}
+{"case": "max_interval_s huge replay fresh", "want": ["INVALID", "refused", true, false], "actual": ["OverflowError", "integer division result too large for a float"], "ok": false}
+{"case": "max_interval_s huge replay stale", "want": ["INVALID", "refused", true, false], "actual": ["OverflowError", "integer division result too large for a float"], "ok": false}
+{"case": "max_interval_s huge constructor", "want": "ValueError", "actual": "accepted", "ok": false}
+{"case": "max_interval_s huge assignment", "want": "ValueError", "actual": "accepted", "ok": false}
+{"case": "max_interval_s huge unchanged on rejected assignment", "want": true, "actual": false, "ok": false}
+{"case": "max_interval_s zero replay fresh", "want": ["INVALID", "refused", true, false], "actual": ["INVALID", "refused", false, false], "ok": false}
+{"case": "max_interval_s zero replay stale", "want": ["INVALID", "refused", true, false], "actual": ["INVALID", "refused", false, true], "ok": false}
+{"case": "max_interval_s zero constructor", "want": "ValueError", "actual": "accepted", "ok": false}
+{"case": "max_interval_s zero assignment", "want": "ValueError", "actual": "accepted", "ok": false}
+{"case": "max_interval_s zero unchanged on rejected assignment", "want": true, "actual": false, "ok": false}
+{"case": "max_interval_s negative replay fresh", "want": ["INVALID", "refused", true, false], "actual": ["INVALID", "refused", false, false], "ok": false}
+{"case": "max_interval_s negative replay stale", "want": ["INVALID", "refused", true, false], "actual": ["INVALID", "refused", false, true], "ok": false}
+{"case": "max_interval_s negative constructor", "want": "ValueError", "actual": "accepted", "ok": false}
+{"case": "max_interval_s negative assignment", "want": "ValueError", "actual": "accepted", "ok": false}
+{"case": "max_interval_s negative unchanged on rejected assignment", "want": true, "actual": false, "ok": false}
+{"case": "max_interval_s valid wrapper replay", "want": ["QUIET", "eligible", false, false], "actual": ["QUIET", "eligible", false, false], "ok": true}
+{"case": "max_interval_s valid wrapper still stale", "want": ["INVALID", "refused", false, true], "actual": ["INVALID", "refused", false, true], "ok": true}
+{"case": "max_interval_s wrapper copy and exact semantics", "want": [true, true, "2.0"], "actual": [false, true, "misleading-display"], "ok": false}
+{"case": "max_interval_s shortest-repr float", "want": true, "actual": false, "ok": false}
+{"case": "--max-interval split -inf", "want": [2, "INVALID", "refused", true, false], "actual": [2, "not strict JSON", "usage: parent_adapter.py replay [-h] [--max-gap MAX_GAP] [--max-age MAX_AGE]\n                                [--max-interval MAX_INTERVAL]\n                                [--raw-dir RAW_DIR]\n                                journal\nparent_adapter.py replay: error: argument --max-interval: expected one argument\n"], "ok": false}
+{"case": "--max-interval joined -inf", "want": [2, "INVALID", "refused", true, false], "actual": [2, "INVALID", "refused", true, false], "ok": true}
+{"case": "--max-interval split -Infinity", "want": [2, "INVALID", "refused", true, false], "actual": [2, "not strict JSON", "usage: parent_adapter.py replay [-h] [--max-gap MAX_GAP] [--max-age MAX_AGE]\n                                [--max-interval MAX_INTERVAL]\n                                [--raw-dir RAW_DIR]\n                                journal\nparent_adapter.py replay: error: argument --max-interval: expected one argument\n"], "ok": false}
+{"case": "--max-interval joined -Infinity", "want": [2, "INVALID", "refused", true, false], "actual": [2, "INVALID", "refused", true, false], "ok": true}
+{"case": "--max-interval split -nan", "want": [2, "INVALID", "refused", true, false], "actual": [2, "not strict JSON", "usage: parent_adapter.py replay [-h] [--max-gap MAX_GAP] [--max-age MAX_AGE]\n                                [--max-interval MAX_INTERVAL]\n                                [--raw-dir RAW_DIR]\n                                journal\nparent_adapter.py replay: error: argument --max-interval: expected one argument\n"], "ok": false}
+{"case": "--max-interval joined -nan", "want": [2, "INVALID", "refused", true, false], "actual": [2, "INVALID", "refused", true, false], "ok": true}
+{"case": "--max-interval split -NaN", "want": [2, "INVALID", "refused", true, false], "actual": [2, "not strict JSON", "usage: parent_adapter.py replay [-h] [--max-gap MAX_GAP] [--max-age MAX_AGE]\n                                [--max-interval MAX_INTERVAL]\n                                [--raw-dir RAW_DIR]\n                                journal\nparent_adapter.py replay: error: argument --max-interval: expected one argument\n"], "ok": false}
+{"case": "--max-interval joined -NaN", "want": [2, "INVALID", "refused", true, false], "actual": [2, "INVALID", "refused", true, false], "ok": true}
+{"case": "--max-interval valid decimal", "want": [0, "QUIET", "eligible", false, false], "actual": [0, "QUIET", "eligible", false, false], "ok": true}
+{"case": "valid exact decimal wrapper just above interval 1, one digit beyond int display limit", "want": ["QUIET", "eligible", false, false], "actual": ["QUIET", "eligible", false, false], "ok": true}
+25/91 independent cases

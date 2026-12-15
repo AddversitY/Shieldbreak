@@ -1,0 +1,7 @@
+{
+ "verdict": "INVALID",
+ "scoring": "refused",
+ "reasons": [
+  "configuration invalid: max_gap_s must be a finite number > 0, got nan"
+ ]
+}

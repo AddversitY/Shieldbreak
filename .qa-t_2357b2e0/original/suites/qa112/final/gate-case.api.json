@@ -1,0 +1,7 @@
+{
+ "verdict": "INVALID",
+ "scoring": "refused",
+ "reasons": [
+  "journal line 1: gate/require_owner invalid (gate must be one of ['grip', 'keel'] as a JSON string, got str)"
+ ]
+}
