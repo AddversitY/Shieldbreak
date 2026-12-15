@@ -1,0 +1,78 @@
+S0_unflagged_missing_packs
+  CladTop trace:  70 x SM_H_FloorMetal yaw=90.000 371.429x400.000 z=351.000 blue(+X)
+  CladTop trace:  70 x SM_H_FloorMetal yaw=90.000 371.429x400.000 z=351.000 red(-X)
+  hull cladding instances 5686, slab-top hull plates 140, deck plates 0
+  [PASS] S0_unflagged_missing_packs: pack kit was tried (and missing) before the hull fallback
+  [PASS] S0_unflagged_missing_packs: 140 hull top plates on the two approach slabs (2 x 10 x 7)
+  [PASS] S0_unflagged_missing_packs: no fallback deck without the flag
+  [PASS] S0_unflagged_missing_packs: no deck diagnostic without the flag
+S1_flag_missing_packs
+  hull cladding instances 5546, slab-top hull plates 0, deck plates 140 (components 1)
+  [PASS] S1_flag_missing_packs: 140 deck plates in one KeelFallbackDeck component
+  [PASS] S1_flag_missing_packs: replaced, not overlaid: no hull plate left on the slab tops
+  [PASS] S1_flag_missing_packs: hull instances drop by exactly the replaced 140
+  log: Keel fallback deck: 140 approach-slab top plates replaced by shell FloorPlate on 2 slabs (visual only).
+  [PASS] S1_flag_missing_packs: diagnostic reports the actual replacement count 140
+  [PASS] S1_flag_missing_packs: all other blocks, walls, ramps, undersides and bands identical (5546 instances)
+  [PASS] S1_flag_missing_packs: mesh is the project KeelShell FloorPlate
+  [PASS] S1_flag_missing_packs: no shadows, no distance field, no collision, registered
+  [PASS] S1_flag_missing_packs: glossy palette slots untouched (no SetMaterial/MID/ApplyKitSurfaces)
+  [PASS] S1_flag_missing_packs: every deck plate unrotated, pivot Z 350.6 (top 1.4 cm over collision), Z scale 1
+  [PASS] S1_flag_missing_packs: plates tile each slab top exactly (inside, no overlap, area 2600 x 4000)
+  [PASS] S1_flag_missing_packs: one deck plate per replaced hull plate, same centre and footprint
+N01_full_pack_grid
+  [PASS] N01_full_pack_grid: no deck plates
+  [PASS] N01_full_pack_grid: placement identical to the unflagged run (0 hull instances)
+N02_no_keel_packs
+  [PASS] N02_no_keel_packs: no deck plates
+  [PASS] N02_no_keel_packs: placement identical to the unflagged run (5686 hull instances)
+  log: Keel fallback deck: 0 approach-slab top plates replaced by shell FloorPlate on 0 slabs (off: not Keel, or packs explicitly off).
+N03_no_keel_pack_kit
+  [PASS] N03_no_keel_pack_kit: no deck plates
+  [PASS] N03_no_keel_pack_kit: placement identical to the unflagged run (5686 hull instances)
+  log: Keel fallback deck: 0 approach-slab top plates replaced by shell FloorPlate on 0 slabs (off: not Keel, or packs explicitly off).
+N04_missing_floorplate
+  [PASS] N04_missing_floorplate: no deck plates
+  [PASS] N04_missing_floorplate: placement identical to the unflagged run (5686 hull instances)
+  log: Keel fallback deck: 0 approach-slab top plates replaced by shell FloorPlate on 0 slabs (off: shell kit or FloorPlate missing).
+N05_missing_shell_kit
+  [PASS] N05_missing_shell_kit: no deck plates
+  [PASS] N05_missing_shell_kit: placement identical to the unflagged run (5686 hull instances)
+  log: Keel fallback deck: 0 approach-slab top plates replaced by shell FloorPlate on 0 slabs (off: shell kit or FloorPlate missing).
+N06_no_keel_shell
+  [FAIL] N06_no_keel_shell: no deck plates
+  [FAIL] N06_no_keel_shell: placement identical to the unflagged run (5546 hull instances)
+  log: Keel fallback deck: 140 approach-slab top plates replaced by shell FloorPlate on 2 slabs (visual only).
+N07_no_alien_slice
+  [FAIL] N07_no_alien_slice: no deck plates
+  [FAIL] N07_no_alien_slice: placement identical to the unflagged run (5546 hull instances)
+  log: Keel fallback deck: 140 approach-slab top plates replaced by shell FloorPlate on 2 slabs (visual only).
+N08_missing_hull_floor_tile
+  [PASS] N08_missing_hull_floor_tile: no deck plates
+  [PASS] N08_missing_hull_floor_tile: placement identical to the unflagged run (5461 hull instances)
+  log: Keel fallback deck: 0 approach-slab top plates replaced by shell FloorPlate on 2 slabs (off: no hull top plates there).
+N09_dedicated_server
+  [PASS] N09_dedicated_server: no deck plates
+  [PASS] N09_dedicated_server: placement identical to the unflagged run (0 hull instances)
+N10_other_map_spire
+  [PASS] N10_other_map_spire: no deck plates
+  [PASS] N10_other_map_spire: placement identical to the unflagged run (1510 hull instances)
+  log: Keel fallback deck: 0 approach-slab top plates replaced by shell FloorPlate on 0 slabs (off: not Keel, or packs explicitly off).
+N11_quaternius_clad
+  [PASS] N11_quaternius_clad: no deck plates
+  [PASS] N11_quaternius_clad: placement identical to the unflagged run (5686 hull instances)
+  log: Keel fallback deck: 0 approach-slab top plates replaced by shell FloorPlate on 0 slabs (off: not the hull kit).
+N12_no_cladding
+  [PASS] N12_no_cladding: no deck plates
+  [PASS] N12_no_cladding: placement identical to the unflagged run (0 hull instances)
+N13_one_slab_only
+  [PASS] N13_one_slab_only: no deck plates
+  [PASS] N13_one_slab_only: placement identical to the unflagged run (5514 hull instances)
+  log: Keel fallback deck: 0 approach-slab top plates replaced by shell FloorPlate on 0 slabs (off: approach slabs not found).
+N14_slabs_not_mirrored
+  [PASS] N14_slabs_not_mirrored: no deck plates
+  [PASS] N14_slabs_not_mirrored: placement identical to the unflagged run (5670 hull instances)
+  log: Keel fallback deck: 0 approach-slab top plates replaced by shell FloorPlate on 0 slabs (off: approach slabs not found).
+  [PASS] P15_pack_walls_with_flag: -SBKeelPackWalls (no pack meshes) still decks 140 (walls untouched)
+
+RESULT: 44 checks, 4 failed -> RED

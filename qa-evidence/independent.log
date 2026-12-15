@@ -1,0 +1,114 @@
+manifest sha256=644a867ceb7c6b0e34089492eed9e3ca57665368143befc688886c65375555e1
+input Source/Shieldbreak/Game/ShieldbreakMapsData.cpp sha256=c7bca64da0535ea8fcb32b0148c928ba547a74823f093678663cb09a1b2f51a2
+input Source/Shieldbreak/Game/ShieldbreakMapArt.cpp sha256=2e2e316c1196e1860196ae259aa3c285f6ccb0f6d84ecdc6712deea3a6a7e40a
+input Source/Shieldbreak/Game/ShieldbreakArena.cpp sha256=45e6cedaa7734b094a26f7ce1eef3092aa714c322154e6fef65228e2641adde8
+input Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp sha256=3c28165e646b091422c9635570f31ca05adf57c8c0ce78fcb8a1e6eceaa90486
+input Art/blender/build_keel_shell_kit.py sha256=348586f2b068d96c6713ef2b97da517e3a3b97024093c8e64e98e17cf1ad8673
+input Art/Export/palette.json sha256=2f9092dd9eaacee362b076e39d7e24b0e1a410e35f7acb363b4c11e6c55110f6
+input docs/KEEL_SHELL_KIT.md sha256=1d54cc1095c7307aecbcb4363e280520411e8a69bbfba32810fe8e609d0b9484
+input docs/playtests/2026-12-07_keel_lights/keel_after_6_hero_deck.jpg sha256=13350cbce65f0845cc476e03c9b22cd788eb25f1ee86520ef6ccb1021e322dc4
+base production.inc sha256=0d68fef211e66233c6e27e47f32cd551440a1b7ef1dacd0f3e695c6e9584b5ed
+base paths.inc sha256=f1d48b1dc875c6666589c8c7286cac50db12ee3cdf7dfb3028a42f4a51c44030
+g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/independent/base -I/home/addversity/projects/Shieldbreak-fps-precision/deck-qa/docs/playtests/keel_fallback_deck/harness /home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/probe.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/independent/base/probe
+compile exit=0
+/home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/independent/base/probe
+capture exit=0 sha256=ece9469f4a409ac2ae58fc308cc1431061d638842f8869c7d27335d18f27a893
+candidate production.inc sha256=614a50f2cef6de8e822f717d9bdd80ce61eed18d0752dc748dd6dd8b8f6a8ce2
+candidate paths.inc sha256=7a7b0d003eee5c3bebaf9b56a02de146b510700982da57cdbf9677afbf35767a
+g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/independent/candidate -I/home/addversity/projects/Shieldbreak-fps-precision/deck-qa/docs/playtests/keel_fallback_deck/harness /home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/probe.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/independent/candidate/probe
+compile exit=0
+/home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/independent/candidate/probe
+capture exit=0 sha256=3f173aee0aa398a76cb7ef80e95287f845eb47dd89586844b6c35dcbce9ff650
+BASE RED (logical exit 1): deck tiles expected 140, observed 0
+EXACT FIT GREEN: 140 matched transforms and rectangles, 140 exact removals, max Z above slab=1.400000000 cm, max XY grid edge error=4.54747350886e-13 cm
+missing                  loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->14, instances 5686->5686, deck=140
+wall-only                loads/pack=(1, 1, 0, 0, 0) OLD->NEW components 13->14, instances 5686->5686, deck=140
+season-only              loads/pack=(1, 0, 1, 1, 0) OLD->NEW components 13->14, instances 5686->5686, deck=140
+mech-floor-only          loads/pack=(1, 0, 1, 0, 0) OLD->NEW components 13->14, instances 5686->5686, deck=140
+minimal-mech             loads/pack=(1, 1, 1, 0, 1) OLD->NEW components 0->0, instances 0->0, deck=0
+wall-season              loads/pack=(1, 1, 1, 1, 1) OLD->NEW components 0->0, instances 0->0, deck=0
+full                     loads/pack=(1, 4, 3, 1, 1) OLD->NEW components 0->0, instances 0->0, deck=0
+full-mech                loads/pack=(1, 4, 3, 0, 1) OLD->NEW components 0->0, instances 0->0, deck=0
+no-floorplate            loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->13, instances 5686->5686, deck=0
+no-wallbay               loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->13, instances 5686->5686, deck=0
+no-hull                  loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 12->12, instances 5461->5461, deck=0
+season-disabled          loads/pack=(1, 1, 0, 0, 0) OLD->NEW components 13->14, instances 5686->5686, deck=140
+full-mech-override       loads/pack=(1, 4, 3, 0, 1) OLD->NEW components 0->0, instances 0->0, deck=0
+explicit-packs-off       loads/pack=(0, -1, -1, 0, 0) OLD->NEW components 13->13, instances 5686->5686, deck=0
+explicit-packkit-off     loads/pack=(0, -1, -1, 0, 0) OLD->NEW components 13->13, instances 5686->5686, deck=0
+shell-off                loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->13, instances 5686->5686, deck=0
+alien-off                loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->13, instances 5686->5686, deck=0
+quaternius               loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->13, instances 5686->5686, deck=0
+cladding-off             loads/pack=(0, -1, -1, 0, 0) OLD->NEW components 0->0, instances 0->0, deck=0
+legacy-walls             loads/pack=(1, 1, 0, 0, 0) OLD->NEW components 13->14, instances 5686->5686, deck=140
+legacy-window            loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->14, instances 5686->5686, deck=140
+depth-off                loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->14, instances 5686->5686, deck=140
+bridges-only             loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->14, instances 5686->5686, deck=140
+tint                     loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->14, instances 5686->5686, deck=140
+dedicated                loads/pack=(0, -1, -1, 0, 0) OLD->NEW components 0->0, instances 0->0, deck=0
+listen                   loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->14, instances 5686->5686, deck=140
+client                   loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->14, instances 5686->5686, deck=140
+Spire                    loads/pack=(0, -1, -1, 0, 0) OLD->NEW components 4->4, instances 1510->1510, deck=0
+Creekbed                 loads/pack=(0, -1, -1, 0, 0) OLD->NEW components 0->0, instances 0->0, deck=0
+Crucible                 loads/pack=(0, -1, -1, 0, 0) OLD->NEW components 0->0, instances 0->0, deck=0
+Bastion                  loads/pack=(0, -1, -1, 0, 0) OLD->NEW components 0->0, instances 0->0, deck=0
+Sanctum                  loads/pack=(0, -1, -1, 0, 0) OLD->NEW components 0->0, instances 0->0, deck=0
+one                      loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->13, instances 5514->5514, deck=0
+asymmetric               loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->13, instances 5670->5670, deck=0
+too-small                loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->13, instances 5556->5556, deck=0
+third                    loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->13, instances 5686->5686, deck=0
+shift                    loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->14, instances 5686->5686, deck=140
+resize                   loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 13->14, instances 5738->5738, deck=168
+split-mesh               loads/pack=(1, 0, 0, 0, 0) OLD->NEW components 12->13, instances 5133->5133, deck=140
+split-mesh production.inc sha256=c72f65c21678d0cf56265352a25e3b98de00e544806c8ad8513bcdabf45c0c22
+split-mesh paths.inc sha256=7a7b0d003eee5c3bebaf9b56a02de146b510700982da57cdbf9677afbf35767a
+g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/independent/split-mesh -I/home/addversity/projects/Shieldbreak-fps-precision/deck-qa/docs/playtests/keel_fallback_deck/harness /home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/probe.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/independent/split-mesh/probe
+compile exit=0
+/home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/independent/split-mesh/probe split-mesh
+capture exit=0 sha256=ba29b84c3c4acae7287d1d41186b96144bf65a85907e5986e197f486864c20e8
+FUTURE split-recipe with missing FloorMetal2: deck counts (0, 70); not an authored-layout failure
+78 scenario runs per revision; all 63 zero-deck runs identical including parsed 17-digit transforms
+default production.inc sha256=614a50f2cef6de8e822f717d9bdd80ce61eed18d0752dc748dd6dd8b8f6a8ce2
+default paths.inc sha256=fcf83f63ba21d3ab3be68472d827c7a0cde26dbd44c3039384b090aacf066e85
+g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/independent/default -I/home/addversity/projects/Shieldbreak-fps-precision/deck-qa/docs/playtests/keel_fallback_deck/harness /home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/probe.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/independent/default/probe
+compile exit=0
+/home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/independent/default/probe missing
+capture exit=0 sha256=d1dc7ca7b06ddb22e4ff029ccac51ebbcd3227275248e75ab9c678d1f2ef32e6
+MUTATION default RED (logical exit 1): deck appeared without opt-in
+lost production.inc sha256=614a50f2cef6de8e822f717d9bdd80ce61eed18d0752dc748dd6dd8b8f6a8ce2
+lost paths.inc sha256=e203bd387b8ea0e3fdebc0977c572c29ce66c6d6462e77262e2cb0a00dee0f58
+g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/independent/lost -I/home/addversity/projects/Shieldbreak-fps-precision/deck-qa/docs/playtests/keel_fallback_deck/harness /home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/probe.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/independent/lost/probe
+compile exit=0
+/home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/independent/lost/probe missing
+capture exit=0 sha256=bd8dc441966ad540f3b8650a6c1e40209a2c2f5423ec1190235db2f06830e591
+MUTATION lost RED (logical exit 1): deck tiles expected 140, observed 139
+underside production.inc sha256=614a50f2cef6de8e822f717d9bdd80ce61eed18d0752dc748dd6dd8b8f6a8ce2
+underside paths.inc sha256=e1c3ce17e17be50679882d71d1aa2a217cf6f39cf63f0aed4b35627f55b98fba
+g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/independent/underside -I/home/addversity/projects/Shieldbreak-fps-precision/deck-qa/docs/playtests/keel_fallback_deck/harness /home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/probe.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/independent/underside/probe
+compile exit=0
+/home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/independent/underside/probe missing
+capture exit=0 sha256=a4a9d659dfde9d4effe44b219eacb9cf4ce7db3f661c361b79936bc165320f09
+MUTATION underside RED (logical exit 1): deck tiles expected 140, observed 653
+ramp production.inc sha256=614a50f2cef6de8e822f717d9bdd80ce61eed18d0752dc748dd6dd8b8f6a8ce2
+ramp paths.inc sha256=e7b04831a23100e358bdf19dac261d12d1d5857a81c8a3cd25cb1f45927e3d76
+g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/independent/ramp -I/home/addversity/projects/Shieldbreak-fps-precision/deck-qa/docs/playtests/keel_fallback_deck/harness /home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/probe.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/independent/ramp/probe
+compile exit=0
+/home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/independent/ramp/probe missing
+capture exit=0 sha256=34ad9105d3194366f526af4795a226653dc74c93afd723fa2e1243dc22e16325
+MUTATION ramp RED (logical exit 1): deck tiles expected 140, observed 180
+overlay production.inc sha256=614a50f2cef6de8e822f717d9bdd80ce61eed18d0752dc748dd6dd8b8f6a8ce2
+overlay paths.inc sha256=968c202e559df41ccf521bf57f3f1d15002b4b9f754dd58e950f07bf4538fff9
+g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/independent/overlay -I/home/addversity/projects/Shieldbreak-fps-precision/deck-qa/docs/playtests/keel_fallback_deck/harness /home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/probe.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/independent/overlay/probe
+compile exit=0
+/home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/independent/overlay/probe missing
+capture exit=0 sha256=683a15345b502e0052291a1cda56a98a4659ff4d3cf778b53a8455655a523b68
+MUTATION overlay RED (logical exit 1): ISM/instance budget or double-layer
+z production.inc sha256=614a50f2cef6de8e822f717d9bdd80ce61eed18d0752dc748dd6dd8b8f6a8ce2
+z paths.inc sha256=ff9b258b279bd06aa1ef33003a6fdb4a72e848fee42243be6a821d1a42c92bba
+g++ -std=c++20 -O0 -Werror=return-type -I/home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/independent/z -I/home/addversity/projects/Shieldbreak-fps-precision/deck-qa/docs/playtests/keel_fallback_deck/harness /home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/probe.cpp -o /home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/independent/z/probe
+compile exit=0
+/home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/independent/z/probe missing
+capture exit=0 sha256=8dc09aa0ab3db7e202b7e58e3116c0c35f3619e500baad6692009c978549d080
+MUTATION z RED (logical exit 1): bad tread envelope 1.8000000000000114
+ESTIMATED SOURCE TRIS ONLY: 588000 replacement; delta 557200..568400 (nominal 561680); not GPU/Nanite/FPS
+INDEPENDENT VERDICT: exact authored scope GREEN; explicitly flagged future layout/partial-input risks

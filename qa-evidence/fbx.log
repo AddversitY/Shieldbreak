@@ -1,0 +1,3 @@
+SM_H_FloorMetal sha256=1451c388e4f5f8f30b7ae6fd4422a159571a19272ae0f6eb86f39a49b3523683 FBX-local bounds=[(-200.0, 200.0), (-200.0, 200.0), (-6.0, 0.0)] vertex_count=104 faces={3: 32, 4: 78} tris/mesh=188 tris/140=26320 materials=['M_HullFrame\x00\x01Material', 'M_HullDeck\x00\x01Material']
+SM_SB_Kit_KeelShell_FloorPlate sha256=7deb7ebaceeb4b34e0371af0a69eab0a54a93f8abbc917f7d71f39a728e03e97 FBX-local bounds=[(-200.0, 200.0), (-200.0, 200.0), (-16.0, 0.800000011920929)] vertex_count=2128 faces={3: 128, 4: 2022} tris/mesh=4172 tris/140=584080 materials=['M_ShellGrate\x00\x01Material', 'M_ShellHull\x00\x01Material', 'M_ShellSteel\x00\x01Material']
+PRE-NANITE SOURCE TRIANGLE DELTA +557760; not draw calls or measured timing

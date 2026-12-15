@@ -1,0 +1,5 @@
+In file included from /home/addversity/projects/Shieldbreak-fps-precision/deck-qa/docs/playtests/keel_fallback_deck/harness/test_fallback_deck.cpp:24:
+/home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/replay/mut_no_pair/cut/arena_private.inc: In function ‘TArray<FBox> ShieldbreakArenaPrivate::KeelFallbackDeckSlabs(const FShieldbreakMapLayout&)’:
+/home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/replay/mut_no_pair/cut/arena_private.inc:40:28: warning: unused variable ‘bMirroredPair’ [-Wunused-variable]
+   40 |                 const bool bMirroredPair = Slabs.Num() == 2 && FMath::IsNearlyEqual(Slabs[0].Min.X, -Slabs[1].Max.X, 1.0)
+      |                            ^~~~~~~~~~~~~

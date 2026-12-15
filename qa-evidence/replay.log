@@ -1,0 +1,45 @@
+== baseline c91559ef1c7d29367ad0064d3cd1bf9396abd9c8
+cut: rev c91559ef1c7d29367ad0064d3cd1bf9396abd9c8 -> /home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/replay/baseline/cut (7 entries)
+build exit 0 (warnings: 0)
+test exit 1
+RESULT: 44 checks, 12 failed -> RED
+OK   baseline-red (exit 1)
+== candidate rev 3c51b0282ceb31834b244f7a70f3ef4cc72683d9
+cut: rev 3c51b0282ceb31834b244f7a70f3ef4cc72683d9 -> /home/addversity/projects/Shieldbreak-fps-precision/deck-qa/qa-evidence/replay/candidate/cut (7 entries)
+build exit 0 (warnings: 0)
+test exit 0
+RESULT: 44 checks, 0 failed -> GREEN
+OK   candidate-green (exit 0)
+== cross-revision dumps (baseline vs candidate)
+identical 29, different 0
+OK   flagged dump differs (expected: the replacement)
+== mutations of the candidate (each must be RED)
+OK   mutation overlay -> RESULT: 44 checks, 3 failed -> RED (exit 1)
+         [FAIL] S1_flag_missing_packs: replaced, not overlaid: no hull plate left on the slab tops
+         [FAIL] S1_flag_missing_packs: hull instances drop by exactly the replaced 140
+         [FAIL] S1_flag_missing_packs: all other blocks, walls, ramps, undersides and bands identical (5686 instances)
+OK   mutation default_on -> RESULT: 44 checks, 5 failed -> RED (exit 1)
+         [FAIL] S0_unflagged_missing_packs: 140 hull top plates on the two approach slabs (2 x 10 x 7)
+         [FAIL] S0_unflagged_missing_packs: no fallback deck without the flag
+         [FAIL] S0_unflagged_missing_packs: no deck diagnostic without the flag
+OK   mutation ignore_pack_optout -> RESULT: 44 checks, 4 failed -> RED (exit 1)
+         [FAIL] N02_no_keel_packs: no deck plates
+         [FAIL] N02_no_keel_packs: placement identical to the unflagged run (5546 hull instances)
+         [FAIL] N03_no_keel_pack_kit: no deck plates
+OK   mutation all_tops -> RESULT: 44 checks, 9 failed -> RED (exit 1)
+         [FAIL] S1_flag_missing_packs: 140 deck plates in one KeelFallbackDeck component
+         [FAIL] S1_flag_missing_packs: hull instances drop by exactly the replaced 140
+         [FAIL] S1_flag_missing_packs: diagnostic reports the actual replacement count 140
+OK   mutation high_deck -> RESULT: 44 checks, 1 failed -> RED (exit 1)
+         [FAIL] S1_flag_missing_packs: every deck plate unrotated, pivot Z 350.6 (top 1.4 cm over collision), Z scale 1
+OK   mutation shadow -> RESULT: 44 checks, 1 failed -> RED (exit 1)
+         [FAIL] S1_flag_missing_packs: no shadows, no distance field, no collision, registered
+OK   mutation no_pair -> RESULT: 44 checks, 2 failed -> RED (exit 1)
+         [FAIL] N14_slabs_not_mirrored: no deck plates
+         [FAIL] N14_slabs_not_mirrored: placement identical to the unflagged run (5540 hull instances)
+OK   mutation ignore_shell_off -> RESULT: 44 checks, 4 failed -> RED (exit 1)
+         [FAIL] N06_no_keel_shell: no deck plates
+         [FAIL] N06_no_keel_shell: placement identical to the unflagged run (5546 hull instances)
+         [FAIL] N07_no_alien_slice: no deck plates
+
+VERIFY: ALL EXPECTATIONS MET
