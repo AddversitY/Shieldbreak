@@ -1,0 +1,32 @@
+base-100ns-gap timeout 5s nice -n 15 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-ticks-qa/.qa-t_c798436b/base.py replay /home/addversity/projects/Shieldbreak-fps-precision/gpu-ticks-qa/.qa-t_c798436b/original/minimum/100ns-gap.jsonl 
+base-100ns-gap 0
+base-adjacent timeout 5s nice -n 15 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-ticks-qa/.qa-t_c798436b/base.py replay /home/addversity/projects/Shieldbreak-fps-precision/gpu-ticks-qa/.qa-t_c798436b/original/minimum/adjacent.jsonl 
+base-adjacent 0
+base-array-gate timeout 5s nice -n 15 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-ticks-qa/.qa-t_c798436b/base.py replay /home/addversity/projects/Shieldbreak-fps-precision/gpu-ticks-qa/.qa-t_c798436b/original/minimum/array-gate.jsonl 
+base-array-gate 1
+final-100ns-gap timeout 5s nice -n 15 python3 -I -B gpu_samples.py replay /home/addversity/projects/Shieldbreak-fps-precision/gpu-ticks-qa/.qa-t_c798436b/original/minimum/100ns-gap.jsonl 
+final-100ns-gap 2
+final-adjacent timeout 5s nice -n 15 python3 -I -B gpu_samples.py replay /home/addversity/projects/Shieldbreak-fps-precision/gpu-ticks-qa/.qa-t_c798436b/original/minimum/adjacent.jsonl 
+final-adjacent 0
+final-array-gate timeout 5s nice -n 15 python3 -I -B gpu_samples.py replay /home/addversity/projects/Shieldbreak-fps-precision/gpu-ticks-qa/.qa-t_c798436b/original/minimum/array-gate.jsonl 
+final-array-gate 2
+exact timeout 30s nice -n 15 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-ticks-qa/.qa-t_c798436b/original/exact_controls.py /home/addversity/projects/Shieldbreak-fps-precision/gpu-ticks-qa/docs/playtests/qa_gpu_samples/gpu_samples.py /home/addversity/projects/Shieldbreak-fps-precision/gpu-ticks-qa/.qa-t_c798436b/exact-output 
+exact 0
+old84 timeout 30s nice -n 15 python3 -I -B /home/addversity/projects/Shieldbreak-fps-precision/gpu-ticks-qa/.qa-t_c798436b/original/independent.py /home/addversity/projects/Shieldbreak-fps-precision/gpu-ticks-qa/docs/playtests/qa_gpu_samples/gpu_samples.py 
+old84 1
+run80 timeout 40s nice -n 15 python3 -I -B controls/run_controls.py --impl adapter --out /home/addversity/projects/Shieldbreak-fps-precision/gpu-ticks-qa/.qa-t_c798436b/run-output 
+run80 0
+window97 timeout 60s nice -n 15 python3 -I -B controls/window_controls.py --out /home/addversity/projects/Shieldbreak-fps-precision/gpu-ticks-qa/.qa-t_c798436b/window-output 
+window97 0
+passive-ok timeout 5s nice -n 15 python3 -I -B gpu_samples.py replay examples/watch-ok.jsonl 
+passive-ok 2
+passive-busy timeout 5s nice -n 15 python3 -I -B gpu_samples.py replay examples/watch-busy.jsonl 
+passive-busy 2
+passive-nan timeout 5s nice -n 15 python3 -I -B gpu_samples.py replay examples/watch-nan.jsonl 
+passive-nan 2
+timeout 30s nice -n 15 python3 -I -B .qa-t_c798436b/independent_ticks.py .qa-t_c798436b/base.py docs/playtests/qa_gpu_samples/gpu_samples.py .qa-t_c798436b/original/minimum/adjacent.jsonl .qa-t_c798436b/independent-output
+independent 1
+timeout 30s nice -n 15 python3 -I -B .qa-t_c798436b/independent_ticks.py .qa-t_c798436b/base.py docs/playtests/qa_gpu_samples/gpu_samples.py .qa-t_c798436b/original/minimum/adjacent.jsonl .qa-t_c798436b/ticks-output
+ticks 1
+timeout 60s nice -n 15 python3 -I -B controls/tick_controls.py --out <private>/upstream-ticks
+upstream-ticks 0

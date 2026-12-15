@@ -1,0 +1,681 @@
+[
+ {
+  "case": "#84 red: one valid sb/1 point at +10s, owner asserted, window [0,20]",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings (the single-shot Get-Counter collector) do not show which interval each value measured, so they are passive diagnostics only; window uncovered from 2026-12-12T12:30:00+00:00 to 2026-12-12T12:30:20+00:00 (20.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp); owner exclusion in sample(s) [1] was asserted by the caller (Monitor.add or a journal), not proven by a live OwnedChild through Monitor.sample; scoring refused",
+  "ok": true
+ },
+ {
+  "case": "one valid sb/1 point at +10s, ownerless, window [0,20]",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings (the single-shot Get-Counter collector) do not show which interval each value measured, so they are passive diagnostics only; window uncovered from 2026-12-12T12:30:00+00:00 to 2026-12-12T12:30:20+00:00 (20.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)",
+  "ok": true
+ },
+ {
+  "case": "sb/1 points every 1 s over [0,20] (point values, interval unknown)",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings (the single-shot Get-Counter collector) do not show which interval each value measured, so they are passive diagnostics only; window uncovered from 2026-12-12T12:30:00+00:00 to 2026-12-12T12:30:20+00:00 (20.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)",
+  "ok": true
+ },
+ {
+  "case": "sb/2 single priming sample (its interval start was never observed)",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "window uncovered from 2026-12-12T12:30:09.500000+00:00 to 2026-12-12T12:30:10+00:00 (0.500s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)",
+  "ok": true
+ },
+ {
+  "case": "sb/2 linked pair covers only [9,10] of [0,20]",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "window uncovered from 2026-12-12T12:30:00+00:00 to 2026-12-12T12:30:09+00:00 (9.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp); window uncovered from 2026-12-12T12:30:10+00:00 to 2026-12-12T12:30:20+00:00 (10.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)",
+  "ok": true
+ },
+ {
+  "case": "sb/2 chain 0..20 s, window [0,20] (positive)",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": "{\"busy\": [], \"cov\": {\"samples\": 21, \"in_window\": 21, \"outside_window\": 0, \"valid_in_window\": 21, \"owner_attributed\": null, \"window_s\": 20.0, \"in_window_span_s\": 20.0, \"provider_intervals\": 20, \"demonstrated_s\": 20.0, \"uncovered_s\": 0.0, \"measured_fraction\": 1.0, \"max_interval_s\": 1.0, \"interval_limit_s\": 2.0, \"max_gap_s\": 1.0, \"gap_limit_s\": 15.0, \"proven_exits\": 0, \"unknown_churn\": 0}}",
+  "ok": true
+ },
+ {
+  "case": "sb/2 chain 0..20 s, window [0.5,19.5] (positive)",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": "{\"busy\": [], \"cov\": {\"samples\": 21, \"in_window\": 19, \"outside_window\": 2, \"valid_in_window\": 19, \"owner_attributed\": null, \"window_s\": 19.0, \"in_window_span_s\": 18.0, \"provider_intervals\": 20, \"demonstrated_s\": 19.0, \"uncovered_s\": 0.0, \"measured_fraction\": 1.0, \"max_interval_s\": 1.0, \"interval_limit_s\": 2.0, \"max_gap_s\": 1.0, \"gap_limit_s\": 15.0, \"proven_exits\": 0, \"unknown_churn\": 0}}",
+  "ok": true
+ },
+ {
+  "case": "sb/2 query restarted at 11 s: (10,12] undemonstrated",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "window uncovered from 2026-12-12T12:30:10+00:00 to 2026-12-12T12:30:11+00:00 (1.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)",
+  "ok": true
+ },
+ {
+  "case": "interval_start 1 ms before previous timestamp",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "sample 6: interval_start_utc 2026-12-12T12:30:03.999000+00:00 does not equal previous provider timestamp 2026-12-12T12:30:04+00:00; interval not demonstrable; window uncovered from 2026-12-12T12:30:04+00:00 to 2026-12-12T12:30:05+00:00 (1.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)",
+  "ok": true
+ },
+ {
+  "case": "seq skips 6 -> 8",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "sample 7: seq 8 does not follow seq 6 of query q-84-chain-a; provider samples missing or replayed; sample 8: seq 8 does not follow seq 8 of query q-84-chain-a; provider samples missing or replayed; window uncovered from 2026-12-12T12:30:05+00:00 to 2026-12-12T12:30:07+00:00 (2.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)",
+  "ok": true
+ },
+ {
+  "case": "stale endpoint: window end 0.5 s past last provider timestamp",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "window uncovered from 2026-12-12T12:30:20+00:00 to 2026-12-12T12:30:20.500000+00:00 (0.500s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)",
+  "ok": true
+ },
+ {
+  "case": "window start 0.5 s before the first observed timestamp",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "window uncovered from 2026-12-12T12:29:59.500000+00:00 to 2026-12-12T12:30:00+00:00 (0.500s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)",
+  "ok": true
+ },
+ {
+  "case": "endpoint sample received 8 s after its timestamp",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "sample 21: stale sample: timestamp 8.000s before receipt (limit 5.0s); window uncovered from 2026-12-12T12:30:19+00:00 to 2026-12-12T12:30:20+00:00 (1.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)",
+  "ok": true
+ },
+ {
+  "case": "3 s provider intervals exceed max_interval (dilution)",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "sample 2: provider interval 3.000s > max_interval 2.0s; a short burst would be diluted; sample 3: provider interval 3.000s > max_interval 2.0s; a short burst would be diluted; sample 4: provider interval 3.000s > max_interval 2.0s; a short burst would be diluted; sample 5: provider interval 3.000s > max_interval 2.0s; a short burst would be diluted; sample 6: provider interval 3.000s > max_interval 2.0s; a short burst would be diluted; sample 7: provider interval 3.000s > max_interval 2.0s; a short burst would be diluted; sample 8: provider interval 3.000s > max_interval 2.0s; a short burst would be diluted",
+  "ok": true
+ },
+ {
+  "case": "gap and busy: busy evidence kept, window refused",
+  "expect": "INVALID/refused/passive=BUSY/busy=1",
+  "got": "INVALID/refused/passive=BUSY/busy=1",
+  "reason": "window uncovered from 2026-12-12T12:30:04+00:00 to 2026-12-12T12:30:09+00:00 (5.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)",
+  "ok": true
+ },
+ {
+  "case": "sb/2 interval_start after timestamp",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "interval_start_utc 2026-12-12T12:30:00.500000+00:00 is not before timestamp_utc; provider interval invalid",
+  "ok": true
+ },
+ {
+  "case": "sb/2 missing live_pids",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "live_pids missing or malformed (unique non-negative integer PIDs); process exits unprovable",
+  "ok": true
+ },
+ {
+  "case": "sb/2 seq is boolean",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "seq True is not an integer >= 1; interval chain unprovable",
+  "ok": true
+ },
+ {
+  "case": "sb/2 reading PID absent from live_pids",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "reading[6]: PID 13856 has counters but is absent from live_pids; process list contradicts counters; reading[7]: PID 13856 has counters but is absent from live_pids; process list contradicts counters",
+  "ok": true
+ },
+ {
+  "case": "#84 red: sb/1 external drops, self-count adjusted",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "sample 2: 1 external instance(s) present at 2026-12-12T12:30:00+00:00 missing at 2026-12-12T12:30:01+00:00 with no proof the process exited (unknown churn; their load is unmeasured): pid_13856_luid_0x00000000_0x0000f0a1_phys_0_eng_1_engtype_copy; scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings (the single-shot Get-Counter collector) do not show which interval each value measured, so they are passive diagnostics only; window uncovered from 2026-12-12T12:30:00+00:00 to 2026-12-12T12:30:02+00:00 (2.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)",
+  "ok": true
+ },
+ {
+  "case": "sb/2 external instance vanishes while its PID is live",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "sample 6: 1 external instance(s) present at 2026-12-12T12:30:04+00:00 missing at 2026-12-12T12:30:05+00:00 with no proof the process exited (unknown churn; their load is unmeasured): pid_13856_luid_0x00000000_0x0000f0a1_phys_0_eng_1_engtype_copy",
+  "ok": true
+ },
+ {
+  "case": "sb/2 whole external PID vanishes but stays in live_pids",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "sample 6: 2 external instance(s) present at 2026-12-12T12:30:04+00:00 missing at 2026-12-12T12:30:05+00:00 with no proof the process exited (unknown churn; their load is unmeasured): pid_13856_luid_0x00000000_0x0000f0a1_phys_0_eng_0_engtype_3d, pid_13856_luid_0x00000000_0x0000f0a1_phys_0_eng_1_engtype_copy",
+  "ok": true
+ },
+ {
+  "case": "sb/2 proven exit: PID gone from counters and live_pids (positive churn)",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": "{\"busy\": [], \"cov\": {\"samples\": 21, \"in_window\": 21, \"outside_window\": 0, \"valid_in_window\": 21, \"owner_attributed\": null, \"window_s\": 20.0, \"in_window_span_s\": 20.0, \"provider_intervals\": 20, \"demonstrated_s\": 20.0, \"uncovered_s\": 0.0, \"measured_fraction\": 1.0, \"max_interval_s\": 1.0, \"interval_limit_s\": 2.0, \"max_gap_s\": 1.0, \"gap_limit_s\": 15.0, \"proven_exits\": 2, \"unknown_churn\": 0}}",
+  "ok": true
+ },
+ {
+  "case": "sb/2 new external PID and owner engine appear (positive churn)",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": "{\"busy\": [], \"cov\": {\"samples\": 21, \"in_window\": 21, \"outside_window\": 0, \"valid_in_window\": 21, \"owner_attributed\": null, \"window_s\": 20.0, \"in_window_span_s\": 20.0, \"provider_intervals\": 20, \"demonstrated_s\": 20.0, \"uncovered_s\": 0.0, \"measured_fraction\": 1.0, \"max_interval_s\": 1.0, \"interval_limit_s\": 2.0, \"max_gap_s\": 1.0, \"gap_limit_s\": 15.0, \"proven_exits\": 0, \"unknown_churn\": 0}}",
+  "ok": true
+ },
+ {
+  "case": "#84 red: duplicate external value key (99 then 0.05)",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "collector output is not one JSON document (duplicate JSON key 'value'; contradictory document); check PowerShell/Get-Counter output",
+  "ok": true
+ },
+ {
+  "case": "duplicate top-level count key",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "collector output is not one JSON document (duplicate JSON key 'count'; contradictory document); check PowerShell/Get-Counter output",
+  "ok": true
+ },
+ {
+  "case": "duplicate interval_start_utc key",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "collector output is not one JSON document (duplicate JSON key 'interval_start_utc'; contradictory document); check PowerShell/Get-Counter output",
+  "ok": true
+ },
+ {
+  "case": "CLI replay: ownerless sb/2 chain, default limits (positive)",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": "{\n \"verdict\": \"QUIET\",\n \"scoring\": \"eligible\",\n \"gate\": \"keel\",\n \"gate_rule\": \"external engine instance > 10%\",\n \"requir",
+  "ok": true
+ },
+ {
+  "case": "CLI replay: duplicate own_pid key in a journal record",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal line 2 unreadable: duplicate JSON key 'own_pid'; contradictory document",
+  "ok": true
+ },
+ {
+  "case": "API Monitor(max_gap_s=nan)",
+  "expect": "REJECTED",
+  "got": "REJECTED",
+  "reason": "max_gap_s must be a finite number > 0, got nan",
+  "ok": true
+ },
+ {
+  "case": "API Monitor(max_gap_s=inf)",
+  "expect": "REJECTED",
+  "got": "REJECTED",
+  "reason": "max_gap_s must be a finite number > 0, got inf",
+  "ok": true
+ },
+ {
+  "case": "API Monitor(max_gap_s=0.0)",
+  "expect": "REJECTED",
+  "got": "REJECTED",
+  "reason": "max_gap_s must be a finite number > 0, got 0.0",
+  "ok": true
+ },
+ {
+  "case": "API Monitor(max_gap_s=-1.0)",
+  "expect": "REJECTED",
+  "got": "REJECTED",
+  "reason": "max_gap_s must be a finite number > 0, got -1.0",
+  "ok": true
+ },
+ {
+  "case": "API Monitor(max_gap_s=True)",
+  "expect": "REJECTED",
+  "got": "REJECTED",
+  "reason": "max_gap_s must be a finite number > 0, got True",
+  "ok": true
+ },
+ {
+  "case": "API Monitor(max_gap_s='15')",
+  "expect": "REJECTED",
+  "got": "REJECTED",
+  "reason": "max_gap_s must be a finite number > 0, got '15'",
+  "ok": true
+ },
+ {
+  "case": "API Monitor(max_gap_s=None)",
+  "expect": "REJECTED",
+  "got": "REJECTED",
+  "reason": "max_gap_s must be a finite number > 0, got None",
+  "ok": true
+ },
+ {
+  "case": "API Monitor(max_age_s=nan)",
+  "expect": "REJECTED",
+  "got": "REJECTED",
+  "reason": "max_age_s must be a finite number > 0, got nan",
+  "ok": true
+ },
+ {
+  "case": "API Monitor(max_age_s=inf)",
+  "expect": "REJECTED",
+  "got": "REJECTED",
+  "reason": "max_age_s must be a finite number > 0, got inf",
+  "ok": true
+ },
+ {
+  "case": "API Monitor(max_age_s=0.0)",
+  "expect": "REJECTED",
+  "got": "REJECTED",
+  "reason": "max_age_s must be a finite number > 0, got 0.0",
+  "ok": true
+ },
+ {
+  "case": "API Monitor(max_age_s=-1.0)",
+  "expect": "REJECTED",
+  "got": "REJECTED",
+  "reason": "max_age_s must be a finite number > 0, got -1.0",
+  "ok": true
+ },
+ {
+  "case": "API Monitor(max_age_s=True)",
+  "expect": "REJECTED",
+  "got": "REJECTED",
+  "reason": "max_age_s must be a finite number > 0, got True",
+  "ok": true
+ },
+ {
+  "case": "API Monitor(max_age_s='15')",
+  "expect": "REJECTED",
+  "got": "REJECTED",
+  "reason": "max_age_s must be a finite number > 0, got '15'",
+  "ok": true
+ },
+ {
+  "case": "API Monitor(max_age_s=None)",
+  "expect": "REJECTED",
+  "got": "REJECTED",
+  "reason": "max_age_s must be a finite number > 0, got None",
+  "ok": true
+ },
+ {
+  "case": "API Monitor(max_interval_s=nan)",
+  "expect": "REJECTED",
+  "got": "REJECTED",
+  "reason": "max_interval_s must be a finite number > 0, got nan",
+  "ok": true
+ },
+ {
+  "case": "API Monitor(max_interval_s=inf)",
+  "expect": "REJECTED",
+  "got": "REJECTED",
+  "reason": "max_interval_s must be a finite number > 0, got inf",
+  "ok": true
+ },
+ {
+  "case": "API Monitor(max_interval_s=0.0)",
+  "expect": "REJECTED",
+  "got": "REJECTED",
+  "reason": "max_interval_s must be a finite number > 0, got 0.0",
+  "ok": true
+ },
+ {
+  "case": "API Monitor(max_interval_s=-1.0)",
+  "expect": "REJECTED",
+  "got": "REJECTED",
+  "reason": "max_interval_s must be a finite number > 0, got -1.0",
+  "ok": true
+ },
+ {
+  "case": "API Monitor(max_interval_s=True)",
+  "expect": "REJECTED",
+  "got": "REJECTED",
+  "reason": "max_interval_s must be a finite number > 0, got True",
+  "ok": true
+ },
+ {
+  "case": "API Monitor(max_interval_s='15')",
+  "expect": "REJECTED",
+  "got": "REJECTED",
+  "reason": "max_interval_s must be a finite number > 0, got '15'",
+  "ok": true
+ },
+ {
+  "case": "API Monitor(max_interval_s=None)",
+  "expect": "REJECTED",
+  "got": "REJECTED",
+  "reason": "max_interval_s must be a finite number > 0, got None",
+  "ok": true
+ },
+ {
+  "case": "API evaluate_snapshot(max_age_s=nan)",
+  "expect": "REJECTED",
+  "got": "REJECTED",
+  "reason": "max_age_s must be a finite number > 0, got nan",
+  "ok": true
+ },
+ {
+  "case": "API replay(max_gap_s=nan)",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "configuration invalid: max_gap_s must be a finite number > 0, got nan",
+  "ok": true
+ },
+ {
+  "case": "#84 red: CLI --max-gap nan on a 16 s gap",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "configuration invalid: max_gap_s must be a finite number > 0, got nan",
+  "ok": true
+ },
+ {
+  "case": "CLI --max-gap=inf on a valid journal",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "configuration invalid: max_gap_s must be a finite number > 0, got inf",
+  "ok": true
+ },
+ {
+  "case": "CLI --max-gap=0 on a valid journal",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "configuration invalid: max_gap_s must be a finite number > 0, got 0.0",
+  "ok": true
+ },
+ {
+  "case": "CLI --max-gap=-1 on a valid journal",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "configuration invalid: max_gap_s must be a finite number > 0, got -1.0",
+  "ok": true
+ },
+ {
+  "case": "CLI --max-gap=abc on a valid journal",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "configuration invalid: max_gap_s must be a finite number > 0, got 'abc'",
+  "ok": true
+ },
+ {
+  "case": "CLI --max-age=nan on a valid journal",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "configuration invalid: max_age_s must be a finite number > 0, got nan",
+  "ok": true
+ },
+ {
+  "case": "CLI --max-age=0 on a valid journal",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "configuration invalid: max_age_s must be a finite number > 0, got 0.0",
+  "ok": true
+ },
+ {
+  "case": "CLI --max-interval=nan on a valid journal",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "configuration invalid: max_interval_s must be a finite number > 0, got nan",
+  "ok": true
+ },
+ {
+  "case": "CLI --max-interval=-2 on a valid journal",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "configuration invalid: max_interval_s must be a finite number > 0, got -2.0",
+  "ok": true
+ },
+ {
+  "case": "#84 red: OwnedChild(lookalike object with pid/poll)",
+  "expect": "REJECTED",
+  "got": "REJECTED",
+  "reason": "OwnedChild needs the subprocess.Popen of a child started here, not Lookalike",
+  "ok": true
+ },
+ {
+  "case": "OwnedChild(exited Popen)",
+  "expect": "REJECTED",
+  "got": "REJECTED",
+  "reason": "OwnedChild: child 284320 already exited (returncode 0); nothing to own",
+  "ok": true
+ },
+ {
+  "case": "caller-asserted own PID via add(), full sb/2 coverage, owner required",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "owner exclusion in sample(s) [1, 2, 3, 4, 5] was asserted by the caller (Monitor.add or a journal), not proven by a live OwnedChild through Monitor.sample; scoring refused",
+  "ok": true
+ },
+ {
+  "case": "caller-asserted own PID via add(), ownerless window",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "owner exclusion in sample(s) [1, 2, 3, 4, 5] was asserted by the caller (Monitor.add or a journal), not proven by a live OwnedChild through Monitor.sample; scoring refused",
+  "ok": true
+ },
+ {
+  "case": "no exclusion: owner PID counted as external, ownerless (positive)",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": "{\"busy\": [], \"cov\": {\"samples\": 21, \"in_window\": 21, \"outside_window\": 0, \"valid_in_window\": 21, \"owner_attributed\": null, \"window_s\": 20.0, \"in_window_span_s\": 20.0, \"provider_intervals\": 20, \"demonstrated_s\": 20.0, \"uncovered_s\": 0.0, \"measured_fraction\": 1.0, \"max_interval_s\": 1.0, \"interval_limit_s\": 2.0, \"max_gap_s\": 1.0, \"gap_limit_s\": 15.0, \"proven_exits\": 0, \"unknown_churn\": 0}}",
+  "ok": true
+ },
+ {
+  "case": "live child excluded across a covered chain (positive) [own excluded]",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": "{\"cov\": {\"samples\": 6, \"in_window\": 6, \"outside_window\": 0, \"valid_in_window\": 6, \"owner_attributed\": 6, \"window_s\": 0.114668, \"in_window_span_s\": 0.114668, \"provider_intervals\": 5, \"demonstrated_s\": 0.114668, \"uncovered_s\": 0.0, \"measured_fraction\": 1.0, \"max_interval_s\": 0.023285, \"interval_limit_s\": 2.0, \"max_gap_s\": 0.023285, \"gap_limit_s\": 15.0, \"proven_exits\": 0, \"unknown_churn\": 0}}",
+  "ok": true
+ },
+ {
+  "case": "live child + external PID exit proven by live_pids (positive) [own excluded]",
+  "expect": "QUIET/exits=3/churn=0",
+  "got": "QUIET/exits=3/churn=0",
+  "reason": "{\"cov\": {\"samples\": 6, \"in_window\": 6, \"outside_window\": 0, \"valid_in_window\": 6, \"owner_attributed\": 6, \"window_s\": 0.118998, \"in_window_span_s\": 0.118998, \"provider_intervals\": 5, \"demonstrated_s\": 0.118998, \"uncovered_s\": 0.0, \"measured_fraction\": 1.0, \"max_interval_s\": 0.025759, \"interval_limit_s\": 2.0, \"max_gap_s\": 0.025759, \"gap_limit_s\": 15.0, \"proven_exits\": 3, \"unknown_churn\": 0}}",
+  "ok": true
+ },
+ {
+  "case": "live child + external PID drops but stays in live_pids [own excluded]",
+  "expect": "INVALID/exits=0/churn=3",
+  "got": "INVALID/exits=0/churn=3",
+  "reason": "sample 4: 3 external instance(s) present at 2026-12-12T14:05:48.119332+00:00 missing at 2026-12-12T14:05:48.142571+00:00 with no proof the process exited (unknown churn; their load is unmeasured): pid_10000_luid_0x00000000_0x0000f0a1_phys_0_eng_0_engtype_3d, pid_10000_luid_0x00000000_0x0000f0a1_phys_0_eng_1_engtype_copy, pid_10000_luid_0x00000000_0x0000f0a1_phys_0_eng_2_engtype_videodecode",
+  "ok": true
+ },
+ {
+  "case": "live child exits mid-window: its 95% counts [own excluded]",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "sample 4: owner required but no verified running owned child for this sample; load not attributable; sample 5: owner required but no verified running owned child for this sample; load not attributable; sample 6: owner required but no verified running owned child for this sample; load not attributable; window uncovered from 2026-12-12T14:05:48.260202+00:00 to 2026-12-12T14:05:48.331277+00:00 (0.0710750s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp); owned PID attributed in 3/6 window samples (first attributed: 2026-12-12T14:05:48.213477+00:00); startup or absence is not a pass",
+  "ok": true
+ },
+ {
+  "case": "#84 red: CLI ownerless sb/1 journal claims own_pid=420 alive",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal line 2 claims own_pid=420 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings (the single-shot Get-Counter collector) do not show which interval each value measured, so they are passive diagnostics only; window uncovered from 2026-12-12T12:30:00+00:00 to 2026-12-12T12:30:00.500000+00:00 (0.500s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)",
+  "ok": true
+ },
+ {
+  "case": "CLI ownerless sb/2 journal claims own_pid=420 alive",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal line 2 claims own_pid=420 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 3 claims own_pid=420 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured; journal line 4 claims own_pid=420 own_alive=True; replay cannot verify a live child, so journal ownership is not honoured",
+  "ok": true
+ },
+ {
+  "case": "CLI journal claims own_pid=420 not alive",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal line 2 claims own_pid=420 own_alive=False; replay cannot verify a live child, so journal ownership is not honoured; journal line 3 claims own_pid=420 own_alive=False; replay cannot verify a live child, so journal ownership is not honoured; journal line 4 claims own_pid=420 own_alive=False; replay cannot verify a live child, so journal ownership is not honoured; journal line 5 claims own_pid=420 own_alive=False; replay cannot verify a live child, so journal ownership is not honoured; journal line 6 claims own_pid=420 own_alive=False; replay cannot verify a live child, so journal ownership is not honoured; journal line 7 claims own_pid=420 own_alive=False; replay cannot verify a live child, so journal ownership is not honoured; journal line 8 claims own_pid=420 own_alive=False; replay cannot verify a live child, so journal ownership is not honoured; journal line 9 claims own_pid=420 own_alive=False; replay cannot verify a live child, so journal ownership is not honoured; journal line 10 claims own_pid=420 own_alive=False; replay cannot verify a live child, so journal ownership is not honoured; journal line 11 claims own_pid=420 own_alive=False; replay cannot verify a live child, so journal ownership is not honoured",
+  "ok": true
+ },
+ {
+  "case": "CLI owner-required journal, otherwise fully covered",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal requires an owner: an owner-required window cannot be scored from a journal, because owner exclusion needs a live OwnedChild held by the running supervisor; sample 1: owner required but no verified running owned child for this sample; load not attributable; sample 2: owner required but no verified running owned child for this sample; load not attributable; sample 3: owner required but no verified running owned child for this sample; load not attributable; sample 4: owner required but no verified running owned child for this sample; load not attributable; sample 5: owner required but no verified running owned child for this sample; load not attributable; sample 6: owner required but no verified running owned child for this sample; load not attributable; sample 7: owner required but no verified running owned child for this sample; load not attributable; sample 8: owner required but no verified running owned child for this sample; load not attributable; sample 9: owner required but no verified running owned child for this sample; load not attributable; sample 10: owner required but no verified running owned child for this sample; load not attributable; sample 11: owner required but no verified running owned child for this sample; load not attributable; sample 12: owner required but no verified running owned child for this sample; load not attributable; sample 13: owner required but no verified running owned child for this sample; load not attributable; sample 14: owner required but no verified running owned child for this sample; load not attributable; sample 15: owner required but no verified running owned child for this sample; load not attributable; sample 16: owner required but no verified running owned child for this sample; load not attributable; sample 17: owner required but no verified running owned child for this sample; load not attributable; sample 18: owner required but no verified running owned child for this sample; load not attributable; sample 19: owner required but no verified running owned child for this sample; load not attributable; sample 20: owner required but no verified running owned child for this sample; load not attributable; sample 21: owner required but no verified running owned child for this sample; load not attributable; window uncovered from 2026-12-12T12:30:00+00:00 to 2026-12-12T12:30:20+00:00 (20.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp); owned PID attributed in 0/21 window samples (first attributed: None); startup or absence is not a pass",
+  "ok": true
+ },
+ {
+  "case": "#84 red: non-object record null",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal line 1 is a JSON NoneType, not a record object; malformed journal",
+  "ok": true
+ },
+ {
+  "case": "non-object record list mid-journal",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal line 4 is a JSON list, not a record object; malformed journal",
+  "ok": true
+ },
+ {
+  "case": "non-object record number mid-journal",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal line 4 is a JSON int, not a record object; malformed journal",
+  "ok": true
+ },
+ {
+  "case": "non-object record string mid-journal",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal line 4 is a JSON str, not a record object; malformed journal",
+  "ok": true
+ },
+ {
+  "case": "unreadable JSON line",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal line 4 unreadable: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+  "ok": true
+ },
+ {
+  "case": "NaN token in a record",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal line 2 unreadable: nonstandard JSON constant NaN",
+  "ok": true
+ },
+ {
+  "case": "start record lacks gate",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal line 1: start record keys ['kind', 'require_owner', 'utc'] != ['gate', 'kind', 'require_owner', 'utc']",
+  "ok": true
+ },
+ {
+  "case": "unknown record kind",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "unexpected journal record 'note' on line 4 (expected 'sample')",
+  "ok": true
+ },
+ {
+  "case": "unexpected key in a sample record",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal line 2: sample record keys ['collector_error', 'kind', 'own_alive', 'own_pid', 'raw', 'received_utc', 'trusted'] != ['collector_error', 'kind', 'own_alive', 'own_pid', 'raw', 'received_utc']",
+  "ok": true
+ },
+ {
+  "case": "non-UTF-8 bytes",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal unreadable: UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 49277: invalid start byte",
+  "ok": true
+ },
+ {
+  "case": "empty journal",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal lacks start/end records; window boundaries unknown",
+  "ok": true
+ },
+ {
+  "case": "missing journal file",
+  "expect": "INVALID",
+  "got": "INVALID",
+  "reason": "journal unreadable: FileNotFoundError: [Errno 2] No such file or directory: '/home/<user>/projects/Shieldbreak-fps-precision/gpu-ticks-qa/.qa-t_c798436b/window-output/does-not-exist.jsonl'",
+  "ok": true
+ },
+ {
+  "case": "keel: 4 x 3% external (sum 12) stays per-engine QUIET",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": "{\"busy\": [], \"cov\": {\"samples\": 21, \"in_window\": 21, \"outside_window\": 0, \"valid_in_window\": 21, \"owner_attributed\": null, \"window_s\": 20.0, \"in_window_span_s\": 20.0, \"provider_intervals\": 20, \"demonstrated_s\": 20.0, \"uncovered_s\": 0.0, \"measured_fraction\": 1.0, \"max_interval_s\": 1.0, \"interval_limit_s\": 2.0, \"max_gap_s\": 1.0, \"gap_limit_s\": 15.0, \"proven_exits\": 0, \"unknown_churn\": 0}}",
+  "ok": true
+ },
+ {
+  "case": "grip: 4 x 3% external (sum 12) is BUSY",
+  "expect": "BUSY",
+  "got": "BUSY",
+  "reason": "{\"busy\": [{\"external_sum\": 12.45, \"top\": [{\"pid\": 20740, \"engtype\": \"copy\", \"value\": 3.0}, {\"pid\": 20740, \"engtype\": \"copy\", \"value\": 3.0}, {\"pid\": 20740, \"engtype\": \"copy\", \"value\": 3.0}, {\"pid\": 20740, \"engtype\": \"copy\", \"value\": 3.0}], \"timestamp_utc\": \"2026-12-12T12:30:08+00:00\"}], \"cov\": {\"samples\": 21, \"in_window\": 21, \"outside_window\": 0, \"valid_in_window\": 21, \"owner_attributed\": null, \"window_s\": 20.0, \"in_window_span_s\": 20.0, \"provider_intervals\": 20, \"demonstrated_s\": 20.0, \"uncovered_s\": 0.0, \"measured_fraction\": 1.0, \"max_interval_s\": 1.0, \"interval_limit_s\": 2.0, \"max_gap_s\": 1.0, \"gap_limit_s\": 15.0, \"proven_exits\": 0, \"unknown_churn\": 0}}",
+  "ok": true
+ },
+ {
+  "case": "keel: dwm-like 28.24 on one engine is BUSY",
+  "expect": "BUSY",
+  "got": "BUSY",
+  "reason": "{\"busy\": [{\"pid\": 2024, \"engtype\": \"3d\", \"value\": 28.24, \"timestamp_utc\": \"2026-12-12T12:30:08+00:00\"}], \"cov\": {\"samples\": 21, \"in_window\": 21, \"outside_window\": 0, \"valid_in_window\": 21, \"owner_attributed\": null, \"window_s\": 20.0, \"in_window_span_s\": 20.0, \"provider_intervals\": 20, \"demonstrated_s\": 20.0, \"uncovered_s\": 0.0, \"measured_fraction\": 1.0, \"max_interval_s\": 1.0, \"interval_limit_s\": 2.0, \"max_gap_s\": 1.0, \"gap_limit_s\": 15.0, \"proven_exits\": 0, \"unknown_churn\": 0}}",
+  "ok": true
+ },
+ {
+  "case": "grip: dwm-like 28.24 is BUSY",
+  "expect": "BUSY",
+  "got": "BUSY",
+  "reason": "{\"busy\": [{\"external_sum\": 28.689999999999998, \"top\": [{\"pid\": 2024, \"engtype\": \"3d\", \"value\": 28.24}, {\"pid\": 33556, \"engtype\": \"copy\", \"value\": 0.05}, {\"pid\": 33556, \"engtype\": \"3d\", \"value\": 0.05}, {\"pid\": 20740, \"engtype\": \"copy\", \"value\": 0.05}], \"timestamp_utc\": \"2026-12-12T12:30:08+00:00\"}], \"cov\": {\"samples\": 21, \"in_window\": 21, \"outside_window\": 0, \"valid_in_window\": 21, \"owner_attributed\": null, \"window_s\": 20.0, \"in_window_span_s\": 20.0, \"provider_intervals\": 20, \"demonstrated_s\": 20.0, \"uncovered_s\": 0.0, \"measured_fraction\": 1.0, \"max_interval_s\": 1.0, \"interval_limit_s\": 2.0, \"max_gap_s\": 1.0, \"gap_limit_s\": 15.0, \"proven_exits\": 0, \"unknown_churn\": 0}}",
+  "ok": true
+ },
+ {
+  "case": "keel: boundary 10.0 is QUIET",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": "{\"busy\": [], \"cov\": {\"samples\": 21, \"in_window\": 21, \"outside_window\": 0, \"valid_in_window\": 21, \"owner_attributed\": null, \"window_s\": 20.0, \"in_window_span_s\": 20.0, \"provider_intervals\": 20, \"demonstrated_s\": 20.0, \"uncovered_s\": 0.0, \"measured_fraction\": 1.0, \"max_interval_s\": 1.0, \"interval_limit_s\": 2.0, \"max_gap_s\": 1.0, \"gap_limit_s\": 15.0, \"proven_exits\": 0, \"unknown_churn\": 0}}",
+  "ok": true
+ },
+ {
+  "case": "grip: external sum exactly 10.0 is QUIET",
+  "expect": "QUIET",
+  "got": "QUIET",
+  "reason": "{\"busy\": [], \"cov\": {\"samples\": 21, \"in_window\": 21, \"outside_window\": 0, \"valid_in_window\": 21, \"owner_attributed\": null, \"window_s\": 20.0, \"in_window_span_s\": 20.0, \"provider_intervals\": 20, \"demonstrated_s\": 20.0, \"uncovered_s\": 0.0, \"measured_fraction\": 1.0, \"max_interval_s\": 1.0, \"interval_limit_s\": 2.0, \"max_gap_s\": 1.0, \"gap_limit_s\": 15.0, \"proven_exits\": 0, \"unknown_churn\": 0}}",
+  "ok": true
+ },
+ {
+  "case": "grip: external sum 10.000001 is BUSY",
+  "expect": "BUSY",
+  "got": "BUSY",
+  "reason": "{\"busy\": [{\"external_sum\": 10.000001, \"top\": [{\"pid\": 20740, \"engtype\": \"copy\", \"value\": 2.5}, {\"pid\": 20740, \"engtype\": \"copy\", \"value\": 2.5}, {\"pid\": 20740, \"engtype\": \"copy\", \"value\": 2.5}, {\"pid\": 20740, \"engtype\": \"copy\", \"value\": 2.5}], \"timestamp_utc\": \"2026-12-12T12:30:08+00:00\"}], \"cov\": {\"samples\": 21, \"in_window\": 21, \"outside_window\": 0, \"valid_in_window\": 21, \"owner_attributed\": null, \"window_s\": 20.0, \"in_window_span_s\": 20.0, \"provider_intervals\": 20, \"demonstrated_s\": 20.0, \"uncovered_s\": 0.0, \"measured_fraction\": 1.0, \"max_interval_s\": 1.0, \"interval_limit_s\": 2.0, \"max_gap_s\": 1.0, \"gap_limit_s\": 15.0, \"proven_exits\": 0, \"unknown_churn\": 0}}",
+  "ok": true
+ },
+ {
+  "case": "CLI replay: ownerless sb/2 chain with busy external",
+  "expect": "BUSY",
+  "got": "BUSY",
+  "reason": "{\n \"verdict\": \"BUSY\",\n \"scoring\": \"eligible\",\n \"gate\": \"keel\",\n \"gate_rule\": \"external engine instance > 10%\",\n \"require",
+  "ok": true
+ },
+ {
+  "case": "sb/1 quiet stream: scoring refused, passive QUIET",
+  "expect": "INVALID/refused/passive=QUIET/busy=0",
+  "got": "INVALID/refused/passive=QUIET/busy=0",
+  "reason": "scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings (the single-shot Get-Counter collector) do not show which interval each value measured, so they are passive diagnostics only; window uncovered from 2026-12-12T12:30:00+00:00 to 2026-12-12T12:30:20+00:00 (20.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)",
+  "ok": true
+ },
+ {
+  "case": "sb/1 stream with a busy sample: refused, busy kept",
+  "expect": "INVALID/refused/passive=BUSY/busy=1",
+  "got": "INVALID/refused/passive=BUSY/busy=1",
+  "reason": "scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings (the single-shot Get-Counter collector) do not show which interval each value measured, so they are passive diagnostics only; window uncovered from 2026-12-12T12:30:00+00:00 to 2026-12-12T12:30:20+00:00 (20.000s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)",
+  "ok": true
+ },
+ {
+  "case": "sb/2 full coverage: scoring eligible, passive QUIET",
+  "expect": "QUIET/eligible/passive=QUIET/busy=0",
+  "got": "QUIET/eligible/passive=QUIET/busy=0",
+  "reason": "{\"busy\": [], \"cov\": {\"samples\": 21, \"in_window\": 21, \"outside_window\": 0, \"valid_in_window\": 21, \"owner_attributed\": null, \"window_s\": 20.0, \"in_window_span_s\": 20.0, \"provider_intervals\": 20, \"demonstrated_s\": 20.0, \"uncovered_s\": 0.0, \"measured_fraction\": 1.0, \"max_interval_s\": 1.0, \"interval_limit_s\": 2.0, \"max_gap_s\": 1.0, \"gap_limit_s\": 15.0, \"proven_exits\": 0, \"unknown_churn\": 0}}",
+  "ok": true
+ }
+]

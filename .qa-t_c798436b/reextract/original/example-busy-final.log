@@ -1,0 +1,70 @@
+{
+ "verdict": "INVALID",
+ "scoring": "refused",
+ "gate": "keel",
+ "gate_rule": "external engine instance > 10%",
+ "require_owner": false,
+ "reasons": [
+  "scoring refused: no demonstrable provider interval. sb-gpu-sample/1 point readings (the single-shot Get-Counter collector) do not show which interval each value measured, so they are passive diagnostics only",
+  "window uncovered from 2026-12-12T12:42:53.269129+00:00 to 2026-12-12T12:42:53.754922+00:00 (0.486s): no demonstrable provider interval (gap, chain break, priming sample or endpoint beyond the last provider timestamp)"
+ ],
+ "busy_evidence": [
+  {
+   "pid": 20740,
+   "engtype": "3d",
+   "value": 57.25,
+   "timestamp_utc": "2026-12-12T12:42:53.291247+00:00"
+  },
+  {
+   "pid": 20740,
+   "engtype": "3d",
+   "value": 57.25,
+   "timestamp_utc": "2026-12-12T12:42:53.518088+00:00"
+  },
+  {
+   "pid": 20740,
+   "engtype": "3d",
+   "value": 57.25,
+   "timestamp_utc": "2026-12-12T12:42:53.749300+00:00"
+  }
+ ],
+ "busy_count": 3,
+ "peak_external": {
+  "value": 57.25,
+  "pid": 20740,
+  "engtype": "3d",
+  "timestamp_utc": "2026-12-12T12:42:53.291247+00:00"
+ },
+ "peak_external_sum": {
+  "value": 57.8,
+  "timestamp_utc": "2026-12-12T12:42:53.749300+00:00"
+ },
+ "coverage": {
+  "samples": 3,
+  "in_window": 3,
+  "outside_window": 0,
+  "valid_in_window": 3,
+  "owner_attributed": null,
+  "window_s": 0.486,
+  "in_window_span_s": 0.458,
+  "provider_intervals": 0,
+  "demonstrated_s": 0.0,
+  "uncovered_s": 0.486,
+  "measured_fraction": 0.0,
+  "max_interval_s": null,
+  "interval_limit_s": 2.0,
+  "max_gap_s": 0.231,
+  "gap_limit_s": 15.0,
+  "proven_exits": 0,
+  "unknown_churn": 0
+ },
+ "passive": {
+  "verdict": "BUSY",
+  "samples": 3,
+  "quiet": 0,
+  "busy": 3,
+  "invalid": 0,
+  "note": "per-sample diagnostics only; not a scored window result"
+ },
+ "limit_percent": 10.0
+}

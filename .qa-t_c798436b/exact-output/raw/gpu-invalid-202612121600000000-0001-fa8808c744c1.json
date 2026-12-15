@@ -1,0 +1,10 @@
+{
+ "verdict": "INVALID",
+ "reasons": [
+  "collector output is not one JSON document (Expecting value: line 1 column 1 (char 0)); check PowerShell/Get-Counter output"
+ ],
+ "received_utc": "2026-12-12T16:00:00+00:00",
+ "sha256_redacted": "fa8808c744c145f099ea02229b58f88f05189dd2cfcf92ef3a280430bfa3e6b6",
+ "truncated": false,
+ "raw_redacted": "not JSON \\\\<host>\\share C:\\Users\\<user>\\file"
+}
