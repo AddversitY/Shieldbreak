@@ -2438,12 +2438,12 @@ void AShieldbreakArena::BuildKeelDepth()
 	}
 	const double CeilingZ = Layout.FloorZ + 1500.0;
 	int32 Placed = 0;
-	auto Place = [&](const TCHAR* Piece, TArrayView<const FTransform> Transforms)
+	auto Place = [&](const TCHAR* Piece, TArrayView<const FTransform> Transforms) -> UInstancedStaticMeshComponent*
 	{
 		UStaticMesh* Mesh = ShieldbreakArenaPrivate::LoadKeelShell(Piece);
 		if (!Mesh || Transforms.Num() == 0)
 		{
-			return;
+			return nullptr;
 		}
 		auto* Set = AddDecoration<UInstancedStaticMeshComponent>(TEXT("KeelDepth"), Mesh);
 		Set->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -2457,6 +2457,7 @@ void AShieldbreakArena::BuildKeelDepth()
 		Set->RegisterComponent();
 		AddInstanceComponent(Set);
 		Placed += Transforms.Num();
+		return Set;
 	};
 	// Vault trusses across the middle band (band walls at y = +-20 m), clear of the doors' lintels and the pod:
 	// over the trench mouths (x = +-10 m), over each approach deck (+-18 m) and in front of each bridge window (+-35 m).
@@ -2487,7 +2488,7 @@ void AShieldbreakArena::BuildKeelDepth()
 	{
 		Catwalk.Add(FTransform(FVector(-3000.0 + 400.0 * Segment, 3350.0, Layout.FloorZ + 610.0)));
 	}
-	Place(TEXT("CatwalkTruss"), Catwalk);
+	UInstancedStaticMeshComponent* CatwalkTrusses = Place(TEXT("CatwalkTruss"), Catwalk);
 	// Second ceiling layer over each approach deck and trench mouth: suspended louvre panels between the trusses, with
 	// gaps, so the ceiling reads as layers instead of one grid.
 	TArray<FTransform> Louvres;
@@ -2505,18 +2506,112 @@ void AShieldbreakArena::BuildKeelDepth()
 	// Batch 3. Bridges: a faceted command canopy over each flag (frame 1.2 m and lens 2.6 m under the ceiling, 8.9 m over
 	// the deck; clear of the overwatch edge at 48 m and the ramps at y +-11.5 m). +X faces the window: blue turned round.
 	const double CanopyX = 4300.0;
-	Place(TEXT("CommandCanopy"), TArray<FTransform>{ FTransform(FVector(-CanopyX, 0.0, CeilingZ)), FTransform(FRotator(0.f, 180.f, 0.f), FVector(CanopyX, 0.0, CeilingZ)) });
-	// Breach: broken ribs hanging 3.4-3.9 m from the ceiling over the open floor (y 26 m, between the band wall and the
+	const bool bCanopyDepth = !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelCanopyDepth"));
+	UInstancedStaticMeshComponent* Canopies = Place(TEXT("CommandCanopy"), TArray<FTransform>{ FTransform(FVector(-CanopyX, 0.0, CeilingZ)), FTransform(FRotator(0.f, 180.f, 0.f), FVector(CanopyX, 0.0, CeilingZ)) });
+	// Canopy material depth pass (2026-12-10): replace flat M_SB_Surface hull/steel slots on CommandCanopy with Keel's
+	// world-projected triplanar metallic relief (M_SB_KeelHull), separating the dark satin-etched frame/lens from lighter
+	// burnished ribs and downlight bezels. -SBNoKeelCanopyDepth keeps the flat palette materials and old 2-spot rig.
+	if (bCanopyDepth && Canopies && Canopies->GetStaticMesh())
+	{
+		UMaterialInterface* CanopyHullMat = ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/MI_SB_KeelFrame.MI_SB_KeelFrame"));
+		UMaterialInterface* CanopySteelMat = ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/MI_SB_KeelPlate.MI_SB_KeelPlate"));
+		const TArray<FStaticMaterial>& CanopySlots = Canopies->GetStaticMesh()->GetStaticMaterials();
+		for (int32 SlotIdx = 0; SlotIdx < CanopySlots.Num(); ++SlotIdx)
+		{
+			const FString SlotName = CanopySlots[SlotIdx].MaterialSlotName.ToString();
+			if (CanopyHullMat && SlotName.StartsWith(TEXT("M_ShellHull")))
+			{
+				Canopies->SetMaterial(SlotIdx, CanopyHullMat);
+				if (UMaterialInstanceDynamic* MID = Canopies->CreateDynamicMaterialInstance(SlotIdx))
+				{
+					MID->SetVectorParameterValue(TEXT("BaseColor"), FLinearColor(0.11f, 0.042f, 0.17f));
+					MID->SetScalarParameterValue(TEXT("Metallic"), 0.88f);
+					MID->SetScalarParameterValue(TEXT("RoughnessMin"), 0.24f);
+					MID->SetScalarParameterValue(TEXT("RoughnessMax"), 0.56f);
+					MID->SetScalarParameterValue(TEXT("TileSize"), 180.f);
+					MID->SetScalarParameterValue(TEXT("ReliefDepth"), 0.0020f);
+					MID->SetScalarParameterValue(TEXT("DetailContrast"), 1.25f);
+				}
+			}
+			else if (CanopySteelMat && SlotName.StartsWith(TEXT("M_ShellSteel")))
+			{
+				Canopies->SetMaterial(SlotIdx, CanopySteelMat);
+				if (UMaterialInstanceDynamic* MID = Canopies->CreateDynamicMaterialInstance(SlotIdx))
+				{
+					MID->SetVectorParameterValue(TEXT("BaseColor"), FLinearColor(0.19f, 0.15f, 0.24f));
+					MID->SetScalarParameterValue(TEXT("Metallic"), 0.94f);
+					MID->SetScalarParameterValue(TEXT("RoughnessMin"), 0.20f);
+					MID->SetScalarParameterValue(TEXT("RoughnessMax"), 0.48f);
+					MID->SetScalarParameterValue(TEXT("TileSize"), 150.f);
+					MID->SetScalarParameterValue(TEXT("ReliefDepth"), 0.0018f);
+					MID->SetScalarParameterValue(TEXT("DetailContrast"), 1.15f);
+				}
+			}
+		}
+	}
+	// Breach: broken ribs hanging from the ceiling over the open floor (y 26 m, between the band wall and the
 	// catwalk; nothing walkable within 5 m below them), turned a little each so the row reads as wreckage.
 	TArray<FTransform> Ribs;
 	const double RibX[] = { -2800.0, -1300.0, 0.0, 1300.0, 2800.0 };
 	const float RibYaw[] = { 8.f, -14.f, 4.f, 14.f, -8.f };
 	for (int32 Index = 0; Index < 5; ++Index)
 	{
-		// 1.6x: at authored size they were small and dark from the floor (batch 3 shots). Bottom ~8.8 m over the floor.
+		// 1.6x: at authored size they were small and dark from the floor (batch 3 shots). Bottom ~7.14 m over the floor.
 		Ribs.Add(FTransform(FRotator(0.f, RibYaw[Index], 0.f), FVector(RibX[Index], 2600.0, CeilingZ), FVector(1.6f)));
 	}
-	Place(TEXT("TornRib"), Ribs);
+	UInstancedStaticMeshComponent* TornRibs = Place(TEXT("TornRib"), Ribs);
+	// Breach rib bay material & fixture-aligned lighting pass (2026-12-11, Art/blender/keel_breach_rib_bay.blend):
+	// upgrade flat M_SB_Surface hull/steel slots on TornRib and CatwalkTruss to Keel's world-projected triplanar
+	// brushed metallic relief (M_SB_KeelHull) so beveled flanges, collars, Warren truss girders, and recessed
+	// luminaire housings hold metallic depth in Unreal. -SBNoKeelBreachRibDepth reverts to flat palette + old rig.
+	const bool bBreachRibDepth = !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelBreachRibDepth"));
+	if (bBreachRibDepth)
+	{
+		UMaterialInterface* BreachHullMat = ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/MI_SB_KeelFrame.MI_SB_KeelFrame"));
+		UMaterialInterface* BreachSteelMat = ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/MI_SB_KeelPlate.MI_SB_KeelPlate"));
+		auto ApplyBreachBrushedMetal = [&](UInstancedStaticMeshComponent* Target)
+		{
+			if (!Target || !Target->GetStaticMesh())
+			{
+				return;
+			}
+			const TArray<FStaticMaterial>& Slots = Target->GetStaticMesh()->GetStaticMaterials();
+			for (int32 SlotIdx = 0; SlotIdx < Slots.Num(); ++SlotIdx)
+			{
+				const FString SlotName = Slots[SlotIdx].MaterialSlotName.ToString();
+				if (BreachHullMat && SlotName.StartsWith(TEXT("M_ShellHull")))
+				{
+					Target->SetMaterial(SlotIdx, BreachHullMat);
+					if (UMaterialInstanceDynamic* MID = Target->CreateDynamicMaterialInstance(SlotIdx))
+					{
+						MID->SetVectorParameterValue(TEXT("BaseColor"), FLinearColor(0.105f, 0.042f, 0.165f));
+						MID->SetScalarParameterValue(TEXT("Metallic"), 0.88f);
+						MID->SetScalarParameterValue(TEXT("RoughnessMin"), 0.25f);
+						MID->SetScalarParameterValue(TEXT("RoughnessMax"), 0.50f);
+						MID->SetScalarParameterValue(TEXT("TileSize"), 170.f);
+						MID->SetScalarParameterValue(TEXT("ReliefDepth"), 0.0022f);
+						MID->SetScalarParameterValue(TEXT("DetailContrast"), 1.25f);
+					}
+				}
+				else if (BreachSteelMat && SlotName.StartsWith(TEXT("M_ShellSteel")))
+				{
+					Target->SetMaterial(SlotIdx, BreachSteelMat);
+					if (UMaterialInstanceDynamic* MID = Target->CreateDynamicMaterialInstance(SlotIdx))
+					{
+						MID->SetVectorParameterValue(TEXT("BaseColor"), FLinearColor(0.175f, 0.145f, 0.220f));
+						MID->SetScalarParameterValue(TEXT("Metallic"), 0.94f);
+						MID->SetScalarParameterValue(TEXT("RoughnessMin"), 0.21f);
+						MID->SetScalarParameterValue(TEXT("RoughnessMax"), 0.44f);
+						MID->SetScalarParameterValue(TEXT("TileSize"), 140.f);
+						MID->SetScalarParameterValue(TEXT("ReliefDepth"), 0.0020f);
+						MID->SetScalarParameterValue(TEXT("DetailContrast"), 1.18f);
+					}
+				}
+			}
+		};
+		ApplyBreachBrushedMetal(TornRibs);
+		ApplyBreachBrushedMetal(CatwalkTrusses);
+	}
 	// Batch 5: the Galleries reactor. Six open-cage cells on the pylon blocks round the Camo (ShieldbreakMapArt leaves its
 	// obelisks out when these are imported) and a crown on the ceiling whose conduits land on the cells' emitters.
 	const FVector2D CellAt[] = { FVector2D(500.0, -2800.0), FVector2D(250.0, -2367.0), FVector2D(-250.0, -2367.0),
@@ -2596,30 +2691,129 @@ void AShieldbreakArena::BuildKeelDepth()
 				AddLamp(FVector(X, Y, CeilingZ + ArchZ(Y) - 40.0), LampWarm, PodCd, 800.f, 1000.f);
 			}
 		}
-		// Bridges: two warm downlights under each canopy lens, so the flag sits in a pool of light.
+		// Bridges: warm downlights aligned to each canopy's downlight discs plus upward coffer uplights tucked above the
+		// lens rim so the 6 diagonal ribs, chamfered frame and ceiling vault read with metallic depth while the lens
+		// underside stays strictly behind the upward cone (no pink blow-out). -SBNoKeelCanopyDepth keeps the old 2 spots.
+		float CanopyUpCd = PodCd * 1.6f;
+		FParse::Value(FCommandLine::Get(), TEXT("SBKeelCanopyUpCd="), CanopyUpCd);
+		const FLinearColor CanopyCofferCool(0.45f, 0.66f, 1.f);
 		for (const double Side : { -1.0, 1.0 })
 		{
-			for (const double Y : { -160.0, 160.0 })
+			if (bCanopyDepth)
 			{
-				// Spots pointing straight down from the canopy's downlight discs: the light comes from its fixture and never
-				// touches the lens above it (a point light there lit the lens up; so did the bridge zone light, now off).
-				USpotLightComponent* Spot = NewObject<USpotLightComponent>(this);
-				Spot->SetupAttachment(GetRootComponent());
-				Spot->SetMobility(EComponentMobility::Movable);
-				Spot->SetRelativeLocationAndRotation(FVector(Side * CanopyX, Y, CeilingZ - 268.0), FRotator(-90.f, 0.f, 0.f));
-				Spot->SetIntensityUnits(ELightUnits::Candelas);
-				Spot->SetIntensity(PodCd * 4.f);
-				Spot->SetAttenuationRadius(1400.f);
-				Spot->SetInnerConeAngle(25.f);
-				Spot->SetOuterConeAngle(50.f);
-				Spot->SetSourceRadius(10.f);
-				Spot->SetLightColor(LampWarm);
-				Spot->SetCastShadows(false);
-				Spot->RegisterComponent();
-				++Lights;
+				// Match the 4 physical ShellLamp discs authored in build_keel_depth.py (y = -240, -80, 80, 240, z = -263.5).
+				for (const double Y : { -240.0, -80.0, 80.0, 240.0 })
+				{
+					USpotLightComponent* Spot = NewObject<USpotLightComponent>(this);
+					Spot->SetupAttachment(GetRootComponent());
+					Spot->SetMobility(EComponentMobility::Movable);
+					Spot->SetRelativeLocationAndRotation(FVector(Side * CanopyX, Y, CeilingZ - 268.0), FRotator(-90.f, 0.f, 0.f));
+					Spot->SetIntensityUnits(ELightUnits::Candelas);
+					Spot->SetIntensity(PodCd * 2.25f);
+					Spot->SetAttenuationRadius(1400.f);
+					Spot->SetInnerConeAngle(22.f);
+					Spot->SetOuterConeAngle(48.f);
+					Spot->SetSourceRadius(12.f);
+					Spot->SetLightColor(LampWarm);
+					Spot->SetCastShadows(false);
+					Spot->RegisterComponent();
+					++Lights;
+				}
+				// Upward-aimed coffer uplights at z = -196 (4 cm above the lens top rim at -200): rakes the diagonal ribs,
+				// outer chamfered frame underside (-135) and ceiling vault (0) without casting any direct light onto the lens.
+				for (const double Y : { -260.0, 260.0 })
+				{
+					USpotLightComponent* Uplight = NewObject<USpotLightComponent>(this);
+					Uplight->SetupAttachment(GetRootComponent());
+					Uplight->SetMobility(EComponentMobility::Movable);
+					Uplight->SetRelativeLocationAndRotation(FVector(Side * CanopyX, Y, CeilingZ - 196.0), FRotator(90.f, 0.f, 0.f));
+					Uplight->SetIntensityUnits(ELightUnits::Candelas);
+					Uplight->SetIntensity(CanopyUpCd);
+					Uplight->SetAttenuationRadius(1100.f);
+					Uplight->SetInnerConeAngle(50.f);
+					Uplight->SetOuterConeAngle(86.f);
+					Uplight->SetSourceRadius(24.f);
+					Uplight->SetLightColor(CanopyCofferCool);
+					Uplight->SetCastShadows(false);
+					Uplight->RegisterComponent();
+					++Lights;
+				}
+			}
+			else
+			{
+				for (const double Y : { -160.0, 160.0 })
+				{
+					// Spots pointing straight down from the canopy's downlight discs: the light comes from its fixture and never
+					// touches the lens above it (a point light there lit the lens up; so did the bridge zone light, now off).
+					USpotLightComponent* Spot = NewObject<USpotLightComponent>(this);
+					Spot->SetupAttachment(GetRootComponent());
+					Spot->SetMobility(EComponentMobility::Movable);
+					Spot->SetRelativeLocationAndRotation(FVector(Side * CanopyX, Y, CeilingZ - 268.0), FRotator(-90.f, 0.f, 0.f));
+					Spot->SetIntensityUnits(ELightUnits::Candelas);
+					Spot->SetIntensity(PodCd * 4.f);
+					Spot->SetAttenuationRadius(1400.f);
+					Spot->SetInnerConeAngle(25.f);
+					Spot->SetOuterConeAngle(50.f);
+					Spot->SetSourceRadius(10.f);
+					Spot->SetLightColor(LampWarm);
+					Spot->SetCastShadows(false);
+					Spot->RegisterComponent();
+					++Lights;
+				}
 			}
 		}
-		// The torn ribs carry no lamps of their own (their blue edge lines and amber core are their light).
+		// Breach rib bay practicals (2026-12-11, Art/blender/keel_breach_rib_bay.blend): fixture-aligned unshadowed lights
+		// tucked into the CatwalkTruss south recessed luminaire cove and each TornRib's baffled -Y luminaire trough plus
+		// sheared amber core. -SBNoKeelBreachRibDepth (or -SBNoKeelDepthLights) leaves them off for A/B FPS comparisons.
+		if (bBreachRibDepth)
+		{
+			float BreachRibCd = PodCd;
+			FParse::Value(FCommandLine::Get(), TEXT("SBKeelBreachRibCd="), BreachRibCd);
+			const FLinearColor BreachCoreAmber(1.f, 0.48f, 0.14f);
+			for (const double X : { -2400.0, -1200.0, 0.0, 1200.0, 2400.0 })
+			{
+				// Tube light oriented along X inside the CatwalkTruss recessed south warm-white luminaire cove.
+				UPointLightComponent* CoveLamp = NewObject<UPointLightComponent>(this);
+				CoveLamp->SetupAttachment(GetRootComponent());
+				CoveLamp->SetMobility(EComponentMobility::Movable);
+				CoveLamp->SetRelativeLocationAndRotation(FVector(X, 3162.0, Layout.FloorZ + 520.0), FRotator::ZeroRotator);
+				CoveLamp->SetIntensityUnits(ELightUnits::Candelas);
+				CoveLamp->SetIntensity(BreachRibCd * 0.85f);
+				CoveLamp->SetAttenuationRadius(850.f);
+				CoveLamp->SetSourceRadius(6.f);
+				CoveLamp->SetSourceLength(1000.f);
+				CoveLamp->SetLightColor(LampWarm);
+				CoveLamp->SetCastShadows(false);
+				CoveLamp->RegisterComponent();
+				++Lights;
+			}
+			for (int32 Index = 0; Index < 5; ++Index)
+			{
+				float SinYaw = 0.f;
+				float CosYaw = 1.f;
+				FMath::SinCos(&SinYaw, &CosYaw, FMath::DegreesToRadians(RibYaw[Index]));
+				// Warm-white spot tucked inside each TornRib's recessed baffled -Y luminaire trough (1.6x scale).
+				USpotLightComponent* RibSpot = NewObject<USpotLightComponent>(this);
+				RibSpot->SetupAttachment(GetRootComponent());
+				RibSpot->SetMobility(EComponentMobility::Movable);
+				RibSpot->SetRelativeLocationAndRotation(
+					FVector(RibX[Index] + 10.4 * SinYaw, 2600.0 - 10.4 * CosYaw, CeilingZ - 272.0),
+					FRotator(-55.f, -90.f + RibYaw[Index], 0.f));
+				RibSpot->SetIntensityUnits(ELightUnits::Candelas);
+				RibSpot->SetIntensity(BreachRibCd * 1.4f);
+				RibSpot->SetAttenuationRadius(1150.f);
+				RibSpot->SetInnerConeAngle(28.f);
+				RibSpot->SetOuterConeAngle(62.f);
+				RibSpot->SetSourceRadius(14.f);
+				RibSpot->SetLightColor(LampWarm);
+				RibSpot->SetCastShadows(false);
+				RibSpot->RegisterComponent();
+				++Lights;
+				// Tight warm-amber glow seated on the rib's sheared lower core housing.
+				AddLamp(FVector(RibX[Index] - 93.0 * SinYaw, 2600.0 + 93.0 * CosYaw, CeilingZ - 624.0),
+					BreachCoreAmber, BreachRibCd * 0.55f, 520.f);
+			}
+		}
 		// Galleries: a warm lamp inside each reactor cell, so the room isn't one purple wash.
 		for (const FVector2D& At : CellAt)
 		{
