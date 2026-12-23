@@ -30,14 +30,16 @@ from mathutils import Vector  # noqa: E402
 
 import sb_kit  # noqa: E402
 import build_keel_shell_kit as kit  # noqa: E402
+import keel_beauty_parts as beauty  # noqa: E402
 
 # Own palette keys (written to Art/Export/palette.json; the importer makes MI_SB_<key> from it).
 DEPTH_PALETTE = {
     "ShellScreen": ((0.10, 0.32, 0.95), 0.0, 0.2, 0.06),   # dim holo screens: read as displays, not lamps
     # Keel light language (2026-12-07, Vincent: lights must flow from the architecture, cohesive and uniform): every lamp
     # is a warm-white linear strip set into a structural member; blue is only for edge lines; amber only for machinery.
-    "ShellLamp": ((1.00, 0.86, 0.68), 0.0, 0.3, 3.0),
+    "ShellLamp": ((1.00, 0.86, 0.68), 0.0, 0.3, 1.8),
 }
+DEPTH_PALETTE.update(beauty.BEAUTY_PALETTE)
 sb_kit.PALETTE.update(DEPTH_PALETTE)
 
 WALL_Y = 1970.0          # band wall faces (walls at y = +-2000, 60 cm thick)
@@ -444,48 +446,6 @@ def command_canopy():
     return parts
 
 
-def bridge_console():
-    """Batch 3 (bridges): a sculpted helm console over each bridge console block (200 x 300 x 110). It encloses the block
-    (6 cm out at the foot, 12 cm at the lip): a fluted pedestal, a flared body, a top sloping up toward -X with an inset
-    blue screen and amber glyph strips, and a thin holo fin at the back. Pivot: block bottom centre; +X faces the window."""
-    sb_kit.reset_scene()
-    parts = []
-    def rect(ax, ay, c, z):
-        return [Vector(p + (z,)) for p in ((ax, -ay + c), (ax, ay - c), (ax - c, ay), (-ax + c, ay), (-ax, ay - c), (-ax, -ay + c), (-ax + c, -ay), (ax - c, -ay))]
-    parts.append(kit.soft(kit.loft("pedestal", [rect(106, 156, 22, 0.0), rect(106, 156, 22, 12.0), rect(103, 153, 20, 16.0), rect(103, 153, 20, 62.0)],
-                                   "ShellSteel"), levels=1, bevel=1.5))
-    # Body: flares out to the lip; the top slopes from 96 (front, +X) to 118 (back).
-    bm = bmesh.new()
-    lo = [bm.verts.new(v) for v in rect(104, 154, 20, 62.0)]
-    hi = [bm.verts.new((v.x, v.y, 96.0 + (112.0 - v.x) / 224.0 * 22.0)) for v in rect(112, 162, 26, 0.0)]
-    bm.faces.new(list(reversed(lo)))
-    bm.faces.new(hi)
-    for k in range(8):
-        j = (k + 1) % 8
-        bm.faces.new((lo[k], lo[j], hi[j], hi[k]))
-    parts.append(kit.soft(kit._obj("body", bm, "ShellHull"), levels=2, bevel=3.0, segments=2))
-    # Flutes on the pedestal's long faces.
-    for sy in (-1, 1):
-        for x in (-60.0, -20.0, 20.0, 60.0):
-            parts.append(kit.box("flute", (x, sy * 155.0, 38.0), (10.0, 4.0, 42.0), "ShellHull", bevel=1.0))
-    # Screen: an inset blue panel in the sloped top, and amber glyph strips beside it.
-    def top_z(x):
-        return 96.0 + (112.0 - x) / 224.0 * 22.0
-    slope = math.atan2(22.0, 224.0)
-    scr = kit.box("screen", (0.0, 0.0, top_z(0.0) + 0.6), (110.0, 180.0, 1.0), "ShellScreen", bevel=0.0)
-    scr.rotation_euler = (0.0, slope, 0.0)
-    parts.append(scr)
-    frame = kit.box("screenframe", (0.0, 0.0, top_z(0.0) + 0.2), (134.0, 204.0, 1.2), "ShellSteel", bevel=0.4)
-    frame.rotation_euler = (0.0, slope, 0.0)
-    parts.append(frame)
-    # Holo fin at the back, and its emitter bar.
-    parts.append(kit.soft(kit.box("emitter", (-100.0, 0.0, 121.0), (14.0, 150.0, 8.0), "ShellSteel", bevel=2.0), levels=1))
-    # Holo fin: a dim screen, not a light (the 12-07 shots blew the full-strength cyan fin out to white).
-    parts.append(kit.box("fin", (-100.0, 0.0, 142.0), (1.0, 110.0, 34.0), "ShellScreen", bevel=0.0))
-    parts.append(kit.box("finline", (-99.0, 0.0, 126.0), (1.5, 110.0, 1.5), "ShellGlowCyan", bevel=0.0))
-    return parts
-
-
 def torn_rib():
     """Breach overhead broken structural rib (pivot at ceiling underside Z=0, hangs to Z~-486; placed at 1.6x in game).
 
@@ -867,7 +827,7 @@ def reactor_crown():
 
 PIECES = [("VaultTruss", vault_truss), ("CableDrape", cable_drape), ("CatwalkTruss", catwalk_truss),
           ("LouvrePanel", louvre_panel), ("WallBayMachine", wall_bay_machine),
-          ("CommandCanopy", command_canopy), ("BridgeConsole", bridge_console), ("TornRib", torn_rib), ("ReactorCell", reactor_cell), ("ReactorCrown", reactor_crown)] + [
+          ("CommandCanopy", command_canopy), ("BridgeConsole", beauty.bridge_console), ("TornRib", torn_rib), ("ReactorCell", reactor_cell), ("ReactorCrown", reactor_crown)] + [
     ("TallColumn_%dx%dx%d" % size, (lambda size=size: tall_column(*size))) for size in TALL_COLUMNS]
 
 

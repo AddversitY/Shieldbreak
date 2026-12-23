@@ -25,6 +25,7 @@ import sb_kit
 import build_map_kit as kit
 import bmesh
 import bpy
+import keel_beauty_parts as beauty
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'Art/Export/MapKit'
@@ -152,29 +153,6 @@ def build_panel():
     return parts
 
 
-def build_panel_b():
-    """Wall panel variant B (same cell and pivot as build_panel): two stacked rounded plates split by a dark recess,
-    a rose inset strip across the upper plate and a row of vent slots on the lower one."""
-    sb_kit.reset_scene()
-    parts = [sb_kit.box('backing', (0, 4, 200), (400, 8, 400), 'AlienDark', bevel=0)]
-    for cz, h in ((300, 176), (108, 192)):
-        parts.append(kit.prism_xz('plate', rr_loop(0, cz, 372, h, 46, 4), 8, 24, 'AlienHull', bevel=3))
-    parts.append(kit.prism_xz('rose', rr_loop(0, 312, 250, 46, 20, 3), 23, 30, 'AlienRose', bevel=0))
-    for i in range(5):
-        parts.append(sb_kit.box('vent', (-120 + i * 60, 25, 92), (24, 4, 90), 'AlienDark', bevel=0))
-    return parts
-
-
-def build_panel_c():
-    """Wall panel variant C: a heavy plate with a raised rose inner plate (rounded, chamfered) and a dark node."""
-    sb_kit.reset_scene()
-    parts = [sb_kit.box('backing', (0, 4, 200), (400, 8, 400), 'AlienDark', bevel=0)]
-    parts.append(kit.prism_xz('plate', rr_loop(0, 205, 372, 372, 110, 6), 8, 22, 'AlienHull', bevel=4))
-    parts.append(kit.prism_xz('inner', rr_loop(0, 190, 236, 270, 70, 5), 21, 34, 'AlienRose', bevel=4))
-    parts.append(sb_kit.cyl('node', (0, 36, 350), 22, 6, 'AlienDark', axis='Y', verts=12, bevel=0))
-    return parts
-
-
 def slab_xy(name, loop, z0, z1, mat, bevel=0.0):
     """A closed XY loop extruded from z0 up to z1 (a floor plate)."""
     bm = bmesh.new()
@@ -189,20 +167,6 @@ def slab_xy(name, loop, z0, z1, mat, bevel=0.0):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
     return sb_kit._finish(sb_kit._link(name, me), mat, bevel)
-
-
-def build_panel_d():
-    """Wall panel variant D (option B, 2026-11-21): a large, calm hull plate in Midship's manner instead of the busy
-    rounded tiles: one faceted plate (corners cut at 45 degrees, not rounded) nearly filling the cell, 22 cm proud,
-    a recessed dark trim band across it at 1.2 m and a short offset vertical seam. Same cell and pivot as build_panel."""
-    sb_kit.reset_scene()
-    parts = [sb_kit.box('backing', (0, 4, 200), (400, 8, 400), 'AlienDark', bevel=0)]
-    c = 34.0
-    plate = [(-196 + c, 4), (196 - c, 4), (196, 4 + c), (196, 396 - c), (196 - c, 396), (-196 + c, 396), (-196, 396 - c), (-196, 4 + c)]
-    parts.append(kit.prism_xz('plate', plate, 8, 22, 'AlienHull', bevel=3))
-    parts.append(sb_kit.box('trim', (0, 22.5, 120), (392, 3, 14), 'AlienDark', bevel=0))
-    parts.append(sb_kit.box('seam', (-70, 22.5, 260), (4, 3, 200), 'AlienDark', bevel=0))
-    return parts
 
 
 def build_deck_plain():
@@ -269,8 +233,8 @@ def build_wall_cove():
 def main():
     lines = []
     for name, build in (('SM_SB_Kit_AlienRib', build_rib), ('SM_SB_Kit_AlienCove', build_cove),
-                        ('SM_SB_Kit_AlienBridge', build_bridge), ('SM_SB_Kit_AlienPanel', build_panel),
-                        ('SM_SB_Kit_AlienPanelB', build_panel_b), ('SM_SB_Kit_AlienPanelC', build_panel_c), ('SM_SB_Kit_AlienPanelD', build_panel_d),
+                        ('SM_SB_Kit_AlienBridge', build_bridge), ('SM_SB_Kit_AlienPanel', beauty.wall_panel_plain),
+                        ('SM_SB_Kit_AlienPanelB', beauty.wall_panel_vent), ('SM_SB_Kit_AlienPanelC', beauty.wall_panel_armour), ('SM_SB_Kit_AlienPanelD', beauty.wall_panel_plain),
                         ('SM_SB_Kit_AlienDeck', build_deck), ('SM_SB_Kit_AlienDeckPlain', build_deck_plain), ('SM_SB_Kit_AlienCeilingRib', build_ceiling_rib),
                         ('SM_SB_Kit_AlienWallCove', build_wall_cove)):
         obj = sb_kit.join(name, build())

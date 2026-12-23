@@ -27,6 +27,10 @@ section wins. Per-run test details live at the top of [COORDINATION.md](COORDINA
 
 ## 3. Open work, in priority order
 
+**Awaiting Vincent's review (2026-12-23):** Keel beauty pass, branch `claude/wizardly-ishizaka-2c0564`. It contains PR #25's
+branch and `night/keel-visuals`, so it replaces both. See `playtests/2026-12-23_keel_beauty/`. Open: win back the Keel
+fixed-view FPS, and Visual Studio needs a repair on the desktop before the normal build scripts work.
+
 1. **PR #25, Keel depth batch 5 + light language + photoreal windows** (branch `claude/project-thread-8ayry5`,
    draft). Galleries reactor cells and crown, canopy/rib lamps, "lights come from the architecture" pass, clear door
    exits, wall glyphs off by default (`-SBKeelWallGlyphs` brings them back). Desktop-tested up to `2ed0614`
@@ -60,6 +64,7 @@ section wins. Per-run test details live at the top of [COORDINATION.md](COORDINA
 - `Hands never pass through guns`: the TP rifle thumb above (always), plus an intermittent sniper `index_03_l`.
 - `A hit jolts the first-person gun`: 0.45 vs 0.5 deg once; frame-rate dependent.
 - `The camera never sits inside a character` (bot match): intermittent.
+- `A body killed over another dead body lands on it`: intermittent on 2026-12-23 (1 of 3 runs passed); cause open.
 - A cold worktree's first self-test can miss reload pose samples; run it again before calling it a regression.
 
 ## 5. Standing rules from Vincent (do not break these)

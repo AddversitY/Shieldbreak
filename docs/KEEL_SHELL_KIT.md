@@ -1,5 +1,8 @@
 # Keel shell kit (2026-11-25)
 
+**2026-12-23:** the pod, deck columns, plinths, consoles and wall panels now come from `Art/blender/keel_beauty_parts.py`;
+run `Tools\ApplyKeelPalette.bat` after imports. See `playtests/2026-12-23_keel_beauty/README.md`.
+
 Goal: Keel at the quality of Vincent's reference (a fan-made Covenant-style ship interior): glossy, curved, purple armour
 metal with sharp highlights, a dark room, small blue-cyan accents, amber back-lit grilles, crystal pylons. Original
 pieces only; nothing from Halo is copied.

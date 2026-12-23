@@ -1042,6 +1042,7 @@ void AShieldbreakArena::BuildMapArt()
 				Light->SetIntensity(Candelas);
 				Light->SetAttenuationRadius(Radius);
 				Light->SetSourceRadius(200.f);
+				Light->SetSpecularScale(0.f);   // ambience only: its source must never show as a disc on the polished deck
 				Light->SetLightColor(Colour);
 				Light->SetCastShadows(false);
 				Light->RegisterComponent();
@@ -1058,7 +1059,7 @@ void AShieldbreakArena::BuildMapArt()
 			const bool bDepthFixtures = ShieldbreakArenaPrivate::KeelShellOn(MapId) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelDepth"))
 				&& ShieldbreakArenaPrivate::LoadKeelShell(TEXT("CommandCanopy")) != nullptr;
 			// The alien ship's reactor (sculpted obelisks, no light columns): a dimmer violet glow over the ring.
-			AddZoneLight(FVector(0.0, -2800.0, bDepthFixtures ? 1390.0 : 900.0), bAlienLights ? FLinearColor(0.6f, 0.4f, 1.f) : ReactorGlow, bAlienLights ? 110.f : 170.f, 1700.f);
+			AddZoneLight(FVector(0.0, -2800.0, bDepthFixtures ? 1200.0 : 900.0), bAlienLights ? FLinearColor(0.55f, 0.45f, 1.f) : ReactorGlow, bAlienLights ? 80.f : 170.f, 1700.f);
 			// Spawn rooms: a faint team hint in each bridge (warm on red, cool on blue). The trench: low amber work lamps
 			// on its walls, against the cold under-glow of the pod above.
 
@@ -1070,7 +1071,7 @@ void AShieldbreakArena::BuildMapArt()
 			{
 				for (const double Y : { -700.0, 700.0 })
 				{
-					AddZoneLight(FVector(X, Y, 420.0), bAlienLights ? FLinearColor(0.8f, 0.4f, 1.f) : FLinearColor(1.f, 0.62f, 0.28f), bAlienLights ? 14.f : 22.f, 1100.f);
+					AddZoneLight(FVector(X, Y, 420.0), bAlienLights ? FLinearColor(1.f, 0.80f, 0.60f) : FLinearColor(1.f, 0.62f, 0.28f), bAlienLights ? 9.f : 22.f, 1100.f);
 				}
 			}
 		}
@@ -2663,6 +2664,7 @@ void AShieldbreakArena::BuildKeelDepth()
 			Lamp->SetIntensity(Candelas);
 			Lamp->SetAttenuationRadius(Radius);
 			Lamp->SetSourceRadius(StripLength > 0.f ? 6.f : 25.f);
+			Lamp->SetSpecularScale(0.35f);   // the strip is real geometry, so Lumen reflects it already
 			if (StripLength > 0.f)
 			{
 				// A tube along the strip: the point light's source length runs along its local X, turned onto Y.
@@ -2690,6 +2692,11 @@ void AShieldbreakArena::BuildKeelDepth()
 			{
 				AddLamp(FVector(X, Y, CeilingZ + ArchZ(Y) - 40.0), LampWarm, PodCd, 800.f, 1000.f);
 			}
+		}
+		// The pod's belly lamps (Art/blender/keel_beauty_parts.py alien_pod): two tubes along its housed strips light the pit.
+		for (const double X : { -350.0, 350.0 })
+		{
+			AddLamp(FVector(X, 0.0, Layout.FloorZ + 350.0), LampWarm, PodCd * 1.3f, 900.f, 400.f);
 		}
 		// Bridges: warm downlights aligned to each canopy's downlight discs plus upward coffer uplights tucked above the
 		// lens rim so the 6 diagonal ribs, chamfered frame and ceiling vault read with metallic depth while the lens
@@ -2781,6 +2788,7 @@ void AShieldbreakArena::BuildKeelDepth()
 				CoveLamp->SetIntensity(BreachRibCd * 0.85f);
 				CoveLamp->SetAttenuationRadius(850.f);
 				CoveLamp->SetSourceRadius(6.f);
+				CoveLamp->SetSpecularScale(0.35f);
 				CoveLamp->SetSourceLength(1000.f);
 				CoveLamp->SetLightColor(LampWarm);
 				CoveLamp->SetCastShadows(false);
@@ -2800,11 +2808,12 @@ void AShieldbreakArena::BuildKeelDepth()
 					FVector(RibX[Index] + 10.4 * SinYaw, 2600.0 - 10.4 * CosYaw, CeilingZ - 272.0),
 					FRotator(-55.f, -90.f + RibYaw[Index], 0.f));
 				RibSpot->SetIntensityUnits(ELightUnits::Candelas);
-				RibSpot->SetIntensity(BreachRibCd * 1.4f);
+				RibSpot->SetIntensity(BreachRibCd * 0.8f);
 				RibSpot->SetAttenuationRadius(1150.f);
 				RibSpot->SetInnerConeAngle(28.f);
 				RibSpot->SetOuterConeAngle(62.f);
 				RibSpot->SetSourceRadius(14.f);
+				RibSpot->SetSpecularScale(0.2f);
 				RibSpot->SetLightColor(LampWarm);
 				RibSpot->SetCastShadows(false);
 				RibSpot->RegisterComponent();
@@ -3186,6 +3195,15 @@ void AShieldbreakArena::BuildInteriorLights()
 	// Spots: 24 m apart at 250 cd with an 18 m reach. Same gunmetal look as the old 17 m / 150 cd / 26 m grid in the
 	// 2026-11-03 Keel comparison (R41), for about half the lamps and roughly 5 FPS back.
 	float Spacing = bSpots ? 2400.f : 1300.f, Candelas = bSpots ? 250.f : 90.f;
+	// Keel beauty pass (2026-12-23): a slightly tighter, stronger grid with a wide soft cone, so pools overlap into readable
+	// rooms instead of hard discs on a black deck. -SBKeelOldLamps keeps the earlier lamps.
+	const bool bKeelSoftLamps = bSpots && MapId == FName(TEXT("Keel")) && ShieldbreakArenaPrivate::KeelShellOn(MapId)
+		&& !FParse::Param(FCommandLine::Get(), TEXT("SBKeelOldLamps"));
+	if (bKeelSoftLamps)
+	{
+		Spacing = 2100.f;
+		Candelas = 420.f;
+	}
 	const bool bSpireLighting = MapId == FName(TEXT("Spire")) && bSpots
 		&& !FParse::Param(FCommandLine::Get(), TEXT("SBLegacySpirePanels"));
 	if (bSpireLighting) Candelas = 2200.f;
@@ -3269,9 +3287,16 @@ void AShieldbreakArena::BuildInteriorLights()
 			{
 				USpotLightComponent* Spot = NewObject<USpotLightComponent>(this);
 				Spot->SetRelativeRotation(FRotator(-90.f, 0.f, 0.f));
-				Spot->SetInnerConeAngle(28.f);
-				Spot->SetOuterConeAngle(58.f);
-				Spot->SetSourceRadius(60.f);
+				Spot->SetInnerConeAngle(bKeelSoftLamps ? 4.f : 28.f);
+				Spot->SetOuterConeAngle(bKeelSoftLamps ? 72.f : 58.f);
+				Spot->SetSourceRadius(bKeelSoftLamps ? 25.f : 60.f);
+				if (bKeelSoftLamps)
+				{
+					// The source's own mirror image was the hard white disc on the deck and in the window glass; Lumen already
+					// reflects the visible fixture.
+					Spot->SetSoftSourceRadius(80.f);
+					Spot->SetSpecularScale(0.25f);
+				}
 				Lamp = Spot;
 				if (Fixtures)
 				{
@@ -3300,7 +3325,8 @@ void AShieldbreakArena::BuildInteriorLights()
 			Lamp->SetIntensityUnits(ELightUnits::Candelas);
 			Lamp->SetIntensity(Candelas);
 			Lamp->SetAttenuationRadius(Reach);
-			Lamp->SetLightColor(Look.InteriorLight);
+			// Warm key against the cool fill and blue edge lines.
+			Lamp->SetLightColor(bKeelSoftLamps ? FLinearColor(1.f, 0.88f, 0.74f) : Look.InteriorLight);
 			const bool bSpireKeyShadow = bSpireLighting && !FParse::Param(FCommandLine::Get(), TEXT("SBLegacySpireCondenser"))
 				&& !FParse::Param(FCommandLine::Get(), TEXT("SBNoSpireKeyShadows"))
 				&& IY == CountY / 2 && (IX == CountX / 2 || IX + 1 == CountX / 2);
@@ -3443,7 +3469,7 @@ void AShieldbreakArena::SpawnLighting()
 	const bool bKeelShell = ShieldbreakArenaPrivate::KeelShellOn(MapId);
 	if (MapId == FName(TEXT("Keel")) && bLumen && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelAlienSlice")))
 	{
-		SkyIntensity = bKeelShell ? 0.5f : 1.5f;
+		SkyIntensity = bKeelShell ? 1.f : 1.5f;
 	}
 	FParse::Value(FCommandLine::Get(), TEXT("SBSun="), SunIntensity);
 	FParse::Value(FCommandLine::Get(), TEXT("SBFill="), FillIntensity);
@@ -3690,7 +3716,7 @@ void AShieldbreakArena::SpawnLighting()
 			const bool bLockExposure = bKeelShell && !FParse::Param(FCommandLine::Get(), TEXT("SBKeelShellAutoExposure"));
 			if (bLockExposure)
 			{
-				float LockEV = -3.f;
+				float LockEV = -4.1f;   // beauty pass: graphite hull is darker than the old lilac
 				FParse::Value(FCommandLine::Get(), TEXT("SBKeelShellEV="), LockEV);
 				ExposureBias = 0.f;
 				Settings.bOverride_AutoExposureMinBrightness = true;
