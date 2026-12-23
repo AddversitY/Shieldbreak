@@ -39,6 +39,12 @@
 - **FPS:** 4 bots 159.5 baseline, 152.6 as authored, 155.6 final; Keel FP fixed view 115.1 / 120.9 / 122.8. No measurable cost.
 - **Details and shots:** `docs/playtests/2026-12-08_feel_pass4/`.
 
+**Keel canopy/ribs/parallax run done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-08 ~05:20-06:10 UTC, branch `claude/project-thread-p53z0r` at `f1f7da8`: main `a82b871` and 8ayry5 `f2d057c` merged).**
+- **Build and import:** shell kit 0 errors, build passed with no fixes. **Self-test:** 208/209 (known hands check). **FPS:** default 88.2, `-SBNoKeelDepth` 83.1.
+- **Look:** the canopy is fixed (dark recess, blue edge, small downlights; no blow-out). The console screens are dimmer but still the brightest thing at eye level. View 22 (ribs) is still a black mass, probably aimed into the catwalk underside; it needs re-aiming.
+- **Windows:** the NASA photos are not downloaded yet (waiting on Vincent's own OK), so they're still painted. There's no parallax, and the default look now shows placeholder shapes (a grey disc and cream crescents) that move with the camera, probably the untextured photo-space bodies. They should be skipped when the textures are missing.
+- Report: `docs/playtests/2026-12-08_keel_canopy_ribs/`. No jobs running, no files reserved: **done**.
+
 **Feel pass 3 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 23:10 to 2026-12-08 00:20 local, branch `claude/project-thread-lhufb5-desktop`, which is PR #29's `claude/project-thread-lhufb5` at `940473e` plus desktop fixes).**
 - **Build:** one compile fix (a local `bWasFalling` hid the class member, C4458).
 - **Self-test:** baseline (main `bd91013`) 204/205. Branch as authored 205/208: `A killing shot throws the body along it` (pelvis 21 cm, needs 25) and the intermittent bot-match camera-inside check. With the desktop fixes **208/209**; only the known hands check fails. New checks pass: feet plant 7 times in 1.5 s at a run, a sprint death carries 2.8-3.4 m, and a new check that an off-screen runner's footsteps still play (7 steps, all on plants).
@@ -97,6 +103,20 @@
 - **Fixes:** `PhysSlide` follows the floor and sweeps again, so a slide reaches the curb face and steps up at full speed. Before, the glue bias's floor hit hid the curb and the slide died at it. The curb test now takes its height after the slide's crouch. The hit jolt is 1.8x (0.75 degrees for a Battle Rifle round). The death-camera C4701 fallback is fixed.
 - **FPS:** 4 bots: baseline 88.6, branch 122.8 / 113.9. Keel first-person fixed view: baseline 94.9 (22.5 and 28.1 under load), branch 107.1. The desktop load swung a lot; the feel pass has no measurable cost.
 - **Shots and full notes:** `docs/playtests/2026-12-07_feel_pass1/`. Feet sit on their floors at a step, knees bend forward on landing, and the turn in place plants then steps. No clipping and no sunk feet. The flinch is hard to judge from stills.
+
+**Keel lights/doors run done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 ~18:05 UTC, branch `claude/project-thread-p53z0r` with 8ayry5 `2ed0614` merged).**
+- **Self-test:** 180/181 (known hands check). **Keel CTF, 4 bots:** 59/60, 0 stuck, 96.1 FPS.
+- **Keel fixed-view FPS:** default 88.3, before flags 88.8. No cost; both still ~25 below batch 4 because of background load.
+- **Look:** the reactor cells now read as open cages, edge lines are one blue, and the truss lamp strips follow the girders. The bridge side doors are clear in views 26/27, with the stairs alongside, not in the way. **Still wrong:** the canopy lens is still blown out, with white disc hot spots (13/18/21); the ribs are still unreadable from the floor (22); the console screens are pure white.
+- Report: `docs/playtests/2026-12-07_keel_lights/`. No jobs running, no files reserved: **done**.
+**Keel lights/doors run stopped part-way, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 ~14:50 UTC, branch `claude/project-thread-p53z0r` with 8ayry5 `2ed0614` merged; my usage limit was reached).** Done: kit re-authored and imported (0 errors, new `MI_SB_ShellLamp`), build passed with no fixes, hero views 26/27 (bridge side door in/out) added. Not done: self-test, FPS, shots to `docs/playtests/2026-12-07_keel_lights/`, 4-bot CTF. No jobs running.
+
+**Keel depth batch 5 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07, branch `claude/project-thread-p53z0r` with 8ayry5 `de1e44c` merged).**
+- **Build and import:** ReactorCell and ReactorCrown imported with Nanite (0 errors). The build passed with no fixes. New hero view `25_hero_reactor`.
+- **Self-test:** 179/181, then 180/181 (known hands check; run 1 also had the BR grip flake).
+- **Keel fixed-view FPS:** default 82.1, `-SBNoKeelDepth` 85.8. Within noise of each other, but about 30 below batch 4 for both, which points to background load. CTF skipped.
+- **Look:** the amber circuit panels and wall glyphs are gone. The canopy centre still blows out from the overwatch. The ribs are still unreadable in view 22. The reactor crown reads well and its conduits land on the cells, but the cells look like plain dark monoliths, likely because the solid pylon blocks still render over the cage mesh.
+- Report: `docs/playtests/2026-12-07_keel_depth5/`. No jobs running, no files reserved: **done**, the HUD thread may take the PC.
 
 **Keel depth batch 4 done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-07 03:00-03:45 local, branch `claude/project-thread-p53z0r` at 8ayry5 `2a90767`).**
 - **Build and import:** the three TallColumn meshes and the hull-lens canopy imported with Nanite (0 errors). The build passed with no fixes. All six columns are placed (log).

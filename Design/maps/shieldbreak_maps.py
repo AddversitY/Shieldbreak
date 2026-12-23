@@ -66,6 +66,8 @@ class Map:
         self.indoor = False  # enclosed: a ceiling over the whole map and interior lighting (set by roof())
         self.palette = {}  # per-map colour overrides for the palette names in C (the map's look)
         self.check_reach = False  # reachability() errors fail validation (the 2026-11 redesigned maps)
+        self.check_doors = False  # door_clearance() errors fail validation (Keel from 2026-12-07; the other maps still have some)
+        self.doors = []     # (axis, a0, a1, c, z_lo, z_hi, t) walk-through openings from wall_x / wall_y (door_clearance)
         # Floor slab + perimeter walls.
         hx, hy, t = half_x, half_y, 100.0
         self.block((-hx - t, -hy - t, floor_z - 100), (hx + t, hy + t, floor_z), "floor")
@@ -105,6 +107,16 @@ class Map:
             else:
                 self.block((c - t / 2, u0, za), (c + t / 2, u1, zb), color, sym)
         cuts = sorted(gaps)
+        for ga, gb, zl, zh in cuts:
+            if zh - zl >= 200:
+                self.doors.append((axis, ga, gb, c, zl, zh, t))
+                if sym:
+                    if axis == 0:
+                        ma, mb = self.mir((ga, c, zl)), self.mir((gb, c, zh))
+                        self.doors.append((0, min(ma[0], mb[0]), max(ma[0], mb[0]), ma[1], zl, zh, t))
+                    else:
+                        ma, mb = self.mir((c, ga, zl)), self.mir((c, gb, zh))
+                        self.doors.append((1, min(ma[1], mb[1]), max(ma[1], mb[1]), ma[0], zl, zh, t))
         u = a0
         for ga, gb, zl, zh in cuts:
             box(u, ga, z0, z1)
@@ -245,6 +257,7 @@ def keel():
     m.fog = 0.004
     m.reflect = True
     m.check_reach = True
+    m.check_doors = True
     m.roof()
     D, P, O = 350, 650, 700   # deck, pod / catwalk, overwatch
     BAND = 2000               # the middle band's walls (y = +-2000) against the Breach and the Galleries
@@ -252,10 +265,12 @@ def keel():
     # ---- Bridge (red): deck at D, overwatch at O behind the flag, a window wall facing the Cradle ----
     m.block((-5200, -BAND, 0), (-3900, BAND, D), "red", sym=True)
     m.block((-5200, -1700, 0), (-4800, 1700, O), "metal", sym=True)                # overwatch
-    m.ramp((-4100, 1350, D), (-4800, 1350, O), 400, sym=True)
-    m.ramp((-4100, -1350, D), (-4800, -1350, O), 400, sym=True)
+    # 2026-12-07 (Vincent: doors that open straight into stairs): the overwatch stairs sit inboard of the side doors
+    # (they took half of each doorway), and the doors moved out to the wall's ends; door_clearance() checks it.
+    m.ramp((-4100, 1250, D), (-4800, 1250, O), 300, sym=True)
+    m.ramp((-4100, -1250, D), (-4800, -1250, O), 300, sym=True)
     # Window wall: a 110 cm sill under a long window (jump through it), and a door at each end.
-    m.wall_y(-BAND, BAND, -3900, D, 1500, [(-900, 900, D + 110, 820), (-1800, -1300, D, O), (1300, 1800, D, O)],
+    m.wall_y(-BAND, BAND, -3900, D, 1500, [(-900, 900, D + 110, 820), (-1900, -1400, D, O), (1400, 1900, D, O)],
              color="red", sym=True)
 
     # ---- Approach deck (D) between the bridge and the trench ----
@@ -851,10 +866,74 @@ def validate(m):
 
     if m.check_reach:
         errors.extend(reachability(m)[0])
+        if m.check_doors:
+            errors.extend(door_clearance(m))
     reds = [s for s in m.spawns if s[0] < 0]
     blues = [s for s in m.spawns if s[0] > 0]
     if len(reds) < 4 or len(blues) < 4:
         errors.append(f"needs >= 4 spawns per side (red {len(reds)}, blue {len(blues)})")
+    return errors
+
+
+DOOR_CLEAR = 350.0   # in front of a door, on both sides, the path must run on for this far
+
+
+def door_clearance(m):
+    """2026-12-07 (Vincent: "door paths that when you exit are blocked by stairs"): every walk-through opening keeps a
+    clear apron DOOR_CLEAR deep and as wide as the door on both sides. A ramp may only cross the apron if it starts at
+    the door's floor and runs straight out of the door (the path continuing down or up); any other ramp, or any block
+    rising more than 40 cm above the door's floor, blocks the exit."""
+    errors = []
+    for axis, a0, a1, c, zl, zh, t in m.doors:
+        for side in (-1, 1):
+            n0 = c + side * t / 2
+            n1 = n0 + side * DOOR_CLEAR
+            if axis == 0:   # wall along X: the door's normal is Y
+                amn, amx = (a0 + 20, min(n0, n1)), (a1 - 20, max(n0, n1))
+            else:
+                amn, amx = (min(n0, n1), a0 + 20), (max(n0, n1), a1 - 20)
+            # Only aprons that are floor at the door's level (not a drop or a solid block behind the wall).
+            cx, cy = (amn[0] + amx[0]) / 2, (amn[1] + amx[1]) / 2
+            for (s0, e0, width, color, thick) in m.ramps:
+                lo, hi = (s0, e0) if s0[2] <= e0[2] else (e0, s0)
+                d = (hi[0] - lo[0], hi[1] - lo[1])
+                length = math.hypot(*d) or 1.0
+                u = (d[0] / length, d[1] / length)
+                px, py = -u[1] * width / 2, u[0] * width / 2
+                corners = [(lo[0] + px, lo[1] + py), (lo[0] - px, lo[1] - py), (hi[0] + px, hi[1] + py), (hi[0] - px, hi[1] - py)]
+                rmn = (min(q[0] for q in corners), min(q[1] for q in corners))
+                rmx = (max(q[0] for q in corners), max(q[1] for q in corners))
+                if rmx[0] <= amn[0] or rmn[0] >= amx[0] or rmx[1] <= amn[1] or rmn[1] >= amx[1]:
+                    continue
+                normal = (0.0, float(side)) if axis == 0 else (float(side), 0.0)
+                along = abs(u[0] * normal[0] + u[1] * normal[1]) > 0.95
+                ramp_end = lo if abs(lo[2] - zl) < 5 else hi if abs(hi[2] - zl) < 5 else None
+                # ...and it must take the whole doorway (a ramp beside half the door leaves a stair in the way).
+                lat = (rmn[0], rmx[0]) if axis == 0 else (rmn[1], rmx[1])
+                from_door = ramp_end is not None and rect_gap(amn, amx, (ramp_end[0], ramp_end[1]), (ramp_end[0], ramp_end[1])) == 0.0 \
+                    and lat[0] <= a0 + 25 and lat[1] >= a1 - 25
+                if not (along and from_door):
+                    errors.append(f"door at {'y' if axis == 0 else 'x'}={c:.0f} ({a0:.0f}..{a1:.0f}, floor {zl:.0f}): ramp "
+                                  f"{tuple(round(v) for v in s0)}->{tuple(round(v) for v in e0)} crosses its exit apron")
+            # Blocks: a door up to 10 m wide must be clear; a wider mouth may hold cover over at most 40% of its width.
+            blocked = []
+            for (bmn, bmx, color) in m.blocks:
+                if color in ("floor", "dark"):
+                    continue
+                if bmx[0] <= amn[0] or bmn[0] >= amx[0] or bmx[1] <= amn[1] or bmn[1] >= amx[1]:
+                    continue
+                if bmx[2] > zl + 40 and bmn[2] < zl + 200:
+                    blocked.append(((bmn[0], bmx[0]) if axis == 0 else (bmn[1], bmx[1]), bmn, bmx))
+            span = a1 - a0
+            if span >= 1000 and blocked:
+                cover = sum(min(b[0][1], a1) - max(b[0][0], a0) for b in blocked)
+                if cover <= 0.4 * span:
+                    blocked = []
+            for _lat, bmn, bmx in blocked:
+                if True:
+                    # A block whose top is the door's floor level is the floor itself (decks): fine.
+                    errors.append(f"door at {'y' if axis == 0 else 'x'}={c:.0f} ({a0:.0f}..{a1:.0f}, floor {zl:.0f}): block "
+                                  f"{tuple(round(v) for v in bmn)}..{tuple(round(v) for v in bmx)} stands in its exit apron")
     return errors
 
 
