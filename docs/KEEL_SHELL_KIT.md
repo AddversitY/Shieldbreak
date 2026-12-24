@@ -1,5 +1,8 @@
 # Keel shell kit (2026-11-25)
 
+**2026-12-23:** the pod, deck columns, plinths, consoles and wall panels now come from `Art/blender/keel_beauty_parts.py`;
+run `Tools\ApplyKeelPalette.bat` after imports. See `playtests/2026-12-23_keel_beauty/README.md`.
+
 Goal: Keel at the quality of Vincent's reference (a fan-made Covenant-style ship interior): glossy, curved, purple armour
 metal with sharp highlights, a dark room, small blue-cyan accents, amber back-lit grilles, crystal pylons. Original
 pieces only; nothing from Halo is copied.
@@ -253,3 +256,55 @@ Not yet run in Unreal: needs the desktop author/import/build, self-test, and fix
   armour plate pairs on every face, a raised dark spine with a blue line down each face, corner ribs, and a capital that
   flares 75 cm into the ceiling on four brackets. Encloses the block 25 cm out at the shaft; no collision change.
   Shell materials as authored. `-SBNoKeelDepth` (or a missing import) falls back to the shroud.
+
+### Depth batch 5 (2026-12-07): the Galleries reactor, canopy and rib light
+
+- **ReactorCell** (14.8k tris, x6): replaces the option B obelisk on the six 200 x 200 x 600 pylon blocks round the Camo
+  (the Galleries' biggest flat purple mass). An open cage: stepped plinth, four armoured corner struts with plates,
+  three hoop bands (blue seam on the middle one), and a dark core you see through the cage with seven amber cell rings,
+  cyan lines and a cyan emitter on top. A warm lamp inside each cell (half the pod strength) breaks the purple wash.
+- **ReactorCrown** (7.4k tris, x1): hangs from the ceiling over the Camo. Hex mount, six hangers, a 4.3 m ring 3 m down
+  with an amber underside line, and six conduits that arc down onto the cells' emitters, so ring and cells read as one
+  machine. Far above any jump.
+- `ShieldbreakMapArt` leaves its obelisks out when the cells are imported and the depth pass is on; `-SBNoKeelDepth`
+  brings them back.
+- **Canopy lens:** its two lamps moved from 5 m to 8 m under the ceiling at half strength (still a hot spot from the
+  overwatch in batch 4).
+- **Torn ribs:** a cool grazing lamp 2 m under each rib (they still read as dark masses from the floor).
+- **After the batch 5 run:** the pylon blocks inside the cells showed through the open cages as dark monoliths, so
+  they're hidden now (collision kept). The canopy's pink disc was the interior lamp right above it showing in the
+  glossy lens: the interior lamps over the canopies are skipped (depth pass on) and the canopy downlights are back to
+  full strength.
+
+## Keel light language (2026-12-07, Vincent: lights must flow from the ceilings, walls and floors; cohesive, uniform)
+
+Rule for all Keel work from now on: **every light sits on a visible fixture that is part of the structure**, in one
+consistent language. Nothing floats.
+- **Lamps:** warm white (`ShellLamp`, 1.0/0.86/0.68), always a linear strip set into a structural member: under each
+  vault truss's arched chord (wall to wall, in a steel channel), under the catwalk girders (continuous from segment to
+  segment), the alcove head lights, the canopy downlight discs. The engine lights sit on those strips (tube lights
+  with the source stretched along the strip) or right at the disc. The hanging lamp pods, corbel lamps and the loose
+  rib lamps are gone; no interior lamp hangs over the canopies.
+- **Lines:** one blue (`ShellGlowBlue`) for edge lines everywhere: wall skirting line (was its own purple;
+  `-SBKeelPurpleLines`), corbel edges, rib flanges, column seams. Cyan stays only on walkable-edge guide lines.
+- **Amber:** only machinery (reactor cells and crown, rib cores, column vents).
+- Removed as decoration with no purpose: amber circuit panels, wall glyph plaques (`-SBKeelWallGlyphs`), console
+  glyphs, vertical wall light seams (`-SBKeelLightSeams`), the torn rib's loose plates and sparks.
+
+## Door exits (2026-12-07, Vincent: "door paths that when you exit are blocked by stairs")
+
+`door_clearance()` in Design/maps/shieldbreak_maps.py (on for Keel via `check_doors`) keeps a 3.5 m apron on both
+sides of every walk-through opening: no ramp unless it starts at the door's floor, runs straight out and takes the
+whole doorway; no block over 40 cm (mouths over 10 m wide may hold cover over 40% of their width). It found the
+bridges' window-wall doors half blocked by the overwatch stairs: the doors moved to y +-1400..1900 and the stairs
+are 3 m wide at y +-1250. The other maps still fail it (14 openings on Bastion, Creekbed, Spire), for their passes.
+
+## Breach rib bay Blender pass (2026-12-11)
+
+- **Hero meshes rebuilt in `Art/blender/build_keel_depth.py`** (exported to `Art/Export/MapKit/` at `1 BU = 1 cm`, exact Keel shell-kit slots, `--only=` selective rebuild supported):
+  - `SM_SB_Kit_KeelShell_TornRib.fbx` (**29,988 tris**, bounds `X -73.5..73.5, Y -90.0..90.0, Z -491.0..5.3 cm`): stepped octagonal ceiling anchor collar with 4 diagonal tension gussets, swept chamfered-octagonal spine with diagonal shear fracture, twin beveled steel flange rails with recessed `M_ShellGlowBlue` edge veins, 5 transverse stiffening yoke collars, overlapping beveled armor cheeks, deeply recessed baffled floor-facing `-Y` `M_ShellLamp` warm luminaire trough (7 transverse louvers), peeled tear shards, containment collars around a multi-tube `M_ShellGlowAmber` core, and 4 curved sagging conduit cables. At `1.6x` placement, lowest tip sits at `Z = 714.4 cm` (`7.14 m` above Breach floor; `>5 m` clear of jumps).
+  - `SM_SB_Kit_KeelShell_CatwalkTruss.fbx` (**10,672 tris**, bounds `X -200.0..200.0, Y -227.0..227.0, Z -87.0..-1.0 cm`, exact 400 cm X tiling): multi-tiered chamfered box-girder fascia rails, recessed Warren truss pockets, beveled armor shrouds, recessed baffled warm-white `M_ShellLamp` luminaire coves (50 cm louvers), upper `M_ShellGlowBlue` structural veins, sculpted transverse yoke ribs, and slatted sub-deck service conduits. Underside headroom is `523.0 cm` (`5.23 m`).
+- **Editable Blender master scene:** `Art/blender/keel_breach_rib_bay.blend` (generated by `Art/blender/build_keel_breach_rib_bay.py`), verified to reopen cleanly in headless Blender 5.3 with 6 collections, procedural anisotropic brushed-hull Cycles materials, and 5 verified 1600x900 OptiX renders under `docs/playtests/2026-12-11_keel_breach_ribs/`.
+- **Unreal parity & View 22 fix (`ShieldbreakArena.cpp`, `ShieldbreakSelfTest.cpp`):**
+  - Legacy `22_hero_ribs` (`(-2000, 2300, 250)`) sat 25 cm inside `TallColumn_400x300x1500` (`-2025..-1575, 2275..2625`), causing the black-mass shots on 2026-12-08. Re-aimed to unobstructed floor-level `(-580, 2400, 180) -> (1250, 2920, 880)` and added `30_hero_breach_bridge` (`(-3350, 3200, 810) -> (600, 2720, 840)`), both matched to the `.blend` cameras.
+  - Added brushed-metal `MI_SB_KeelFrame` / `MI_SB_KeelPlate` MIDs on `TornRib` and `CatwalkTruss` plus 15 unshadowed fixture-aligned practicals (5 catwalk cove tubes, 5 rib baffled-trough spots, 5 amber core lights), gated by `-SBNoKeelBreachRibDepth` (intensity `-SBKeelBreachRibCd=`). Collision, cover, and `door_clearance(keel())` (0 issues) are untouched. Unreal import, compile, shots, and FPS A/B await QA (`shieldbreak-qa`).

@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sb_kit
 import bmesh
 import bpy
+import keel_beauty_parts as beauty
 from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -220,57 +221,6 @@ def window_sill():
 PLINTHS = [(200, 150, 110), (200, 300, 110), (200, 300, 130), (200, 400, 130), (300, 100, 130), (300, 300, 130), (400, 200, 130)]
 
 
-def plinth(W, D, H):
-    """Sculpted alien cover (option B): a cast block whose sides lean out to a dark foot 12 cm beyond the gameplay
-    block, a proud dark band at half height, and a top bevelled 8 cm in, so the walkable top stays at the block's
-    height. Pivot: the block's bottom centre."""
-    sb_kit.reset_scene()
-    hw, hd = W / 2.0, D / 2.0
-
-    def at(o, c):
-        return ring(hw + o, hd + o, max(4.0, min(c, hw + o - 2.0, hd + o - 2.0)))
-
-    mid = H * 0.5
-    parts = [
-        loft('foot', [(0.0, at(12, 22)), (16.0, at(12, 22)), (22.0, at(6, 18))], 'AlienDark'),
-        loft('body', [(22.0, at(6, 18)), (H - 14.0, at(1, 14)), (H, at(-8, 16))], 'AlienHull'),
-        loft('band', [(mid - 9.0, at(6, 18)), (mid + 9.0, at(5, 17))], 'AlienDark'),
-    ]
-    # A dark recessed top plate.
-    parts.append(loft('top', [(H - 0.5, at(-14, 12)), (H + 0.6, at(-14, 12))], 'AlienDark'))
-    return parts
-
-
-def alien_pod():
-    """The Cradle's hung pod as alien hull (option B): the 14 x 8 x 2.5 m gameplay block wrapped in a faceted shell
-    that narrows to a keel underneath, swells 10 cm past the block at its waist and closes flush with the walkable top;
-    a dark waist band, dark ribs down the long sides with rose plates between them, and a dark belly plate. The ends
-    stay within the block so the crane-arm ramps meet it cleanly. Pivot: the block's bottom centre (z 400 in Keel)."""
-    sb_kit.reset_scene()
-    hw, hd, H = 700.0, 400.0, 250.0
-    shell = [(0.0, ring(hw - 50, hd - 90, 120)), (30.0, ring(hw - 10, hd - 30, 120)), (120.0, ring(hw + 10, hd + 10, 100)),
-             (240.0, ring(hw + 6, hd + 6, 90)), (H, ring(hw, hd, 80))]
-    parts = [loft('shell', shell, 'AlienHull')]
-    parts.append(loft('waist', [(112.0, ring(hw + 22, hd + 22, 104)), (134.0, ring(hw + 22, hd + 22, 104))], 'AlienDark'))
-    parts.append(loft('belly', [(-2.0, ring(hw - 130, hd - 160, 90)), (0.5, ring(hw - 130, hd - 160, 90))], 'AlienDark'))
-    for side in (-1, 1):
-        for i in range(-3, 4):
-            x = i * 175.0
-            parts.append(sb_kit.box('rib', (x, side * (hd + 14), 185), (16, 12, 100), 'AlienDark', bevel=1.5))
-            if i < 3:
-                parts.append(sb_kit.box('plate', (x + 87.5, side * (hd + 11), 190), (120, 4, 66), 'AlienRose', bevel=2))
-    # Four hangers up to the ceiling (11 m above the pivot): faceted struts clamped to the long sides, so the pod reads
-    # as hung, not floating. Outside the walkable top.
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            x, y = sx * 520.0, sy * (hd + 34.0)
-            def sq(r, c, x=x, y=y):
-                return [(px + x, py + y) for px, py in ring(r, r, c)]
-            parts.append(loft('clamp', [(120.0, sq(26, 10)), (230.0, sq(26, 10)), (262.0, sq(17, 6))], 'AlienDark'))
-            parts.append(loft('hanger', [(262.0, sq(15, 5)), (1060.0, sq(13, 4)), (1100.0, sq(30, 10))], 'AlienHull'))
-    return parts
-
-
 def ramp_edge():
     """The ramps' edge fascia (option B): a 1 m run (scaled along each ramp) of heavy hull lining the ramp's side, with a
     9 cm curb over the walking surface's edge and a faceted face down 62 cm below it, a dark band along it. Pivot: the
@@ -374,14 +324,14 @@ def build_one(name, parts, lines):
 
 def main():
     lines = []
-    build_one('SM_SB_Kit_AlienPod', alien_pod(), lines)
+    build_one('SM_SB_Kit_AlienPod', beauty.alien_pod(), lines)
     build_one('SM_SB_Kit_AlienPylon', alien_pylon(), lines)
     build_one('SM_SB_Kit_AlienVaultPlate', vault_plate(), lines)
     build_one('SM_SB_Kit_AlienCoffer', ceiling_coffer(), lines)
     build_one('SM_SB_Kit_AlienStep', alien_step(), lines)
     build_one('SM_SB_Kit_AlienRampEdge', ramp_edge(), lines)
     for W, D, H in PLINTHS:
-        build_one('SM_SB_Kit_AlienPlinth_%dx%dx%d' % (W, D, H), plinth(W, D, H), lines)
+        build_one('SM_SB_Kit_AlienPlinth_%dx%dx%d' % (W, D, H), beauty.plinth(W, D, H), lines)
     for H in WINDOW_HEIGHTS:
         build_one('SM_SB_Kit_AlienWindowMullion_%d' % H, window_mullion(H), lines)
     build_one('SM_SB_Kit_AlienWindowSill', window_sill(), lines)
@@ -389,7 +339,7 @@ def main():
         build_one('SM_SB_Kit_AlienPortal_%dx%d' % (W, H), portal(W, H), lines)
     for W, D, H in SIZES:
         name = 'SM_SB_Kit_AlienColumn_%dx%dx%d' % (W, D, H)
-        obj = sb_kit.join(name, column(W, D, H))
+        obj = sb_kit.join(name, beauty.deck_column(W, D, H) if H < 1500 else column(W, D, H))
         line = f'{name}: {sb_kit.triangle_count(obj)} tris, {sb_kit.bounds(obj)}, slots ' + ', '.join(m.name for m in obj.data.materials)
         sb_kit.export_fbx(str(OUT / (name + '.fbx')), [obj])
         lines.append(line)

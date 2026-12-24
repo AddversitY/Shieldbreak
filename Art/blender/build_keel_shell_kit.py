@@ -50,16 +50,18 @@ PREFIX = "SM_SB_Kit_KeelShell_"
 
 # name: (base colour linear, metallic, roughness, emissive strength). Engine instances come from these values.
 SHELL_PALETTE = {
-    # Target (Vincent's reference, 2026-11-25): glossy deep-purple armour metal with sharp highlights, a dark room, small
-    # blue-cyan emissive accents and amber back-lit grilles. Metallic and glossy on purpose: the look lives in the
-    # reflections, so it needs Lumen reflections (or SSR) and a dark exposure to read.
-    "ShellHull": ((0.100, 0.028, 0.150), 0.90, 0.22, 0.0),      # deep purple hull metal: the room's mass
-    "ShellPlate": ((0.270, 0.110, 0.360), 0.90, 0.17, 0.0),     # lighter lilac armour plates: carry the highlights
-    "ShellSteel": ((0.100, 0.070, 0.125), 1.00, 0.34, 0.0),     # dark violet-gunmetal trim and frames
-    "ShellGrate": ((0.018, 0.016, 0.024), 0.80, 0.45, 0.0),     # near-black grate and sub-floor
-    "ShellGlowCyan": ((0.30, 0.62, 1.00), 0.0, 0.30, 8.0),     # guide lines on walkable edges, crystal tips
-    "ShellGlowBlue": ((0.12, 0.28, 1.00), 0.0, 0.30, 6.0),      # deep blue accent veins and under-glow
-    "ShellGlowAmber": ((1.00, 0.52, 0.14), 0.0, 0.30, 7.0),     # back-lit grilles
+    # Target (Vincent's reference, 2026-11-25): glossy deep-purple armour, a dark room, small blue-cyan accents, amber
+    # grilles. Beauty pass (2026-12-23): purple is the armour, not the air. The deck and frames are neutral graphite, so
+    # ribs, arches and plates stand out against them, and glows are strong enough to bloom without clipping to white.
+    # Edits here reach the engine through Tools/ApplyKeelPalette.bat.
+    "ShellHull": ((0.050, 0.026, 0.085), 0.85, 0.34, 0.0),      # deep purple hull metal: ribs, arches, vault
+    "ShellPlate": ((0.100, 0.050, 0.165), 0.85, 0.34, 0.0),     # armour plates: carry the highlights
+    "ShellSteel": ((0.105, 0.107, 0.120), 0.95, 0.36, 0.0),     # cool gunmetal trim and frames
+    "ShellDeck": ((0.060, 0.062, 0.073), 0.85, 0.28, 0.0),      # graphite deck plates, polished: they mirror the lamps and arches
+    "ShellGrate": ((0.018, 0.018, 0.022), 0.80, 0.45, 0.0),     # near-black grate and sub-floor
+    "ShellGlowCyan": ((0.20, 0.55, 1.00), 0.0, 0.30, 1.5),     # guide lines on walkable edges, crystal tips
+    "ShellGlowBlue": ((0.10, 0.26, 1.00), 0.0, 0.30, 2.0),      # deep blue accent veins and under-glow
+    "ShellGlowAmber": ((1.00, 0.46, 0.11), 0.0, 0.30, 2.4),     # back-lit grilles
 }
 sb_kit.PALETTE.update(SHELL_PALETTE)
 
@@ -461,7 +463,7 @@ def build_floor_plate(prefix=PREFIX + "FloorPlate"):
         s0, s1 = (-196, -4) if sx < 0 else (4, 196)
         t0, t1 = (-196, -4) if sy < 0 else (4, 196)
         parts.append(soft(planar_plate(f"{prefix}_p{k}", o, Vector((1, 0, 0)), Vector((0, 1, 0)), chamfer_rect(s0, s1, t0, t1, 22), 2.0,
-                                       "ShellHull", bevel=0.0), levels=1, bevel=0.8))
+                                       "ShellDeck", bevel=0.0), levels=1, bevel=0.8))
         # Raised tread strips across each plate.
         for j in range(4):
             c = 36 + j * 40

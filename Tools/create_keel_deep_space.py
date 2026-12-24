@@ -10,7 +10,7 @@ player walks past:
   - the gas giant: a real sphere 4 km out, lit from the left (soft terminator, limb darkening), cloud bands from
     T_SB_KeelBands slowly turning, an atmosphere rim on the lit limb and a halo just outside it
   - a small cratered moon 1.6 km out
-  - drifting hull debris and two ship silhouettes 90 m and 250 m out, rim-lit (T_SB_KeelDebris)
+  (The drifting debris layer was removed 2026-12-23: flat cut-outs that read as smudges on the glass.)
 
 Textures from Art/textures/make_keel_deep_space.py. MI_SB_KeelWindowGlass (a child of M_SB_TankGlass, from
 Tools/create_keel_brain_tank.py) is the pane in front: faint reflections and a teal edge tint. Run with
@@ -75,7 +75,13 @@ float3 col = float3(0.002, 0.003, 0.008);
 float2 sky = rd.xy / rd.z;
 col += S.Stars(sky, 140.0, 0.92) * S.Tint(sky, 140.0) * 0.8;
 col += S.Stars(sky + 3.7, 60.0, 0.965) * S.Tint(sky + 3.7, 60.0) * 1.6;
-col += Texture2DSample(Neb, NebSampler, S.Plane(ro, rd, 300000.0) * 0.35 + float2(0.21, 0.63)).rgb * 0.55;
+// Two octaves of cloud, contrast raised so there is black sky between them, with a warm core towards the planet's side.
+float3 cloud = Texture2DSample(Neb, NebSampler, S.Plane(ro, rd, 300000.0) * 0.35 + float2(0.21, 0.63)).rgb;
+float3 fine = Texture2DSample(Neb, NebSampler, S.Plane(ro, rd, 300000.0) * 1.1 + float2(0.71, 0.18)).rgb;
+float mass = dot(cloud, float3(0.3, 0.4, 0.3));
+cloud *= smoothstep(0.02, 0.22, mass) * (0.55 + 1.6 * dot(fine, float3(0.33, 0.33, 0.33)));
+float warm = exp(-3.0 * dot(sky - float2(0.55, 0.10), sky - float2(0.55, 0.10)));
+col += lerp(cloud, dot(cloud, float3(0.4, 0.4, 0.4)) * float3(1.5, 0.62, 0.42), warm * 0.65) * 0.9;
 
 // The gas giant
 float Dp = 400000.0;
@@ -135,10 +141,6 @@ if (hm > 0.0 && bm < 0.0)
 col += Texture2DSample(Neb, NebSampler, S.Plane(ro, rd, 60000.0) * 0.6 + float2(0.47, 0.11)).rgb * float3(0.6, 0.9, 1.0) * 0.18;
 float2 glint = S.Plane(ro, rd, 12000.0) + 7.1;
 col += S.Stars(glint, 45.0, 0.985) * 1.2;
-float4 far = Texture2DSample(Debris, DebrisSampler, S.Plane(ro, rd, 25000.0) * 0.22 + float2(T * 0.0015, 0.37));
-col = lerp(col, float3(0.006, 0.006, 0.010) + far.g * float3(0.9, 0.75, 0.6) * 0.12, far.a);
-float4 near = Texture2DSample(Debris, DebrisSampler, S.Plane(ro, rd, 9000.0) * 0.12 + float2(0.53 - T * 0.003, 0.81));
-col = lerp(col, float3(0.004, 0.004, 0.007) + near.g * float3(0.9, 0.75, 0.6) * 0.18, near.a);
 return col * Brightness;
 """
 
@@ -170,7 +172,7 @@ def import_texture(name, srgb, clamp=False):
     return texture
 
 
-def build_space(neb, bands, debris):
+def build_space(neb, bands):
     path = DEST + "/M_SB_KeelDeepSpace"
     m = unreal.load_asset(path) if EAL.does_asset_exist(path) else TOOLS.create_asset(
         "M_SB_KeelDeepSpace", DEST, unreal.Material, unreal.MaterialFactoryNew())
@@ -191,7 +193,7 @@ def build_space(neb, bands, debris):
     custom.set_editor_property("code", CODE)
     custom.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT3)
     custom.set_editor_property("description", "KeelDeepSpace")
-    names = ["V", "RO", "N", "T", "Neb", "Bands", "Debris", "Brightness"]
+    names = ["V", "RO", "N", "T", "Neb", "Bands", "Brightness"]
     inputs = []
     for name in names:
         ci = unreal.CustomInput()
@@ -208,9 +210,9 @@ def build_space(neb, bands, debris):
     link(origin, custom, "RO")
     link(node(unreal.MaterialExpressionVertexNormalWS, -850, 120), custom, "N")
     link(node(unreal.MaterialExpressionTime, -850, 200), custom, "T")
-    for i, (pin, tex) in enumerate((("Neb", neb), ("Bands", bands), ("Debris", debris))):
+    for i, (pin, tex) in enumerate((("Neb", neb), ("Bands", bands))):
         link(node(unreal.MaterialExpressionTextureObjectParameter, -850, 300 + 120 * i, parameter_name=pin, texture=tex), custom, pin)
-    link(node(unreal.MaterialExpressionScalarParameter, -850, 680, parameter_name="Brightness", default_value=0.35), custom, "Brightness")
+    link(node(unreal.MaterialExpressionScalarParameter, -850, 680, parameter_name="Brightness", default_value=0.20), custom, "Brightness")
     MEL.connect_material_property(custom, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
     MEL.recompile_material(m)
     EAL.save_loaded_asset(m)
@@ -225,8 +227,8 @@ def build_window_glass():
     mi = unreal.load_asset(path) if EAL.does_asset_exist(path) else TOOLS.create_asset(
         "MI_SB_KeelWindowGlass", DEST, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
     MEL.set_material_instance_parent(mi, parent)
-    for name, value in (("FacingOpacity", 0.035), ("EdgeOpacity", 0.35), ("EdgeTintStrength", 0.3), ("IORFacing", 1.0),
-                        ("IOREdge", 1.0), ("Roughness", 0.16), ("Specular", 0.35)):
+    for name, value in (("FacingOpacity", 0.02), ("EdgeOpacity", 0.10), ("EdgeTintStrength", 0.03), ("IORFacing", 1.0),
+                        ("IOREdge", 1.0), ("Roughness", 0.10), ("Specular", 0.02)):
         MEL.set_material_instance_scalar_parameter_value(mi, name, value)
     MEL.set_material_instance_vector_parameter_value(mi, "GlassColor", unreal.LinearColor(0.01, 0.02, 0.03, 1))
     EAL.save_loaded_asset(mi)
@@ -234,8 +236,7 @@ def build_window_glass():
 
 
 try:
-    build_space(import_texture("T_SB_KeelNebula", True), import_texture("T_SB_KeelBands", True, clamp=True),
-                import_texture("T_SB_KeelDebris", False))
+    build_space(import_texture("T_SB_KeelNebula", True), import_texture("T_SB_KeelBands", True, clamp=True))
     build_window_glass()
     log("RESULT OK")
 except Exception as error:

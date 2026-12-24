@@ -195,3 +195,11 @@ Cloud sessions that only need the code should clone with `GIT_LFS_SKIP_SMUDGE=1`
 `SM_SB_FragGrenade` is original (`Art/blender/build_grenade.py`). The explosion's materials (`M_SB_FXFire`, `M_SB_FXSmoke`,
 `M_SB_Scorch`, built by `Tools/create_grenade_fx_materials.py`) are ours; they sample two Lyra Starter Game textures,
 `/Game/Effects/Textures/Flipbooks/T_Explosion_Areal_E64` and `/Game/Effects/Textures/General/Good64x64TilingNoiseHighFreq`.
+
+## Keel window views (2026-12-07)
+
+Public-domain NASA imagery (NASA media is not copyrighted; credit given as NASA asks), in `Art/Export/Textures/Space/`:
+- Star map: NASA/Goddard Space Flight Center Scientific Visualization Studio, "Deep Star Maps 2020" (SVS 4851),
+  built from ESA Gaia DR2, Hipparcos-2 and Tycho-2.
+- Jupiter map: NASA/JPL/Space Science Institute, Cassini, PIA07782.
+- Moon map: NASA's Scientific Visualization Studio, "CGI Moon Kit" (SVS 4720), LRO LROC colour.

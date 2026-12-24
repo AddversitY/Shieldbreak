@@ -1,0 +1,7 @@
+PASS  Requested test filter matches a step  -- another dead body
+Shieldbreak self-test, 2026.12.23-06.28.57
+-- Settle
+-- A body killed over another dead body lands on it
+FAIL  A body killed over another dead body lands on it (no sinking through)  -- upper pelvis stayed -0.09 cm above the lower one's while over it
+PASS  The camera never sits inside a character or draws the viewer's own body  -- checked every frame
+RESULT 2 passed, 1 failed
