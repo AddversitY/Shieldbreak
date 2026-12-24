@@ -5,6 +5,7 @@
 #include "AnimationRuntime.h"
 #include "BonePose.h"
 #include "Engine/World.h"
+#include "Visuals/ShieldbreakGripPoses.h"
 
 namespace ShieldbreakBodyAnimPrivate
 {
@@ -189,6 +190,12 @@ void FShieldbreakBodyAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float D
 	FMemory::Memcpy(LeftCurls, Instance->LeftCurls, sizeof(LeftCurls));
 	RightCurlWeight = FMath::Clamp(Instance->RightCurlWeight, 0.f, 1.f);
 	FMemory::Memcpy(RightCurls, Instance->RightCurls, sizeof(RightCurls));
+	RightGrip = Instance->RightGrip;
+	LeftGripPose = Instance->LeftGripPose;
+	LeftGripPoseWeight = FMath::Clamp(Instance->LeftGripPoseWeight, 0.f, 1.f);
+	bSupportInGun = Instance->bSupportInGun;
+	SupportShoulder = Instance->SupportShoulder;
+	SupportElbow = Instance->SupportElbow;
 }
 
 void FShieldbreakBodyAnimProxy::Advance(FTrack& Track, float DeltaSeconds)
@@ -388,11 +395,72 @@ bool FShieldbreakBodyAnimProxy::Evaluate(FPoseContext& Output)
 	ApplyBodyLeanAndFlinch(Output);
 	ApplyAimPitch(Output);
 	ApplyFootPlacement(Output);
-	ApplyTriggerFinger(Output);
+	if (RightGrip)
+	{
+		ApplyGunInHand(Output);
+		ApplyGripFingers(Output, *RightGrip, 1.f);
+	}
+	else
+	{
+		ApplyTriggerFinger(Output);
+	}
 	ApplySupportHand(Output);
 	ApplyLeftArm(Output);
-	ApplyFingerCurls(Output, false, RightCurls, RightCurlWeight);
+	if (!RightGrip)
+	{
+		ApplyFingerCurls(Output, false, RightCurls, RightCurlWeight);
+	}
 	return true;
+}
+
+void FShieldbreakBodyAnimProxy::ApplyGunInHand(FPoseContext& Output) const
+{
+	using namespace ShieldbreakBodyAnimPrivate;
+	FCompactPose& Pose = Output.Pose;
+	const FCompactPoseBoneIndex Weapon = FindCompactBone(Pose, TEXT("weapon_r"));
+	const FCompactPoseBoneIndex Hand = FindCompactBone(Pose, TEXT("hand_r"));
+	FTransform Between;
+	if (!Weapon.IsValid() || !Hand.IsValid() || !TransformRelativeTo(Pose, Pose.GetParentBoneIndex(Weapon), Hand, Between))
+	{
+		return;
+	}
+	Pose[Weapon] = RightGrip->GetTransform().GetRelativeTransform(Between);
+}
+
+void FShieldbreakBodyAnimProxy::ApplyGripFingers(FPoseContext& Output, const FShieldbreakGripPose& Grip, float Weight, bool bMetacarpalsOnly) const
+{
+	using namespace ShieldbreakBodyAnimPrivate;
+	if (Weight <= 0.01f)
+	{
+		return;
+	}
+	FCompactPose& Pose = Output.Pose;
+	auto Take = [&Pose, Weight](FCompactPoseBoneIndex Bone, const FQuat& Rotation)
+	{
+		const FTransform& Rest = Pose.GetRefPose(Bone);
+		Pose[Bone].SetRotation(FQuat::Slerp(Pose[Bone].GetRotation(), Rotation, Weight).GetNormalized());
+		Pose[Bone].SetTranslation(FMath::Lerp(Pose[Bone].GetTranslation(), Rest.GetTranslation(), static_cast<double>(Weight)));
+	};
+	const TCHAR* const* Bones = Grip.bLeft ? ShieldbreakGrip::LeftBones : ShieldbreakGrip::RightBones;
+	const FCompactPoseBoneIndex Hand = FindCompactBone(Pose, Grip.bLeft ? TEXT("hand_l") : TEXT("hand_r"));
+	for (int32 Joint = 0; Joint < ShieldbreakGrip::NumJoints; ++Joint)
+	{
+		const FCompactPoseBoneIndex Bone = FindCompactBone(Pose, Bones[Joint]);
+		if (!Bone.IsValid())
+		{
+			continue;
+		}
+		const FCompactPoseBoneIndex Parent = Pose.GetParentBoneIndex(Bone);
+		if (Joint % 3 == 0 && Parent.IsValid() && Parent != Hand)
+		{
+			Take(Parent, Pose.GetRefPose(Parent).GetRotation()); // the metacarpal
+		}
+		if (!bMetacarpalsOnly || Joint % 3 == 0)
+		{
+			// The knuckle's place is part of the palm; its turn is the finger's.
+			Take(Bone, bMetacarpalsOnly ? Pose[Bone].GetRotation() : Grip.GetFinger(Joint));
+		}
+	}
 }
 
 void FShieldbreakBodyAnimProxy::ApplyLeftArm(FPoseContext& Output) const
@@ -601,6 +669,12 @@ void FShieldbreakBodyAnimProxy::ApplySupportHand(FPoseContext& Output) const
 	{
 		return;
 	}
+	if (LeftGripPose)
+	{
+		// The hand is turned by its knuckle and thumb base: put those where the posed grip has them first, or the whole
+		// hand lands a few degrees off its grip.
+		ApplyGripFingers(Output, *LeftGripPose, SupportWeight, true);
+	}
 	const FCompactPoseBoneIndex Parent = Pose.GetParentBoneIndex(Upper);
 	const FCompactPoseBoneIndex None(INDEX_NONE);
 	auto ComponentSpace = [&Pose, None](FCompactPoseBoneIndex Bone)
@@ -609,6 +683,28 @@ void FShieldbreakBodyAnimProxy::ApplySupportHand(FPoseContext& Output) const
 		TransformRelativeTo(Pose, Bone, None, Out);
 		return Out;
 	};
+	// Targets on the gun: read where the gun is in this very pose.
+	FVector Target = SupportTarget, Fingers = SupportFingers, PalmNormal = SupportPalmNormal;
+	const FCompactPoseBoneIndex Weapon = FindCompactBone(Pose, TEXT("weapon_r"));
+	if (bSupportInGun && Weapon.IsValid())
+	{
+		const FTransform Gun = ComponentSpace(Weapon);
+		Target = Gun.TransformPosition(Target);
+		Fingers = Gun.TransformVectorNoScale(Fingers);
+		PalmNormal = Gun.TransformVectorNoScale(PalmNormal);
+	}
+	if (!SupportShoulder.IsZero() && Parent.IsValid() && Pose.GetParentBoneIndex(Parent).IsValid())
+	{
+		// First person: the whole clavicle moves, so the upper arm keeps its length and the stretch stays out of view.
+		const FTransform SpineCS = ComponentSpace(Pose.GetParentBoneIndex(Parent));
+		const FTransform ClavicleCS = Pose[Parent] * SpineCS;
+		// A gun held further out than the arm is long: the shoulder comes forward to it, rather than the hand falling short.
+		const double ArmLength = Pose[Lower].GetTranslation().Size() + Pose[Hand].GetTranslation().Size() - 6.0;
+		const FVector ToGun = Target - SupportShoulder;
+		const FVector Shoulder = SupportShoulder + ToGun.GetSafeNormal() * FMath::Max(0.0, ToGun.Size() - ArmLength);
+		const FVector Moved = ClavicleCS.GetLocation() + (Shoulder - (Pose[Upper] * ClavicleCS).GetLocation()) * SupportWeight;
+		Pose[Parent].SetTranslation(SpineCS.InverseTransformPosition(Moved));
+	}
 	const FTransform ParentCS = ComponentSpace(Parent);
 	const FTransform UpperCS = ComponentSpace(Upper);
 	const FTransform LowerCS = ComponentSpace(Lower);
@@ -629,15 +725,15 @@ void FShieldbreakBodyAnimProxy::ApplySupportHand(FPoseContext& Output) const
 		FVector T = ComponentSpace(Thumb).GetLocation() - Wrist;
 		T = (T - F * FVector::DotProduct(T, F)).GetSafeNormal();
 		const FVector N = -FVector::CrossProduct(F, T).GetSafeNormal();
-		if (!F.IsNearlyZero() && !N.IsNearlyZero() && !SupportFingers.IsNearlyZero() && !SupportPalmNormal.IsNearlyZero())
+		if (!F.IsNearlyZero() && !N.IsNearlyZero() && !Fingers.IsNearlyZero() && !PalmNormal.IsNearlyZero())
 		{
 			const FQuat Now = FRotationMatrix::MakeFromXZ(F, N).ToQuat();
-			const FQuat Want = FRotationMatrix::MakeFromXZ(SupportFingers, SupportPalmNormal).ToQuat();
+			const FQuat Want = FRotationMatrix::MakeFromXZ(Fingers, PalmNormal).ToQuat();
 			Turn = Want * Now.Inverse();
 		}
 		PalmOffset = Turn.RotateVector((Knuckle - Wrist) * 0.5f);
 	}
-	const FVector WristTarget = SupportTarget - PalmOffset;
+	const FVector WristTarget = Target - PalmOffset;
 
 	// 2) Two-bone IK of the arm so the wrist lands where that palm needs it.
 	const FVector A = UpperCS.GetLocation(), B = LowerCS.GetLocation(), C = HandCS.GetLocation();
@@ -651,7 +747,8 @@ void FShieldbreakBodyAnimProxy::ApplySupportHand(FPoseContext& Output) const
 	const FVector Dir = ToTarget / Reach;
 	const float D = FMath::Clamp(Reach, FMath::Abs(L1 - L2) + 0.5f, L1 + L2 - 0.1f);
 	// Bend in the plane the animation's elbow already makes, so the elbow keeps pointing down and out.
-	FVector Bend = (B - A) - Dir * FVector::DotProduct(B - A, Dir);
+	const FVector ElbowSide = SupportElbow.IsZero() ? B - A : SupportElbow;
+	FVector Bend = ElbowSide - Dir * FVector::DotProduct(ElbowSide, Dir);
 	if (!Bend.Normalize())
 	{
 		Bend = FVector::CrossProduct(Dir, FVector::UpVector).GetSafeNormal();
@@ -691,7 +788,14 @@ void FShieldbreakBodyAnimProxy::ApplySupportHand(FPoseContext& Output) const
 	{
 		Curls[I] = bLeftCurls ? LeftCurls[I] : ShieldbreakGrip::LeftNominal[I] * SupportCurl;
 	}
-	ApplyFingerCurls(Output, true, Curls, SupportWeight);
+	if (!LeftGripPose || LeftGripPoseWeight < 0.99f)
+	{
+		ApplyFingerCurls(Output, true, Curls, SupportWeight);
+	}
+	if (LeftGripPose)
+	{
+		ApplyGripFingers(Output, *LeftGripPose, SupportWeight * LeftGripPoseWeight);
+	}
 }
 
 void FShieldbreakBodyAnimProxy::ApplyFingerCurls(FPoseContext& Output, bool bLeft, const float* Curls, float Weight) const

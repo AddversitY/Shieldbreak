@@ -23,6 +23,7 @@
 #include "Player/ShieldbreakMovementComponent.h"
 #include "Visuals/ShieldbreakArt.h"
 #include "Visuals/ShieldbreakBodyAnimInstance.h"
+#include "Visuals/ShieldbreakGripPoses.h"
 #include "Weapons/ShieldbreakGrenade.h"
 #include "Weapons/ShieldbreakWeapon.h"
 
@@ -880,6 +881,9 @@ namespace ShieldbreakBodyAnimatorPrivate
 		float* Curls, float MinCurl, const float* MaxCurls, float DeltaSeconds);
 	const float* LeftMaxCurls();
 	const float* RightMaxCurls();
+	TAutoConsoleVariable<float> CVarSupportShoulderX(TEXT("sb.FPSupportShoulderX"), 8.f, TEXT("First-person posed grips: the left shoulder, cm in front of the eye."));
+	TAutoConsoleVariable<float> CVarSupportShoulderY(TEXT("sb.FPSupportShoulderY"), -14.f, TEXT("First-person posed grips: the left shoulder, cm right of the eye (negative = left)."));
+	TAutoConsoleVariable<float> CVarSupportShoulderZ(TEXT("sb.FPSupportShoulderZ"), -36.f, TEXT("First-person posed grips: the left shoulder, cm above the eye (negative = below)."));
 	TAutoConsoleVariable<int32> CVarSupportHand(TEXT("sb.FPSupportHand"), 1, TEXT("1: on rifles the first-person left hand holds the gun's SupportHand socket."));
 
 	/** How each action plays: start a little in (skipping the wind-up) and faster than authored, Halo-snappy. */
@@ -1360,9 +1364,13 @@ void UShieldbreakBodyAnimator::UpdateFirstPersonArms()
 	}
 	const AShieldbreakWeapon* HeldWeapon = OwnerCharacter->GetCurrentWeapon();
 	const FVector HandOffset = HeldWeapon ? HeldWeapon->GetHandGripOffset() : FVector::ZeroVector;
-	if (bSettled && (CalibratedIdle != Idle || CalibratedGrip != Grip || CalibratedAim != Aim || !CalibratedHandOffset.Equals(HandOffset, 0.05f)))
+	FirstPersonGrip = HeldWeapon && HeldWeapon->GetRootComponent() && HeldWeapon->GetRootComponent()->GetAttachParent() == FirstPersonArms
+		&& HeldWeapon->GetWeaponMesh() ? FShieldbreakGripPose::Find(HeldWeapon->GetWeaponMesh()->GetStaticMesh(), false) : nullptr;
+	Instance->SetGripPoses(FirstPersonGrip, nullptr, 0.f); // the left hand's comes with UpdateSupportHand
+	if (bSettled && (CalibratedIdle != Idle || CalibratedPose != FirstPersonGrip || CalibratedGrip != Grip || CalibratedAim != Aim || !CalibratedHandOffset.Equals(HandOffset, 0.05f)))
 	{
 		CalibratedIdle = Idle;
+		CalibratedPose = FirstPersonGrip;
 		CalibratedHandOffset = HandOffset;
 		CalibratedGrip = Grip;
 		CalibratedAim = Aim;
@@ -1508,6 +1516,21 @@ bool UShieldbreakBodyAnimator::WantsFirstPersonSupportArm() const
 void UShieldbreakBodyAnimator::ComputeSupportPalm(UStaticMeshComponent* Gun, const USkeletalMeshComponent* HandMesh, FVector& OutPalm, FVector& OutFingers, FVector& OutPalmNormal) const
 {
 	using namespace ShieldbreakBodyAnimatorPrivate;
+	if (const FShieldbreakGripPose* Posed = FShieldbreakGripPose::Find(Gun->GetStaticMesh(), true);
+		Posed && HandMesh->GetBoneIndex(TEXT("middle_01_l")) != INDEX_NONE && HandMesh->GetBoneIndex(TEXT("thumb_01_l")) != INDEX_NONE)
+	{
+		// The posed wrist, given the way the anim instance places a hand: its palm centre and its own joints' frame.
+		const FTransform Now = HandMesh->GetBoneTransform(HandMesh->GetBoneIndex(TEXT("hand_l")));
+		const FTransform Want = Posed->GetTransform() * Gun->GetComponentTransform();
+		const FVector Knuckle = Now.InverseTransformPosition(HandMesh->GetBoneLocation(TEXT("middle_01_l")));
+		const FVector Thumb = Now.InverseTransformPosition(HandMesh->GetBoneLocation(TEXT("thumb_01_l")));
+		const FVector F = Knuckle.GetSafeNormal();
+		const FVector T = (Thumb - F * FVector::DotProduct(Thumb, F)).GetSafeNormal();
+		OutPalm = Want.TransformPosition(Knuckle * 0.5);
+		OutFingers = Want.TransformVectorNoScale(F);
+		OutPalmNormal = Want.TransformVectorNoScale(-FVector::CrossProduct(F, T).GetSafeNormal());
+		return;
+	}
 	FSupportPalmCache& Cache = HandMesh == FirstPersonArms ? FirstPersonPalmCache : ThirdPersonPalmCache;
 	const FTransform& GunTransform = Gun->GetComponentTransform();
 	const float Now = GetWorld()->GetTimeSeconds();
@@ -1640,8 +1663,35 @@ void UShieldbreakBodyAnimator::UpdateSupportHand(UShieldbreakBodyAnimInstance* I
 			}
 		}
 		const FTransform& ToArms = FirstPersonArms->GetComponentTransform();
-		Instance->SetSupportHand(SupportHandWeight, ToArms.InverseTransformPosition(Palm),
-			ToArms.InverseTransformVectorNoScale(Fingers), ToArms.InverseTransformVectorNoScale(PalmNormal), Curl);
+		const FShieldbreakGripPose* Posed = Gun ? FShieldbreakGripPose::Find(Gun->GetStaticMesh(), true) : nullptr;
+		if (Posed && !bMoveHand)
+		{
+			const FTransform InGun = FirstPersonArms->GetSocketTransform(TEXT("weapon_r"));
+			Instance->SetSupportHand(SupportHandWeight, InGun.InverseTransformPosition(Palm), InGun.InverseTransformVectorNoScale(Fingers),
+				InGun.InverseTransformVectorNoScale(PalmNormal), Curl);
+			Instance->SetSupportInGunSpace();
+		}
+		else
+		{
+			Instance->SetSupportHand(SupportHandWeight, ToArms.InverseTransformPosition(Palm),
+				ToArms.InverseTransformVectorNoScale(Fingers), ToArms.InverseTransformVectorNoScale(PalmNormal), Curl);
+		}
+		// The posed fingers open for a move that takes the hand off the gun: with its own finger shapes when it has them.
+		const float Away = !bMoveHand ? 0.f : MovePose.HandPoseWeight > 0.f ? MovePose.HandPoseWeight
+			: 0.5f * FMath::Clamp(static_cast<float>(FVector::Dist(Palm, SupportPalmWorld)) / 6.f, 0.f, 1.f);
+		Instance->SetGripPoses(FirstPersonGrip, Posed, 1.f - FMath::Clamp(Away, 0.f, 1.f));
+		if (Posed || FirstPersonGrip)
+		{
+			// The arm comes up from the lower left, its shoulder and the stretch to it below the picture.
+			const FTransform Camera = Cast<AShieldbreakCharacter>(GetOwner())->GetFirstPersonCamera()->GetComponentTransform();
+			Instance->SetSupportArm(ToArms.InverseTransformPosition(Camera.TransformPosition(FVector(CVarSupportShoulderX.GetValueOnGameThread(),
+				CVarSupportShoulderY.GetValueOnGameThread(), CVarSupportShoulderZ.GetValueOnGameThread()))),
+				ToArms.InverseTransformVectorNoScale(Camera.TransformVectorNoScale(FVector(0.0, -0.75, -0.65))));
+		}
+		else
+		{
+			Instance->SetSupportArm(FVector::ZeroVector, FVector::ZeroVector);
+		}
 		// Fingers settle on the gun's real surface (see CVarGripContact), unless a move has taken the hand away.
 		const AShieldbreakCharacter* OwnerCharacter = Cast<AShieldbreakCharacter>(GetOwner());
 		if (bMoveHand && MovePose.HandPoseWeight > 0.f)
@@ -1669,7 +1719,7 @@ void UShieldbreakBodyAnimator::UpdateSupportHand(UShieldbreakBodyAnimInstance* I
 			Instance->SetLeftFingerCurls(FPReloadGrip);
 			bFPLeftGripInit = false;
 		}
-		else if (Gun && CVarGripContact.GetValueOnGameThread() != 0 && MovePose.HandWeight <= 0.5f && OwnerCharacter)
+		else if (Gun && !Posed && CVarGripContact.GetValueOnGameThread() != 0 && MovePose.HandWeight <= 0.5f && OwnerCharacter)
 		{
 			if (!bFPLeftGripInit)
 			{
@@ -1690,8 +1740,10 @@ void UShieldbreakBodyAnimator::UpdateSupportHand(UShieldbreakBodyAnimInstance* I
 	}
 	else
 	{
+		const bool bInGun = Instance->IsSupportInGunSpace();
 		Instance->SetSupportHand(SupportHandWeight, Instance->GetSupportTarget(), Instance->GetSupportFingers(), Instance->GetSupportPalmNormal(),
 			Instance->GetSupportCurl());
+		if (bInGun) { Instance->SetSupportInGunSpace(); }
 	}
 }
 
@@ -2025,13 +2077,16 @@ namespace ShieldbreakBodyAnimatorPrivate
 	/** The right palm's centre (between the wrist and the knuckles) and normal (toward what it holds), world space. */
 	bool RightPalm(const USkeletalMeshComponent* Mesh, FVector& OutCentre, FVector& OutNormal)
 	{
-		for (const TCHAR* Bone : { TEXT("hand_r"), TEXT("index_01_r"), TEXT("pinky_01_r") })
+		for (const TCHAR* Bone : { TEXT("hand_r"), TEXT("index_01_r"), TEXT("middle_01_r"), TEXT("pinky_01_r") })
 		{
 			if (Mesh->GetBoneIndex(Bone) == INDEX_NONE) { return false; }
 		}
 		const FVector Knuckles = (Mesh->GetBoneLocation(TEXT("index_01_r")) + Mesh->GetBoneLocation(TEXT("pinky_01_r"))) * 0.5;
 		OutCentre = FMath::Lerp(Mesh->GetBoneLocation(TEXT("hand_r")), Knuckles, 0.55);
-		OutNormal = PalmNormal(Mesh, false);
+		// Out of the palm, from the knuckle line. PalmNormal's thumb base sits below the palm's plane, which tilted every
+		// fit built on it by about 40 degrees.
+		OutNormal = FVector::CrossProduct(Mesh->GetBoneLocation(TEXT("middle_01_r")) - Mesh->GetBoneLocation(TEXT("hand_r")),
+			Mesh->GetBoneLocation(TEXT("index_01_r")) - Mesh->GetBoneLocation(TEXT("pinky_01_r"))).GetSafeNormal();
 		return !OutNormal.IsNearlyZero();
 	}
 }
@@ -2050,6 +2105,15 @@ void UShieldbreakBodyAnimator::FitTriggerHand(USkeletalMeshComponent* Mesh)
 	const UStaticMesh* GunAsset = Gun ? Gun->GetStaticMesh() : nullptr;
 	if (!GunAsset)
 	{
+		return;
+	}
+	if (FShieldbreakGripPose::Find(GunAsset, false) && Mesh->GetBoneIndex(TEXT("weapon_r")) != INDEX_NONE)
+	{
+		// Posed grip: the anim instance puts weapon_r itself where the hand holds the gun, so the gun sits right on it.
+		if (!Weapon->HasFittedHandOffset() || !Weapon->GetFittedHandOffset().IsZero() || !Weapon->GetHandGripRotation().IsIdentity())
+		{
+			Weapon->SetFittedHandOffset(FVector::ZeroVector, FQuat::Identity);
+		}
 		return;
 	}
 	// One fit per hand mesh and gun mesh: the palm (wrist and knuckles) is rigid on hand_r, so it doesn't change with
@@ -2173,32 +2237,26 @@ float UShieldbreakBodyAnimator::MeasureTriggerHandHold(bool bFirstPerson, FStrin
 		return -1.f;
 	}
 	const FPistolGrip& Grip = MeasurePistolGrip(Gun);
-	FVector Palm, Normal;
-	if (!Grip.bValid || !RightPalm(Mesh, Palm, Normal))
+	FVector Middle[4], Ring[4];
+	if (!Grip.bValid || !FingerPoints(Mesh, ShieldbreakGrip::RightBones, 1, Middle) || !FingerPoints(Mesh, ShieldbreakGrip::RightBones, 2, Ring))
 	{
-		if (OutDetail) { *OutDetail = FString::Printf(TEXT("%s: grip %s"), *GetNameSafe(Gun->GetStaticMesh()), Grip.bValid ? TEXT("ok, no palm bones") : TEXT("not found")); }
+		if (OutDetail) { *OutDetail = FString::Printf(TEXT("%s: grip %s"), *GetNameSafe(Gun->GetStaticMesh()), Grip.bValid ? TEXT("ok, no finger bones") : TEXT("not found")); }
 		return -1.f;
 	}
-	const FVector Centre = Gun->GetComponentTransform().TransformPosition(Grip.Centre);
-	const float Along = static_cast<float>(FVector::DotProduct(Centre - Palm, Normal));
-	// The palm must rest on the grip: the first gun surface along the palm normal within 3 cm of the palm's joints (not
-	// behind them: that is the grip through the palm), and the grip centre on that line (across the grip; it may sit a
-	// few cm up or down its own length).
-	const FVector GripAxis = Gun->GetComponentTransform().GetUnitAxis(EAxis::Z);
-	FHitResult Hit;
-	FCollisionQueryParams Params(SCENE_QUERY_STAT(ShieldbreakPalmContact), true);
-	const bool bSurface = Gun->LineTraceComponent(Hit, Palm - Normal * 4.0, Palm + Normal * 10.0, Params);
-	const float Contact = bSurface ? static_cast<float>(FVector::DotProduct(Hit.ImpactPoint - Palm, Normal)) : 99.f;
-	const FVector Off = Centre - Palm - Normal * FVector::DotProduct(Centre - Palm, Normal);
-	const float Axial = static_cast<float>(FVector::DotProduct(Off, GripAxis));
-	const float Error = static_cast<float>((Off - GripAxis * Axial).Size());
+	// A held grip runs through the ring the hand closes, fingers in front and palm behind: the middle of that ring must sit on the grip's centre line, and the fingertips must have come round to the thumb's side of it.
+	FVector Ringed = (Mesh->GetBoneLocation(TEXT("hand_r")) + (Middle[0] + Ring[0]) * 0.5) * 0.5 * 0.2;
+	for (int32 K = 0; K < 4; ++K) { Ringed += (Middle[K] + Ring[K]) * 0.1; }
+	const FTransform& GunXf = Gun->GetComponentTransform();
+	const FVector Off = GunXf.InverseTransformPosition(Ringed) - Grip.Centre;
+	const double Knuckles = GunXf.InverseTransformPosition((Middle[0] + Ring[0]) * 0.5).X;
+	const double Tips = GunXf.InverseTransformPosition((Middle[3] + Ring[3]) * 0.5).X;
+	const float Error = static_cast<float>(Off.Size2D());
 	if (OutDetail)
 	{
-		*OutDetail = FString::Printf(TEXT("%s: grip surface %.1f cm out from the palm joints along the palm normal (0 to 3 is a hold), grip centre %.1f cm off that line across the grip and %.1f cm along it, %.1f cm out (half width %.1f), gun offset %s"),
-			*GetNameSafe(Gun->GetStaticMesh()), Contact, Error, Axial, Along, Grip.HalfWidth, *Weapon->GetHandGripOffset().ToCompactString());
+		*OutDetail = FString::Printf(TEXT("%s: the hand's ring is %.1f cm off the grip's centre line (%.1f across, %.1f along the barrel), %.1f cm along it; knuckles at %.1f, tips at %.1f across"),
+			*GetNameSafe(Gun->GetStaticMesh()), Error, Off.X, Off.Y, Off.Z, Knuckles, Tips);
 	}
-	if (Contact < 0.f || Contact > 3.f) { return 20.f + FMath::Abs(Contact); }
-	return FMath::Abs(Axial) > 4.5f ? 50.f : Error;
+	return Knuckles * Tips > 0.0 || FMath::Abs(Off.Z) > 6.0 ? 50.f : Error;
 }
 
 int32 UShieldbreakBodyAnimator::MeasureHandClipping(bool bFirstPerson, FString* OutDetail, bool bIncludeMagazine) const
@@ -2290,7 +2348,7 @@ void UShieldbreakBodyAnimator::UpdateFirstPersonRightGrip(UShieldbreakBodyAnimIn
 	const AShieldbreakCharacter* OwnerCharacter = Cast<AShieldbreakCharacter>(GetOwner());
 	const AShieldbreakWeapon* Weapon = OwnerCharacter ? OwnerCharacter->GetCurrentWeapon() : nullptr;
 	TArray<UPrimitiveComponent*, TInlineAllocator<2>> Parts;
-	const bool bActive = bHolding && CVarGripContact.GetValueOnGameThread() != 0 && !bTriggerArmHidden && Weapon && Weapon->GetRootComponent()
+	const bool bActive = !FirstPersonGrip && bHolding && CVarGripContact.GetValueOnGameThread() != 0 && !bTriggerArmHidden && Weapon && Weapon->GetRootComponent()
 		&& Weapon->GetRootComponent()->GetAttachParent() == FirstPersonArms;
 	if (bActive)
 	{
@@ -2356,7 +2414,20 @@ void UShieldbreakBodyAnimator::UpdateThirdPersonGrip(UShieldbreakBodyAnimInstanc
 	{
 		GripParts(Weapon, Parts);
 	}
-	if (Gun)
+	const UStaticMesh* HeldMesh = bHeld && Weapon->GetWeaponMesh() ? Weapon->GetWeaponMesh()->GetStaticMesh() : nullptr;
+	const FShieldbreakGripPose* PosedRight = FShieldbreakGripPose::Find(HeldMesh, false);
+	const FShieldbreakGripPose* PosedLeft = FShieldbreakGripPose::Find(HeldMesh, true);
+	Instance->SetGripPoses(PosedRight, PosedLeft, 1.f);
+	if (Gun && PosedLeft)
+	{
+		FVector Palm, Fingers, Normal;
+		ComputeSupportPalm(Gun, Body, Palm, Fingers, Normal);
+		const FTransform InGun = Body->GetSocketTransform(TEXT("weapon_r"));
+		Instance->SetSupportHand(TPSupportWeight, InGun.InverseTransformPosition(Palm), InGun.InverseTransformVectorNoScale(Fingers),
+			InGun.InverseTransformVectorNoScale(Normal), 0.f);
+		Instance->SetSupportInGunSpace();
+	}
+	else if (Gun)
 	{
 		FVector Palm, Fingers, Normal;
 		ComputeSupportPalm(Gun, Body, Palm, Fingers, Normal);
@@ -2376,8 +2447,10 @@ void UShieldbreakBodyAnimator::UpdateThirdPersonGrip(UShieldbreakBodyAnimInstanc
 	}
 	else if (TPSupportWeight > 0.f)
 	{
+		const bool bInGun = Instance->IsSupportInGunSpace();
 		Instance->SetSupportHand(TPSupportWeight, Instance->GetSupportTarget(), Instance->GetSupportFingers(), Instance->GetSupportPalmNormal(),
 			Instance->GetSupportCurl());
+		if (bInGun) { Instance->SetSupportInGunSpace(); }
 	}
 	else
 	{
@@ -2386,6 +2459,10 @@ void UShieldbreakBodyAnimator::UpdateThirdPersonGrip(UShieldbreakBodyAnimInstanc
 		bTPLeftGripInit = false;
 	}
 
+	if (PosedRight)
+	{
+		return; // the trigger hand is posed whole
+	}
 	if (bActive && Parts.Num() > 0)
 	{
 		SolveGripContact(Body, Parts, false, TPRightGrip, -50.f, RightMaxCurls(), SolveDelta);
@@ -2705,7 +2782,10 @@ void UShieldbreakBodyAnimator::CalibrateFirstPersonArms()
 {
 	using namespace ShieldbreakBodyAnimatorPrivate;
 	const FName Socket = FirstPersonArms->DoesSocketExist(TEXT("weapon_r")) ? FName(TEXT("weapon_r")) : FName(TEXT("hand_r"));
-	const FTransform SocketComponent = FirstPersonArms->GetSocketTransform(Socket, RTS_Component);
+	// A posed grip puts weapon_r in the hand itself, from the next evaluated pose on: work it out from the hand now.
+	const FTransform SocketComponent = FirstPersonGrip
+		? FirstPersonGrip->GetTransform() * FirstPersonArms->GetSocketTransform(TEXT("hand_r"), RTS_Component)
+		: FirstPersonArms->GetSocketTransform(Socket, RTS_Component);
 	// Guns attach to this socket unrotated, and our (and Lyra's) gun meshes point their barrel along +Y.
 	const FVector Barrel = SocketComponent.TransformVectorNoScale(FVector(0.0, 1.0, 0.0)).GetSafeNormal();
 

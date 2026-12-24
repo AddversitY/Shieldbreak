@@ -976,11 +976,11 @@ void AShieldbreakSelfTest::BuildSteps()
 							Count < 0 ? *Detail : *FString::Printf(TEXT("%d (%s)"), Count, *Detail));
 					}
 				};
-				// The gun's pistol grip must sit in the trigger hand's palm (2 cm: the grip centre from where the palm holds it).
+				// The trigger hand's fingers must close round the gun's pistol grip (within 2.5 cm of centred on it).
 				auto RecordHold = [this, Hold](const FString& What, float Error, const FString& Detail)
 				{
 					Lines.Add(FString::Printf(TEXT("INFO  trigger hand %s: %.2f cm (%s)"), *What, Error, *Detail));
-					if (Error < 0.f || Error > 2.f)
+					if (Error < 0.f || Error > 2.5f)
 					{
 						*Hold += FString::Printf(TEXT("%s%s: %s"), Hold->IsEmpty() ? TEXT("") : TEXT("; "), *What, *Detail);
 					}
@@ -1098,8 +1098,8 @@ void AShieldbreakSelfTest::BuildSteps()
 					if (Since < 0.3f) { return false; }
 					Check(TEXT("Hands never pass through guns (first person, reload, third person)"), Bad->IsEmpty(),
 						Bad->IsEmpty() ? TEXT("no finger or palm segment crosses the gun") : *Bad);
-					Check(TEXT("Every gun's pistol grip sits in the trigger hand's palm (first and third person)"), Hold->IsEmpty(),
-						Hold->IsEmpty() ? TEXT("all within 2 cm") : *Hold);
+					Check(TEXT("The trigger hand closes round every gun's pistol grip (first and third person)"), Hold->IsEmpty(),
+						Hold->IsEmpty() ? TEXT("all within 2.5 cm") : *Hold);
 					ClearDummies();
 					return true;
 				}

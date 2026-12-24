@@ -1,3 +1,11 @@
+**Hands hold every gun properly, first and third person (Claude, DESKTOP-888HMR5, 2026-12-24, branch `claude/wizardly-ishizaka-2c0564`).** Vincent: "fix how the hands sit on the weapons. This has been an issue for months".
+- **Causes:** the palm direction was read off the thumb and tilted about 40 degrees; the animations hold a gun a quarter turn off from how ours point; the per-frame finger solver only saw bone lines; the spliced wrists were torn open.
+- **Change:** each gun has its own posed grip, solved offline on the real glove and gun (`Art/blender/pose_grips.py` -> `Visuals/ShieldbreakGripPoses.inl`) and applied exactly. Wrists rebuilt closed (`Tools/make_fp_arms.py`). `sb.GripPoses 0` = old solver.
+- **New or changed gun:** run `Tools/DumpGripData.bat`, then `pose_grips.py`, then build. `Saved/GripData` holds Epic geometry: never commit it.
+- **Build:** PASS. **Self-test:** 229/229, 4 bots 157.4 FPS (Crucible; 157.9 before). `Hands never pass through guns` passes with no crossings; it was a standing failure.
+- **Test changed:** the pistol-grip check now measures whether the hand closes round the grip (2.5 cm); the old one probed along the tilted palm direction.
+- **Shots:** `docs/playtests/2026-12-24_hands/`. **Open:** Vincent's look check; third person was only looked at up close with the Battle Rifle; Keel FPS not measured; not tested online.
+
 **Aim assist turned down, any-angle sprint and slide (Claude, DESKTOP-888HMR5, 2026-12-24, branch `claude/wizardly-ishizaka-2c0564`).** Vincent, after playing the entry below: "a bit overtuned", and "sprint into a slide from any angle".
 - **Change:** aim assist down about a third (values in `docs/GAME_FEEL.md`). Players sprint in every direction (bots unchanged) and a slide goes where the input points at full speed; bodies lean the right way.
 - **Build:** PASS. **Self-test:** full run 226/229: known hands check, intermittent body pile-up check, and the new flick test, whose own input timing was wrong. After fixing that test only, the slide tests pass 11/11; the full run was not repeated. 4 bots 157.9 FPS (Crucible).

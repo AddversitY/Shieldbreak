@@ -13,7 +13,12 @@ soldier except its hands, with the mannequin's hands, plus LODs. The scanned glo
 (their fingers are fused, so closest-point weights put them on the palm) and stuck straight out through the guns
 (Vincent, 2026-12-08: "Fingers of the character model protrude through the guns").
 Report: Saved/Logs/MakeSoldier2Body.txt.
+
+The wrists (2026-12-24): cutting both parts where the hand's weights begin left two ragged edges with a see-through gap.
+The glove now carries on up the forearm inside the sleeve (GLOVE_IN), and the sleeve ends in a straight edge (CUFF) that
+narrows onto the glove over its last few centimetres, so nothing is open whichever way the wrist bends.
 """
+import math
 import os
 
 import unreal
@@ -27,6 +32,11 @@ SUIT_SLOT = "M_Team_Soldier2"
 HAND_SLOT = "M_Hands"
 OUT = os.path.join(unreal.Paths.project_saved_dir(), "Logs", "MakeSoldier2Body.txt" if BODY else "MakeFPArms.txt")
 lines = []
+
+CUFF = -3.2       # where the sleeve ends, cm along the forearm from the wrist (negative: toward the elbow)
+TAPER = 4.0       # the sleeve narrows onto the glove over this many cm
+CUFF_GAP = 0.25   # cm between the sleeve's edge and the glove
+GLOVE_IN = 11.0   # how far up the forearm the glove carries on
 
 FINGERS = ("thumb", "index", "middle", "ring", "pinky")
 
@@ -124,17 +134,78 @@ def triangles(mesh):
     return tris
 
 
+def positions(mesh):
+    lists = getattr(unreal, "GeometryScript_List", None) or unreal.GeometryScript_ListUtils
+    vl = pick(unreal.GeometryScript_MeshQueries.get_all_vertex_positions(mesh, False), unreal.GeometryScriptVectorList)
+    arr = lists.convert_vector_list_to_array(vl)
+    arr = pick(arr, unreal.Array) or arr
+    return [(v.x, v.y, v.z) for v in arr]
+
+
+class Wrist:
+    """Cylinder coordinates round one forearm: s cm past the wrist toward the hand, radius and angle."""
+
+    def __init__(self, bones, mesh, side):
+        infos = pick(first(bones, "get_all_bones_info")(mesh), unreal.Array)
+        at = {}
+        for b in infos:
+            local = b.get_editor_property("local_transform")
+            parent = int(b.get_editor_property("parent_index"))
+            world = local if parent < 0 else unreal.MathLibrary.compose_transforms(local, at[parent][1])
+            at[int(b.get_editor_property("index"))] = (str(b.get_editor_property("name")), world)
+        where = {n: t.translation for n, t in at.values()}
+        w, e = where["hand_" + side], where["lowerarm_" + side]
+        self.w = (w.x, w.y, w.z)
+        d = (w.x - e.x, w.y - e.y, w.z - e.z)
+        n = math.sqrt(sum(x * x for x in d))
+        self.ax = tuple(x / n for x in d)
+        a = (self.ax[1], -self.ax[0], 0.0)
+        n = math.sqrt(sum(x * x for x in a))
+        self.a = tuple(x / n for x in a)
+        self.b = (self.ax[1] * self.a[2] - self.ax[2] * self.a[1], self.ax[2] * self.a[0] - self.ax[0] * self.a[2],
+                  self.ax[0] * self.a[1] - self.ax[1] * self.a[0])
+
+    def to(self, p):
+        q = tuple(p[i] - self.w[i] for i in range(3))
+        s, x, y = (sum(q[i] * v[i] for i in range(3)) for v in (self.ax, self.a, self.b))
+        return s, math.hypot(x, y), math.atan2(y, x)
+
+    def back(self, s, radius, angle):
+        x, y = radius * math.cos(angle), radius * math.sin(angle)
+        return unreal.Vector(*(self.w[i] + s * self.ax[i] + x * self.a[i] + y * self.b[i] for i in range(3)))
+
+
+def glove_profile(points, wrist, bins=24):
+    """The glove's outer radius round the wrist where the sleeve ends, per angle (gaps filled from the neighbours)."""
+    out = [0.0] * bins
+    for p in points:
+        s, radius, angle = wrist.to(p)
+        if CUFF - 1.0 < s < CUFF + 1.0 and radius < 8:
+            k = int((angle + math.pi) / (2 * math.pi) * bins) % bins
+            out[k] = max(out[k], radius)
+    for _ in range(bins):
+        out = [v or max(out[k - 1], out[(k + 1) % bins]) for k, v in enumerate(out)]
+    out = [max(out[k - 1], out[k], out[(k + 1) % bins]) for k in range(bins)]
+
+    def at(angle):
+        u = (angle + math.pi) / (2 * math.pi) * bins - 0.5
+        k = math.floor(u)
+        return out[k % bins] * (1 - u + k) + out[(k + 1) % bins] * (u - k)
+    return at
+
+
 def keep_only(mesh, bones, keep):
-    """Deletes every triangle that has a vertex whose dominant bone fails keep(name). Returns triangles kept."""
+    """Deletes every triangle that has a vertex failing keep(dominant bone's name, position). Returns triangles kept."""
     names = bone_names(bones, mesh)
     dom = dominant_bones(bones, mesh)
+    pos = positions(mesh)
     tris = triangles(mesh)
     doomed = []
     for tid, t in enumerate(tris):
         ok = True
         for v in (t.x, t.y, t.z):
             b = dom.get(v, -1)
-            if b < 0 or not keep(names.get(b, "")):
+            if b < 0 or not keep(names.get(b, ""), pos[v]):
                 ok = False
                 break
         if not ok:
@@ -160,15 +231,53 @@ def main():
         raise RuntimeError("missing input asset (manny %s, soldier %s)" % (manny, soldier))
     bones = find_lib("GeometryScript_BoneWeights", "GeometryScriptLibrary_MeshBoneWeightFunctions")
 
-    arms = mesh_out(asset_utils.copy_mesh_from_skeletal_mesh(soldier, unreal.DynamicMesh(), copy_opts, lod), None)
-    report("soldier tris %d" % arms.get_triangle_count())
-    kept = keep_only(arms, bones, (lambda name: not is_hand(name)) if BODY else is_arm)
-    report("soldier arm tris kept %d" % kept)
-
     hands = mesh_out(asset_utils.copy_mesh_from_skeletal_mesh(manny, unreal.DynamicMesh(), copy_opts, lod), None)
     report("manny tris %d" % hands.get_triangle_count())
-    kept = keep_only(hands, bones, is_hand)
-    report("manny hand tris kept %d" % kept)
+    wrists = [Wrist(bones, hands, side) for side in "lr"]
+    glove = positions(hands)
+    profiles = [glove_profile(glove, w) for w in wrists]
+
+    def near(p):
+        """(wrist index, s, radius, angle) of the forearm p belongs to, or None."""
+        for k, w in enumerate(wrists):
+            s, radius, angle = w.to(p)
+            if radius < 12 and -20 < s < 25:
+                return k, s, radius, angle
+        return None
+
+    def keep_glove(name, p):
+        if is_hand(name):
+            return True
+        n = near(p)
+        # By place, not by name: the mannequin's wrist helper bones are neither hand nor lowerarm.
+        return n is not None and n[1] > -GLOVE_IN
+
+    def keep_soldier(name, p):
+        n = near(p)
+        if n is not None:
+            return n[1] < CUFF + 1.2      # one more ring, pulled back onto the straight edge below
+        return not is_hand(name) and (BODY or is_arm(name))
+
+    kept = keep_only(hands, bones, keep_glove)
+    report("manny hand and wrist tris kept %d" % kept)
+
+    arms = mesh_out(asset_utils.copy_mesh_from_skeletal_mesh(soldier, unreal.DynamicMesh(), copy_opts, lod), None)
+    report("soldier tris %d" % arms.get_triangle_count())
+    kept = keep_only(arms, bones, keep_soldier)
+    report("soldier tris kept %d" % kept)
+    move = first(unreal.GeometryScript_MeshEdits, "set_vertex_position")
+    moved = 0
+    for vid, p in enumerate(positions(arms)):
+        n = near(p)
+        if n is None or n[1] < CUFF - TAPER:
+            continue
+        k, along, radius, angle = n
+        t = min(1.0, (along - (CUFF - TAPER)) / TAPER)
+        t = t * t * (3 - 2 * t)
+        radius += (min(radius, profiles[k](angle) + CUFF_GAP + 0.35 * (1 - t)) - radius) * t
+        move(arms, vid, wrists[k].back(min(along, CUFF), radius, angle))
+        moved += 1
+    report("sleeve vertices fitted to the gloves %d" % moved)
 
     mats = unreal.GeometryScript_Materials
     report("material lib: %s" % [n for n in dir(mats) if not n.startswith("_")])
