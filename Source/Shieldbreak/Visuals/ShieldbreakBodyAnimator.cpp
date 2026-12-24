@@ -205,6 +205,10 @@ void UShieldbreakBodyAnimator::TickComponent(float DeltaTime, ELevelTick TickTyp
 			? CVarBodySlideLean.GetValueOnGameThread() * FMath::GetMappedRangeValueClamped(FVector2f(300.f, 900.f), FVector2f(0.55f, 1.f), SlideSpeed)
 			: 0.f;
 		AnimInstance->SetSlideLean(Lean);
+		if (Lean > 0.f && SlideSpeed > 1.f)
+		{
+			AnimInstance->SetSlideDirection(Body->GetComponentTransform().InverseTransformVectorNoScale(Character->GetVelocity().GetSafeNormal2D()));
+		}
 	}
 	UpdateThirdPersonRealism(AnimInstance, Body, DeltaTime);
 

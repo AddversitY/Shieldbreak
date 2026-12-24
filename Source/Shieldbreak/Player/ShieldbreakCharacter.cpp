@@ -64,22 +64,22 @@ namespace ShieldbreakCharacterPrivate
 	/** Live tuning by feel: scales the slowdown, follow and pull (not bullet magnetism). */
 	TAutoConsoleVariable<float> CVarAimAssistScale(TEXT("sb.AimAssistScale"), 1.f, TEXT("Scales aim slowdown, follow and pull. 1: default, 0.5: half, 1.5: maximum."));
 	/** Assist cone half-width at the target (cm), either side of the body. */
-	constexpr float AimAssistRadius = 170.f;
+	constexpr float AimAssistRadius = 135.f;
 	/** The cone never gets narrower than this, so distant enemies still catch the crosshair. Halved when zoomed. */
-	constexpr float AimAssistMinConeDegrees = 2.5f;
-	/** How fast the assist reaches full strength inside the cone: 1.7 = full over the inner 40%. */
-	constexpr float AimAssistRamp = 1.7f;
+	constexpr float AimAssistMinConeDegrees = 2.f;
+	/** How fast the assist reaches full strength inside the cone: 1.4 = full over the inner 30%. */
+	constexpr float AimAssistRamp = 1.4f;
 	constexpr float AimAssistMaxRange = 8000.f;
 	/** Stick speed multiplier with the crosshair dead on an enemy. */
-	constexpr float AimAssistFriction = 0.28f;
+	constexpr float AimAssistFriction = 0.36f;
 	/** Mouse speed multiplier dead on an enemy. */
-	constexpr float AimAssistMouseFriction = 0.45f;
+	constexpr float AimAssistMouseFriction = 0.6f;
 	/** Pull toward the enemy, degrees per second at full strength. */
-	constexpr float AimAssistPullDegreesPerSecond = 30.f;
-	constexpr float AimAssistMousePullDegreesPerSecond = 24.f;
+	constexpr float AimAssistPullDegreesPerSecond = 21.f;
+	constexpr float AimAssistMousePullDegreesPerSecond = 15.f;
 	/** Follow: the share of the enemy's movement across the view that the aim makes for the player. */
-	constexpr float AimAssistFollow = 0.65f;
-	constexpr float AimAssistMouseFollow = 0.6f;
+	constexpr float AimAssistFollow = 0.48f;
+	constexpr float AimAssistMouseFollow = 0.4f;
 	/** Pull and follow act only this long after look input (or while moving). */
 	constexpr float AimAssistActiveTime = 0.2f;
 	/** Seconds after the last stick input that a player still counts as on a controller. */

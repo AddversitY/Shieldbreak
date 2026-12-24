@@ -29,7 +29,7 @@ AWeapon_BattleRifle::AWeapon_BattleRifle()
 	Stats.Scope = EShieldbreakScope::Marksman;
 	Stats.RecoilPitch = 0.35f;
 	// Battle Rifle: generous at mid range, like a Halo precision rifle.
-	Stats.MagnetismDegrees = 2.6f;
+	Stats.MagnetismDegrees = 2.f;
 	Stats.MagnetismRange = 9000.f;
 	Stats.Color = FLinearColor(0.28f, 0.32f, 0.26f);
 	Stats.TracerColor = FLinearColor(1.f, 0.85f, 0.4f);
@@ -68,7 +68,7 @@ AWeapon_SniperRifle::AWeapon_SniperRifle()
 	Stats.Scope = EShieldbreakScope::LongRange;
 	Stats.RecoilPitch = 1.8f;
 	// Sniper: a small cone, so the shot still has to be lined up.
-	Stats.MagnetismDegrees = 1.1f;
+	Stats.MagnetismDegrees = 0.9f;
 	Stats.MagnetismRange = 15000.f;
 	Stats.Color = FLinearColor(0.12f, 0.12f, 0.14f);
 	Stats.TracerColor = FLinearColor(1.f, 1.f, 0.9f);
@@ -133,7 +133,7 @@ AWeapon_Sidearm::AWeapon_Sidearm()
 	Stats.ZoomFOV = 55.f;
 	Stats.RecoilPitch = 0.6f;
 	// Sidearm: short range, the widest cone.
-	Stats.MagnetismDegrees = 3.f;
+	Stats.MagnetismDegrees = 2.3f;
 	Stats.MagnetismRange = 6000.f;
 	Stats.Color = FLinearColor(0.22f, 0.22f, 0.25f);
 	Stats.TracerColor = FLinearColor(1.f, 0.85f, 0.45f);
@@ -168,7 +168,7 @@ AWeapon_RailLance::AWeapon_RailLance()
 	Stats.ZoomFOV = 45.f;
 	Stats.RecoilPitch = 1.5f;
 	// Rail Lance.
-	Stats.MagnetismDegrees = 1.6f;
+	Stats.MagnetismDegrees = 1.2f;
 	Stats.MagnetismRange = 12000.f;
 	Stats.Color = FLinearColor(0.85f, 0.88f, 0.92f);
 	Stats.TracerColor = FLinearColor(0.2f, 0.95f, 1.f);

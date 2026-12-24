@@ -26,6 +26,11 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shieldbreak|Sprint")
 	float SprintSpeed = 1020.f;
 
+	/** Sprint in every direction, not only forward, so a slide can start from any angle. Players only: bots
+	 *  still sprint roughly forward, so they never strafe at sprint speed in a fight. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shieldbreak|Sprint")
+	bool bSprintAnyDirection = true;
+
 	/** Seconds of crouched jump-hold for a full Power Jump. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shieldbreak|Power Jump")
 	float PowerJumpChargeTime = 0.5f;

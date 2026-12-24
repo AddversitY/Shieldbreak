@@ -109,6 +109,7 @@ private:
 	float TargetAimPitch = 0.f;
 	float SlideLean = 0.f;
 	float TargetSlideLean = 0.f;
+	FVector SlideDirection = FVector::ZeroVector;
 	FVector AimAxis = FVector::RightVector;
 	/** Shot recoil on the upper body: extra spine pitch (degrees) springing back to 0. */
 	float KickPitch = 0.f;
@@ -173,6 +174,8 @@ public:
 
 	/** Crouch-slide lean in degrees (0 = none); the proxy eases toward it. */
 	void SetSlideLean(float Degrees) { SlideLeanDegrees = Degrees; }
+	/** Which way the slide goes, in component space: the hips tip back from it and the feet lead into it. */
+	void SetSlideDirection(const FVector& InComponentSpace) { SlideDirection = InComponentSpace; }
 	UAnimSequenceBase* GetPoseAnimation() const { return RequestedAnimation; }
 	float GetAimPitch() const { return AimPitch; }
 	/** Diagnostic snapshot; completes any in-flight animation work before reading. */
@@ -281,6 +284,7 @@ private:
 	float PlayRate = 1.f;
 	float AimPitch = 0.f;
 	float SlideLeanDegrees = 0.f;
+	FVector SlideDirection = FVector::ZeroVector;
 	FVector AimAxis = FVector::RightVector;
 	/** Sum of every AddFireKick strength; the proxy applies the difference since its last update. */
 	float KickTotal = 0.f;

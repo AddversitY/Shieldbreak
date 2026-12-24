@@ -14,25 +14,25 @@ Vincent's call: **no recoil**, and **Halo-style aim assist**. This pass also mak
    `AShieldbreakWeapon::ApplyMagnetism` runs on the shooter's machine after spread and before `ServerFireShot`.
    A shot that already hits a character is left exactly as aimed. A near miss on an enemy's body (the hips to the
    neck, not the head, so headshots still need aim) bends onto it, just inside the edge it passed. The extra reach
-   is `MagnetismDegrees` wide, capped at 90 cm, at full strength out to half of `MagnetismRange` and fading to zero
+   is `MagnetismDegrees` wide, capped at 70 cm, at full strength out to half of `MagnetismRange` and fading to zero
    at it. The bent path must be clear of walls. The server's direction check allows `MagnetismDegrees` more.
 
    | Weapon | MagnetismDegrees | MagnetismRange |
    |---|---|---|
-   | Battle Rifle | 2.6 | 90 m |
-   | Sidearm | 3.0 | 60 m |
-   | Sniper Rifle | 1.1 | 150 m |
-   | Rail Lance | 1.6 | 120 m |
+   | Battle Rifle | 2.0 | 90 m |
+   | Sidearm | 2.3 | 60 m |
+   | Sniper Rifle | 0.9 | 150 m |
+   | Rail Lance | 1.2 | 120 m |
    | Rocket Launcher | none (projectile) | |
 
-2. **Slowdown** over an enemy: on target the stick slows to 28%, the mouse to 45%.
-3. **Follow and pull** (mouse and controller, since 2026-12-24, Vincent: "way more auto aim"): the aim makes 60% (mouse)
-   or 65% (stick) of the enemy's movement across the view, and pulls at 24 / 30 degrees per second. Only while the
+2. **Slowdown** over an enemy: on target the stick slows to 36%, the mouse to 60%.
+3. **Follow and pull** (mouse and controller, since 2026-12-24, Vincent: "way more auto aim", then turned down a bit): the aim makes 40% (mouse)
+   or 48% (stick) of the enemy's movement across the view, and pulls at 15 / 21 degrees per second. Only while the
    player is looking or moving; an idle view never moves. It aims at the nearest point from hips to head, so it
    doesn't drag a headshot down to the chest.
 
-The cone is 170 cm either side of the body, never under 2.5 degrees (half that zoomed), out to 80 m, at full strength
-over the inner 40%. Live tuning: `sb.AimAssistScale` (0 to 1.5) scales slowdown, follow and pull. The values are at the top of
+The cone is 135 cm either side of the body, never under 2 degrees (half that zoomed), out to 80 m, at full strength
+over the inner 30%. Live tuning: `sb.AimAssistScale` (0 to 1.5) scales slowdown, follow and pull. The values are at the top of
 `ShieldbreakCharacter.cpp`. This replaces the unmerged `claude/aim-assist` branch.
 
 Self-tests: "Bullet magnetism bends a near miss onto the enemy" (plus a wide miss, a direct hit, and assist off),
@@ -55,6 +55,12 @@ moves an idle view), and the controller tracking test.
   its owner, and it only draws while bursting.
 - Your own shield popping flashes the view blue for 0.3 s (one HUD tile).
 - Self-test: "Hit markers report shield hits, shield pops and kills" (also checks the burst and self-damage).
+
+## Sprint and slide from any angle (2026-12-24)
+Vincent: "sprint into a slide from any angle". Players sprint at full speed in every direction (`bSprintAnyDirection`;
+bots still only forward), and a slide goes where the movement input points with all of the run's speed, so a flick
+sideways out of a forward sprint slides sideways. No input: straight on. Third-person bodies lean and lead with the foot
+on the slide's side. Self-tests: "Any-angle slide" (45, 90, 135, 180, -90 and the flick), shots `tp_slide_left/right/back`.
 
 ## Sprint into slide (2026-12-05)
 

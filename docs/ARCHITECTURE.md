@@ -183,9 +183,9 @@ Halo-style feel plus the **Momentum Carry** mechanic, network-predicted with a c
   BrakingDecelerationFalling 0, FallingLateralFriction 0, crouched half height 58, `bCanWalkOffLedgesWhenCrouching`,
   `NavAgentProps.bCanCrouch = true`.
 - Sprint: `void SetSprinting(bool)` sets `Safe_bWantsToSprint` (sent as `FLAG_Custom_0`). Sprint speed only
-  applies while walking, not crouched, and moving forward-ish (dot(velocity dir, actor forward) > 0.5).
+  applies while walking and not crouched: players in any direction, bots only forward-ish (dot > 0.5).
 - Slide: entered in `UpdateCharacterStateBeforeMovement` when walking + `bWantsToCrouch` + sprinting + 2D speed ≥ 650.
-  Entry boost +450 along velocity, capped at 1450 total. `PhysSlide` (`MOVE_Custom`/`CMOVE_Slide`): friction 0.35,
+  Entry boost +450 along the movement input (velocity if none), capped at 1450 total. `PhysSlide` (`MOVE_Custom`/`CMOVE_Slide`): friction 0.35,
   braking 530 (tuned 2026-11-04: ~19% farther than 1150/350, same ~1.3 s duration), gravity pulls along slopes (downhill slides accelerate), only lateral steering input. Exits
   (to walking) when speed < 380, crouch released, or no floor. Capsule stays crouched while sliding.
 - `IsMovingOnGround()` returns true while sliding (so jumping out of a slide works).

@@ -1,3 +1,8 @@
+**Aim assist turned down, any-angle sprint and slide (Claude, DESKTOP-888HMR5, 2026-12-24, branch `claude/wizardly-ishizaka-2c0564`).** Vincent, after playing the entry below: "a bit overtuned", and "sprint into a slide from any angle".
+- **Change:** aim assist down about a third (values in `docs/GAME_FEEL.md`). Players sprint in every direction (bots unchanged) and a slide goes where the input points at full speed; bodies lean the right way.
+- **Build:** PASS. **Self-test:** full run 226/229: known hands check, intermittent body pile-up check, and the new flick test, whose own input timing was wrong. After fixing that test only, the slide tests pass 11/11; the full run was not repeated. 4 bots 157.9 FPS (Crucible).
+- **Open:** Vincent's feel check; not tested online (the slide direction uses the predicted move's input).
+
 **Much stronger aim assist, tests done (Claude, DESKTOP-888HMR5, 2026-12-24, branch `claude/wizardly-ishizaka-2c0564`).** Vincent: "way more auto aim", plays on mouse.
 - **Change:** mouse and controller both follow and pull now, wider cone, heavier slowdown, about double the bullet magnetism, no pull off the head. Values: `docs/GAME_FEEL.md`; live tuning `sb.AimAssistScale`.
 - **Build:** PASS. **Self-test, final values:** 218/220 (known hands check; intermittent body pile-up check). All aim checks pass. 4 bots 156.7 FPS (Crucible). Lighter mouse values before that: 219/220, 165.4 FPS.

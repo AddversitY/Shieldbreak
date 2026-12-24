@@ -167,6 +167,7 @@ void FShieldbreakBodyAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float D
 	TargetAimPitch = FMath::Clamp(Instance->AimPitch, -ShieldbreakBodyAnimPrivate::MaxAimPitch, ShieldbreakBodyAnimPrivate::MaxAimPitch);
 	AimAxis = Instance->AimAxis.GetSafeNormal();
 	TargetSlideLean = FMath::Clamp(Instance->SlideLeanDegrees, 0.f, 45.f);
+	SlideDirection = Instance->SlideDirection.GetSafeNormal2D();
 	TriggerWeight = FMath::Clamp(Instance->TriggerWeight, 0.f, 1.f);
 	TriggerTarget = Instance->TriggerTarget;
 	TriggerForward = Instance->TriggerForward;
@@ -925,6 +926,11 @@ void FShieldbreakBodyAnimProxy::ApplySlideLean(FPoseContext& Output) const
 	{
 		return;
 	}
+	// Any-angle slides: lean about the axis across the slide, not the one across the view, and lead with the foot on
+	// that side so the legs don't cross. Straight ahead this is AimAxis and the left foot, as before.
+	const FVector Forward = SlideDirection.IsNearlyZero() ? FVector::CrossProduct(AimAxis, FVector::UpVector).GetSafeNormal() : SlideDirection;
+	const FVector Axis = FVector::CrossProduct(FVector::UpVector, Forward).GetSafeNormal();
+	const int32 Lead = FVector::DotProduct(Forward, AimAxis) > 0.35f ? 1 : 0;
 	FCompactPose& Pose = Output.Pose;
 	const FCompactPoseBoneIndex None(INDEX_NONE);
 	const auto ComponentSpace = [&Pose, None](FCompactPoseBoneIndex Bone)
@@ -967,7 +973,7 @@ void FShieldbreakBodyAnimProxy::ApplySlideLean(FPoseContext& Output) const
 	const FCompactPoseBoneIndex Pelvis = FindCompactBone(Pose, TEXT("pelvis"));
 	if (Pelvis.IsValid())
 	{
-		TurnInComponentSpace(Pelvis, FQuat(AimAxis, -FMath::DegreesToRadians(SlideLean)));
+		TurnInComponentSpace(Pelvis, FQuat(Axis, -FMath::DegreesToRadians(SlideLean)));
 		const FVector Drop(0.f, 0.f, -0.4f * SlideLean);
 		Pose[Pelvis].AddToTranslation(ComponentRotationOfParent(Pelvis).Inverse().RotateVector(Drop));
 	}
@@ -975,13 +981,11 @@ void FShieldbreakBodyAnimProxy::ApplySlideLean(FPoseContext& Output) const
 	const FCompactPoseBoneIndex Spine = FindCompactBone(Pose, TEXT("spine_01"));
 	if (Spine.IsValid())
 	{
-		TurnInComponentSpace(Spine, FQuat(AimAxis, FMath::DegreesToRadians(0.6f * SlideLean)));
+		TurnInComponentSpace(Spine, FQuat(Axis, FMath::DegreesToRadians(0.6f * SlideLean)));
 	}
 
 	// Feet stay on the floor (tipping the hips alone kicked the legs up into the air): a two-bone IK puts each foot
-	// back on the floor. The lead (left) foot reaches out ahead, feet first; the right stays folded under the body.
-	const FVector Forward = FVector::CrossProduct(AimAxis, FVector::UpVector).GetSafeNormal();
-	const float Reach[2] = { 2.4f * SlideLean, 0.3f * SlideLean };
+	// back on the floor. The lead foot reaches out ahead, feet first; the other stays folded under the body.
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
 		if (!bLeg[Side]) { continue; }
@@ -990,7 +994,7 @@ void FShieldbreakBodyAnimProxy::ApplySlideLean(FPoseContext& Output) const
 		const FTransform LowerCS = ComponentSpace(Calves[Side]);
 		const FTransform FootCS = ComponentSpace(Feet[Side]);
 		const FVector A = UpperCS.GetLocation(), B = LowerCS.GetLocation(), C = FootCS.GetLocation();
-		const FVector Target = FootStart[Side].GetLocation() + Forward * Reach[Side] + FVector(0.f, 0.f, Side == 0 ? 2.f : 0.f);
+		const FVector Target = FootStart[Side].GetLocation() + Forward * ((Side == Lead ? 2.4f : 0.3f) * SlideLean) + FVector(0.f, 0.f, Side == Lead ? 2.f : 0.f);
 		const float L1 = static_cast<float>(FVector::Dist(A, B)), L2 = static_cast<float>(FVector::Dist(B, C));
 		const FVector ToTarget = Target - A;
 		const float Dist = static_cast<float>(ToTarget.Size());
@@ -1013,7 +1017,7 @@ void FShieldbreakBodyAnimProxy::ApplySlideLean(FPoseContext& Output) const
 		NewLowerCS.SetLocation(NewB);
 		// The planted foot keeps its crouch angle; the lead foot tips heel-down, toes up.
 		FTransform NewFootCS = FootStart[Side];
-		if (Side == 0) { NewFootCS.SetRotation((FQuat(AimAxis, -FMath::DegreesToRadians(0.8f * SlideLean)) * NewFootCS.GetRotation()).GetNormalized()); }
+		if (Side == Lead) { NewFootCS.SetRotation((FQuat(Axis, -FMath::DegreesToRadians(0.8f * SlideLean)) * NewFootCS.GetRotation()).GetNormalized()); }
 		NewFootCS.SetLocation(NewC);
 
 		Pose[Thighs[Side]] = NewUpperCS.GetRelativeTransform(ParentCS);

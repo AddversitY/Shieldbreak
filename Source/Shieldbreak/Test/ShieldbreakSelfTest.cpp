@@ -1726,6 +1726,117 @@ void AShieldbreakSelfTest::BuildSteps()
 			return false;
 		}, 8.f });
 
+	// ---- Sprint into a slide from any angle: always down the runway (+X), with the view turned away from it. The last
+	//      one runs forward and flicks the input sideways as the slide starts. ----
+	for (const int32 Angle : { 45, 90, 135, 180, -90, 0 })
+	{
+		const bool bFlick = Angle == 0;
+		Steps.Add({ bFlick ? FString(TEXT("Any-angle slide: flick sideways out of a forward sprint")) : FString::Printf(TEXT("Any-angle slide: view turned %d deg from the run"), Angle),
+			[this, Angle]()
+			{
+				ClearDummies();
+				A = PossessLocalDummy(FTransform(FRotator(0.f, static_cast<float>(Angle), 0.f), RunwayStart));
+			},
+			[this, Angle, bFlick](float Elapsed)
+			{
+				const FString Label = bFlick ? FString(TEXT("flick to the side")) : FString::Printf(TEXT("%d deg"), Angle);
+				UShieldbreakMovementComponent* Move = A ? A->GetShieldbreakMovement() : nullptr;
+				if (!Move || !A->GetController())
+				{
+					Check(FString::Printf(TEXT("Any-angle slide (%s)"), *Label), false, TEXT("no local runner"));
+					return true;
+				}
+				A->GetController()->SetControlRotation(FRotator(0.f, static_cast<float>(Angle), 0.f));
+				if (Elapsed < 0.4f)
+				{
+					return false;
+				}
+				const float Speed = static_cast<float>(A->GetVelocity().Size2D());
+				const bool bStartSlide = Phase == 0 && (Speed >= Move->SprintSpeed - 30.f || Elapsed >= 2.f);
+				// The flick's sideways input lands together with the crouch: the slide takes its direction as it starts.
+				const FVector Way = bFlick && (Phase > 0 || bStartSlide) ? FVector::RightVector : FVector::ForwardVector;
+				A->AddMovementInput(Way, 1.f);
+				A->SetSprinting(true);
+				if (Phase == 0)
+				{
+					if (!bStartSlide)
+					{
+						return false;
+					}
+					Value0 = Speed;
+					A->StartCrouchOrSlide();
+					Mark = Now();
+					Phase = 1;
+					return false;
+				}
+				if (Now() - Mark < 0.15f)
+				{
+					return false;
+				}
+				const float Along = static_cast<float>(FVector::DotProduct(A->GetVelocity().GetSafeNormal2D(), Way));
+				const float ViewOff = static_cast<float>(FMath::Abs(FRotator::NormalizeAxis(A->GetActorRotation().Yaw - Angle)));
+				Check(FString::Printf(TEXT("Any-angle slide (%s): full sprint, then a full-speed slide that way"), *Label),
+					Value0 >= Move->SprintSpeed - 30.f && Move->IsSliding() && Speed > Move->SprintSpeed && Along > 0.95f && ViewOff < 5.f,
+					FString::Printf(TEXT("sprint %s, slide %s uu/s, along %s, sliding %d"), *Num(Value0), *Num(Speed), *Num(Along), Move->IsSliding()));
+				A->StopCrouchOrSlide();
+				A->SetSprinting(false);
+				ClearDummies();
+				return true;
+			}, 5.f });
+	}
+
+	// The same slides on a third-person soldier, for the pose: tp_slide_right (view turned left of the run), _left, _back.
+	for (const int32 Angle : { -90, 90, 180 })
+	{
+		Steps.Add({ FString::Printf(TEXT("Any-angle slide pose, %d deg"), Angle),
+			[this, Angle]()
+			{
+				ClearDummies();
+				B = SpawnDummy(RunwayStart + FVector(0.f, 220.f, 0.f), static_cast<float>(Angle), true);
+			},
+			[this, Angle](float Elapsed)
+			{
+				UShieldbreakMovementComponent* Move = B ? B->GetShieldbreakMovement() : nullptr;
+				APlayerController* PC = GetWorld()->GetFirstPlayerController();
+				if (!Move || !PC) { Check(TEXT("Any-angle slide pose"), false, TEXT("no soldier")); return true; }
+				if (Elapsed < 0.4f) { return false; }
+				B->AddMovementInput(FVector::ForwardVector, 1.f);
+				B->SetSprinting(true);
+				if (Phase == 0)
+				{
+					if (Elapsed < 0.9f) { return false; }
+					B->StartCrouchOrSlide();
+					FActorSpawnParameters CameraParams;
+					CameraParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+					const FVector Body = B->GetActorLocation();
+					const FVector Eye = Body + FVector(230.f, 300.f, 30.f);
+					if (ACameraActor* Cam = GetWorld()->SpawnActor<ACameraActor>(ACameraActor::StaticClass(), FTransform((Body + FVector(30.f, 0.f, -25.f) - Eye).Rotation(), Eye), CameraParams))
+					{
+						Cam->Tags.Add(TEXT("SBSlideCam"));
+						Cam->AttachToActor(B, FAttachmentTransformRules::KeepWorldTransform);
+						PC->SetViewTarget(Cam);
+					}
+					Mark = Now(); Phase = 1; return false;
+				}
+				if (Phase == 1)
+				{
+					if (Now() - Mark < 0.35f) { return false; }
+					Check(FString::Printf(TEXT("A soldier facing %d deg off the slide holds the slide pose"), Angle),
+						Move->IsSliding() && B->GetBodyAnimator() && B->GetBodyAnimator()->GetCurrentPose() == EShieldbreakBodyPose::Slide);
+					TakeShot(Angle == 180 ? TEXT("tp_slide_back") : (Angle < 0 ? TEXT("tp_slide_right") : TEXT("tp_slide_left")), true);
+					Phase = 2; return false;
+				}
+				if (Now() - Mark < 0.5f) { return false; }
+				for (TActorIterator<ACameraActor> It(GetWorld()); It; ++It)
+				{
+					if (It->Tags.Contains(TEXT("SBSlideCam"))) { It->Destroy(); }
+				}
+				if (APawn* Pawn = PC->GetPawn()) { PC->SetViewTarget(Pawn); }
+				ClearDummies();
+				return true;
+			}, 5.f });
+	}
+
 	// ---- Sprint into slide, as it looks: first person from a possessed runner, third person from a side camera
 	//      riding along with a second runner. Shots: <map>_shot_fp_sprint / fp_slide_entry / fp_slide_mid / tp_slide.
 	Steps.Add({ TEXT("Sprint into slide looks right (first and third person)"),
