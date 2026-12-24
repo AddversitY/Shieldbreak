@@ -3647,7 +3647,52 @@ void AShieldbreakSelfTest::BuildPresentationSteps()
 			return true;
 		}, 3.f });
 
-	// ---- Aim slowdown also helps mouse players (lighter than on a controller, and with no tracking pull). ----
+	// ---- The aim follows a strafing enemy for a mouse player who is aiming, at head height too, and lets go behind them. ----
+	Steps.Add({ TEXT("Mouse aim assist follows a strafing enemy"),
+		[this]()
+		{
+			ClearDummies();
+			A = PossessLocalDummy(FTransform(ShieldbreakSelfTestPrivate::RangeA + FVector(0.f, 0.f, 1500.f)));
+			B = SpawnDummy(ShieldbreakSelfTestPrivate::RangeA + FVector(1000.f, 0.f, 1500.f), 180.f, false);
+			for (AShieldbreakCharacter* Dummy : { A.Get(), B.Get() })
+			{
+				if (Dummy && Dummy->GetCharacterMovement())
+				{
+					Dummy->GetCharacterMovement()->StopMovementImmediately();
+					Dummy->GetCharacterMovement()->SetMovementMode(MOVE_Flying);
+				}
+			}
+		},
+		[this](float Elapsed)
+		{
+			using namespace ShieldbreakSelfTestPrivate;
+			AController* Controller = A ? A->GetController() : nullptr;
+			if (!Controller || !B || !B->GetHeadMesh()) { Check(TEXT("Mouse aim assist follows a strafing enemy"), false, TEXT("no local pawn")); return true; }
+			const FRotator ToHead = (B->GetHeadMesh()->GetComponentLocation() - A->GetAimOrigin()).Rotation();
+			if (Elapsed < 0.5f)
+			{
+				Controller->SetControlRotation(ToHead);
+				return false;
+			}
+			A->NotifyMouseLook(); // as if the mouse were in use
+			// 3 m/s sideways for a second, about 17 degrees at 10 m.
+			const float Side = FMath::Min(Elapsed - 0.5f, 1.f) * 300.f;
+			B->SetActorLocation(RangeA + FVector(1000.f, Side, 1500.f));
+			if (Elapsed < 1.5f)
+			{
+				return false;
+			}
+			const FRotator View = Controller->GetControlRotation();
+			const float YawOff = static_cast<float>(FMath::Abs(FRotator::NormalizeAxis(ToHead.Yaw - View.Yaw)));
+			const float PitchOff = static_cast<float>(FMath::Abs(FRotator::NormalizeAxis(ToHead.Pitch - View.Pitch)));
+			Check(TEXT("Mouse aim assist follows a strafing enemy"), YawOff < 6.f && !A->IsUsingGamepadLook(),
+				FString::Printf(TEXT("%s deg behind after a 17 deg strafe"), *Num(YawOff)));
+			Check(TEXT("...without dragging the aim off the head"), PitchOff < 1.5f, FString::Printf(TEXT("%s deg"), *Num(PitchOff)));
+			ClearDummies();
+			return true;
+		}, 4.f });
+
+	// ---- Aim slowdown also helps mouse players (lighter than on a controller, and never moves an idle view). ----
 	Steps.Add({ TEXT("Aim slowdown works with a mouse"),
 		[this]()
 		{
@@ -3679,7 +3724,7 @@ void AShieldbreakSelfTest::BuildPresentationSteps()
 			const float Yaw = static_cast<float>(FRotator::NormalizeAxis(Controller->GetControlRotation().Yaw));
 			Check(TEXT("Aim slowdown works with a mouse"), A->GetAimAssistStrength() > 0.5f && !A->IsUsingGamepadLook(),
 				FString::Printf(TEXT("strength %s"), *ShieldbreakSelfTestPrivate::Num(A->GetAimAssistStrength())));
-			Check(TEXT("...without pulling a mouse player's view"), FMath::Abs(Yaw) < 0.01f, FString::Printf(TEXT("yaw %s"), *ShieldbreakSelfTestPrivate::Num(Yaw)));
+			Check(TEXT("...and never moves an idle mouse player's view"), FMath::Abs(Yaw) < 0.01f, FString::Printf(TEXT("yaw %s"), *ShieldbreakSelfTestPrivate::Num(Yaw)));
 			ClearDummies();
 			return true;
 		}, 3.f });

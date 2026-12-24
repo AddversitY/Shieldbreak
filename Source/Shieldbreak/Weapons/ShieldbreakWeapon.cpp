@@ -47,7 +47,7 @@ namespace ShieldbreakWeaponPrivate
 	constexpr float RateTolerance = 1.25f;
 	constexpr float HeatIdleDelay = 0.25f;
 	/** Bullet magnetism never bends a shot that passes farther than this (cm) from the body line. */
-	constexpr float MagnetismMaxMiss = 40.f;
+	constexpr float MagnetismMaxMiss = 90.f;
 	/** How far from the body line a shot still hits anyway (the capsule's radius). */
 	constexpr float MagnetismBodyRadius = 38.f;
 }

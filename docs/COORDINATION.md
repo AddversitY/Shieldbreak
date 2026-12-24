@@ -1,3 +1,8 @@
+**Much stronger aim assist, tests done (Claude, DESKTOP-888HMR5, 2026-12-24, branch `claude/wizardly-ishizaka-2c0564`).** Vincent: "way more auto aim", plays on mouse.
+- **Change:** mouse and controller both follow and pull now, wider cone, heavier slowdown, about double the bullet magnetism, no pull off the head. Values: `docs/GAME_FEEL.md`; live tuning `sb.AimAssistScale`.
+- **Build:** PASS. **Self-test, final values:** 218/220 (known hands check; intermittent body pile-up check). All aim checks pass. 4 bots 156.7 FPS (Crucible). Lighter mouse values before that: 219/220, 165.4 FPS.
+- **Open:** Vincent's feel check on mouse; no real-controller or online test.
+
 **Keel beauty pass done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-23, branch `claude/wizardly-ishizaka-2c0564`, worktree `.claude/worktrees/wizardly-ishizaka-2c0564`).** Includes PR #25's branch and `night/keel-visuals`.
 - **Look:** pod, deck columns, plinths, bridge consoles and wall panels remodelled; graphite with purple accents; softer warm lamps; cleaner windows. Visual only. Before/after and details: `docs/playtests/2026-12-23_keel_beauty/`.
 - **Self-test:** full 216/218, Keel 49/50 twice. Failures: the known hands check, and `A body killed over another dead body lands on it`, which is intermittent (1 of 2 reruns passed). Not rerun on main; cause open.

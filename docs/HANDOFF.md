@@ -52,9 +52,8 @@ fixed-view FPS, and Visual Studio needs a repair on the desktop before the norma
    approved by Vincent**. Don't build on them without his review.
 5. **Creekbed vertical slice** is paused until Keel is finished: [CREEKBED_SLICE_PLAN.md](CREEKBED_SLICE_PLAN.md).
    Outpost tooling (`BuildCreekbedOutpost.ps1`, `-SBNoCreekbedOutpost`) is merged.
-6. **Unmerged branch `claude/aim-assist`** (`cf0ff6b`, 2026-11-26, one commit): aim assist for mouse as well as
-   controller, per-input tuning in `UShieldbreakAimAssistSettings`. Never opened as a PR or desktop-tested.
-   Rebase onto main, build, self-test, then open a PR if Vincent wants mouse aim assist.
+6. **Aim assist** is much stronger for mouse and controller since 2026-12-24 ([GAME_FEEL.md](GAME_FEEL.md)); awaiting
+   Vincent's feel check. The unmerged branch `claude/aim-assist` is superseded.
 7. Stale, superseded branches (leave alone, don't merge): `claude/project-thread-e45jnz` (draft PR #12, old Keel
    Cradle), `claude/project-thread-sdxhnx` (draft PR #17, soldier v3, replaced by Soldier2),
    `claude/project-thread-jmd5ge` (Wraith trooper, replaced by Soldier2).

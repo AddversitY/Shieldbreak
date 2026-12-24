@@ -60,15 +60,28 @@ namespace ShieldbreakCharacterPrivate
 
 	// Aim assist, Halo-style: friction slows the aim near an enemy, the stick view eases along with them, and the
 	// weapons bend near misses onto the body (bullet magnetism, AShieldbreakWeapon::ApplyMagnetism).
-	TAutoConsoleVariable<int32> CVarAimAssist(TEXT("sb.AimAssist"), 1, TEXT("1: players get aim assist (slowdown, controller tracking, bullet magnetism). 0: none."));
-	/** Assist cone half-width at the target (cm): about a body's width either side of the chest. */
-	constexpr float AimAssistRadius = 90.f;
-	constexpr float AimAssistMaxRange = 6000.f;
+	TAutoConsoleVariable<int32> CVarAimAssist(TEXT("sb.AimAssist"), 1, TEXT("1: players get aim assist (slowdown, tracking, bullet magnetism). 0: none."));
+	/** Live tuning by feel: scales the slowdown, follow and pull (not bullet magnetism). */
+	TAutoConsoleVariable<float> CVarAimAssistScale(TEXT("sb.AimAssistScale"), 1.f, TEXT("Scales aim slowdown, follow and pull. 1: default, 0.5: half, 1.5: maximum."));
+	/** Assist cone half-width at the target (cm), either side of the body. */
+	constexpr float AimAssistRadius = 170.f;
+	/** The cone never gets narrower than this, so distant enemies still catch the crosshair. Halved when zoomed. */
+	constexpr float AimAssistMinConeDegrees = 2.5f;
+	/** How fast the assist reaches full strength inside the cone: 1.7 = full over the inner 40%. */
+	constexpr float AimAssistRamp = 1.7f;
+	constexpr float AimAssistMaxRange = 8000.f;
 	/** Stick speed multiplier with the crosshair dead on an enemy. */
-	constexpr float AimAssistFriction = 0.45f;
-	/** Mouse speed multiplier dead on an enemy: a gentle drag, so flicks still feel 1:1. */
-	constexpr float AimAssistMouseFriction = 0.75f;
-	constexpr float AimAssistPullDegreesPerSecond = 9.f;
+	constexpr float AimAssistFriction = 0.28f;
+	/** Mouse speed multiplier dead on an enemy. */
+	constexpr float AimAssistMouseFriction = 0.45f;
+	/** Pull toward the enemy, degrees per second at full strength. */
+	constexpr float AimAssistPullDegreesPerSecond = 30.f;
+	constexpr float AimAssistMousePullDegreesPerSecond = 24.f;
+	/** Follow: the share of the enemy's movement across the view that the aim makes for the player. */
+	constexpr float AimAssistFollow = 0.65f;
+	constexpr float AimAssistMouseFollow = 0.6f;
+	/** Pull and follow act only this long after look input (or while moving). */
+	constexpr float AimAssistActiveTime = 0.2f;
 	/** Seconds after the last stick input that a player still counts as on a controller. */
 	constexpr float AimAssistMemory = 2.f;
 
@@ -876,7 +889,11 @@ void AShieldbreakCharacter::Input_Move(const FInputActionValue& Value)
 
 void AShieldbreakCharacter::Input_Look(const FInputActionValue& Value)
 {
-	// Aim assist slowdown, lighter than on a controller: the mouse drags a little while the crosshair is on an enemy.
+	if (!Value.Get<FVector2D>().IsNearlyZero())
+	{
+		NotifyMouseLook();
+	}
+	// Aim assist slowdown, lighter than on a controller: the mouse drags while the crosshair is on an enemy.
 	const FVector2D Axis = Value.Get<FVector2D>() * FMath::Lerp(1.f, ShieldbreakCharacterPrivate::AimAssistMouseFriction, AimAssistStrength);
 	// Zoomed aim is slower so the scope stays usable.
 	const float Scale = (bZoomed ? 0.55f : 1.f) * ShieldbreakSettings::GetSensitivity();
@@ -902,6 +919,14 @@ void AShieldbreakCharacter::NotifyGamepadLook()
 	}
 }
 
+void AShieldbreakCharacter::NotifyMouseLook()
+{
+	if (const UWorld* World = GetWorld())
+	{
+		LastMouseLookTime = World->GetTimeSeconds();
+	}
+}
+
 bool AShieldbreakCharacter::IsAimAssistEnabled() const
 {
 	return IsPlayerControlled() && ShieldbreakCharacterPrivate::CVarAimAssist.GetValueOnGameThread() != 0 && ShieldbreakSettings::GetAimAssist();
@@ -917,6 +942,8 @@ void AShieldbreakCharacter::UpdateAimAssist(float DeltaSeconds)
 {
 	using namespace ShieldbreakCharacterPrivate;
 	AimAssistStrength = 0.f;
+	const TWeakObjectPtr<const AShieldbreakCharacter> LastTarget = AimAssistTarget;
+	AimAssistTarget = nullptr;
 	UWorld* World = GetWorld();
 	if (!World || !Controller || !IsAlive() || !IsAimAssistEnabled())
 	{
@@ -938,7 +965,13 @@ void AShieldbreakCharacter::UpdateAimAssist(float DeltaSeconds)
 		{
 			continue;
 		}
-		const FVector Chest = Other->GetActorLocation() + FVector(0.f, 0.f, 30.f);
+		// The point on the body (hips to head) nearest the crosshair, so the assist helps side to side without
+		// dragging a headshot down to the chest.
+		const FVector Center = Other->GetActorLocation();
+		const FVector Hips = Center - FVector(0.f, 0.f, 30.f);
+		const FVector Head = Other->GetHeadMesh() ? Other->GetHeadMesh()->GetComponentLocation() : Center + FVector(0.f, 0.f, 72.f);
+		FVector OnRay, Chest;
+		FMath::SegmentDistToSegmentSafe(Eye, Eye + Forward * MaxRange, Hips, Head, OnRay, Chest);
 		const FVector ToTarget = Chest - Eye;
 		const float Distance = static_cast<float>(ToTarget.Size());
 		if (Distance < 1.f || Distance > MaxRange)
@@ -946,7 +979,7 @@ void AShieldbreakCharacter::UpdateAimAssist(float DeltaSeconds)
 			continue;
 		}
 		const float Angle = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(static_cast<float>(FVector::DotProduct(ToTarget / Distance, Forward)), -1.f, 1.f)));
-		const float Cone = FMath::RadiansToDegrees(FMath::Atan2(AimAssistRadius, Distance));
+		const float Cone = FMath::Max(FMath::RadiansToDegrees(FMath::Atan2(AimAssistRadius, Distance)), AimAssistMinConeDegrees * (bZoomed ? 0.5f : 1.f));
 		const float Score = Angle / Cone; // < 1 inside the cone
 		if (Score >= BestScore)
 		{
@@ -967,19 +1000,32 @@ void AShieldbreakCharacter::UpdateAimAssist(float DeltaSeconds)
 	{
 		return;
 	}
-	AimAssistStrength = 1.f - BestScore;
+	const float Tuning = FMath::Clamp(CVarAimAssistScale.GetValueOnGameThread(), 0.f, 1.5f);
+	AimAssistStrength = FMath::Clamp((1.f - BestScore) * AimAssistRamp * Tuning, 0.f, 1.f);
 
-	// Magnetism: ease the view toward the target, gently, and only while the player is aiming or moving (it helps
-	// track a strafing enemy; it never snaps or aims for a player who isn't touching the controls).
-	// Mouse players only get the slowdown: a mouse aims precisely and the pull would feel like the view drifting.
-	const bool bActive = IsUsingGamepadLook()
-		&& (GetLastMovementInputVector().SizeSquared() > 0.01f || World->GetTimeSeconds() - LastGamepadLookTime < 0.1f);
+	// How far the enemy moved across the view since last frame (their movement and the player's own strafing).
+	const FRotator CenterAim = (Best->GetActorLocation() - Eye).Rotation();
+	const FRotator Moved = LastTarget.Get() == Best ? (CenterAim - AimAssistTargetAim).GetNormalized() : FRotator::ZeroRotator;
+	AimAssistTarget = Best;
+	AimAssistTargetAim = CenterAim;
+
+	// Follow and pull, mouse and controller alike (lighter on the mouse), but only while the player is aiming or
+	// moving: the view never moves for a player who isn't touching the controls.
+	const bool bGamepad = IsUsingGamepadLook();
+	const float LastLook = FMath::Max(LastGamepadLookTime, LastMouseLookTime);
+	const bool bActive = GetLastMovementInputVector().SizeSquared() > 0.01f || World->GetTimeSeconds() - LastLook < AimAssistActiveTime;
 	if (bActive)
 	{
-		const FRotator ToTarget = (BestPoint - Eye).Rotation();
-		const FRotator Delta = (ToTarget - View).GetNormalized();
-		const float Step = AimAssistPullDegreesPerSecond * AimAssistStrength * DeltaSeconds;
 		FRotator NewView = View;
+		// A jump of several degrees in one frame is a teleport or a hitch, not a strafe.
+		if (FMath::Abs(Moved.Yaw) < 8.f && FMath::Abs(Moved.Pitch) < 8.f)
+		{
+			const float Follow = FMath::Min((bGamepad ? AimAssistFollow : AimAssistMouseFollow) * AimAssistStrength * FMath::Max(1.f, Tuning), 1.f);
+			NewView.Yaw += Moved.Yaw * Follow;
+			NewView.Pitch += Moved.Pitch * Follow;
+		}
+		const FRotator Delta = ((BestPoint - Eye).Rotation() - NewView).GetNormalized();
+		const float Step = (bGamepad ? AimAssistPullDegreesPerSecond : AimAssistMousePullDegreesPerSecond) * AimAssistStrength * FMath::Max(1.f, Tuning) * DeltaSeconds;
 		NewView.Yaw += FMath::Clamp(Delta.Yaw, -Step, Step);
 		NewView.Pitch += FMath::Clamp(Delta.Pitch, -Step, Step);
 		Controller->SetControlRotation(NewView);

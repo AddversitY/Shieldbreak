@@ -14,23 +14,30 @@ Vincent's call: **no recoil**, and **Halo-style aim assist**. This pass also mak
    `AShieldbreakWeapon::ApplyMagnetism` runs on the shooter's machine after spread and before `ServerFireShot`.
    A shot that already hits a character is left exactly as aimed. A near miss on an enemy's body (the hips to the
    neck, not the head, so headshots still need aim) bends onto it, just inside the edge it passed. The extra reach
-   is `MagnetismDegrees` wide, capped at 40 cm, at full strength out to half of `MagnetismRange` and fading to zero
+   is `MagnetismDegrees` wide, capped at 90 cm, at full strength out to half of `MagnetismRange` and fading to zero
    at it. The bent path must be clear of walls. The server's direction check allows `MagnetismDegrees` more.
 
    | Weapon | MagnetismDegrees | MagnetismRange |
    |---|---|---|
-   | Battle Rifle | 1.1 | 70 m |
-   | Sidearm | 1.3 | 45 m |
-   | Sniper Rifle | 0.5 | 120 m |
-   | Rail Lance | 0.7 | 90 m |
+   | Battle Rifle | 2.6 | 90 m |
+   | Sidearm | 3.0 | 60 m |
+   | Sniper Rifle | 1.1 | 150 m |
+   | Rail Lance | 1.6 | 120 m |
    | Rocket Launcher | none (projectile) | |
 
-2. **Slowdown** over an enemy (the existing friction). The stick slows to 45% dead on, the mouse to 75%.
-3. **Tracking pull** (controller only, unchanged): the view eases along with a strafing target while the stick
-   or movement is in use. Mouse players never get pulled.
+2. **Slowdown** over an enemy: on target the stick slows to 28%, the mouse to 45%.
+3. **Follow and pull** (mouse and controller, since 2026-12-24, Vincent: "way more auto aim"): the aim makes 60% (mouse)
+   or 65% (stick) of the enemy's movement across the view, and pulls at 24 / 30 degrees per second. Only while the
+   player is looking or moving; an idle view never moves. It aims at the nearest point from hips to head, so it
+   doesn't drag a headshot down to the chest.
+
+The cone is 170 cm either side of the body, never under 2.5 degrees (half that zoomed), out to 80 m, at full strength
+over the inner 40%. Live tuning: `sb.AimAssistScale` (0 to 1.5) scales slowdown, follow and pull. The values are at the top of
+`ShieldbreakCharacter.cpp`. This replaces the unmerged `claude/aim-assist` branch.
 
 Self-tests: "Bullet magnetism bends a near miss onto the enemy" (plus a wide miss, a direct hit, and assist off),
-"Aim slowdown works with a mouse" (strength above 0.5 with no view pull), and the existing controller tracking test.
+"Mouse aim assist follows a strafing enemy" (and stays at head height), "Aim slowdown works with a mouse" (and never
+moves an idle view), and the controller tracking test.
 
 ## Hit markers
 - Every damage source now confirms hits from one place, `UShieldHealthComponent::ConfirmHit` (server), so
