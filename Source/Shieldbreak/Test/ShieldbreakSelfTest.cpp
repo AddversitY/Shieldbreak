@@ -2162,6 +2162,45 @@ void AShieldbreakSelfTest::BuildSteps()
 			return true;
 		}, 3.f });
 
+	// Keel's windows show a known space material, and the one a flag asks for (or the painted view when the photos can't
+	// be shown). Guards the switch only: not the look, nor which view should ship.
+	Steps.Add({ TEXT("Keel window material resolves"),
+		nullptr,
+		[this](float Elapsed)
+		{
+			const TCHAR* CommandLine = FCommandLine::Get();
+			const AShieldbreakArena* Arena = AShieldbreakArena::Find(GetWorld());
+			if (!Arena || Arena->GetMapId() != FName(TEXT("Keel")) || FParse::Param(CommandLine, TEXT("SBNoKeelWindow"))
+				|| FParse::Param(CommandLine, TEXT("SBNoMapArt")) || FParse::Param(CommandLine, TEXT("SBNoKeelDecals")))
+			{
+				return true;
+			}
+			const FString Photo(TEXT("M_SB_KeelPhotoSpace")), Painted(TEXT("M_SB_KeelDeepSpace")), Flat(TEXT("M_SB_KeelSpace"));
+			TArray<FString> Allowed = { Photo, Painted, Flat };
+			if (Arena->DidKeelSpaceFallBack()) { Allowed = { Painted, Flat }; }
+			else if (FParse::Param(CommandLine, TEXT("SBKeelPhotoSpace"))) { Allowed = { Photo }; }
+			else if (FParse::Param(CommandLine, TEXT("SBKeelPaintedSpace"))) { Allowed = { Painted }; }
+			else if (FParse::Param(CommandLine, TEXT("SBKeelSpaceOff"))) { Allowed = { FString(TEXT("BasicShapeMaterial")) }; }
+			else if (FParse::Param(CommandLine, TEXT("SBKeelFlatSpace"))) { Allowed = { Flat }; }
+			int32 Windows = 0, Right = 0;
+			TArray<UStaticMeshComponent*> Parts;
+			Arena->GetComponents(Parts);
+			for (const UStaticMeshComponent* Part : Parts)
+			{
+				if (!Part || !Part->GetName().StartsWith(TEXT("KeelWindow_"))) // not KeelWindowGlass_ or KeelWindowFrame_
+				{
+					continue;
+				}
+				UMaterialInterface* Material = Part->GetMaterial(0);
+				const UMaterial* Base = Material ? Material->GetBaseMaterial() : nullptr;
+				++Windows;
+				Right += Base && Allowed.Contains(Base->GetName()) ? 1 : 0;
+			}
+			Check(TEXT("Keel window material resolves"), Windows > 0 && Right == Windows,
+				FString::Printf(TEXT("%d of %d windows, %s"), Right, Windows, *Arena->GetKeelSpaceNote()));
+			return true;
+		}, 3.f });
+
 	auto AimAt = [](AShieldbreakCharacter* Shooter, const FVector& Target)
 	{
 		if (AAIController* AI = Cast<AAIController>(Shooter ? Shooter->GetController() : nullptr))
@@ -4781,6 +4820,22 @@ void AShieldbreakSelfTest::BuildShotSteps()
 				}
 			}
 		}
+		if (Arena && Arena->GetMapId() == FName(TEXT("Keel")) && FParse::Param(FCommandLine::Get(), TEXT("SBSpaceShots")))
+		{
+			// Space-window checks (docs/KEEL_SPACE_WINDOWS.md), all from where a player can stand. Placed with an offline ray
+			// cast of the map's blocks and the space scene; the dressing meshes were not in it.
+			// Planet and moon together, from the red overwatch.
+			AddView(TEXT("31_space_hero"), FVector(-4830.f, 350.f, 870.f), FVector(-5170.f, 400.f, 982.f));
+			// Neither body in frame: from the red bridge deck the overwatch hides both, leaving only sky.
+			AddView(TEXT("32_space_empty"), FVector(-4480.f, 350.f, 520.f), FVector(-5170.f, 250.f, 1090.f));
+			// Both places the star map can show a line: where the longitude wraps, and where the image's own edges meet.
+			AddView(TEXT("33_space_seam"), FVector(300.f, 3250.f, 820.f), FVector(140.f, 3570.f, 1012.f));
+			// Three stops 16 m apart along the Breach catwalk, two window bays each, so the mullions line up between shots
+			// and only the moon and planet move against the stars.
+			AddView(TEXT("34_space_walk_a"), FVector(-1300.f, 3250.f, 820.f), FVector(-1252.f, 3570.f, 932.f));
+			AddView(TEXT("35_space_walk_b"), FVector(300.f, 3250.f, 820.f), FVector(348.f, 3570.f, 932.f));
+			AddView(TEXT("36_space_walk_c"), FVector(1900.f, 3250.f, 820.f), FVector(1948.f, 3570.f, 932.f));
+		}
 		if (Arena && Arena->GetSpawnTransforms().Num() > 0)
 		{
 			const FTransform& Spawn = Arena->GetSpawnTransforms()[0];
@@ -4839,6 +4894,12 @@ void AShieldbreakSelfTest::BuildShotSteps()
 				}
 				const double Seconds = FPlatformTime::Seconds() - Value1;
 				Lines.Add(FString::Printf(TEXT("INFO  fixed-view FPS %.1f over %.1f s"), (GFrameCounter - Value0) / Seconds, Seconds));
+				// Which windows the figure is for, so a photo run that fell back is never read as a photo result.
+				const AShieldbreakArena* ViewArena = AShieldbreakArena::Find(GetWorld());
+				if (ViewArena && !ViewArena->GetKeelSpaceNote().IsEmpty())
+				{
+					Lines.Add(FString::Printf(TEXT("INFO  Keel windows: %s"), *ViewArena->GetKeelSpaceNote()));
+				}
 				return true;
 			}, 25.f });
 		// One frame's GPU cost by pass (the log gets the ProfileGPU tree), so a speed pass knows what to cut. Compare its

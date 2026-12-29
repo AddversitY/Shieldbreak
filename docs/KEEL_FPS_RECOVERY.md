@@ -1,0 +1,64 @@
+# Keel fixed-view FPS recovery (2026-12-28)
+
+**Not built or run yet.** Written in the cloud; no FPS gain is claimed until the desktop A/B below is done.
+
+## Why the beauty pass got slower
+
+Numbers from `playtests/2026-12-23_keel_beauty/README.md`, turned into frame time:
+
+| Run | FPS | Frame | Captured GPU frame |
+|---|---|---|---|
+| Before | 78.1 | 12.80 ms | 12.73 ms |
+| After | 69.5 / 69.7 / 74.1 | 14.39 / 14.35 / 13.50 ms | 12.93-13.05 ms |
+| After, old lamps + sky + exposure | 76.0 | 13.16 ms | not recorded |
+
+- **The captured GPU cost is only 0.2-0.3 ms**, about 1-2 FPS. The other 0.5-1.4 ms is not in the captured GPU frames.
+  The README notes single runs and uncontrolled desktop load, so part of the drop may be noise.
+- **Reflections:** Lumen traces a reflection ray for every pixel below roughness 0.4 (Epic's default). Keel's main hull
+  (`MI_SB_KeelMauve`) averages 0.40, so 51% of its texture falls just under the line. The old hull was much the same
+  (54%), so this is waste to win back, not the regression itself. What the pass did add under the line: `ShellSteel`
+  (0.36) and `ShellPlate` (0.34) on the new panels, pod, plinths and columns, and a rougher deck (0.22 to 0.28), whose
+  rays spread more.
+- **Lamps:** 10 to 11 ceiling lamps with wider cones. In a rough offline model of the spawn view, lamps covering each
+  pixel went from 0.80 to 0.96 on average. Small, and part of the look, so unchanged.
+- **Geometry:** the pod went from 1.6k to 129k triangles, the deck column from 0.6k to 54k. Both use Nanite. Unchanged.
+
+## What changed
+
+`AShieldbreakArena::SpawnLighting`, Keel with the shell look and Lumen only. No light, material, mesh or exposure changed.
+
+| Setting | Was | Now | Tune |
+|---|---|---|---|
+| Max roughness that traces reflections | 0.40 | 0.38 | `-SBKeelReflectRough=` |
+| Lumen Scene lighting update speed | 1.0 | 0.5 | `-SBKeelBounceSpeed=` (0.5 to 4) |
+
+`-SBNoKeelFpsTrim` turns both off. The log prints `Keel FPS trim: ...` when they are on.
+
+- **0.38:** the hull's traced share falls from 51% to about 15% (computed from its roughness mask). The deck, armour, steel
+  and glass still trace. Lumen fades reflections out near the cut-off, so armour and steel may look slightly softer.
+- **0.5:** Keel's lamps are fixed, so bounce light can refresh more slowly. Flash and explosion bounce may lag a little.
+
+## Unreal 5.8 names checked (2026-12-28)
+
+Both settings exist in 5.8 under the names used, so no code changed. Source: Epic's 5.8 C++ reference for
+[FPostProcessSettings](https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/Engine/FPostProcessSettings?application_version=5.8)
+(`Engine/Scene.h`). Not compiled yet.
+
+| Property | Type | Allowed range | Switch |
+|---|---|---|---|
+| `LumenMaxRoughnessToTraceReflections` | float | 0 to 1 | `bOverride_LumenMaxRoughnessToTraceReflections` |
+| `LumenSceneLightingUpdateSpeed` | float | 0.5 and up (slider to 4) | `bOverride_LumenSceneLightingUpdateSpeed` |
+
+## Desktop A/B (needs Vincent's OK to run)
+
+Alternate the two, at least three runs each, with nothing else running, at 1920x1080:
+
+`"/Engine/Maps/Entry?Map=Keel?Mode=Slayer" -game -windowed -ResX=1920 -ResY=1080 -log -SBSelfTest -SBShots -SBHeroShots -SBCleanShots -SBShotTag=trim`
+
+and the same with `-SBNoKeelFpsTrim -SBShotTag=notrim`. Each run logs the fixed-view FPS and a `ProfileGPU` tree: compare
+the Lumen reflections and Lumen scene lighting passes.
+
+- Compare views 6, 8, 13 and 23 for lost gloss. If armour looks flat, try `-SBKeelReflectRough=0.39`.
+- If more speed is needed, try 0.37 (hull traced share about 4%).
+- If GPU time falls but FPS does not, the rest is CPU or background load: capture `stat unit` next.
+- Then run the 4-bot Keel match for FPS.

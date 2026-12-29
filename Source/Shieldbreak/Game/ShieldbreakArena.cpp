@@ -23,11 +23,14 @@
 #include "Engine/PostProcessVolume.h"
 #include "Engine/SkyLight.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/Texture2D.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Game/ShieldbreakGameMode.h"
+#include "Materials/Material.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
+#include "Misc/App.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "ProceduralMeshComponent.h"
@@ -103,6 +106,103 @@ namespace ShieldbreakArenaPrivate
 	{
 		return MapId == FName(TEXT("Keel")) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelShell"))
 			&& !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelAlienSlice")) && LoadKeelShell(TEXT("WallBay")) != nullptr;
+	}
+
+	/** A/B the four beauty touch-ups independently of the shell and Lumen settings. */
+	bool KeelRoughFixOn()
+	{
+		return !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelRoughFix"));
+	}
+
+	/** The view in Keel's space windows. */
+	enum class EKeelSpace : uint8 { Painted, Photo, Off, Flat };
+
+	/** What ships. Switch to Photo only once Vincent has approved it from engine shots (docs/KEEL_FINISH_PLAN.md 1.4). */
+	constexpr EKeelSpace KeelShippingSpace = EKeelSpace::Painted;
+
+	/** The view the command line asks for. With several flags the first in this list wins, whatever their order there. */
+	EKeelSpace KeelSpaceAsked()
+	{
+		struct FSpaceFlag { const TCHAR* Name; EKeelSpace Space; };
+		static const FSpaceFlag Flags[] = {
+			{ TEXT("SBKeelPhotoSpace"), EKeelSpace::Photo },     // NASA photos (M_SB_KeelPhotoSpace)
+			{ TEXT("SBKeelPaintedSpace"), EKeelSpace::Painted }, // painted deep space (M_SB_KeelDeepSpace)
+			{ TEXT("SBKeelSpaceOff"), EKeelSpace::Off },         // plain dark panels, the frame-time floor
+			{ TEXT("SBKeelFlatSpace"), EKeelSpace::Flat } };     // the first, flat panorama (M_SB_KeelSpace)
+		int32 Given = 0;
+		EKeelSpace Asked = KeelShippingSpace;
+		for (const FSpaceFlag& Flag : Flags)
+		{
+			if (FParse::Param(FCommandLine::Get(), Flag.Name) && ++Given == 1)
+			{
+				Asked = Flag.Space;
+			}
+		}
+		if (Given > 1)
+		{
+			UE_LOG(LogShieldbreak, Warning, TEXT("Keel windows: %d view flags given; the order is Photo, Painted, Off, Flat."), Given);
+		}
+		return Asked;
+	}
+
+	/** Why the photo windows can't be shown, or empty when they can. A material whose photos never imported draws black or
+	 *  a placeholder, and one that failed to compile draws the engine's checkerboard, so either one keeps the painted view. */
+	FString KeelPhotoSpaceProblem(UMaterialInterface* Photo, const UWorld* World)
+	{
+		if (!Photo)
+		{
+			return TEXT("M_SB_KeelPhotoSpace is missing; run Tools/DownloadSpacePhotos.ps1, then Tools/MakeKeelPhotoSpace.bat");
+		}
+		for (const TCHAR* Name : { TEXT("Stars"), TEXT("Planet"), TEXT("Moon") })
+		{
+			UTexture* Texture = nullptr;
+			Photo->GetTextureParameterValue(FHashedMaterialParameterInfo(FName(Name)), Texture, false);
+			const UTexture2D* Image = Cast<UTexture2D>(Texture);
+			// The imported size, not GetSizeX: that one reports a small stand-in while the texture is still building.
+			if (!Image || Image->GetPathName().StartsWith(TEXT("/Engine/")) || Image->GetImportedSize().X < 1024)
+			{
+				return FString::Printf(TEXT("M_SB_KeelPhotoSpace has no usable %s photo"), Name);
+			}
+		}
+#if WITH_EDITOR
+		// Uncooked runs compile shaders on demand. Wait for this one, so a run never starts on the checkerboard.
+		if (World && FApp::CanEverRender())
+		{
+			Photo->EnsureIsComplete();
+			UMaterial* Base = Photo->GetBaseMaterial();
+			if (!Base || Base->IsCompilingOrHadCompileError(World->GetFeatureLevel()))
+			{
+				return TEXT("M_SB_KeelPhotoSpace did not compile; see the log");
+			}
+		}
+#endif
+		return FString();
+	}
+
+	/** Tuning the photo windows without a re-import: each flag sets one material parameter. Returns Photo itself when none is given. */
+	UMaterialInterface* TuneKeelPhotoSpace(UMaterialInterface* Photo, UObject* Outer)
+	{
+		static const TCHAR* const Dials[][2] = { { TEXT("SBSpaceBrightness="), TEXT("Brightness") }, { TEXT("SBSpaceStars="), TEXT("StarGain") },
+			{ TEXT("SBSpacePlanet="), TEXT("PlanetGain") }, { TEXT("SBSpaceMoon="), TEXT("MoonGain") },
+			{ TEXT("SBSpaceNebula="), TEXT("NebulaGain") }, { TEXT("SBSpacePlanetScale="), TEXT("PlanetScale") } };
+		UMaterialInstanceDynamic* Tuned = nullptr;
+		for (const auto& Dial : Dials)
+		{
+			float Value = 0.f, Default = 0.f;
+			if (!FParse::Value(FCommandLine::Get(), Dial[0], Value))
+			{
+				continue;
+			}
+			if (!Photo->GetScalarParameterValue(FHashedMaterialParameterInfo(FName(Dial[1])), Default))
+			{
+				UE_LOG(LogShieldbreak, Warning, TEXT("Keel windows: M_SB_KeelPhotoSpace has no %s; re-run Tools/MakeKeelPhotoSpace.bat."), Dial[1]);
+				continue;
+			}
+			Tuned = Tuned ? Tuned : UMaterialInstanceDynamic::Create(Photo, Outer);
+			Tuned->SetScalarParameterValue(Dial[1], Value);
+			UE_LOG(LogShieldbreak, Log, TEXT("Keel windows: %s %.3f (material default %.3f)."), Dial[1], Value, Default);
+		}
+		return Tuned ? static_cast<UMaterialInterface*>(Tuned) : Photo;
 	}
 
 	/** Emissive share of the mountain ring's colour; -SBMountainLight=<x> overrides it for comparisons. */
@@ -1258,13 +1358,52 @@ void AShieldbreakArena::BuildMapArt()
 		// and parallax, and a glass pane in front reflects the room. -SBKeelFlatSpace keeps the flat panorama.
 		// Photoreal windows (2026-12-07, Vincent: "hyper-realistic, photorealistic"; Tools/create_keel_photo_space.py):
 		// the same ray-cast scene with NASA's real star map, Jupiter map and Moon map in place of the painted ones.
-		// -SBKeelPaintedSpace keeps the painted deep space.
-		UMaterialInterface* PhotoSpace = FParse::Param(FCommandLine::Get(), TEXT("SBKeelFlatSpace")) || FParse::Param(FCommandLine::Get(), TEXT("SBKeelPaintedSpace")) ? nullptr
-			: ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/M_SB_KeelPhotoSpace.M_SB_KeelPhotoSpace"));
-		UMaterialInterface* DeepSpace = FParse::Param(FCommandLine::Get(), TEXT("SBKeelFlatSpace")) ? nullptr
-			: PhotoSpace ? PhotoSpace : ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/M_SB_KeelDeepSpace.M_SB_KeelDeepSpace"));
-		UMaterialInterface* WindowGlass = DeepSpace ? ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/MI_SB_KeelWindowGlass.MI_SB_KeelWindowGlass")) : nullptr;
-		UMaterialInterface* Space = DeepSpace ? DeepSpace : ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/M_SB_KeelSpace.M_SB_KeelSpace"));
+		// They are opt-in (-SBKeelPhotoSpace) until Vincent approves them, so importing them never changes the shipping look
+		// or its cost by itself. The other flags and their order: ShieldbreakArenaPrivate::KeelSpaceAsked.
+		using ShieldbreakArenaPrivate::EKeelSpace;
+		const EKeelSpace AskedSpace = ShieldbreakArenaPrivate::KeelSpaceAsked();
+		UMaterialInterface* Space = nullptr;
+		FString SpaceProblem;
+		if (AskedSpace == EKeelSpace::Photo)
+		{
+			UMaterialInterface* Photo = ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/M_SB_KeelPhotoSpace.M_SB_KeelPhotoSpace"));
+			SpaceProblem = ShieldbreakArenaPrivate::KeelPhotoSpaceProblem(Photo, GetWorld());
+			Space = SpaceProblem.IsEmpty() ? ShieldbreakArenaPrivate::TuneKeelPhotoSpace(Photo, this) : nullptr;
+		}
+		else if (AskedSpace == EKeelSpace::Off)
+		{
+			// The frame-time floor: plain near-black paint with no space maths. The glass pane stays, so only the view differs.
+			if (UMaterialInstanceDynamic* Dark = BaseMaterial ? UMaterialInstanceDynamic::Create(BaseMaterial, this) : nullptr)
+			{
+				Dark->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.004f, 0.004f, 0.005f));
+				Space = Dark;
+			}
+			else
+			{
+				SpaceProblem = TEXT("the engine's basic material is missing");
+			}
+		}
+		bKeelSpaceFellBack = !SpaceProblem.IsEmpty();
+		if (!Space && AskedSpace != EKeelSpace::Flat)
+		{
+			Space = ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/M_SB_KeelDeepSpace.M_SB_KeelDeepSpace"));
+		}
+		UMaterialInterface* WindowGlass = Space ? ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/MI_SB_KeelWindowGlass.MI_SB_KeelWindowGlass")) : nullptr;
+		if (!Space)
+		{
+			Space = ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/M_SB_KeelSpace.M_SB_KeelSpace"));
+		}
+		const UMaterial* SpaceBase = Space ? Space->GetBaseMaterial() : nullptr;
+		KeelSpaceNote = SpaceBase ? SpaceBase->GetName() : FString(TEXT("none"));
+		if (bKeelSpaceFellBack)
+		{
+			KeelSpaceNote += FString::Printf(TEXT(" (FALLBACK: %s)"), *SpaceProblem);
+			UE_LOG(LogShieldbreak, Warning, TEXT("Keel windows: the requested view is unavailable, showing %s."), *KeelSpaceNote);
+		}
+		else
+		{
+			UE_LOG(LogShieldbreak, Log, TEXT("Keel windows: %s."), *KeelSpaceNote);
+		}
 		UMaterialInterface* Frame = ShieldbreakArt::Load<UMaterialInterface>(!FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelAlienSlice"))
 			? TEXT("/Game/Shieldbreak/Art/Keel/MI_SB_KeelMauveDark.MI_SB_KeelMauveDark") : TEXT("/Game/Shieldbreak/Art/Keel/MI_SB_KeelFrame.MI_SB_KeelFrame"));
 		if (Space && CubeMesh && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelWindow")))
@@ -1311,23 +1450,6 @@ void AShieldbreakArena::BuildMapArt()
 				Window->SetRelativeLocationAndRotation(Middle, Turn);
 				Window->SetRelativeScale3D(FVector(HalfLength / 50.0, 0.02, (Top - Bottom) / 100.0));
 				Window->SetMaterial(0, Space);
-				// Tuning the photo windows without a re-import: -SBSpaceBrightness= / -SBSpaceStars= / -SBSpacePlanet= /
-				// -SBSpaceMoon= set the material's gains (M_SB_KeelPhotoSpace defaults 1, 1, 1, 0.9).
-				if (Space == PhotoSpace)
-				{
-					static const TCHAR* const Gains[][2] = { { TEXT("SBSpaceBrightness="), TEXT("Brightness") }, { TEXT("SBSpaceStars="), TEXT("StarGain") },
-						{ TEXT("SBSpacePlanet="), TEXT("PlanetGain") }, { TEXT("SBSpaceMoon="), TEXT("MoonGain") } };
-					UMaterialInstanceDynamic* MID = nullptr;
-					for (const auto& Gain : Gains)
-					{
-						float Value = 0.f;
-						if (FParse::Value(FCommandLine::Get(), Gain[0], Value))
-						{
-							MID = MID ? MID : Window->CreateDynamicMaterialInstance(0);
-							MID->SetScalarParameterValue(Gain[1], Value);
-						}
-					}
-				}
 				Window->RegisterComponent();
 				AddInstanceComponent(Window);
 				if (WindowGlass)
@@ -1439,6 +1561,9 @@ bool AShieldbreakArena::BuildKeelPackKit()
 	// every face, dark mauve decks, and thin purple under-glow strips along the foot of each wall. -SBNoKeelAlienSlice
 	// keeps the pack there.
 	const bool bAlienSlice = !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelAlienSlice")) && CubeMesh;
+	const bool bShell = bAlienSlice && ShieldbreakArenaPrivate::KeelShellOn(MapId);
+	const bool bRefineSurfaces = bShell && ShieldbreakArenaPrivate::KeelRoughFixOn()
+		&& !FParse::Param(FCommandLine::Get(), TEXT("SBLegacyKeelHull"));
 	// 2026-11-17: the look now covers the whole ship (-SBKeelAlienBridgesOnly keeps it to the two bridges).
 	const bool bBridgesOnly = FParse::Param(FCommandLine::Get(), TEXT("SBKeelAlienBridgesOnly"));
 	auto InSlice = [bAlienSlice, bBridgesOnly](const FVector& P) { return bAlienSlice && (!bBridgesOnly || (FMath::Abs(P.X) > 3860.0 && FMath::Abs(P.Y) < 2000.0)); };
@@ -1575,6 +1700,23 @@ bool AShieldbreakArena::BuildKeelPackKit()
 		if (UMaterialInterface* Mauve = ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/MI_SB_KeelMauve.MI_SB_KeelMauve")))
 		{
 			SkinWalls->SetMaterial(0, Mauve);
+			// The plates below the bridge windows share these four instanced sets with the rest of the ship.
+			// Suppress both the cloudy albedo and its matching roughness variation on one shared wall finish.
+			// Leave the ceiling, columns, purple insets and the source Mauve instance alone.
+			if (bRefineSurfaces)
+			{
+				UMaterialInstanceDynamic* Wall = UMaterialInstanceDynamic::Create(Mauve, this);
+				Wall->SetScalarParameterValue(TEXT("DetailContrast"), 0.20f);
+				Wall->SetScalarParameterValue(TEXT("RoughnessMin"), 0.41f);
+				Wall->SetScalarParameterValue(TEXT("RoughnessMax"), 0.52f);
+				for (UInstancedStaticMeshComponent* Set : { Panels, PanelsB, PanelsC, PanelsD })
+				{
+					if (Set)
+					{
+						Set->SetMaterialByName(TEXT("M_AlienHull"), Wall);
+					}
+				}
+			}
 		}
 		if (UMaterialInterface* Dark = ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/MI_SB_KeelMauveDark.MI_SB_KeelMauveDark")))
 		{
@@ -1602,7 +1744,6 @@ bool AShieldbreakArena::BuildKeelPackKit()
 	// and arched doors (BuildMapArt) come with it. Visual only, like the rest: collision stays the blocks.
 	// -SBNoKeelShell keeps the previous look. -SBKeelShellSetback=<cm> sets the bays' wall line that far behind the block
 	// face (0 by default: the kick skirt then reaches 55 cm into the room at the floor, under a player's feet only).
-	const bool bShell = bAlienSlice && ShieldbreakArenaPrivate::KeelShellOn(MapId);
 	double ShellSetback = 0.0;
 	FParse::Value(FCommandLine::Get(), TEXT("SBKeelShellSetback="), ShellSetback);
 	UInstancedStaticMeshComponent* ShellBays = nullptr;
@@ -2145,6 +2286,33 @@ bool AShieldbreakArena::BuildKeelPackKit()
 		{
 			RampEdges = MakeSet(EdgeMesh);
 			ApplyKitSurfaces(RampEdges, ShieldbreakMapArt::GetLook(MapId), 0.f);
+			if (bRefineSurfaces)
+			{
+				// One stretched fascia per side. The existing world panel projects two chamfered plates per
+				// tile, keeping an 80 cm pitch on every run. The narrow band follows the slope continuously.
+				const int32 Face = RampEdges->GetMaterialIndex(TEXT("M_AlienHull"));
+				const int32 Band = RampEdges->GetMaterialIndex(TEXT("M_AlienDark"));
+				UMaterialInterface* Panel = SurfaceMaterials.FindRef(TEXT("Panel"));
+				if (Face != INDEX_NONE && Panel)
+				{
+					if (UMaterialInstanceDynamic* MID = RampEdges->CreateDynamicMaterialInstance(Face, Panel))
+					{
+						MID->SetVectorParameterValue(TEXT("Tint"), FLinearColor(0.095f, 0.10f, 0.12f));
+						MID->SetScalarParameterValue(TEXT("TileSize"), 160.f);
+						MID->SetScalarParameterValue(TEXT("DetailStrength"), 0.85f);
+						MID->SetScalarParameterValue(TEXT("Metallic"), 0.72f);
+						MID->SetScalarParameterValue(TEXT("Roughness"), 0.44f);
+					}
+				}
+				if (Band != INDEX_NONE)
+				{
+					if (UMaterialInstanceDynamic* MID = RampEdges->CreateDynamicMaterialInstance(Band))
+					{
+						MID->SetVectorParameterValue(TEXT("BaseColor"), FLinearColor(0.055f, 0.024f, 0.095f));
+						MID->SetScalarParameterValue(TEXT("RoughnessMin"), 0.42f);
+					}
+				}
+			}
 		}
 	}
 	// Ramps: floor tiles laid along the slope, flush with the walking surface.
@@ -2527,11 +2695,14 @@ void AShieldbreakArena::BuildKeelDepth()
 				{
 					MID->SetVectorParameterValue(TEXT("BaseColor"), FLinearColor(0.11f, 0.042f, 0.17f));
 					MID->SetScalarParameterValue(TEXT("Metallic"), 0.88f);
-					MID->SetScalarParameterValue(TEXT("RoughnessMin"), 0.24f);
-					MID->SetScalarParameterValue(TEXT("RoughnessMax"), 0.56f);
+					// Lens and frame share ShellHull. Soften the high-contrast scan and keep the whole
+					// finish above the reflection threshold. Preserve the steel bezels and luminous strips.
+					const bool bSatin = ShieldbreakArenaPrivate::KeelRoughFixOn();
+					MID->SetScalarParameterValue(TEXT("RoughnessMin"), bSatin ? 0.41f : 0.24f);
+					MID->SetScalarParameterValue(TEXT("RoughnessMax"), bSatin ? 0.49f : 0.56f);
 					MID->SetScalarParameterValue(TEXT("TileSize"), 180.f);
-					MID->SetScalarParameterValue(TEXT("ReliefDepth"), 0.0020f);
-					MID->SetScalarParameterValue(TEXT("DetailContrast"), 1.25f);
+					MID->SetScalarParameterValue(TEXT("ReliefDepth"), bSatin ? 0.0004f : 0.0020f);
+					MID->SetScalarParameterValue(TEXT("DetailContrast"), bSatin ? 0.18f : 1.25f);
 				}
 			}
 			else if (CanopySteelMat && SlotName.StartsWith(TEXT("M_ShellSteel")))
@@ -3221,6 +3392,7 @@ void AShieldbreakArena::BuildInteriorLights()
 	const float LampZ = CeilingZ - (bSpots ? 40.f : 120.f);
 	const int32 CountX = FMath::Max(1, FMath::RoundToInt(2.0 * Layout.HalfExtent.X / Spacing));
 	const int32 CountY = FMath::Max(1, FMath::RoundToInt(2.0 * Layout.HalfExtent.Y / Spacing));
+	const bool bAdjustBreach = bKeelSoftLamps && CountX == 5 && CountY == 3 && ShieldbreakArenaPrivate::KeelRoughFixOn();
 	UInstancedStaticMeshComponent* Fixtures = nullptr;
 	UInstancedStaticMeshComponent* LampHousings = nullptr;
 	bool bPackLampFixtures = false;
@@ -3262,8 +3434,15 @@ void AShieldbreakArena::BuildInteriorLights()
 	{
 		for (int32 IY = 0; IY < CountY; ++IY)
 		{
-			const FVector At(-Layout.HalfExtent.X + (IX + 0.5) * 2.0 * Layout.HalfExtent.X / CountX,
+			FVector At(-Layout.HalfExtent.X + (IX + 0.5) * 2.0 * Layout.HalfExtent.X / CountX,
 				-Layout.HalfExtent.Y + (IY + 0.5) * 2.0 * Layout.HalfExtent.Y / CountY, LampZ);
+			// View 23: the lamps at (+/-2080, 2400) graze the flared column heads and wash out the
+			// wall at Y=2030. Move both fixtures and sources into the gaps between columns and torn ribs.
+			const bool bBreachPair = bAdjustBreach && IY == 2 && (IX == 1 || IX == 3);
+			if (bBreachPair)
+			{
+				At = FVector(IX == 1 ? -2400.0 : 2400.0, 2600.0, LampZ);
+			}
 			// No margin on Z: the lamps hang 40 cm under the ceiling slab, so a 50 cm margin counted every lamp as inside
 			// the ceiling and Keel had none at all (R38: "0 interior spot lamps"; its halls were lit only by the amber
 			// trim's bounce light, which is why they read orange).
@@ -3288,14 +3467,14 @@ void AShieldbreakArena::BuildInteriorLights()
 				USpotLightComponent* Spot = NewObject<USpotLightComponent>(this);
 				Spot->SetRelativeRotation(FRotator(-90.f, 0.f, 0.f));
 				Spot->SetInnerConeAngle(bKeelSoftLamps ? 4.f : 28.f);
-				Spot->SetOuterConeAngle(bKeelSoftLamps ? 72.f : 58.f);
+				Spot->SetOuterConeAngle(bBreachPair ? 54.f : bKeelSoftLamps ? 72.f : 58.f);
 				Spot->SetSourceRadius(bKeelSoftLamps ? 25.f : 60.f);
 				if (bKeelSoftLamps)
 				{
 					// The source's own mirror image was the hard white disc on the deck and in the window glass; Lumen already
 					// reflects the visible fixture.
 					Spot->SetSoftSourceRadius(80.f);
-					Spot->SetSpecularScale(0.25f);
+					Spot->SetSpecularScale(bBreachPair ? 0.08f : 0.25f);
 				}
 				Lamp = Spot;
 				if (Fixtures)
@@ -3323,7 +3502,7 @@ void AShieldbreakArena::BuildInteriorLights()
 			Lamp->SetMobility(EComponentMobility::Movable);
 			Lamp->SetRelativeLocation(At);
 			Lamp->SetIntensityUnits(ELightUnits::Candelas);
-			Lamp->SetIntensity(Candelas);
+			Lamp->SetIntensity(bBreachPair ? Candelas * 0.8f : Candelas);
 			Lamp->SetAttenuationRadius(Reach);
 			// Warm key against the cool fill and blue edge lines.
 			Lamp->SetLightColor(bKeelSoftLamps ? FLinearColor(1.f, 0.88f, 0.74f) : Look.InteriorLight);
@@ -3667,6 +3846,25 @@ void AShieldbreakArena::SpawnLighting()
 			Settings.DynamicGlobalIlluminationMethod = EDynamicGlobalIlluminationMethod::Lumen;
 			Settings.bOverride_ReflectionMethod = true;
 			Settings.ReflectionMethod = EReflectionMethod::Lumen;
+			// Keel FPS recovery (2026-12-28, docs/KEEL_FPS_RECOVERY.md). -SBNoKeelFpsTrim restores the engine defaults for both.
+			if (bKeelShell && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelFpsTrim")))
+			{
+				// The graphite hull averages roughness 0.40, right on Lumen's default 0.4 cut-off, so about half of it traced
+				// reflection rays that had mostly faded out. 0.38 drops most of those; the polished deck (0.28)
+				// and purple armour (0.34) still trace. -SBKeelReflectRough=<x> to tune.
+				float ReflectRough = 0.38f;
+				FParse::Value(FCommandLine::Get(), TEXT("SBKeelReflectRough="), ReflectRough);
+				Settings.bOverride_LumenMaxRoughnessToTraceReflections = true;
+				Settings.LumenMaxRoughnessToTraceReflections = FMath::Clamp(ReflectRough, 0.f, 1.f);
+				// Keel's lamps never move, so its bounce light can refresh at half rate. Direct light is unaffected; only the
+				// bounce from flashes and explosions lags a little. -SBKeelBounceSpeed=<x> to tune (1 = engine default).
+				float BounceSpeed = 0.5f;
+				FParse::Value(FCommandLine::Get(), TEXT("SBKeelBounceSpeed="), BounceSpeed);
+				Settings.bOverride_LumenSceneLightingUpdateSpeed = true;
+				Settings.LumenSceneLightingUpdateSpeed = FMath::Clamp(BounceSpeed, 0.5f, 4.f);
+				UE_LOG(LogShieldbreak, Log, TEXT("Keel FPS trim: reflections trace below roughness %.2f, bounce light speed %.2f."),
+					Settings.LumenMaxRoughnessToTraceReflections, Settings.LumenSceneLightingUpdateSpeed);
+			}
 			// Scanned maps: more bounce light, so the ground under walkways and overhangs reads as shade rather than
 			// black (and the eye does not adapt so far that the daylight blows out). -SBIndirect=<scale> to tune.
 			if ((ShieldbreakMapArt::GetLook(MapId).bScan && !FParse::Param(FCommandLine::Get(), TEXT("SBNoScan")))

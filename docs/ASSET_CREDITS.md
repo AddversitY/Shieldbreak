@@ -198,8 +198,12 @@ Cloud sessions that only need the code should clone with `GIT_LFS_SKIP_SMUDGE=1`
 
 ## Keel window views (2026-12-07)
 
-Public-domain NASA imagery (NASA media is not copyrighted; credit given as NASA asks), in `Art/Export/Textures/Space/`:
-- Star map: NASA/Goddard Space Flight Center Scientific Visualization Studio, "Deep Star Maps 2020" (SVS 4851),
-  built from ESA Gaia DR2, Hipparcos-2 and Tycho-2.
-- Jupiter map: NASA/JPL/Space Science Institute, Cassini, PIA07782.
-- Moon map: NASA's Scientific Visualization Studio, "CGI Moon Kit" (SVS 4720), LRO LROC colour.
+Source photos for `M_SB_KeelPhotoSpace` live in `Art/Export/Textures/Space/`.
+NASA/Goddard's star map draws on ESA Gaia DR2, Hipparcos-2 and Tycho-2.
+
+- NASA Scientific Visualization Studio, SVS 4851 "Deep Star Maps 2020" — all-sky star map
+  (T_SB_SpaceStars). Public domain (NASA). https://svs.gsfc.nasa.gov/4851
+- NASA/JPL/SSI, PIA07782 — Cassini cylindrical map of Jupiter (T_SB_SpacePlanet).
+  Public domain (NASA/JPL). https://photojournal.jpl.nasa.gov/catalog/PIA07782
+- NASA Scientific Visualization Studio, SVS 4720 "CGI Moon Kit" (LRO) — Moon colour map
+  (T_SB_SpaceMoon). Public domain (NASA). https://svs.gsfc.nasa.gov/4720
