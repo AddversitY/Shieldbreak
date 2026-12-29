@@ -1,3 +1,21 @@
+**Hands hold every gun properly, first and third person (Claude, DESKTOP-888HMR5, 2026-12-24, branch `claude/wizardly-ishizaka-2c0564`).** Vincent: "fix how the hands sit on the weapons. This has been an issue for months".
+- **Causes:** the palm direction was read off the thumb and tilted about 40 degrees; the animations hold a gun a quarter turn off from how ours point; the per-frame finger solver only saw bone lines; the spliced wrists were torn open.
+- **Change:** each gun has its own posed grip, solved offline on the real glove and gun (`Art/blender/pose_grips.py` -> `Visuals/ShieldbreakGripPoses.inl`) and applied exactly. Wrists rebuilt closed (`Tools/make_fp_arms.py`). `sb.GripPoses 0` = old solver.
+- **New or changed gun:** run `Tools/DumpGripData.bat`, then `pose_grips.py`, then build. `Saved/GripData` holds Epic geometry: never commit it.
+- **Build:** PASS. **Self-test:** 229/229, 4 bots 157.4 FPS (Crucible; 157.9 before). `Hands never pass through guns` passes with no crossings; it was a standing failure.
+- **Test changed:** the pistol-grip check now measures whether the hand closes round the grip (2.5 cm); the old one probed along the tilted palm direction.
+- **Shots:** `docs/playtests/2026-12-24_hands/`. **Open:** Vincent's look check; third person was only looked at up close with the Battle Rifle; Keel FPS not measured; not tested online.
+
+**Aim assist turned down, any-angle sprint and slide (Claude, DESKTOP-888HMR5, 2026-12-24, branch `claude/wizardly-ishizaka-2c0564`).** Vincent, after playing the entry below: "a bit overtuned", and "sprint into a slide from any angle".
+- **Change:** aim assist down about a third (values in `docs/GAME_FEEL.md`). Players sprint in every direction (bots unchanged) and a slide goes where the input points at full speed; bodies lean the right way.
+- **Build:** PASS. **Self-test:** full run 226/229: known hands check, intermittent body pile-up check, and the new flick test, whose own input timing was wrong. After fixing that test only, the slide tests pass 11/11; the full run was not repeated. 4 bots 157.9 FPS (Crucible).
+- **Open:** Vincent's feel check; not tested online (the slide direction uses the predicted move's input).
+
+**Much stronger aim assist, tests done (Claude, DESKTOP-888HMR5, 2026-12-24, branch `claude/wizardly-ishizaka-2c0564`).** Vincent: "way more auto aim", plays on mouse.
+- **Change:** mouse and controller both follow and pull now, wider cone, heavier slowdown, about double the bullet magnetism, no pull off the head. Values: `docs/GAME_FEEL.md`; live tuning `sb.AimAssistScale`.
+- **Build:** PASS. **Self-test, final values:** 218/220 (known hands check; intermittent body pile-up check). All aim checks pass. 4 bots 156.7 FPS (Crucible). Lighter mouse values before that: 219/220, 165.4 FPS.
+- **Open:** Vincent's feel check on mouse; no real-controller or online test.
+
 **Keel beauty pass done, desktop released (Claude, DESKTOP-888HMR5, 2026-12-23, branch `claude/wizardly-ishizaka-2c0564`, worktree `.claude/worktrees/wizardly-ishizaka-2c0564`).** Includes PR #25's branch and `night/keel-visuals`.
 - **Look:** pod, deck columns, plinths, bridge consoles and wall panels remodelled; graphite with purple accents; softer warm lamps; cleaner windows. Visual only. Before/after and details: `docs/playtests/2026-12-23_keel_beauty/`.
 - **Self-test:** full 216/218, Keel 49/50 twice. Failures: the known hands check, and `A body killed over another dead body lands on it`, which is intermittent (1 of 2 reruns passed). Not rerun on main; cause open.

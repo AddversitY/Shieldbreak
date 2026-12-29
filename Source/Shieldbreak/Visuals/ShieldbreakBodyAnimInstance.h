@@ -14,6 +14,8 @@
 class UAnimSequenceBase;
 
 /** Grip fingers (index, middle, ring, pinky, thumb; joints _01.._03), the order every per-joint curl array uses. */
+struct FShieldbreakGripPose;
+
 namespace ShieldbreakGrip
 {
 	constexpr int32 NumJoints = 15;
@@ -88,6 +90,10 @@ private:
 	/** Turns each grip-finger joint of one hand toward that hand's palm by Curls (degrees, negative opens) on top of the
 	 *  pose, scaled by Weight. The right index finger is left to ApplyTriggerFinger. */
 	void ApplyFingerCurls(FPoseContext& Output, bool bLeft, const float* Curls, float Weight) const;
+	/** Posed grips: the fingers take the grip's own joint rotations (the metacarpals their rest ones, as it was posed). */
+	void ApplyGripFingers(FPoseContext& Output, const FShieldbreakGripPose& Grip, float Weight, bool bMetacarpalsOnly = false) const;
+	/** Posed grips: puts weapon_r, and so the gun, exactly where the right hand's grip holds it. */
+	void ApplyGunInHand(FPoseContext& Output) const;
 
 	FTrack Current;
 	FTrack Previous;
@@ -109,6 +115,7 @@ private:
 	float TargetAimPitch = 0.f;
 	float SlideLean = 0.f;
 	float TargetSlideLean = 0.f;
+	FVector SlideDirection = FVector::ZeroVector;
 	FVector AimAxis = FVector::RightVector;
 	/** Shot recoil on the upper body: extra spine pitch (degrees) springing back to 0. */
 	float KickPitch = 0.f;
@@ -150,6 +157,13 @@ private:
 	float RightCurls[ShieldbreakGrip::NumJoints] = {};
 	bool bLeftCurls = false;
 	float RightCurlWeight = 0.f;
+	/** Posed grips (static data); null uses the curls above. */
+	const FShieldbreakGripPose* RightGrip = nullptr;
+	const FShieldbreakGripPose* LeftGripPose = nullptr;
+	float LeftGripPoseWeight = 0.f;
+	bool bSupportInGun = false;
+	FVector SupportShoulder = FVector::ZeroVector;
+	FVector SupportElbow = FVector::ZeroVector;
 	/** The last base pose (local bone transforms, before actions and aim), and whether the current cross-fade starts
 	 *  from it: a pose change that interrupts a cross-fade fades from what was on screen instead of popping. */
 	TArray<FTransform> LastBasePose;
@@ -173,6 +187,8 @@ public:
 
 	/** Crouch-slide lean in degrees (0 = none); the proxy eases toward it. */
 	void SetSlideLean(float Degrees) { SlideLeanDegrees = Degrees; }
+	/** Which way the slide goes, in component space: the hips tip back from it and the feet lead into it. */
+	void SetSlideDirection(const FVector& InComponentSpace) { SlideDirection = InComponentSpace; }
 	UAnimSequenceBase* GetPoseAnimation() const { return RequestedAnimation; }
 	float GetAimPitch() const { return AimPitch; }
 	/** Diagnostic snapshot; completes any in-flight animation work before reading. */
@@ -196,6 +212,19 @@ public:
 		SupportFingers = FingersComponentSpace;
 		SupportPalmNormal = PalmNormalComponentSpace;
 		SupportCurl = Curl;
+		bSupportInGun = false;
+	}
+	/** After SetSupportHand: its target is in weapon_r's space, so the hand is placed on the gun's pose of the same
+	 *  frame instead of the last one. */
+	void SetSupportInGunSpace() { bSupportInGun = true; }
+	bool IsSupportInGunSpace() const { return bSupportInGun; }
+	/** First person: where the support arm's shoulder sits and which way its elbow points (component space; zero leaves
+	 *  them as the animation has them). */
+	void SetSupportArm(const FVector& Shoulder, const FVector& Elbow) { SupportShoulder = Shoulder; SupportElbow = Elbow; }
+	/** The posed grips of the held gun (null: none). LeftWeight fades the left fingers toward the curls (reloads). */
+	void SetGripPoses(const FShieldbreakGripPose* Right, const FShieldbreakGripPose* Left, float LeftWeight)
+	{
+		RightGrip = Right; LeftGripPose = Left; LeftGripPoseWeight = LeftWeight;
 	}
 	const FVector& GetSupportTarget() const { return SupportTarget; }
 	const FVector& GetSupportFingers() const { return SupportFingers; }
@@ -281,6 +310,7 @@ private:
 	float PlayRate = 1.f;
 	float AimPitch = 0.f;
 	float SlideLeanDegrees = 0.f;
+	FVector SlideDirection = FVector::ZeroVector;
 	FVector AimAxis = FVector::RightVector;
 	/** Sum of every AddFireKick strength; the proxy applies the difference since its last update. */
 	float KickTotal = 0.f;
@@ -315,4 +345,10 @@ private:
 	float RightCurls[ShieldbreakGrip::NumJoints] = {};
 	bool bLeftCurls = false;
 	float RightCurlWeight = 0.f;
+	const FShieldbreakGripPose* RightGrip = nullptr;
+	const FShieldbreakGripPose* LeftGripPose = nullptr;
+	float LeftGripPoseWeight = 0.f;
+	bool bSupportInGun = false;
+	FVector SupportShoulder = FVector::ZeroVector;
+	FVector SupportElbow = FVector::ZeroVector;
 };

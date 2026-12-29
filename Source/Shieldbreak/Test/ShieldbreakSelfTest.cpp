@@ -976,11 +976,11 @@ void AShieldbreakSelfTest::BuildSteps()
 							Count < 0 ? *Detail : *FString::Printf(TEXT("%d (%s)"), Count, *Detail));
 					}
 				};
-				// The gun's pistol grip must sit in the trigger hand's palm (2 cm: the grip centre from where the palm holds it).
+				// The trigger hand's fingers must close round the gun's pistol grip (within 2.5 cm of centred on it).
 				auto RecordHold = [this, Hold](const FString& What, float Error, const FString& Detail)
 				{
 					Lines.Add(FString::Printf(TEXT("INFO  trigger hand %s: %.2f cm (%s)"), *What, Error, *Detail));
-					if (Error < 0.f || Error > 2.f)
+					if (Error < 0.f || Error > 2.5f)
 					{
 						*Hold += FString::Printf(TEXT("%s%s: %s"), Hold->IsEmpty() ? TEXT("") : TEXT("; "), *What, *Detail);
 					}
@@ -1098,8 +1098,8 @@ void AShieldbreakSelfTest::BuildSteps()
 					if (Since < 0.3f) { return false; }
 					Check(TEXT("Hands never pass through guns (first person, reload, third person)"), Bad->IsEmpty(),
 						Bad->IsEmpty() ? TEXT("no finger or palm segment crosses the gun") : *Bad);
-					Check(TEXT("Every gun's pistol grip sits in the trigger hand's palm (first and third person)"), Hold->IsEmpty(),
-						Hold->IsEmpty() ? TEXT("all within 2 cm") : *Hold);
+					Check(TEXT("The trigger hand closes round every gun's pistol grip (first and third person)"), Hold->IsEmpty(),
+						Hold->IsEmpty() ? TEXT("all within 2.5 cm") : *Hold);
 					ClearDummies();
 					return true;
 				}
@@ -1725,6 +1725,117 @@ void AShieldbreakSelfTest::BuildSteps()
 			}
 			return false;
 		}, 8.f });
+
+	// ---- Sprint into a slide from any angle: always down the runway (+X), with the view turned away from it. The last
+	//      one runs forward and flicks the input sideways as the slide starts. ----
+	for (const int32 Angle : { 45, 90, 135, 180, -90, 0 })
+	{
+		const bool bFlick = Angle == 0;
+		Steps.Add({ bFlick ? FString(TEXT("Any-angle slide: flick sideways out of a forward sprint")) : FString::Printf(TEXT("Any-angle slide: view turned %d deg from the run"), Angle),
+			[this, Angle]()
+			{
+				ClearDummies();
+				A = PossessLocalDummy(FTransform(FRotator(0.f, static_cast<float>(Angle), 0.f), RunwayStart));
+			},
+			[this, Angle, bFlick](float Elapsed)
+			{
+				const FString Label = bFlick ? FString(TEXT("flick to the side")) : FString::Printf(TEXT("%d deg"), Angle);
+				UShieldbreakMovementComponent* Move = A ? A->GetShieldbreakMovement() : nullptr;
+				if (!Move || !A->GetController())
+				{
+					Check(FString::Printf(TEXT("Any-angle slide (%s)"), *Label), false, TEXT("no local runner"));
+					return true;
+				}
+				A->GetController()->SetControlRotation(FRotator(0.f, static_cast<float>(Angle), 0.f));
+				if (Elapsed < 0.4f)
+				{
+					return false;
+				}
+				const float Speed = static_cast<float>(A->GetVelocity().Size2D());
+				const bool bStartSlide = Phase == 0 && (Speed >= Move->SprintSpeed - 30.f || Elapsed >= 2.f);
+				// The flick's sideways input lands together with the crouch: the slide takes its direction as it starts.
+				const FVector Way = bFlick && (Phase > 0 || bStartSlide) ? FVector::RightVector : FVector::ForwardVector;
+				A->AddMovementInput(Way, 1.f);
+				A->SetSprinting(true);
+				if (Phase == 0)
+				{
+					if (!bStartSlide)
+					{
+						return false;
+					}
+					Value0 = Speed;
+					A->StartCrouchOrSlide();
+					Mark = Now();
+					Phase = 1;
+					return false;
+				}
+				if (Now() - Mark < 0.15f)
+				{
+					return false;
+				}
+				const float Along = static_cast<float>(FVector::DotProduct(A->GetVelocity().GetSafeNormal2D(), Way));
+				const float ViewOff = static_cast<float>(FMath::Abs(FRotator::NormalizeAxis(A->GetActorRotation().Yaw - Angle)));
+				Check(FString::Printf(TEXT("Any-angle slide (%s): full sprint, then a full-speed slide that way"), *Label),
+					Value0 >= Move->SprintSpeed - 30.f && Move->IsSliding() && Speed > Move->SprintSpeed && Along > 0.95f && ViewOff < 5.f,
+					FString::Printf(TEXT("sprint %s, slide %s uu/s, along %s, sliding %d"), *Num(Value0), *Num(Speed), *Num(Along), Move->IsSliding()));
+				A->StopCrouchOrSlide();
+				A->SetSprinting(false);
+				ClearDummies();
+				return true;
+			}, 5.f });
+	}
+
+	// The same slides on a third-person soldier, for the pose: tp_slide_right (view turned left of the run), _left, _back.
+	for (const int32 Angle : { -90, 90, 180 })
+	{
+		Steps.Add({ FString::Printf(TEXT("Any-angle slide pose, %d deg"), Angle),
+			[this, Angle]()
+			{
+				ClearDummies();
+				B = SpawnDummy(RunwayStart + FVector(0.f, 220.f, 0.f), static_cast<float>(Angle), true);
+			},
+			[this, Angle](float Elapsed)
+			{
+				UShieldbreakMovementComponent* Move = B ? B->GetShieldbreakMovement() : nullptr;
+				APlayerController* PC = GetWorld()->GetFirstPlayerController();
+				if (!Move || !PC) { Check(TEXT("Any-angle slide pose"), false, TEXT("no soldier")); return true; }
+				if (Elapsed < 0.4f) { return false; }
+				B->AddMovementInput(FVector::ForwardVector, 1.f);
+				B->SetSprinting(true);
+				if (Phase == 0)
+				{
+					if (Elapsed < 0.9f) { return false; }
+					B->StartCrouchOrSlide();
+					FActorSpawnParameters CameraParams;
+					CameraParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+					const FVector Body = B->GetActorLocation();
+					const FVector Eye = Body + FVector(230.f, 300.f, 30.f);
+					if (ACameraActor* Cam = GetWorld()->SpawnActor<ACameraActor>(ACameraActor::StaticClass(), FTransform((Body + FVector(30.f, 0.f, -25.f) - Eye).Rotation(), Eye), CameraParams))
+					{
+						Cam->Tags.Add(TEXT("SBSlideCam"));
+						Cam->AttachToActor(B, FAttachmentTransformRules::KeepWorldTransform);
+						PC->SetViewTarget(Cam);
+					}
+					Mark = Now(); Phase = 1; return false;
+				}
+				if (Phase == 1)
+				{
+					if (Now() - Mark < 0.35f) { return false; }
+					Check(FString::Printf(TEXT("A soldier facing %d deg off the slide holds the slide pose"), Angle),
+						Move->IsSliding() && B->GetBodyAnimator() && B->GetBodyAnimator()->GetCurrentPose() == EShieldbreakBodyPose::Slide);
+					TakeShot(Angle == 180 ? TEXT("tp_slide_back") : (Angle < 0 ? TEXT("tp_slide_right") : TEXT("tp_slide_left")), true);
+					Phase = 2; return false;
+				}
+				if (Now() - Mark < 0.5f) { return false; }
+				for (TActorIterator<ACameraActor> It(GetWorld()); It; ++It)
+				{
+					if (It->Tags.Contains(TEXT("SBSlideCam"))) { It->Destroy(); }
+				}
+				if (APawn* Pawn = PC->GetPawn()) { PC->SetViewTarget(Pawn); }
+				ClearDummies();
+				return true;
+			}, 5.f });
+	}
 
 	// ---- Sprint into slide, as it looks: first person from a possessed runner, third person from a side camera
 	//      riding along with a second runner. Shots: <map>_shot_fp_sprint / fp_slide_entry / fp_slide_mid / tp_slide.
@@ -3647,7 +3758,52 @@ void AShieldbreakSelfTest::BuildPresentationSteps()
 			return true;
 		}, 3.f });
 
-	// ---- Aim slowdown also helps mouse players (lighter than on a controller, and with no tracking pull). ----
+	// ---- The aim follows a strafing enemy for a mouse player who is aiming, at head height too, and lets go behind them. ----
+	Steps.Add({ TEXT("Mouse aim assist follows a strafing enemy"),
+		[this]()
+		{
+			ClearDummies();
+			A = PossessLocalDummy(FTransform(ShieldbreakSelfTestPrivate::RangeA + FVector(0.f, 0.f, 1500.f)));
+			B = SpawnDummy(ShieldbreakSelfTestPrivate::RangeA + FVector(1000.f, 0.f, 1500.f), 180.f, false);
+			for (AShieldbreakCharacter* Dummy : { A.Get(), B.Get() })
+			{
+				if (Dummy && Dummy->GetCharacterMovement())
+				{
+					Dummy->GetCharacterMovement()->StopMovementImmediately();
+					Dummy->GetCharacterMovement()->SetMovementMode(MOVE_Flying);
+				}
+			}
+		},
+		[this](float Elapsed)
+		{
+			using namespace ShieldbreakSelfTestPrivate;
+			AController* Controller = A ? A->GetController() : nullptr;
+			if (!Controller || !B || !B->GetHeadMesh()) { Check(TEXT("Mouse aim assist follows a strafing enemy"), false, TEXT("no local pawn")); return true; }
+			const FRotator ToHead = (B->GetHeadMesh()->GetComponentLocation() - A->GetAimOrigin()).Rotation();
+			if (Elapsed < 0.5f)
+			{
+				Controller->SetControlRotation(ToHead);
+				return false;
+			}
+			A->NotifyMouseLook(); // as if the mouse were in use
+			// 3 m/s sideways for a second, about 17 degrees at 10 m.
+			const float Side = FMath::Min(Elapsed - 0.5f, 1.f) * 300.f;
+			B->SetActorLocation(RangeA + FVector(1000.f, Side, 1500.f));
+			if (Elapsed < 1.5f)
+			{
+				return false;
+			}
+			const FRotator View = Controller->GetControlRotation();
+			const float YawOff = static_cast<float>(FMath::Abs(FRotator::NormalizeAxis(ToHead.Yaw - View.Yaw)));
+			const float PitchOff = static_cast<float>(FMath::Abs(FRotator::NormalizeAxis(ToHead.Pitch - View.Pitch)));
+			Check(TEXT("Mouse aim assist follows a strafing enemy"), YawOff < 6.f && !A->IsUsingGamepadLook(),
+				FString::Printf(TEXT("%s deg behind after a 17 deg strafe"), *Num(YawOff)));
+			Check(TEXT("...without dragging the aim off the head"), PitchOff < 1.5f, FString::Printf(TEXT("%s deg"), *Num(PitchOff)));
+			ClearDummies();
+			return true;
+		}, 4.f });
+
+	// ---- Aim slowdown also helps mouse players (lighter than on a controller, and never moves an idle view). ----
 	Steps.Add({ TEXT("Aim slowdown works with a mouse"),
 		[this]()
 		{
@@ -3679,7 +3835,7 @@ void AShieldbreakSelfTest::BuildPresentationSteps()
 			const float Yaw = static_cast<float>(FRotator::NormalizeAxis(Controller->GetControlRotation().Yaw));
 			Check(TEXT("Aim slowdown works with a mouse"), A->GetAimAssistStrength() > 0.5f && !A->IsUsingGamepadLook(),
 				FString::Printf(TEXT("strength %s"), *ShieldbreakSelfTestPrivate::Num(A->GetAimAssistStrength())));
-			Check(TEXT("...without pulling a mouse player's view"), FMath::Abs(Yaw) < 0.01f, FString::Printf(TEXT("yaw %s"), *ShieldbreakSelfTestPrivate::Num(Yaw)));
+			Check(TEXT("...and never moves an idle mouse player's view"), FMath::Abs(Yaw) < 0.01f, FString::Printf(TEXT("yaw %s"), *ShieldbreakSelfTestPrivate::Num(Yaw)));
 			ClearDummies();
 			return true;
 		}, 3.f });

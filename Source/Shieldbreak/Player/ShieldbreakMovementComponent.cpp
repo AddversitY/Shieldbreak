@@ -182,6 +182,11 @@ bool UShieldbreakMovementComponent::IsSprinting() const
 		return false;
 	}
 
+	if (bSprintAnyDirection && CharacterOwner && CharacterOwner->IsPlayerControlled())
+	{
+		return true;
+	}
+
 	// Sprint only counts while heading roughly forward.
 	FVector Direction = Velocity.GetSafeNormal2D();
 	if (Direction.IsNearlyZero())
@@ -269,15 +274,12 @@ void UShieldbreakMovementComponent::UpdateCharacterStateBeforeMovement(float Del
 
 void UShieldbreakMovementComponent::EnterSlide()
 {
-	const FVector Direction = Velocity.GetSafeNormal2D();
-	FVector NewVelocity = Velocity + Direction * SlideEntryBoost;
-	if (NewVelocity.Size2D() > SlideMaxSpeed)
-	{
-		const float Z = NewVelocity.Z;
-		NewVelocity = NewVelocity.GetSafeNormal2D() * SlideMaxSpeed;
-		NewVelocity.Z = Z;
-	}
-	Velocity = NewVelocity;
+	// The slide goes where the player is pressing (any angle to the view or the run), with all of the run's speed; with
+	// no input it carries straight on. The input is part of the saved move, so client and server agree.
+	const FVector Input = GetCurrentAcceleration().GetSafeNormal2D();
+	const FVector Direction = Input.IsNearlyZero() ? Velocity.GetSafeNormal2D() : Input;
+	const float Speed = FMath::Min(static_cast<float>(Velocity.Size2D()) + SlideEntryBoost, SlideMaxSpeed);
+	Velocity = FVector(Direction.X * Speed, Direction.Y * Speed, Velocity.Z);
 	SetMovementMode(MOVE_Custom, CMOVE_Slide);
 }
 

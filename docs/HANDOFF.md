@@ -46,22 +46,20 @@ fixed-view FPS, and Visual Studio needs a repair on the desktop before the norma
 2. **Tripo Battle Rifle.** Vincent called the current guns "awful" (2026-12-08) and chose Tripo for a pilot BR.
    **He runs the Tripo generation and picks the model; never spend his Tripo/Higgsfield credits.** Once he drops
    the GLB in Documents, convert it like `Art/blender/import_tripo_soldier.py` did for the soldier, on a new PR.
-3. **Hidden third-person rifle thumb** (`thumb_01_r`, far side of the grip) is the one remaining hands-check
-   failure from PR #37. Palm gap 2.4 clears it but moves the rifle 6 cm off the palm.
+3. **Hands on guns** were redone on 2026-12-24 with one posed grip per gun (`Art/blender/pose_grips.py`, COORDINATION.md
+   top); awaiting Vincent's look check. The older grip branches (`fed2dadc`, `b50af110`) are superseded.
 4. **Reload visuals** (`claude/project-thread-cj978d` history, see below) are technically done but **not
    approved by Vincent**. Don't build on them without his review.
 5. **Creekbed vertical slice** is paused until Keel is finished: [CREEKBED_SLICE_PLAN.md](CREEKBED_SLICE_PLAN.md).
    Outpost tooling (`BuildCreekbedOutpost.ps1`, `-SBNoCreekbedOutpost`) is merged.
-6. **Unmerged branch `claude/aim-assist`** (`cf0ff6b`, 2026-11-26, one commit): aim assist for mouse as well as
-   controller, per-input tuning in `UShieldbreakAimAssistSettings`. Never opened as a PR or desktop-tested.
-   Rebase onto main, build, self-test, then open a PR if Vincent wants mouse aim assist.
+6. **Aim assist** is much stronger for mouse and controller since 2026-12-24 ([GAME_FEEL.md](GAME_FEEL.md)); awaiting
+   Vincent's feel check. The unmerged branch `claude/aim-assist` is superseded.
 7. Stale, superseded branches (leave alone, don't merge): `claude/project-thread-e45jnz` (draft PR #12, old Keel
    Cradle), `claude/project-thread-sdxhnx` (draft PR #17, soldier v3, replaced by Soldier2),
    `claude/project-thread-jmd5ge` (Wraith trooper, replaced by Soldier2).
 
 ## 4. Known test failures and flakes
 
-- `Hands never pass through guns`: the TP rifle thumb above (always), plus an intermittent sniper `index_03_l`.
 - `A hit jolts the first-person gun`: 0.45 vs 0.5 deg once; frame-rate dependent.
 - `The camera never sits inside a character` (bot match): intermittent.
 - `A body killed over another dead body lands on it`: intermittent on 2026-12-23 (1 of 3 runs passed); cause open.

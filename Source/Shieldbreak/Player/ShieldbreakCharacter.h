@@ -127,6 +127,8 @@ public:
 
 	/** Treats this player as using a controller for aim assist (input calls it; the self-test too). */
 	void NotifyGamepadLook();
+	/** The same for the mouse: records look input (the self-test calls it). */
+	void NotifyMouseLook();
 	/** 0..1: how close the crosshair is to an enemy (drives the slowdown). */
 	float GetAimAssistStrength() const { return AimAssistStrength; }
 	/** A human player with aim assist on (the Aim assist setting and sb.AimAssist). Bots never get it. */
@@ -251,7 +253,7 @@ private:
 	void Input_Move(const FInputActionValue& Value);
 	void Input_Look(const FInputActionValue& Value);
 	void Input_LookGamepad(const FInputActionValue& Value);
-	/** Aim assist (local player only): slows the aim over an enemy and, on a controller, gently tracks them. */
+	/** Aim assist (local player only): slows the aim over an enemy and follows them (mouse and controller). */
 	void UpdateAimAssist(float DeltaSeconds);
 	void Input_JumpStarted();
 	void Input_JumpCompleted();
@@ -366,8 +368,13 @@ private:
 	/** The armor can attach after the first tint; the suit material is swapped in when it does. */
 	bool bAppliedArmored = false;
 	float LastLocalMeleeTime = -100.f;
-	/** Last time the right stick moved the view; aim assist only helps controller players. */
+	/** Last time the right stick moved the view: aim assist is stronger on a controller. */
 	float LastGamepadLookTime = -100.f;
+	/** Last time the mouse moved the view: aim assist follows a target only while the player is aiming or moving. */
+	float LastMouseLookTime = -100.f;
+	/** The enemy the aim assist held last frame, and the direction to them, to follow their movement. */
+	TWeakObjectPtr<const AShieldbreakCharacter> AimAssistTarget;
+	FRotator AimAssistTargetAim = FRotator::ZeroRotator;
 	/** 0..1: how close the crosshair is to an enemy (aim assist friction). */
 	float AimAssistStrength = 0.f;
 	float LastServerMeleeTime = -100.f;

@@ -88,9 +88,8 @@ public:
 	/** Hand-through-gun check: how many finger and palm segments of the visible hands cross the held gun's surface
 	 *  (first-person arms or the third-person body). -1 when no gun is held or its surface can't be tested. */
 	int32 MeasureHandClipping(bool bFirstPerson, FString* OutDetail = nullptr, bool bIncludeMagazine = true) const;
-	/** Trigger-hand hold check: cm between the held gun's pistol-grip centre and where the right palm holds it (palm
-	 *  centre + palm normal x (grip half width + palm gap)). -1 when it can't be measured; 100 when the grip is on the
-	 *  back of the hand. */
+	/** Trigger-hand hold check: cm between the held gun's pistol-grip centre line and the middle of the ring the hand
+	 *  closes (fingers and palm). -1 when it can't be measured; 50 when the fingertips haven't come round the grip. */
 	float MeasureTriggerHandHold(bool bFirstPerson, FString* OutDetail = nullptr) const;
 	/** Socket-based trigger-hand fit: measures the gun's pistol grip (traced below its Trigger socket) and the
 	 *  hand's palm (hand_r and the knuckles), and moves the gun in weapon_r so the grip sits in the palm with the
@@ -230,6 +229,9 @@ private:
 	/** The idle the arms were last placed for, and the settings used (re-placed when either changes). */
 	UPROPERTY(Transient)
 	TObjectPtr<UAnimSequenceBase> CalibratedIdle;
+	/** The held gun's posed trigger-hand grip (static data), and the one the arms were last placed for. */
+	const struct FShieldbreakGripPose* FirstPersonGrip = nullptr;
+	const struct FShieldbreakGripPose* CalibratedPose = nullptr;
 	FVector3f CalibratedGrip = FVector3f::ZeroVector;
 	FVector2f CalibratedAim = FVector2f::ZeroVector;
 	FVector CalibratedHandOffset = FVector::ZeroVector;
