@@ -156,6 +156,7 @@ void FShieldbreakBodyAnimProxy::PreUpdate(UAnimInstance* InAnimInstance, float D
 	HeadFlinchVelocity += Instance->HeadFlinchTotal - SeenHeadFlinchTotal;
 	SeenHeadFlinchTotal = Instance->HeadFlinchTotal;
 	BodyLean = Instance->BodyLeanVector;
+	BodyContact = Instance->GetBodyContact();
 	TurnYaw = FMath::Clamp(Instance->TurnYawDegrees, -100.f, 100.f);
 	FootWeight = FMath::Clamp(Instance->FootWeight, 0.f, 1.f);
 	for (int32 Side = 0; Side < 2; ++Side)
@@ -394,6 +395,7 @@ bool FShieldbreakBodyAnimProxy::Evaluate(FPoseContext& Output)
 	ApplyTurnInPlace(Output);
 	ApplyBodyLeanAndFlinch(Output);
 	ApplyAimPitch(Output);
+	ApplyBodyContact(Output);
 	ApplyFootPlacement(Output);
 	if (RightGrip)
 	{
@@ -1221,6 +1223,52 @@ namespace ShieldbreakBodyAnimPrivate
 		Pose[Lower].NormalizeRotation();
 		Pose[End].NormalizeRotation();
 		return true;
+	}
+}
+
+void FShieldbreakBodyAnimProxy::ApplyBodyContact(FPoseContext& Output) const
+{
+	using namespace ShieldbreakBodyAnimPrivate;
+	if (BodyContact.IsIdentity()) { return; }
+	const float Weight = 1.f - FMath::SmoothStep(0.f, 1.f, ActionWeight);
+	if (Weight <= 0.f) { return; }
+
+	FCompactPose& Pose = Output.Pose;
+	const FVector Lean = BodyContact.TorsoLean.GetClampedToMaxSize(FMath::DegreesToRadians(10.f)) * Weight;
+	const float Twist = FMath::DegreesToRadians(FMath::Clamp(BodyContact.ShoulderTwist, -14.f, 14.f) * Weight);
+	const float Tuck = FMath::DegreesToRadians(FMath::Clamp(BodyContact.GunTuck, 0.f, 60.f) * Weight);
+	if (!Lean.IsNearlyZero() || Twist != 0.f)
+	{
+		struct FShare { const TCHAR* Bone; float LeanPart; float TwistPart; };
+		static constexpr FShare Shares[] = {
+			{ TEXT("spine_01"), 0.30f, 0.f },
+			{ TEXT("spine_02"), 0.25f, 0.40f },
+			{ TEXT("spine_03"), 0.20f, 0.35f },
+			{ TEXT("spine_04"), 0.15f, 0.25f },
+			{ TEXT("spine_05"), 0.10f, 0.f },
+			{ TEXT("neck_01"), -0.35f, -0.50f },
+			{ TEXT("head"),    -0.25f, -0.50f }
+		};
+		// Each bone's whole turn is the twist so far, then the lean so far, so the shoulders turning never swings the
+		// lean off the obstacle's own direction. The head unwinds all of the twist.
+		float LeanSum = 0.f, TwistSum = 0.f;
+		FQuat ParentTurn = FQuat::Identity;
+		for (const FShare& Share : Shares)
+		{
+			LeanSum += Share.LeanPart;
+			TwistSum += Share.TwistPart;
+			const FQuat Turn = FromRotationVector(Lean, LeanSum) * FQuat(FVector::UpVector, Twist * TwistSum);
+			TurnInComponentSpace(Pose, FindCompactBone(Pose, Share.Bone), Turn * ParentTurn.Inverse());
+			ParentTurn = Turn;
+		}
+	}
+	if (Tuck > 0.f && !AimAxis.IsNearlyZero())
+	{
+		// Positive about the turned right axis lowers the muzzle, opposite to ApplyAimPitch.
+		const FVector Axis = FQuat(FVector::UpVector, Twist).RotateVector(AimAxis);
+		const FQuat MuzzleDown(Axis, Tuck);
+		TurnInComponentSpace(Pose, FindCompactBone(Pose, TEXT("upperarm_l")), MuzzleDown);
+		TurnInComponentSpace(Pose, FindCompactBone(Pose, TEXT("upperarm_r")), MuzzleDown);
 	}
 }
 

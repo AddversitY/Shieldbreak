@@ -143,6 +143,7 @@ void UShieldbreakBodyAnimator::TickComponent(float DeltaTime, ELevelTick TickTyp
 			SkinnedSuit->SetMaterial(HandSlot, HandMaterial);
 		}
 	}
+	UpdateBodyContact(Body, DeltaTime);
 	UpdateFirstPersonArms();
 	// Everyone else sees the grenade in the body's left hand from the toss's start until the hand lets it go.
 	const float SinceToss = World->GetTimeSeconds() - BodyThrowStart;
@@ -387,6 +388,11 @@ void UShieldbreakBodyAnimator::StartRagdoll(const FVector& Impulse)
 	}
 	MovePose = FShieldbreakViewmodelPose();
 	bDrawPending = false;
+	BodyContact.Reset();
+	if (UShieldbreakBodyAnimInstance* Instance = Cast<UShieldbreakBodyAnimInstance>(Body->GetAnimInstance()))
+	{
+		Instance->SetBodyContact(BodyContact.GetPose());
+	}
 
 	if (FirstPersonArms)
 	{
@@ -2659,8 +2665,16 @@ void UShieldbreakBodyAnimator::UpdateFirstPersonMotion(float DeltaSeconds)
 	TargetOffset.Y -= Strafe * 0.4f;
 	TargetOffset.X -= Forward * 0.5f;
 
-	// Sprint: gun down and turned in.
-	SprintBlend = Follow(SprintBlend, Movement->IsSprinting() ? 1.f : 0.f, 10.f, Dt);
+	// Sprint: gun down and turned in. Held against a wall or railing the player still counts as sprinting at no speed,
+	// so there the carry follows the speed. A reload, draw or melee keeps the gun to itself.
+	const float Contact = Moves.IsPlaying() ? 0.f : BodyContact.GetContactWeight();
+	const float RunShare = FMath::Clamp(static_cast<float>(Velocity.Size2D()) / (0.5f * WalkSpeed), 0.f, 1.f);
+	SprintBlend = Follow(SprintBlend, Movement->IsSprinting() ? FMath::Lerp(1.f, RunShare, Contact) : 0.f, 10.f, Dt);
+	// Aimed into a wall within the gun's reach: the arms draw it back toward the body, up to 6 cm.
+	if (!Moves.IsPlaying())
+	{
+		TargetOffset.X -= 6.f * BodyContact.GetPose().GunTuck / 60.f;
+	}
 	// Sprint carry: the gun swings down and in across the body, canted with its top toward the screen centre, the
 	// sidearm held low and pointed down. The stride pump on top is added with the walk bob below.
 	const bool bPistolCarry = GetViewmodelStyle() == EShieldbreakViewmodelStyle::Pistol;
@@ -2771,6 +2785,7 @@ void UShieldbreakBodyAnimator::AddFirstPersonKick(float Strength)
 
 void UShieldbreakBodyAnimator::AddBodyKick(float Strength)
 {
+	LastBodyShotTime = GetWorld() ? GetWorld()->GetTimeSeconds() : LastBodyShotTime;
 	if (UShieldbreakBodyAnimInstance* Instance = bHasBodyArt && !bRagdoll && GetBodyMesh()
 		? Cast<UShieldbreakBodyAnimInstance>(GetBodyMesh()->GetAnimInstance()) : nullptr)
 	{
@@ -3099,6 +3114,10 @@ void UShieldbreakBodyAnimator::UpdateThirdPersonRealism(UShieldbreakBodyAnimInst
 	Acceleration.Z = 0.0;
 	LastBodyVelocity = Velocity;
 	SmoothedAcceleration = FMath::Lerp(SmoothedAcceleration, Acceleration, 1.f - FMath::Exp(-10.f * Dt));
+	if (World->GetTimeSeconds() < ContactLeanHoldUntil)
+	{
+		SmoothedAcceleration = FVector::ZeroVector; // stopped by a wall, not by braking
+	}
 	const float LeanScale = FMath::Max(0.f, CVarBodyLean.GetValueOnGameThread());
 	FVector LeanTarget = FVector::ZeroVector;
 	if (LeanScale > 0.f && bGrounded)
@@ -3214,6 +3233,94 @@ void UShieldbreakBodyAnimator::UpdateThirdPersonRealism(UShieldbreakBodyAnimInst
 	// Landings and turn-in-place steps still need the leg solve when the floor traces are off (or the body is far).
 	const float LegWeight = FMath::Max(FootIKWeight, (LandDrop < -0.05f || Lifts[0] > 0.f || Lifts[1] > 0.f) && !bLocalHidden ? 1.f : 0.f);
 	Instance->SetFootPlacement(LegWeight, FootIKOffset, FootIKNormal, Lifts, LandDrop);
+}
+
+// ---- Body contact: walls, railings and low cover (2026-12-29) ----
+
+float UShieldbreakBodyAnimator::GetGunReach() const
+{
+	const AShieldbreakCharacter* OwnerCharacter = Cast<AShieldbreakCharacter>(GetOwner());
+	const AShieldbreakWeapon* Weapon = OwnerCharacter ? OwnerCharacter->GetCurrentWeapon() : nullptr;
+	const UStaticMeshComponent* Gun = Weapon ? Weapon->GetWeaponMesh() : nullptr;
+	if (!Gun)
+	{
+		return 0.f;
+	}
+	// The trigger hand is held about 42 cm ahead of the body's centre; the rest is the gun from there to its muzzle.
+	const FName Trigger(TEXT("Trigger")), Muzzle(TEXT("Muzzle"));
+	const float Barrel = Gun->DoesSocketExist(Trigger) && Gun->DoesSocketExist(Muzzle)
+		? static_cast<float>(FVector::Dist(Gun->GetSocketLocation(Trigger), Gun->GetSocketLocation(Muzzle))) : 45.f;
+	return 42.f + Barrel;
+}
+
+void UShieldbreakBodyAnimator::UpdateBodyContact(USkeletalMeshComponent* Body, float DeltaSeconds)
+{
+	const ACharacter* Character = Cast<ACharacter>(GetOwner());
+	const UWorld* World = GetWorld();
+	UShieldbreakBodyAnimInstance* Instance = Body ? Cast<UShieldbreakBodyAnimInstance>(Body->GetAnimInstance()) : nullptr;
+	if (!Character || !World || !Instance)
+	{
+		return;
+	}
+	FShieldbreakBodyContactInput Input;
+	if (FShieldbreakBodyContact::IsEnabled())
+	{
+		// The local player's own body always runs (its shadow, and the first-person gun reads it); everyone else's only
+		// where this machine's player can see it.
+		bool bSeen = Character->IsLocallyControlled() && Character->IsPlayerControlled();
+		if (!bSeen && GetShownMesh(Body)->WasRecentlyRendered(0.25f))
+		{
+			if (const APlayerController* Viewer = World->GetFirstPlayerController())
+			{
+				FVector ViewLocation; FRotator ViewRotation;
+				Viewer->GetPlayerViewPoint(ViewLocation, ViewRotation);
+				bSeen = FVector::DistSquared(ViewLocation, Character->GetActorLocation()) < FMath::Square(FShieldbreakBodyContact::GetRange());
+			}
+		}
+		const UShieldbreakMovementComponent* Movement = Cast<UShieldbreakMovementComponent>(Character->GetCharacterMovement());
+		Input.MeshToWorld = Body->GetComponentTransform();
+		Input.AimDirection = FRotator(0.f, Character->GetBaseAimRotation().Yaw, 0.f).Vector();
+		Input.AimPitch = Instance->GetAimPitch(); // last frame's, sprint carry included: what the gun is doing now
+		Input.bAllowSweeps = bSeen && World->GetNetMode() != NM_DedicatedServer;
+		Input.GunReach = Input.bAllowSweeps ? GetGunReach() : 0.f;
+		// Actions own the arms, a slide has its own pose, and a shooter's gun stays where it is aimed.
+		Input.bAllowTuck = !Instance->GetActionAnimation() && !(Movement && Movement->IsSliding())
+			&& World->GetTimeSeconds() - LastBodyShotTime >= 0.5f;
+	}
+	BodyContact.Update(*Character, Input, DeltaSeconds);
+	Instance->SetBodyContact(BodyContact.GetPose());
+
+	FVector Into;
+	float Strength = 0.f;
+	if (BodyContact.ConsumeImpact(Into, Strength))
+	{
+		AddContactImpact(Into, Strength);
+	}
+}
+
+void UShieldbreakBodyAnimator::AddContactImpact(const FVector& Into, float Strength)
+{
+	const ACharacter* Character = Cast<ACharacter>(GetOwner());
+	const UWorld* World = GetWorld();
+	if (!Character || !World)
+	{
+		return;
+	}
+	// The sudden stop reads as hard braking and would tip the body back whatever it hit.
+	SmoothedAcceleration = FVector::ZeroVector;
+	ContactLeanHoldUntil = World->GetTimeSeconds() + 0.15f;
+	// The knees give 2-5 cm on the landing crouch's spring (as AddShieldBreakStagger does).
+	if (Character->GetCharacterMovement() && Character->GetCharacterMovement()->IsMovingOnGround())
+	{
+		LandDropVelocity -= 5.f * Strength * 2.f * UE_PI * 5.f * 2.1f;
+	}
+	// The local player's gun is knocked back off the obstacle and dips. The view and the aim never move.
+	if (Character->IsLocallyControlled() && Character->IsPlayerControlled() && Character->GetController() && !Moves.IsPlaying())
+	{
+		const FVector Local = Character->GetController()->GetControlRotation().UnrotateVector(Into);
+		MotionOffsetVelocity += FVector(-Local.X * 60.f, -Local.Y * 40.f, -35.f) * Strength;
+		MotionRotationVelocity += FVector(-45.f, -Local.Y * 40.f, Local.Y * 30.f) * Strength;
+	}
 }
 
 bool UShieldbreakBodyAnimator::AreTPFootfallsLive() const

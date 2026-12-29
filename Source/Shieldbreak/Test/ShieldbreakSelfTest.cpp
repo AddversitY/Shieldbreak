@@ -43,6 +43,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Visuals/ShieldbreakBodyAnimator.h"
 #include "Visuals/ShieldbreakBodyAnimInstance.h"
+#include "Visuals/ShieldbreakBodyContact.h"
 #include "Visuals/ShieldbreakShieldVisual.h"
 #include "Visuals/ShieldbreakImpactFX.h"
 #include "Visuals/ShieldbreakArt.h"
@@ -5182,6 +5183,223 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 			PC->SetViewTarget(Cam);
 		}
 	};
+
+	// Crucible's runway. The diagonal approach starts farther south to miss the pillar at (-2000, -1000).
+	const FVector ContactFace = RunwayStart + FVector(700.f, 0.f, 0.f);
+	auto StartContactRun = [this, FeelCam, ContactFace](float Height, bool bScrape)
+	{
+		ClearDummies();
+		if (!SpawnTestBlock(FVector(ContactFace.X + 25.f, ContactFace.Y, FloorZ(RunwayStart)), FVector(50.f, 1600.f, Height))) { return; }
+		B = SpawnDummy(RunwayStart + FVector(0.f, bScrape ? -660.f : 0.f, 0.f), bScrape ? 45.f : 0.f, true);
+		if (B) { B->GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones; }
+		// Keep the visible suit in frame for the contact sweeps and the posed support grip.
+		const FVector Eye = bScrape ? FVector(-260.f, 100.f, 260.f) : FVector(300.f, -730.f, 160.f);
+		FeelCam(RunwayStart + Eye, RunwayStart + FVector(350.f, bScrape ? -210.f : 0.f, 0.f));
+	};
+	auto AtContactFace = [ContactFace](const AShieldbreakCharacter* Runner)
+	{
+		const double Gap = ContactFace.X - Runner->GetActorLocation().X - Runner->GetCapsuleComponent()->GetScaledCapsuleRadius();
+		return FMath::Abs(Gap) <= 1.0 && FMath::Abs(Runner->GetVelocity().X) < 5.0;
+	};
+
+	enum class EContactRun { Wall, Rail, Scrape };
+	for (const EContactRun Run : { EContactRun::Wall, EContactRun::Rail, EContactRun::Scrape })
+	{
+		const bool bRail = Run == EContactRun::Rail;
+		const bool bScrape = Run == EContactRun::Scrape;
+		const TCHAR* Name = bRail ? TEXT("BodyContact sprint into a 100 cm rail") : bScrape
+			? TEXT("BodyContact 45 degree scrape") : TEXT("BodyContact sprint into a 300 cm wall and repeat with contact off");
+		struct FContactSamples
+		{
+			float Start = 0.f;
+			float Lean = 0.f;
+			float Tuck = 0.f;
+			float Twist = 0.f;
+			bool bSprinted = false;
+			bool bIdentity = true;
+			FVector Stop = FVector::ZeroVector;
+			IConsoleVariable* Switch = nullptr;
+			int32 SavedValue = 0;
+		};
+		const TSharedRef<FContactSamples> Samples = MakeShared<FContactSamples>();
+		Steps.Add({ Name,
+			[StartContactRun, bRail, bScrape]() { StartContactRun(bRail ? 100.f : 300.f, bScrape); },
+			[this, StartContactRun, AtContactFace, DropFeelCam, Samples, bRail, bScrape, Name](float Elapsed)
+			{
+				auto Done = [&Samples, &DropFeelCam]()
+				{
+					if (Samples->Switch)
+					{
+						Samples->Switch->SetWithCurrentPriority(Samples->SavedValue, NAME_None, ECVF_SetByConsole, ECVF_SetByConstructor);
+						Samples->Switch = nullptr;
+					}
+					DropFeelCam();
+					return true;
+				};
+				UShieldbreakBodyAnimator* Animator = B ? B->GetBodyAnimator() : nullptr;
+				const auto* Instance = B ? Cast<UShieldbreakBodyAnimInstance>(B->GetMesh()->GetAnimInstance()) : nullptr;
+				const UShieldbreakMovementComponent* Move = B ? B->GetShieldbreakMovement() : nullptr;
+				// Handle failure here before the harness timeout so the global switch is always restored.
+				if (!Animator || !Instance || !Move || Elapsed > 5.f)
+				{
+					Check(Name, false, TEXT("missing contact fixture or timeout"));
+					return Done();
+				}
+				const FShieldbreakBodyContact& Contact = Animator->GetBodyContact();
+				const FShieldbreakBodyContactPose& Pose = Instance->GetBodyContact();
+				const float SinceSpawn = Elapsed - Samples->Start;
+				if (SinceSpawn >= 0.45f)
+				{
+					B->SetSprinting(true);
+					B->AddMovementInput(B->GetActorForwardVector(), 1.f);
+					Samples->bSprinted |= Move->IsSprinting() && B->GetVelocity().Size2D() >= Move->SprintSpeed - 30.f;
+				}
+				if (Samples->Switch)
+				{
+					Samples->bIdentity &= Pose.IsIdentity() && Contact.GetPose().IsIdentity() && Contact.GetSweepCount() == 0;
+				}
+				else
+				{
+					const float Lean = Contact.GetLeanToward();
+					if (FMath::Abs(Lean) > FMath::Abs(Samples->Lean)) { Samples->Lean = Lean; }
+					Samples->Tuck = FMath::Max(Samples->Tuck, Pose.GunTuck);
+					if (bScrape && AtContactFace(B.Get()) && B->GetVelocity().Y > 150.f)
+					{
+						Samples->Twist = FMath::Max(Samples->Twist, FMath::Abs(Pose.ShoulderTwist));
+					}
+				}
+				if (SinceSpawn < 1.8f) { return false; }
+
+				const bool bReached = Samples->bSprinted && AtContactFace(B.Get());
+				const bool bWall = Contact.GetKind() == EShieldbreakContactKind::Wall;
+				if (bScrape)
+				{
+					Check(Name, bReached && B->GetVelocity().Y > 150.f && Samples->Twist >= 4.f && Samples->Twist <= 13.f,
+						FString::Printf(TEXT("twist %.2f deg, along wall %.1f cm/s"), Samples->Twist, B->GetVelocity().Y));
+					return Done();
+				}
+				if (Samples->Switch)
+				{
+					const double Drift = FVector::Dist(Samples->Stop, B->GetActorLocation());
+					Check(TEXT("BodyContact off leaves the pose neutral, skips sweeps and preserves the stop"),
+						bReached && Samples->SavedValue != 0 && Samples->Switch->GetInt() == 0 && Samples->bIdentity && Drift <= 1.0,
+						FString::Printf(TEXT("neutral throughout %d, sweeps %d, stop difference %.3f cm"), Samples->bIdentity ? 1 : 0, Contact.GetSweepCount(), Drift));
+					return Done();
+				}
+
+				const FString Detail = FString::Printf(TEXT("reached %d, kind %d, impacts %d, peak lean %.2f deg, tuck %.2f deg"),
+					bReached ? 1 : 0, static_cast<int32>(Contact.GetKind()), Contact.GetImpactCount(), Samples->Lean, Samples->Tuck);
+				if (bRail)
+				{
+					Check(Name, bReached && Contact.GetKind() == EShieldbreakContactKind::Low
+						&& Samples->Lean >= 2.f && Samples->Lean <= 9.f && Samples->Tuck < 5.f, Detail);
+					return Done();
+				}
+				Check(TEXT("BodyContact wall rebounds once and lowers the gun"), bReached && bWall && Contact.GetImpactCount() == 1
+					&& Samples->Lean >= -9.f && Samples->Lean <= -2.f && Samples->Tuck > 25.f, Detail);
+
+				// A fresh runner makes zero sweeps unambiguous even if switching off resets the counters.
+				Samples->Switch = IConsoleManager::Get().FindConsoleVariable(TEXT("sb.BodyContact"));
+				if (!Samples->Switch)
+				{
+					Check(TEXT("BodyContact off"), false, TEXT("sb.BodyContact missing"));
+					return Done();
+				}
+				Samples->SavedValue = Samples->Switch->GetInt();
+				Samples->Switch->SetWithCurrentPriority(0, NAME_None, ECVF_SetByConsole, ECVF_SetByConstructor);
+				Samples->Stop = B->GetActorLocation();
+				Samples->Start = Elapsed;
+				Samples->bSprinted = false;
+				StartContactRun(300.f, false);
+				return false;
+			}, 6.f });
+	}
+
+	Steps.Add({ TEXT("BodyContact support grip while tucked and reload at the wall"),
+		[StartContactRun]() { StartContactRun(300.f, false); },
+		[this, AtContactFace, DropFeelCam](float Elapsed)
+		{
+			UShieldbreakBodyAnimator* Animator = B ? B->GetBodyAnimator() : nullptr;
+			USkeletalMeshComponent* Body = B ? B->GetMesh() : nullptr;
+			const auto* Instance = Body ? Cast<UShieldbreakBodyAnimInstance>(Body->GetAnimInstance()) : nullptr;
+			const AShieldbreakWeapon* Rifle = B ? B->GetCurrentWeapon() : nullptr;
+			const UStaticMeshComponent* Gun = Rifle ? Rifle->GetWeaponMesh() : nullptr;
+			if (!Animator || !Instance || !Gun || !Rifle->IsA<AWeapon_BattleRifle>() || Body->GetBoneIndex(TEXT("hand_l")) == INDEX_NONE
+				|| !Gun->DoesSocketExist(TEXT("Muzzle")) || !Gun->DoesSocketExist(TEXT("Trigger")) || Elapsed > 4.f)
+			{
+				Check(TEXT("BodyContact grip and reload have a soldier and rifle at the wall"), false);
+				DropFeelCam();
+				return true;
+			}
+
+			const float Tuck = Instance->GetBodyContact().GunTuck;
+			if (Phase == 2)
+			{
+				const UAnimSequenceBase* Clip = Animator->GetPlayingAction();
+				const float SinceReload = Now() - Mark;
+				const bool bSuppressed = Clip && Clip->GetName().Contains(TEXT("Reload")) && Tuck < 1.f;
+				if (SinceReload < 0.1f) { return false; } // let the action reach full weight
+				if (!bSuppressed && SinceReload < 0.5f) { return false; }
+				Check(TEXT("BodyContact tuck falls below 1 degree within 0.5 s of the reload clip"),
+					Value1 > 25.f && bSuppressed && SinceReload <= 0.5f && AtContactFace(B.Get()),
+					FString::Printf(TEXT("%s, tuck %.2f -> %.2f deg after %.3f s"), *GetNameSafe(Clip), Value1, Tuck, SinceReload));
+				DropFeelCam();
+				return true;
+			}
+
+			// Compare settled poses before and after contact. Ignore art scale to keep the measurement in cm.
+			if (Elapsed < 0.65f) { return false; }
+			if (Phase == 1)
+			{
+				if (!AtContactFace(B.Get())) { B->AddMovementInput(FVector::ForwardVector, 1.f); return false; }
+				if (Mark < 0.f) { Mark = Now(); }
+				if (Now() - Mark < 0.5f) { return false; }
+			}
+			const FVector Hand = Gun->GetComponentTransform().InverseTransformPositionNoScale(Body->GetSocketLocation(TEXT("hand_l")));
+			const FVector Barrel = Gun->GetSocketLocation(TEXT("Muzzle")) - Gun->GetSocketLocation(TEXT("Trigger"));
+			if (Phase == 0)
+			{
+				if (!Instance->IsSupportInGunSpace() || Tuck >= 1.f) { return false; }
+				LastHand = Hand;
+				Value0 = static_cast<float>(Barrel.Z);
+				Phase = 1;
+				return false;
+			}
+			const double Drift = FVector::Dist(Hand, LastHand);
+			// Check the evaluated muzzle too, so a disconnected proxy cannot pass with a stationary gun.
+			Check(TEXT("BodyContact keeps hand_l within 0.5 cm of its grip while tucked"),
+				Tuck > 25.f && Barrel.Z < Value0 && Instance->IsSupportInGunSpace() && Drift < 0.5,
+				FString::Printf(TEXT("tuck %.2f deg, muzzle drop %.2f cm, hand drift %.3f cm"), Tuck, Value0 - Barrel.Z, Drift));
+			Value1 = Tuck;
+			Animator->PlayAction(EShieldbreakAction::Reload, 2.f);
+			Mark = Now();
+			Phase = 2;
+			return false;
+		}, 5.f });
+
+	Steps.Add({ TEXT("BodyContact idle sweep budget"),
+		[StartContactRun]() { StartContactRun(300.f, false); },
+		[this, DropFeelCam](float Elapsed)
+		{
+			const UShieldbreakBodyAnimator* Animator = B ? B->GetBodyAnimator() : nullptr;
+			if (!Animator) { Check(TEXT("BodyContact idle has a soldier"), false); DropFeelCam(); return true; }
+			if (Elapsed < 0.5f) { return false; }
+			const int32 Count = Animator->GetBodyContact().GetSweepCount();
+			if (Phase == 0)
+			{
+				Value0 = static_cast<float>(Count);
+				Mark = Now();
+				Phase = 1;
+				return false;
+			}
+			if (Now() - Mark < 1.f) { return false; }
+			const int32 Sweeps = Count - static_cast<int32>(Value0);
+			Check(TEXT("BodyContact standing still costs at most three sweeps in one second"),
+				Value0 > 0.f && Sweeps >= 0 && Sweeps <= 3,
+				FString::Printf(TEXT("%d sweeps in %.3f s after %.0f warm-up sweeps"), Sweeps, Now() - Mark, Value0));
+			DropFeelCam();
+			return true;
+		}, 3.f });
 
 	// A slide used to stop dead at a curb (or turn along it); it now rides up anything the walk can step up.
 	Steps.Add({ TEXT("A slide rides up a curb and keeps its speed"),

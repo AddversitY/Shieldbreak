@@ -206,7 +206,48 @@ Self-test: "Rounds that just miss you crack past your ear".
 Self-tests: "The eye trails the step" (now expected to pass at every frame rate), "A body killed over another dead
 body lands on it".
 
-## Performance
-The per-frame cost is one actor loop over the 8 players for slowdown, as before. Magnetism adds one trace per shot
+## Body contact with walls and railings
+
+The capsule still decides where a soldier stops. Each machine uses short sweeps at two heights and along the
+gun to pose the body locally. A hard stop at a wall rocks the chest back and dips the knees. At a low rail the
+chest tips forward and the rifle stays up. Moving along a wall turns the near shoulder back.
+
+When a wall blocks the rifle, both upper arms lower the muzzle together. The gun and support hand then fit
+to that frame's pose. Sliding, playing an action or firing within the last half-second suppresses the tuck.
+The spine and arm changes fade out as an action blends in. Once the reload fully takes over, contact
+adds no rotation to the pose.
+In first person, contact eases the sprint carry as speed drops, pulls the gun back and gives it a short jolt
+on impact. First-person moves skip these offsets. Aim, camera, hitboxes and movement stay unchanged.
+
+| Console variable | Default | Effect |
+|---|---|---|
+| `sb.BodyContact` | `1` | Set to `0` to disable contact in both views and skip its sweeps. |
+| `sb.BodyContactScale` | `1.0` | Scales the reaction from 0 to 1.5. Use the master switch to measure sweep cost. |
+| `sb.BodyContactRange` | `3500` | Maximum camera distance in cm for other soldiers. The local player stays active. |
+
+Moving bodies refresh the obstacle plane at 10 Hz and use the cached plane between sweeps. Idle bodies
+refresh once a second. Off-screen and distant remote bodies skip the work, as do dedicated servers.
+The sweeps follow blocking geometry, so decorative surfaces that extend past it can still clip.
+
+### Verification
+
+**Pending desktop verification.** Use rendered Crucible Slayer with `-SBSelfTest -SBTestFilter=BodyContact`
+and the default CVars. The seven checks share fixtures and log measurements in `Saved/Logs/SelfTest-Filtered.txt`.
+
+| Check | Expected result |
+|---|---|
+| Sprint into a 300 cm wall | Wall, one impact, 2–9° back, more than 25° of tuck |
+| Sprint into a 100 cm rail | Low cover, 2–9° forward, less than 5° of tuck |
+| Approach at 45° | 4–13° of shoulder turn while moving along the wall |
+| Repeat the wall sprint with `sb.BodyContact 0` | Neutral pose, zero sweeps, stop within 1 cm of the enabled run. The check restores the previous value. |
+| Battle Rifle grip | Muzzle drops and `hand_l` shifts less than 0.5 cm in gun space |
+| Reload at the wall | Tuck falls below 1° within 0.5 s of starting the clip |
+| Stand still for one second | At most three sweeps after warm-up |
+
+Check the first-person pullback, shadow and another soldier's grip by eye. Compare FPS with contact on and off
+in the four-bot match and the Keel fixed first-person view. The sweep count alone cannot establish frame cost.
+
+## Aim assist and shield performance
+Aim slowdown uses one actor loop over the 8 players per frame, as before. Magnetism adds one trace per shot
 and at most one more per nearby candidate. The pop shell draws for 0.3 s per pop. FPS was measured on the desktop
 before and after; see `COORDINATION.md`.
