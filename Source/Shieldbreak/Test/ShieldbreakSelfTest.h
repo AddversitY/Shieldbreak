@@ -91,6 +91,8 @@ private:
 	/** "Bot" in Slayer on Crucible, else the map and/or mode name: prefixes screenshots and names the report. */
 	FString ModeTag = TEXT("Bot");
 
+	/** Wave 1 roadmap checks: team names, build label, player names, melee trade window (ShieldbreakRoadmapSteps.cpp). */
+	void BuildRoadmapSteps();
 	/** Map tour (any map but Crucible): every gravity lift lands where the layout says. */
 	void BuildMapSteps(const class AShieldbreakArena* Arena);
 	/** -SBShots: fixed-camera map views + FPS; -SBFPShots: first-person idle/throw/melee/reload. -SBShotTag=<name> names the files. */

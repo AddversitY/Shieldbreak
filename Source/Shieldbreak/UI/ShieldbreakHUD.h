@@ -57,6 +57,7 @@ private:
 
 	// Shield Crown HUD (ShieldbreakHUDCrown.cpp; sb.HUDClassic 1 = the old flat bars).
 	static bool UseClassicHUD();
+	static FLinearColor FeedTint(const FLinearColor& PlayerColor);
 	void DrawShieldCrown(const UShieldHealthComponent* Shield, float Now);
 	void DrawWeaponPanel(AShieldbreakCharacter* Character);
 	void DrawTrackerDisc(AShieldbreakCharacter* Character);
@@ -99,7 +100,7 @@ private:
 	void Annulus(float CX, float CY, float R0, float R1, float A0, float A1, const FLinearColor& Color, int32 Segments = 48);
 	/** Additive soft glow on an arbitrary quad (corners in order). */
 	void GlowQuad(const FVector2D& A, const FVector2D& B, const FVector2D& C, const FVector2D& D, const FLinearColor& Color);
-	void Text(const FString& Str, float X, float Y, const FLinearColor& Color, UFont* Font, float TextScale = 1.f, bool bCenter = false, bool bRight = false);
+	void Text(const FString& Str, float X, float Y, const FLinearColor& Color, UFont* Font, float TextScale = 1.f, bool bCenter = false, bool bRight = false, float MaxWidth = 0.f);
 	void Box(float X, float Y, float W, float H, const FLinearColor& Color);
 	void Line(float X0, float Y0, float X1, float Y1, const FLinearColor& Color, float Thickness = 1.f);
 	void Circle(float CX, float CY, float Radius, const FLinearColor& Color, float Thickness = 1.f, int32 Segments = 32);
@@ -115,6 +116,8 @@ private:
 	float VentResultTime = -100.f;
 	bool bVentSucceeded = false;
 
+	/** Resolve once per frame for all prompts, including while waiting to respawn. */
+	bool bGamepadLabels = false;
 	/** Pixel scale relative to 1080p. */
 	float S = 1.f;
 	UPROPERTY(Transient)

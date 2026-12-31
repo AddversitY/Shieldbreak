@@ -13,6 +13,7 @@
 class AShieldbreakArena;
 class AShieldbreakBotController;
 class AShieldbreakCharacter;
+class AShieldbreakPlayerState;
 class APlayerController;
 class APlayerState;
 
@@ -37,6 +38,10 @@ public:
 	virtual void PostLogin(APlayerController* NewPlayer) override;
 	virtual void Logout(AController* Exiting) override;
 	virtual void RestartPlayer(AController* NewPlayer) override;
+	/** Every human name goes through here, including the engine's own login and ServerChangeName calls: cleaned, unique,
+	 *  and "Player N" when empty. At login (bNameChange false) NewName is the online nickname, by default the player's
+	 *  computer name, so it is never used. */
+	virtual void ChangeName(AController* Other, const FString& NewName, bool bNameChange) override;
 	virtual void Tick(float DeltaSeconds) override;
 
 	/** Spawns the greybox arena at the origin if the world has none. Safe to call any time. */
@@ -121,9 +126,13 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Config, BlueprintReadOnly, Category = "Shieldbreak|Match", meta = (ClampMin = "5"))
 	float HillMoveInterval = 60.f;
 
-	/** Team Slayer (red vs blue) instead of free-for-all. URL option ?Teams=0/1. */
+	/** Team Slayer (white vs black) instead of free-for-all. URL option ?Teams=0/1. */
 	UPROPERTY(EditDefaultsOnly, Config, BlueprintReadOnly, Category = "Shieldbreak|Match")
 	bool bTeamGame = true;
+
+	/** Even out the humans per team between matches. URL option ?Balance=0 turns it off. */
+	UPROPERTY(EditDefaultsOnly, Config, BlueprintReadOnly, Category = "Shieldbreak|Match")
+	bool bAutoBalanceTeams = true;
 
 	/** Team kills to win in Team Slayer. */
 	UPROPERTY(EditDefaultsOnly, Config, BlueprintReadOnly, Category = "Shieldbreak|Match", meta = (ClampMin = "1"))
@@ -137,13 +146,9 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Config, BlueprintReadOnly, Category = "Shieldbreak|Match", meta = (ClampMin = "0"))
 	float MatchOverDuration = 8.f;
 
-	/** Distinct tints handed out to players and bots, first unused slot first. */
+	/** Free-for-all tints for players and bots, first unused slot first. White, black, amber and greys only. */
 	UPROPERTY(EditDefaultsOnly, Category = "Shieldbreak|Players")
 	TArray<FLinearColor> PlayerColors;
-
-	/** Rename humans "Player N" (the default online nickname is a long machine name). */
-	UPROPERTY(EditDefaultsOnly, Config, Category = "Shieldbreak|Players")
-	bool bUseGenericPlayerNames = true;
 
 private:
 	bool bFrontEnd = false;
@@ -155,10 +160,16 @@ private:
 	FString MakeBotName() const;
 
 	// ---- Players ----
-	FString MakeHumanName(const APlayerState* ForState) const;
+	/** Requested, cleaned and made unique ("Name (2)"), or the first free "Player N" if nothing usable is left. */
+	FString MakeHumanName(const APlayerState* ForState, const FString& Requested) const;
 	void EnsurePlayerColor(AController* ForController);
 	/** Team Slayer: puts the controller on the smaller team and tints it in the team color. */
 	void AssignTeam(AController* ForController);
+	/** Sets the team and its color together, whatever team the player was on. */
+	void SetTeamAndColor(AShieldbreakPlayerState* ForState, uint8 Team);
+	/** Match reset only, while nobody has a pawn: as long as one team has two or more extra humans, its newest one
+	 *  trades places with a bot from the other team. */
+	void BalanceTeams();
 
 	/** Players and bots with a non-spectator PlayerState that are ready to spawn. */
 	bool CanParticipate(AController* Candidate);

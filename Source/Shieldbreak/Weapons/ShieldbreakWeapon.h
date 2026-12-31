@@ -228,7 +228,12 @@ private:
 	void SpawnImpactFX(const FHitResult& Hit) const;
 	void PlayDryFire();
 
-	UFUNCTION(Server, Reliable) void ServerFireShot(FVector_NetQuantize Origin, FVector_NetQuantizeNormal Direction);
+	/** Direction: where the round goes, after spread and magnetism. ClientAim: where the player was aiming when it left,
+	 *  before either, so the server judges the shot by the aim it belongs to. */
+	UFUNCTION(Server, Reliable) void ServerFireShot(FVector_NetQuantize Origin, FVector_NetQuantizeNormal Direction, FVector_NetQuantizeNormal ClientAim);
+	/** Server: logs "NetShot reject reason=<rate|reload|ammo|origin|direction>" for a remote player's shot. The lag test
+	 *  parses it; Detail (starting with a space) goes at the end. */
+	void LogShotReject(const TCHAR* Reason, const FString& Detail = FString()) const;
 	UFUNCTION(Server, Reliable) void ServerStartReload();
 	UFUNCTION(Server, Reliable) void ServerSetCharging(bool bNewCharging);
 	UFUNCTION() void OnRep_Charging();
@@ -285,6 +290,11 @@ private:
 	float ReloadStartLocalTime = -1.f;
 	float OverheatEndLocalTime = -1.f;
 	float ChargeStartLocalTime = -1.f;
+
+	/** Shots this machine fired from this gun, and shots the server received for it: the same number for the same shot,
+	 *  so a client's "NetShot client hit" line can be matched to the server's reject line. */
+	int32 LocalShotNumber = 0;
+	int32 ServerShotNumber = 0;
 
 	// Server validation.
 	float ServerShotTokens = 0.f;

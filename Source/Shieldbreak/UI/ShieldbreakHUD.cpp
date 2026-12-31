@@ -33,20 +33,20 @@
 
 namespace ShieldbreakHUDPrivate
 {
-	const FLinearColor ShieldBlue(0.25f, 0.65f, 1.f, 0.95f);
-	const FLinearColor ShieldBright(0.6f, 0.9f, 1.f, 1.f);
+	const FLinearColor ShieldIvory(0.93f, 0.93f, 0.9f, 0.95f);
+	const FLinearColor ShieldBright(1.f, 0.74f, 0.32f, 1.f);
 	const FLinearColor Overshield(1.f, 0.78f, 0.15f, 1.f);
-	const FLinearColor Danger(1.f, 0.15f, 0.1f, 1.f);
+	const FLinearColor Danger(1.f, 0.36f, 0.1f, 1.f);
 	const FLinearColor Panel(0.f, 0.f, 0.f, 0.45f);
 	const FLinearColor White(1.f, 1.f, 1.f, 1.f);
 	const FLinearColor Dim(1.f, 1.f, 1.f, 0.55f);
 	const FLinearColor Gold(1.f, 0.8f, 0.2f, 1.f);
-	const FLinearColor Green(0.3f, 1.f, 0.4f, 1.f);
+	const FLinearColor Amber(1.f, 0.66f, 0.2f, 1.f);
 }
 
 // ---- Primitives ----
 
-void AShieldbreakHUD::Text(const FString& Str, float X, float Y, const FLinearColor& Color, UFont* Font, float TextScale, bool bCenter, bool bRight)
+void AShieldbreakHUD::Text(const FString& Str, float X, float Y, const FLinearColor& Color, UFont* Font, float TextScale, bool bCenter, bool bRight, float MaxWidth)
 {
 	FlushTris();
 	if (!Canvas || !Font)
@@ -56,6 +56,11 @@ void AShieldbreakHUD::Text(const FString& Str, float X, float Y, const FLinearCo
 	float W = 0.f;
 	float H = 0.f;
 	Canvas->TextSize(Font, Str, W, H, TextScale, TextScale);
+	if (MaxWidth > 0.f && W > MaxWidth)
+	{
+		TextScale *= MaxWidth / W;
+		W = MaxWidth;
+	}
 	if (bCenter)
 	{
 		X -= W * 0.5f;
@@ -167,6 +172,7 @@ void AShieldbreakHUD::DrawHUD()
 		return;
 	}
 	S = Canvas->ClipY / 1080.f;
+	bGamepadLabels = UShieldbreakInputSet::UsesGamepad(PlayerOwner ? PlayerOwner->GetLocalPlayer() : nullptr);
 
 	AShieldbreakPlayerController* PC = Cast<AShieldbreakPlayerController>(PlayerOwner);
 	AShieldbreakCharacter* Character = Cast<AShieldbreakCharacter>(PlayerOwner ? PlayerOwner->GetPawn() : nullptr);
@@ -251,7 +257,7 @@ void AShieldbreakHUD::DrawShieldAndHealth(AShieldbreakCharacter* Character)
 		Box(BarX - 3.f * S, BarY - 3.f * S, BarW + 6.f * S, BarH + 6.f * S, Panel);
 
 		const float Fraction = Shield->GetMaxShield() > 0.f ? Shield->GetShield() / Shield->GetMaxShield() : 0.f;
-		const FLinearColor Fill = Shield->IsRecharging() ? ShieldBright : ShieldBlue;
+		const FLinearColor Fill = Shield->IsRecharging() ? White : ShieldIvory;
 
 		// Ten segments with small gaps.
 		constexpr int32 Segments = 10;
@@ -262,21 +268,21 @@ void AShieldbreakHUD::DrawShieldAndHealth(AShieldbreakCharacter* Character)
 			const float SegStart = static_cast<float>(Index) / Segments;
 			const float SegFill = FMath::Clamp((Fraction - SegStart) * Segments, 0.f, 1.f);
 			const float X = BarX + Index * (SegW + Gap);
-			Box(X, BarY, SegW, BarH, FLinearColor(0.1f, 0.15f, 0.2f, 0.6f));
+			Box(X, BarY, SegW, BarH, FLinearColor(0.1f, 0.1f, 0.1f, 0.8f));
 			Box(X, BarY, SegW * SegFill, BarH, Fill);
 		}
 
-		// Your own shield just popped: a quick blue flash over the view (one translucent tile, fading in 0.3 s).
+		// Your own shield just popped: a quick white flash over the view (one translucent tile, fading in 0.3 s).
 		const float PopAge = Now - Shield->GetLastShieldBreakLocalTime();
 		if (Shield->GetLastShieldBreakLocalTime() >= 0.f && PopAge >= 0.f && PopAge < 0.3f)
 		{
-			Box(0.f, 0.f, Canvas->ClipX, Canvas->ClipY, FLinearColor(0.35f, 0.75f, 1.f, 0.22f * FMath::Square(1.f - PopAge / 0.3f)));
+			Box(0.f, 0.f, Canvas->ClipX, Canvas->ClipY, White.CopyWithNewOpacity(0.22f * FMath::Square(1.f - PopAge / 0.3f)));
 		}
 
-		// Empty: flash red.
+		// Flash orange when empty.
 		if (Shield->GetShield() <= 0.f && FMath::Fmod(Now, 0.5f) < 0.25f)
 		{
-			Box(BarX, BarY, BarW, BarH, FLinearColor(1.f, 0.1f, 0.05f, 0.55f));
+			Box(BarX, BarY, BarW, BarH, Danger.CopyWithNewOpacity(0.55f));
 		}
 
 		// Overshield: gold strip over the top half.
@@ -291,10 +297,10 @@ void AShieldbreakHUD::DrawShieldAndHealth(AShieldbreakCharacter* Character)
 		{
 			const float SweetX = BarX + BarW * Tuning->VentSweetSpotStart;
 			const float SweetW = BarW * Tuning->VentSweetSpotWidth;
-			Box(SweetX, BarY - 6.f * S, SweetW, BarH + 12.f * S, FLinearColor(0.3f, 1.f, 0.4f, 0.35f));
+			Box(SweetX, BarY - 6.f * S, SweetW, BarH + 12.f * S, Amber.CopyWithNewOpacity(0.85f));
 			const float MarkerX = BarX + BarW * Marker;
 			Box(MarkerX - 2.f * S, BarY - 9.f * S, 4.f * S, BarH + 18.f * S, White);
-			Text(FString::Printf(TEXT("[%s] VENT"), *UShieldbreakInputSet::Get()->GetKeyName(TEXT("ReloadVent"))), SweetX + SweetW * 0.5f, BarY + BarH + 10.f * S, Green, GEngine->GetSmallFont(), S, true);
+			Text(FString::Printf(TEXT("[%s] VENT"), *UShieldbreakInputSet::Get()->GetKeyName(TEXT("ReloadVent"), bGamepadLabels)), SweetX + SweetW * 0.5f, BarY + BarH + 10.f * S, Amber, GEngine->GetSmallFont(), S, true);
 		}
 
 		if (Now - VentResultTime < 1.f)
@@ -328,7 +334,7 @@ void AShieldbreakHUD::DrawShieldAndHealth(AShieldbreakCharacter* Character)
 	// Aegis raised: frontal arc plus remaining strength / uptime.
 	if (Character->IsAegisRaised())
 	{
-		const FLinearColor AegisColor(0.3f, 0.8f, 1.f, 0.9f);
+		const FLinearColor AegisColor = Amber.CopyWithNewOpacity(0.9f);
 		Arc(CX, CY, 70.f * S, -90.f, 120.f, AegisColor, 4.f * S);
 		Arc(CX, CY, 78.f * S, -90.f, 120.f * Character->GetAegisHealthFraction(), FLinearColor(AegisColor.R, AegisColor.G, AegisColor.B, 0.6f), 3.f * S);
 		Arc(CX, CY, 84.f * S, -90.f, 120.f * Character->GetAegisUptimeFraction(), FLinearColor(1.f, 1.f, 1.f, 0.4f), 2.f * S);
@@ -340,14 +346,14 @@ void AShieldbreakHUD::DrawShieldAndHealth(AShieldbreakCharacter* Character)
 	{
 		const float Charge = FMath::Clamp(Movement->GetPowerJumpCharge(), 0.f, 1.f);
 		Box(CX - 40.f * S, CY + 40.f * S, 80.f * S, 6.f * S, Panel);
-		Box(CX - 40.f * S, CY + 40.f * S, 80.f * S * Charge, 6.f * S, Charge >= 1.f ? Gold : ShieldBright);
+		Box(CX - 40.f * S, CY + 40.f * S, 80.f * S * Charge, 6.f * S, Charge >= 1.f ? Gold : ShieldIvory);
 	}
 
 	// Charge weapon: a ring that closes as the charge builds; gold when it's a full-damage shot.
 	if (const AShieldbreakWeapon* ChargeWeapon = Character->GetCurrentWeapon(); ChargeWeapon && ChargeWeapon->IsCharging())
 	{
 		const float Charge = ChargeWeapon->GetChargeFraction();
-		const FLinearColor ChargeColor = Charge >= 1.f ? Gold : FLinearColor(0.3f, 0.95f, 1.f, 0.9f);
+		const FLinearColor ChargeColor = Charge >= 1.f ? Gold : ShieldIvory;
 		Arc(CX, CY, 30.f * S, 0.f, 360.f * Charge, ChargeColor, 3.f * S);
 	}
 
@@ -357,7 +363,7 @@ void AShieldbreakHUD::DrawShieldAndHealth(AShieldbreakCharacter* Character)
 	if (BreakTime >= 0.f && Now - BreakTime <= Window + 0.25f)
 	{
 		const float Alpha = 1.f - (Now - BreakTime) / (Window + 0.25f);
-		Text(FString::Printf(TEXT("PULSE [%s]"), *UShieldbreakInputSet::Get()->GetKeyName(TEXT("Melee"))), CX, CY + 60.f * S, FLinearColor(0.4f, 0.75f, 1.f, Alpha), GEngine->GetLargeFont(), S, true);
+		Text(FString::Printf(TEXT("PULSE [%s]"), *UShieldbreakInputSet::Get()->GetKeyName(TEXT("Melee"), bGamepadLabels)), CX, CY + 60.f * S, Amber.CopyWithNewOpacity(Alpha), GEngine->GetLargeFont(), S, true);
 	}
 }
 
@@ -372,7 +378,7 @@ void AShieldbreakHUD::DrawCrosshair(AShieldbreakCharacter* Character, AShieldbre
 	const AShieldbreakWeapon* Weapon = Character->GetCurrentWeapon();
 	const float Now = LocalTime();
 
-	// Red reticle when an enemy is under the crosshair within range.
+	// Orange reticle when an enemy is under the crosshair within range.
 	bool bOnEnemy = false;
 	AimDistance = 0.f;
 	if (Weapon && GetWorld())
@@ -408,8 +414,8 @@ void AShieldbreakHUD::DrawCrosshair(AShieldbreakCharacter* Character, AShieldbre
 		Circle(CX, CY, RingRadius + 6.f * S, ReticleColor, 1.5f * S, 28);
 	}
 
-	// Hit marker: an X that pops out a little bigger and settles as it fades. White on health, shield blue on a
-	// shielded hit, red on a kill. Popping a shield adds a ring bursting outward, so you know the head is open.
+	// Hit marker: an X that pops out a little bigger and settles as it fades. White on health, amber on a
+	// shielded hit, orange on a kill. Popping a shield adds a ring bursting outward, so you know the head is open.
 	if (PC)
 	{
 		constexpr float MarkerLife = 0.28f;
@@ -450,7 +456,7 @@ void AShieldbreakHUD::DrawCrosshair(AShieldbreakCharacter* Character, AShieldbre
 
 // ---- Scopes ----
 // Two original optics, one per scoped weapon, so zooming in reads as looking through a different instrument rather
-// than a narrower view (Vincent 2026-11-06). The Battle Rifle's Marksman optic is a cool cyan instrument with a
+// than a narrower view (Vincent 2026-11-06). The Battle Rifle's Marksman optic is an amber instrument with a
 // chevron reticle and holdover marks; the Sniper's LongRange optic is a full-height lens with a warm fine cross, mil
 // ladder, heading tape and a second zoom level. The gun and arms hide while either is up (UpdateScopeHide).
 
@@ -559,24 +565,24 @@ void AShieldbreakHUD::DrawMarksmanScope(AShieldbreakCharacter* Character, float 
 {
 	using namespace ShieldbreakHUDPrivate;
 	const FLinearColor Housing(0.008f, 0.01f, 0.012f, Alpha);
-	const FLinearColor Cyan = Faded(FLinearColor(0.45f, 0.95f, 1.f, 0.9f), Alpha);
-	const FLinearColor CyanDim = Faded(FLinearColor(0.45f, 0.95f, 1.f, 0.35f), Alpha);
-	const FLinearColor Reticle = bOnEnemy ? Faded(Danger, Alpha) : Faded(FLinearColor(0.8f, 1.f, 1.f, 0.95f), Alpha);
+	const FLinearColor ScopeAmber = Amber.CopyWithNewOpacity(0.9f * Alpha);
+	const FLinearColor ScopeAmberDim = Amber.CopyWithNewOpacity(0.35f * Alpha);
+	const FLinearColor Reticle = bOnEnemy ? Faded(Danger, Alpha) : Faded(FLinearColor(1.f, 1.f, 1.f, 0.95f), Alpha);
 	UFont* Small = GEngine->GetSmallFont();
 
 	DrawLensMask(CX, CY, R, Housing);
-	// Faint cool tint over the glass.
-	Box(CX - R * 0.7f, CY - R * 0.7f, R * 1.4f, R * 1.4f, Faded(FLinearColor(0.2f, 0.6f, 0.7f, 0.035f), Alpha));
+	// Faint amber tint over the glass.
+	Box(CX - R * 0.7f, CY - R * 0.7f, R * 1.4f, R * 1.4f, Faded(FLinearColor(1.f, 0.7f, 0.3f, 0.035f), Alpha));
 	// Housing: a dark metal ring with a bright inner lip, and an instrument scale every 5 degrees.
-	Circle(CX, CY, R + 5.f * S, Faded(FLinearColor(0.16f, 0.19f, 0.22f, 1.f), Alpha), 9.f * S, 96);
-	Circle(CX, CY, R - 1.f * S, CyanDim, 1.5f * S, 96);
+	Circle(CX, CY, R + 5.f * S, Faded(FLinearColor(0.18f, 0.18f, 0.18f, 1.f), Alpha), 9.f * S, 96);
+	Circle(CX, CY, R - 1.f * S, ScopeAmberDim, 1.5f * S, 96);
 	for (int32 I = 0; I < 72; ++I)
 	{
 		const float A = FMath::DegreesToRadians(I * 5.f);
 		const float Len = (I % 6 == 0 ? 14.f : 6.f) * S;
 		const FVector2D D(FMath::Cos(A), FMath::Sin(A));
 		Line(CX + D.X * (R - 4.f * S), CY + D.Y * (R - 4.f * S), CX + D.X * (R - 4.f * S - Len), CY + D.Y * (R - 4.f * S - Len),
-			I % 6 == 0 ? Cyan : CyanDim, (I % 6 == 0 ? 2.f : 1.f) * S);
+			I % 6 == 0 ? ScopeAmber : ScopeAmberDim, (I % 6 == 0 ? 2.f : 1.f) * S);
 	}
 
 	// Reticle: left, right and lower stems that thicken toward the rim (no top stem, so the target stays clear),
@@ -604,15 +610,15 @@ void AShieldbreakHUD::DrawMarksmanScope(AShieldbreakCharacter* Character, float 
 	for (const float Side : { -1.f, 1.f })
 	{
 		const float X = CX + Side * (Gap + 30.f * S);
-		Line(X, CY - 10.f * S, X + Side * 10.f * S, CY, Cyan, 2.f * S);
-		Line(X + Side * 10.f * S, CY, X, CY + 10.f * S, Cyan, 2.f * S);
+		Line(X, CY - 10.f * S, X + Side * 10.f * S, CY, ScopeAmber, 2.f * S);
+		Line(X + Side * 10.f * S, CY, X, CY + 10.f * S, ScopeAmber, 2.f * S);
 	}
 
 	// Readouts inside the rim: magnification and range up top right, ammo as an arc on the left.
 	const float TextX = CX + R * 0.5f;
-	Text(FString::Printf(TEXT("%.1fx"), Magnification(Character)), TextX, CY - R * 0.62f, Cyan, Small, 1.4f * S, true);
+	Text(FString::Printf(TEXT("%.1fx"), Magnification(Character)), TextX, CY - R * 0.62f, ScopeAmber, Small, 1.4f * S, true);
 	Text(RangeMeters > 0.f ? FString::Printf(TEXT("RNG %d m"), FMath::RoundToInt(RangeMeters)) : FString(TEXT("RNG ---")),
-		TextX, CY - R * 0.62f + 22.f * S, CyanDim.CopyWithNewOpacity(0.8f * Alpha), Small, 1.1f * S, true);
+		TextX, CY - R * 0.62f + 22.f * S, ScopeAmberDim.CopyWithNewOpacity(0.8f * Alpha), Small, 1.1f * S, true);
 	if (const AShieldbreakWeapon* Weapon = Character->GetCurrentWeapon())
 	{
 		const int32 Max = FMath::Clamp(Weapon->GetStats().MagazineSize, 1, 40);
@@ -622,7 +628,7 @@ void AShieldbreakHUD::DrawMarksmanScope(AShieldbreakCharacter* Character, float 
 		for (int32 I = 0; I < Max; ++I)
 		{
 			const float Angle = 180.f - Span * 0.5f + Step * (I + 0.5f);
-			Arc(CX, CY, R - 30.f * S, Angle, Step * 0.6f, I < Left ? Cyan : CyanDim.CopyWithNewOpacity(0.15f * Alpha), 6.f * S);
+			Arc(CX, CY, R - 30.f * S, Angle, Step * 0.6f, I < Left ? ScopeAmber : ScopeAmberDim.CopyWithNewOpacity(0.15f * Alpha), 6.f * S);
 		}
 	}
 }
@@ -730,7 +736,7 @@ void AShieldbreakHUD::DrawDamageDirection(AShieldbreakCharacter* Character, AShi
 	const float Relative = FRotator::NormalizeAxis(SourceYaw - ViewYaw);
 	// Screen angle: 0 = up (forward), clockwise positive.
 	const float ScreenAngle = Relative - 90.f;
-	Arc(Canvas->ClipX * 0.5f, Canvas->ClipY * 0.5f, 150.f * S, ScreenAngle, 40.f, FLinearColor(1.f, 0.15f, 0.1f, 1.f - Age), 6.f * S);
+	Arc(Canvas->ClipX * 0.5f, Canvas->ClipY * 0.5f, 150.f * S, ScreenAngle, 40.f, ShieldbreakHUDPrivate::Danger.CopyWithNewOpacity(1.f - Age), 6.f * S);
 }
 
 // ---- Weapon / momentum ----
@@ -760,7 +766,7 @@ void AShieldbreakHUD::DrawWeaponInfo(AShieldbreakCharacter* Character)
 		{
 			const float BarW = 220.f * S;
 			const float Heat = FMath::Clamp(Weapon->GetHeat(), 0.f, 1.f);
-			const FLinearColor HeatColor = Weapon->IsOverheated() ? Danger : FLinearColor::LerpUsingHSV(FLinearColor(0.2f, 0.9f, 1.f), FLinearColor(1.f, 0.4f, 0.1f), Heat);
+			const FLinearColor HeatColor = Weapon->IsOverheated() ? Danger : FMath::Lerp(ShieldIvory, Danger, Heat);
 			Box(Right - BarW, Bottom - 95.f * S, BarW, 16.f * S, FLinearColor(0.1f, 0.1f, 0.1f, 0.7f));
 			Box(Right - BarW, Bottom - 95.f * S, BarW * Heat, 16.f * S, HeatColor);
 			if (Weapon->IsOverheated())
@@ -784,13 +790,15 @@ void AShieldbreakHUD::DrawWeaponInfo(AShieldbreakCharacter* Character)
 		}
 		else if (!Stats.bUsesHeat && Weapon->GetAmmoInMagazine() == 0)
 		{
-			Text(Weapon->GetReserveAmmo() > 0 ? TEXT("RELOAD [R]") : TEXT("NO AMMO"), Canvas->ClipX * 0.5f, Canvas->ClipY * 0.5f + 40.f * S, Danger, Small, S, true);
+			Text(Weapon->GetReserveAmmo() > 0 ? FString::Printf(TEXT("RELOAD [%s]"), *UShieldbreakInputSet::Get()->GetKeyName(TEXT("ReloadVent"), bGamepadLabels)) : FString(TEXT("NO AMMO")),
+				Canvas->ClipX * 0.5f, Canvas->ClipY * 0.5f + 40.f * S, Danger, Small, S, true);
 		}
 	}
 
 	if (const AShieldbreakWeapon* Holstered = Character->GetHolsteredWeapon())
 	{
-		Text(FString::Printf(TEXT("[%s] %s"), *UShieldbreakInputSet::Get()->GetKeyName(TEXT("SwapWeapon")), *Holstered->GetStats().DisplayName.ToString()), Right, Bottom - 40.f * S, Dim, Small, S, false, true);
+		Text(FString::Printf(TEXT("[%s] %s"), *UShieldbreakInputSet::Get()->GetKeyName(TEXT("SwapWeapon"), bGamepadLabels), *Holstered->GetStats().DisplayName.ToString()),
+			Right, Bottom - 40.f * S, White, Small, S, false, true, 180.f * S);
 	}
 
 	Text(FString::Printf(TEXT("GRENADES  %d"), Character->GetGrenadeCount()), Right - 290.f * S, Bottom - 40.f * S, Gold, Small, S);
@@ -874,7 +882,7 @@ void AShieldbreakHUD::DrawObjectives(AShieldbreakCharacter* Character)
 		}
 
 		const bool bOurFlag = Objective->GetTeam() == MyTeam;
-		const FLinearColor FlagColor = ShieldbreakTeams::GetTeamColor(Objective->GetTeam()) * 1.5f;
+		const FLinearColor FlagColor = ShieldbreakTeams::GetTeamUIColor(Objective->GetTeam());
 		FString Label;
 		if (bOurFlag)
 		{
@@ -900,12 +908,12 @@ void AShieldbreakHUD::DrawObjectives(AShieldbreakCharacter* Character)
 		FString Label = TEXT("HILL");
 		if (Control == AShieldbreakHill::ContestedTeam)
 		{
-			HillColor = FLinearColor(0.75f, 0.4f, 1.f);
+			HillColor = ShieldbreakHUDPrivate::Amber;
 			Label = TEXT("CONTESTED");
 		}
 		else if (Control < ShieldbreakTeams::NumTeams)
 		{
-			HillColor = ShieldbreakTeams::GetTeamColor(Control) * 1.5f;
+			HillColor = ShieldbreakTeams::GetTeamUIColor(Control);
 			Label = Control == MyTeam ? TEXT("HOLD") : TEXT("TAKE HILL");
 		}
 		DrawObjectiveMarker(It->GetActorLocation(), Label, HillColor);
@@ -927,14 +935,14 @@ void AShieldbreakHUD::DrawEquipmentStatus(AShieldbreakCharacter* Character)
 	UFont* Font = GEngine->GetSmallFont();
 	if (Character->GetEquipment() == EShieldbreakEquipment::Aegis)
 	{
-		Text(FString::Printf(TEXT("AEGIS  %d%%  [Alt]"), FMath::RoundToInt(100.f * FMath::Min(Character->GetAegisHealthFraction(), Character->GetAegisUptimeFraction()))),
-			X, Y, FLinearColor(0.3f, 0.8f, 1.f, 1.f), Font, S);
+		Text(FString::Printf(TEXT("AEGIS  %d%%  [%s]"), FMath::RoundToInt(100.f * FMath::Min(Character->GetAegisHealthFraction(), Character->GetAegisUptimeFraction())),
+			*UShieldbreakInputSet::Get()->GetKeyName(TEXT("Equipment"), bGamepadLabels)), X, Y, ShieldbreakHUDPrivate::Amber, Font, S);
 		Y -= 22.f * S;
 	}
 	const float Camo = Character->GetCamoTimeRemaining();
 	if (Camo > 0.f)
 	{
-		Text(FString::Printf(TEXT("CAMO  %ds"), FMath::CeilToInt(Camo)), X, Y, FLinearColor(0.7f, 0.9f, 0.7f, 1.f), Font, S);
+		Text(FString::Printf(TEXT("CAMO  %ds"), FMath::CeilToInt(Camo)), X, Y, ShieldbreakHUDPrivate::White, Font, S);
 	}
 }
 
@@ -976,7 +984,7 @@ void AShieldbreakHUD::DrawTeammateNames(AShieldbreakCharacter* Character)
 		const APlayerState* OtherState = Other->GetPlayerState();
 		const FString Name = OtherState ? OtherState->GetPlayerName() : FString();
 		const float Alpha = FMath::GetMappedRangeValueClamped(FVector2f(3000.f, 6000.f), FVector2f(1.f, 0.35f), Distance);
-		const FLinearColor TeamColor = ShieldbreakTeams::GetTeamColor(ShieldbreakTeams::GetTeam(Other)) * 1.5f;
+		const FLinearColor TeamColor = ShieldbreakTeams::GetTeamUIColor(ShieldbreakTeams::GetTeam(Other));
 		Text(Name, static_cast<float>(Screen.X), static_cast<float>(Screen.Y), FLinearColor(TeamColor.R, TeamColor.G, TeamColor.B, Alpha), Font, S * 0.9f, true);
 	}
 }
@@ -993,12 +1001,12 @@ void AShieldbreakHUD::DrawMotionTracker(AShieldbreakCharacter* Character)
 	const float Radius = 95.f * S;
 	const float CX = 40.f * S + Radius;
 	const float CY = Canvas->ClipY - 40.f * S - Radius;
-	const FLinearColor Ring(0.35f, 0.75f, 1.f, 0.6f);
+	const FLinearColor Ring = Amber.CopyWithNewOpacity(0.6f);
 
 	// Translucent disc from thick concentric rings, then the frame, half-range ring and center cross.
 	for (float R = 6.f * S; R < Radius; R += 10.f * S)
 	{
-		Circle(CX, CY, R, FLinearColor(0.f, 0.02f, 0.05f, 0.35f), 11.f * S, 40);
+		Circle(CX, CY, R, FLinearColor(0.015f, 0.015f, 0.015f, 0.35f), 11.f * S, 40);
 	}
 	Circle(CX, CY, Radius, Ring, 2.f * S, 48);
 	Circle(CX, CY, Radius * 0.5f, FLinearColor(Ring.R, Ring.G, Ring.B, 0.25f), 1.f * S, 32);
@@ -1054,6 +1062,13 @@ void AShieldbreakHUD::DrawMotionTracker(AShieldbreakCharacter* Character)
 
 // ---- Match info ----
 
+// The replicated feed stores material colours rather than team IDs. Never draw near-black text.
+FLinearColor AShieldbreakHUD::FeedTint(const FLinearColor& PlayerColor)
+{
+	const bool bBlack = PlayerColor.Equals(ShieldbreakTeams::GetTeamColor(ShieldbreakTeams::Black), 0.01f);
+	return ShieldbreakTeams::GetTeamUIColor(bBlack ? ShieldbreakTeams::Black : ShieldbreakTeams::White);
+}
+
 void AShieldbreakHUD::DrawKillFeed(AShieldbreakGameState* GameState)
 {
 	if (!UseClassicHUD())
@@ -1081,24 +1096,24 @@ void AShieldbreakHUD::DrawKillFeed(AShieldbreakGameState* GameState)
 			if (!Entry.KillerName.IsEmpty())
 			{
 				Canvas->TextSize(Font, Entry.KillerName + TEXT(" "), W, H, S, S);
-				Text(Entry.KillerName, X, Y, Entry.KillerColor * 1.4f, Font, S);
+				Text(Entry.KillerName, X, Y, FeedTint(Entry.KillerColor), Font, S);
 			}
-			Text(Entry.VictimName, X + W, Y, Entry.KillerName.IsEmpty() ? Entry.KillerColor * 1.4f : ShieldbreakHUDPrivate::White, Font, S);
+			Text(Entry.VictimName, X + W, Y, Entry.KillerName.IsEmpty() ? FeedTint(Entry.KillerColor) : ShieldbreakHUDPrivate::White, Font, S);
 		}
 		else if (bSuicide)
 		{
-			Text(FString::Printf(TEXT("%s  died"), *Entry.VictimName), X, Y, Entry.VictimColor * 1.4f, Font, S);
+			Text(FString::Printf(TEXT("%s  died"), *Entry.VictimName), X, Y, FeedTint(Entry.VictimColor), Font, S);
 		}
 		else
 		{
 			float W = 0.f;
 			float H = 0.f;
 			Canvas->TextSize(Font, Entry.KillerName, W, H, S, S);
-			Text(Entry.KillerName, X, Y, Entry.KillerColor * 1.4f, Font, S);
+			Text(Entry.KillerName, X, Y, FeedTint(Entry.KillerColor), Font, S);
 			Text(TEXT("  >  "), X + W, Y, ShieldbreakHUDPrivate::Dim, Font, S);
 			float ArrowW = 0.f;
 			Canvas->TextSize(Font, TEXT("  >  "), ArrowW, H, S, S);
-			Text(Entry.VictimName, X + W + ArrowW, Y, Entry.VictimColor * 1.4f, Font, S);
+			Text(Entry.VictimName, X + W + ArrowW, Y, FeedTint(Entry.VictimColor), Font, S);
 		}
 		Y += 22.f * S;
 	}
@@ -1132,17 +1147,17 @@ void AShieldbreakHUD::DrawTopScores(AShieldbreakGameState* GameState)
 
 		// Your team first, Halo-style.
 		const uint8 MyTeam = ShieldbreakTeams::GetTeam(Mine);
-		const uint8 First = MyTeam == ShieldbreakTeams::Blue ? ShieldbreakTeams::Blue : ShieldbreakTeams::Red;
-		const uint8 Second = First == ShieldbreakTeams::Red ? ShieldbreakTeams::Blue : ShieldbreakTeams::Red;
+		const uint8 First = MyTeam == ShieldbreakTeams::Black ? ShieldbreakTeams::Black : ShieldbreakTeams::White;
+		const uint8 Second = First == ShieldbreakTeams::White ? ShieldbreakTeams::Black : ShieldbreakTeams::White;
 		for (const uint8 Team : { First, Second })
 		{
 			const float BarWidth = 220.f * S;
 			const float Fill = FMath::Clamp(static_cast<float>(GameState->GetTeamScore(Team)) / FMath::Max(1, GameState->GetScoreLimit()), 0.f, 1.f);
-			const FLinearColor TeamColor = ShieldbreakTeams::GetTeamColor(Team);
-			Box(Right - BarWidth, Y, BarWidth, 22.f * S, ShieldbreakHUDPrivate::Panel);
-			Box(Right - BarWidth, Y, BarWidth * Fill, 22.f * S, FLinearColor(TeamColor.R, TeamColor.G, TeamColor.B, 0.75f));
+			const FLinearColor TeamColor = ShieldbreakTeams::GetTeamUIColor(Team);
+			Box(Right - BarWidth, Y, BarWidth, 22.f * S, FLinearColor(0.f, 0.f, 0.f, 0.88f));
+			Box(Right - BarWidth, Y + 20.f * S, BarWidth * Fill, 2.f * S, TeamColor);
 			const FString Label = FString::Printf(TEXT("%s%s   %d"), Team == MyTeam ? TEXT("> ") : TEXT(""), *ShieldbreakTeams::GetTeamName(Team).ToUpper(), GameState->GetTeamScore(Team));
-			Text(Label, Right - 6.f * S, Y + 3.f * S, ShieldbreakHUDPrivate::White, Font, S, false, true);
+			Text(Label, Right - 6.f * S, Y + 3.f * S, Team == MyTeam ? ShieldbreakHUDPrivate::Amber : TeamColor, Font, S, false, true);
 			Y += 28.f * S;
 		}
 		return;
@@ -1167,7 +1182,7 @@ void AShieldbreakHUD::DrawTopScores(AShieldbreakGameState* GameState)
 		{
 			const bool bMe = Entry == Mine;
 			const FString RowText = FString::Printf(TEXT("%d. %s   %d"), Index + 1, *Entry->GetPlayerName(), Entry->GetKills());
-			Text(RowText, Right, Y, bMe ? ShieldbreakHUDPrivate::Gold : Entry->GetPlayerColor() * 1.4f, Font, S, false, true);
+			Text(RowText, Right, Y, bMe ? ShieldbreakHUDPrivate::Gold : ShieldbreakHUDPrivate::White, Font, S, false, true);
 			Y += 20.f * S;
 		}
 	}
@@ -1189,17 +1204,25 @@ void AShieldbreakHUD::DrawScoreboard(AShieldbreakGameState* GameState)
 	const APlayerState* Mine = PlayerOwner ? PlayerOwner->PlayerState.Get() : nullptr;
 	UFont* Font = GEngine->GetMediumFont();
 
-	const float W = 720.f * S;
-	const float RowH = 30.f * S;
+	const float W = 840.f * S;
+	const float RowH = 32.f * S;
 	const float H = (Sorted.Num() + 2) * RowH + 20.f * S;
 	const float X = (Canvas->ClipX - W) * 0.5f;
 	const float Y0 = (Canvas->ClipY - H) * 0.5f;
+	const float PlayerX = X + 60.f * S;
+	const float MedalsX = X + W - 390.f * S;
+	const float KillsX = X + W - 280.f * S;
+	const float DeathsX = X + W - 156.f * S;
+	const float PingX = X + W - 26.f * S;
+	const float HeaderY = Y0 + 10.f * S;
+	const bool bListenHost = PlayerOwner && PlayerOwner->IsLocalController() && GetNetMode() == NM_ListenServer;
 
-	Box(X, Y0, W, H, FLinearColor(0.f, 0.f, 0.f, 0.7f));
-	Text(TEXT("PLAYER"), X + 60.f * S, Y0 + 10.f * S, Dim, Font, S);
-	Text(TEXT("MEDALS"), X + W - 330.f * S, Y0 + 10.f * S, Dim, Font, S, false, true);
-	Text(TEXT("KILLS"), X + W - 200.f * S, Y0 + 10.f * S, Dim, Font, S, false, true);
-	Text(TEXT("DEATHS"), X + W - 70.f * S, Y0 + 10.f * S, Dim, Font, S, false, true);
+	Box(X, Y0, W, H, FLinearColor(0.f, 0.f, 0.f, 0.95f));
+	Text(TEXT("PLAYER"), PlayerX, HeaderY, White, Font, S);
+	Text(TEXT("MEDALS"), MedalsX, HeaderY, White, Font, S, false, true);
+	Text(TEXT("KILLS"), KillsX, HeaderY, White, Font, S, false, true);
+	Text(TEXT("DEATHS"), DeathsX, HeaderY, White, Font, S, false, true);
+	Text(TEXT("PING"), PingX, HeaderY, Amber, Font, S, false, true);
 
 	float Y = Y0 + 10.f * S + RowH * 1.3f;
 	for (int32 Index = 0; Index < Sorted.Num(); ++Index)
@@ -1211,13 +1234,25 @@ void AShieldbreakHUD::DrawScoreboard(AShieldbreakGameState* GameState)
 		}
 		if (Entry == Mine)
 		{
-			Box(X + 10.f * S, Y - 3.f * S, W - 20.f * S, RowH, FLinearColor(1.f, 0.8f, 0.2f, 0.15f));
+			Box(X + 10.f * S, Y - 3.f * S, W - 20.f * S, RowH, Amber.CopyWithNewOpacity(0.09f));
 		}
-		Box(X + 24.f * S, Y + 4.f * S, 18.f * S, 18.f * S, Entry->GetPlayerColor());
-		Text(FString::Printf(TEXT("%d  %s"), Index + 1, *Entry->GetPlayerName()), X + 60.f * S, Y, White, Font, S);
-		Text(FString::FromInt(Entry->GetMedalCount()), X + W - 330.f * S, Y, Dim, Font, S, false, true);
-		Text(FString::FromInt(Entry->GetKills()), X + W - 200.f * S, Y, White, Font, S, false, true);
-		Text(FString::FromInt(Entry->GetDeaths()), X + W - 70.f * S, Y, White, Font, S, false, true);
+		const uint8 Team = Entry->GetTeamId();
+		const FLinearColor NameColor = ShieldbreakTeams::GetTeamUIColor(Team);
+		// A light keyline keeps the black swatch visible even against a dark scene.
+		Box(X + 24.f * S, Y + 4.f * S, 18.f * S, 18.f * S, NameColor);
+		Box(X + 26.f * S, Y + 6.f * S, 14.f * S, 14.f * S, ShieldbreakTeams::GetTeamColor(Team));
+		Text(FString::Printf(TEXT("%d  %s"), Index + 1, *Entry->GetPlayerName()), PlayerX, Y, Entry == Mine ? Amber : NameColor,
+			Font, S, false, false, MedalsX - PlayerX - 100.f * S);
+		Text(FString::FromInt(Entry->GetMedalCount()), MedalsX, Y, Dim, Font, S, false, true);
+		Text(FString::FromInt(Entry->GetKills()), KillsX, Y, White, Font, S, false, true);
+		Text(FString::FromInt(Entry->GetDeaths()), DeathsX, Y, White, Font, S, false, true);
+
+		// Zero ping can also mean the first sample hasn't arrived. Identify the host by role.
+		const bool bHost = bListenHost && Entry == Mine;
+		const FString Ping = Entry->IsABot() ? FString(TEXT("BOT"))
+			: bHost ? FString(TEXT("HOST"))
+			: FString::Printf(TEXT("%d ms"), FMath::RoundToInt(Entry->GetPingInMilliseconds()));
+		Text(Ping, PingX, Y, Entry == Mine ? Amber : White, Font, S, false, true);
 		Y += RowH;
 	}
 }
@@ -1306,24 +1341,39 @@ void AShieldbreakHUD::DrawTips(const AShieldbreakCharacter* Character)
 		TipsStartTime = World->GetTimeSeconds() + 3.f;
 	}
 
-	const UShieldbreakInputSet* Inputs = UShieldbreakInputSet::Get();
-	auto K = [Inputs](const TCHAR* Id) { return Inputs->GetKeyName(Id); };
-	const TArray<FString> Tips =
-	{
-		FString::Printf(TEXT("Your shield soaks damage and recharges when you stop getting hit. Break it, then finish with a headshot or melee [%s]."), *K(TEXT("Melee"))),
-		FString::Printf(TEXT("[%s] throws a grenade. They bounce: bank them off walls and around corners."), *K(TEXT("Grenade"))),
-		FString::Printf(TEXT("Shield recharging? Tap [%s] in the green window to vent for an instant refill. Miss and it restarts."), *K(TEXT("ReloadVent"))),
-		FString::Printf(TEXT("Sprint [%s], then crouch [%s] to slide. Jump out of a slide to keep the speed."), *K(TEXT("Sprint")), *K(TEXT("CrouchSlide"))),
-		FString::Printf(TEXT("[%s] picks up weapons on the map. [%s] swaps between your two guns."), *K(TEXT("Interact")), *K(TEXT("SwapWeapon"))),
-		FString::Printf(TEXT("Power weapons respawn on a timer: control them to win. [%s] lists every control; tips can be turned off in the Esc menu."), *K(TEXT("ToggleHelp"))),
-	};
-
 	constexpr float TipSeconds = 7.f;
+	constexpr int32 TipCount = 6;
 	const float Elapsed = World->GetTimeSeconds() - TipsStartTime;
 	const int32 Index = FMath::FloorToInt(Elapsed / TipSeconds);
-	if (Elapsed < 0.f || !Tips.IsValidIndex(Index))
+	if (Index < 0 || Index >= TipCount)
 	{
 		return;
+	}
+
+	// Only format the visible tip. Bindings can change during its seven seconds.
+	const UShieldbreakInputSet* Inputs = UShieldbreakInputSet::Get();
+	auto K = [this, Inputs](const TCHAR* Id) { return Inputs->GetKeyName(Id, bGamepadLabels); };
+	FString Tip;
+	switch (Index)
+	{
+	case 0:
+		Tip = FString::Printf(TEXT("Shields recharge when you stop taking damage. Break an enemy's shield, then finish with a headshot or melee [%s]."), *K(TEXT("Melee")));
+		break;
+	case 1:
+		Tip = FString::Printf(TEXT("Throw a grenade [%s] and bank it off a wall to reach around corners."), *K(TEXT("Grenade")));
+		break;
+	case 2:
+		Tip = FString::Printf(TEXT("While recharging, tap [%s] in the amber window to refill your shield. A miss restarts the recharge."), *K(TEXT("ReloadVent")));
+		break;
+	case 3:
+		Tip = FString::Printf(TEXT("Sprint [%s], then crouch [%s] to slide. Jump out of a slide to keep your speed."), *K(TEXT("Sprint")), *K(TEXT("CrouchSlide")));
+		break;
+	case 4:
+		Tip = FString::Printf(TEXT("Pick up weapons with [%s]. Swap between your two guns with [%s]."), *K(TEXT("Interact")), *K(TEXT("SwapWeapon")));
+		break;
+	case 5:
+		Tip = FString::Printf(TEXT("Power weapons respawn on a timer. Press [%s] for controls or open the menu [%s] to turn off tips."), *K(TEXT("ToggleHelp")), *K(TEXT("Pause")));
+		break;
 	}
 	const float Local = Elapsed - Index * TipSeconds;
 	const float Alpha = FMath::Clamp(FMath::Min(Local / 0.4f, (TipSeconds - Local) / 0.6f), 0.f, 1.f);
@@ -1333,9 +1383,9 @@ void AShieldbreakHUD::DrawTips(const AShieldbreakCharacter* Character)
 	const float H = 58.f * S;
 	const float X = (Canvas->ClipX - W) * 0.5f;
 	const float Y = Canvas->ClipY * 0.17f;
-	Box(X, Y, W, H, FLinearColor(0.f, 0.f, 0.f, 0.55f * Alpha));
-	Text(FString::Printf(TEXT("TIP %d/%d"), Index + 1, Tips.Num()), Canvas->ClipX * 0.5f, Y + 6.f * S, Gold.CopyWithNewOpacity(Alpha), Font, S, true);
-	Text(Tips[Index], Canvas->ClipX * 0.5f, Y + 28.f * S, White.CopyWithNewOpacity(Alpha), Font, S, true);
+	Box(X, Y, W, H, FLinearColor(0.f, 0.f, 0.f, 0.88f * Alpha));
+	Text(FString::Printf(TEXT("TIP %d/%d"), Index + 1, TipCount), Canvas->ClipX * 0.5f, Y + 6.f * S, Gold.CopyWithNewOpacity(Alpha), Font, S, true);
+	Text(Tip, Canvas->ClipX * 0.5f, Y + 28.f * S, White.CopyWithNewOpacity(Alpha), Font, S, true, false, W - 40.f * S);
 }
 
 void AShieldbreakHUD::DrawHelp()
@@ -1343,31 +1393,33 @@ void AShieldbreakHUD::DrawHelp()
 	using namespace ShieldbreakHUDPrivate;
 
 	const UShieldbreakInputSet* Inputs = UShieldbreakInputSet::Get();
-	auto K = [Inputs](const TCHAR* Id) { return Inputs->GetKeyName(Id); };
-	const FString Move = K(TEXT("MoveForward")) + K(TEXT("MoveLeft")) + K(TEXT("MoveBack")) + K(TEXT("MoveRight"));
+	auto K = [this, Inputs](const TCHAR* Id) { return Inputs->GetKeyName(Id, bGamepadLabels); };
+	const FString Move = bGamepadLabels ? K(TEXT("MoveForward")) : FString::Printf(TEXT("%s %s %s %s"),
+		*K(TEXT("MoveForward")), *K(TEXT("MoveLeft")), *K(TEXT("MoveBack")), *K(TEXT("MoveRight")));
 
 	const TArray<FString> Lines =
 	{
-		FString::Printf(TEXT("SHIELDBREAK  -  CONTROLS   (%s to toggle, rebind in Esc > Controls)"), *K(TEXT("ToggleHelp"))),
+		FString::Printf(TEXT("SHIELDBREAK   /   %s      [%s] close      [%s] menu"),
+			bGamepadLabels ? TEXT("GAMEPAD") : TEXT("KEYBOARD + MOUSE"), *K(TEXT("ToggleHelp")), *K(TEXT("Pause"))),
 		TEXT(""),
-		FString::Printf(TEXT("%s move    Mouse look    %s jump    %s sprint    %s crouch"),
-			*Move, *K(TEXT("Jump")), *K(TEXT("Sprint")), *K(TEXT("CrouchSlide"))),
-		FString::Printf(TEXT("%s fire    %s zoom    %s reload / vent    %s swap    %s pick up"),
+		FString::Printf(TEXT("[%s] move    [%s] look    [%s] jump    [%s] sprint    [%s] crouch"),
+			*Move, *K(TEXT("Look")), *K(TEXT("Jump")), *K(TEXT("Sprint")), *K(TEXT("CrouchSlide"))),
+		FString::Printf(TEXT("[%s] fire    [%s] zoom    [%s] reload / vent    [%s] swap    [%s] pick up"),
 			*K(TEXT("Fire")), *K(TEXT("Zoom")), *K(TEXT("ReloadVent")), *K(TEXT("SwapWeapon")), *K(TEXT("Interact"))),
-		FString::Printf(TEXT("%s melee    %s grenade    %s use equipment (Aegis)    %s scores    Esc menu"),
+		FString::Printf(TEXT("[%s] melee    [%s] grenade    [%s] equipment    [%s] scores"),
 			*K(TEXT("Melee")), *K(TEXT("Grenade")), *K(TEXT("Equipment")), *K(TEXT("Scoreboard"))),
-		TEXT("Console (~):  SB_Map <Keel|Bastion|Sanctum|Creekbed|Spire> <Slayer|CTF|KOTH|Oddball>    SB_Bots <n>    SB_Skill <0-3>"),
 		TEXT(""),
 		TEXT("MASTERY"),
-		FString::Printf(TEXT("Aegis Shield (map item, hold %s): frontal barrier that stops bullets, not explosives or melee. No firing while up."), *K(TEXT("Equipment"))),
-		TEXT("Rail Lance (map weapon): hold fire to charge, release at full charge (gold ring) for a one-shot kill."),
-		FString::Printf(TEXT("Overcharge Vent (%s while recharging): tap in the green window for an instant refill + overshield. Miss = restart."), *K(TEXT("ReloadVent"))),
-		FString::Printf(TEXT("Break Pulse (%s the instant your shield pops): shockwave that knocks back and strips nearby shields."), *K(TEXT("Melee"))),
-		TEXT("Momentum Carry (sprint > crouch to slide > jump): keep slide speed in the air. Downhill slides go faster."),
-		FString::Printf(TEXT("Power Jump: crouch, hold %s, release: up to 1.5x height. Slow while charging."), *K(TEXT("Jump"))),
-		TEXT("Motion Tracker (bottom left): enemies within 25 m show when they move fast. Crouch-walk to stay hidden."),
+		FString::Printf(TEXT("Hold [%s] to raise Aegis against frontal shots. Explosives and melee get through. Lower it to fire."), *K(TEXT("Equipment"))),
+		TEXT("Hold fire to charge the Rail Lance. Release when the ring turns gold for a one-shot kill."),
+		FString::Printf(TEXT("Overcharge Vent   Tap [%s] in the amber window for a full shield and overshield. A miss restarts recharge."), *K(TEXT("ReloadVent"))),
+		FString::Printf(TEXT("Break Pulse   Press [%s] as your shield pops to knock enemies back and strip nearby shields."), *K(TEXT("Melee"))),
+		TEXT("Momentum Carry   Sprint, crouch to slide, then jump to keep your speed. Slide downhill to go faster."),
+		FString::Printf(TEXT("Power Jump   Crouch, hold [%s], then release for up to 1.5x height. Charging slows you down."), *K(TEXT("Jump"))),
+		TEXT("Motion Tracker   Fast enemies show within 25 m. Crouch-walk to stay hidden."),
 		TEXT(""),
-		TEXT("Console: SB_Bots N    SB_Skill 0-3"),
+		TEXT("Host console [~]    SB_Bots <n>    SB_Skill <0-3>"),
+		TEXT("SB_Map <Keel|Bastion|Sanctum|Creekbed|Spire> <Slayer|CTF|KOTH|Oddball>"),
 	};
 
 	UFont* Font = GEngine->GetSmallFont();
@@ -1377,12 +1429,12 @@ void AShieldbreakHUD::DrawHelp()
 	const float X = (Canvas->ClipX - W) * 0.5f;
 	const float Y0 = Canvas->ClipY - H - 190.f * S;
 
-	Box(X, Y0, W, H, FLinearColor(0.f, 0.f, 0.f, 0.6f));
+	Box(X, Y0, W, H, FLinearColor(0.f, 0.f, 0.f, 0.88f));
 	float Y = Y0 + 15.f * S;
 	for (int32 Index = 0; Index < Lines.Num(); ++Index)
 	{
 		const bool bHeader = Index == 0 || Lines[Index] == TEXT("MASTERY");
-		Text(Lines[Index], X + 20.f * S, Y, bHeader ? Gold : White, Font, S);
+		Text(Lines[Index], X + 20.f * S, Y, bHeader ? Gold : White, Font, S, false, false, W - 40.f * S);
 		Y += LineH;
 	}
 }

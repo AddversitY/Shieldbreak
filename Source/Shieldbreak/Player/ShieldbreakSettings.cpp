@@ -8,12 +8,32 @@
 
 #define LOCTEXT_NAMESPACE "ShieldbreakSettings"
 
+FString ShieldbreakSettings::SanitizePlayerName(const FString& Name)
+{
+	FString Clean;
+	for (const TCHAR C : Name)
+	{
+		if ((C >= 'A' && C <= 'Z') || (C >= 'a' && C <= 'z') || (C >= '0' && C <= '9')
+			|| C == '-' || C == '_' || (C == ' ' && !Clean.IsEmpty() && Clean[Clean.Len() - 1] != ' '))
+		{
+			Clean.AppendChar(C);
+			if (Clean.Len() == 16)
+			{
+				break;
+			}
+		}
+	}
+	Clean.TrimEndInline();
+	return Clean;
+}
+
 namespace ShieldbreakSettingsPrivate
 {
 	const TCHAR* const Section = TEXT("Shieldbreak.Settings");
 
 	struct FValues
 	{
+		FString PlayerName;
 		float Sensitivity = 1.f;
 		float FieldOfView = ShieldbreakSettings::DefaultFieldOfView;
 		bool bInvertLook = false;
@@ -31,6 +51,9 @@ namespace ShieldbreakSettingsPrivate
 		if (!bLoaded && GConfig)
 		{
 			bLoaded = true;
+			FString SavedName;
+			GConfig->GetString(Section, TEXT("PlayerName"), SavedName, GGameUserSettingsIni);
+			Cached.PlayerName = ShieldbreakSettings::SanitizePlayerName(SavedName);
 			GConfig->GetFloat(Section, TEXT("Sensitivity"), Cached.Sensitivity, GGameUserSettingsIni);
 			GConfig->GetFloat(Section, TEXT("FieldOfView"), Cached.FieldOfView, GGameUserSettingsIni);
 			GConfig->GetBool(Section, TEXT("InvertLook"), Cached.bInvertLook, GGameUserSettingsIni);
@@ -53,6 +76,7 @@ namespace ShieldbreakSettingsPrivate
 			return;
 		}
 		const FValues& V = Values();
+		GConfig->SetString(Section, TEXT("PlayerName"), *V.PlayerName, GGameUserSettingsIni);
 		GConfig->SetFloat(Section, TEXT("Sensitivity"), V.Sensitivity, GGameUserSettingsIni);
 		GConfig->SetFloat(Section, TEXT("FieldOfView"), V.FieldOfView, GGameUserSettingsIni);
 		GConfig->SetBool(Section, TEXT("InvertLook"), V.bInvertLook, GGameUserSettingsIni);
@@ -62,6 +86,17 @@ namespace ShieldbreakSettingsPrivate
 		GConfig->SetFloat(Section, TEXT("MasterVolume"), V.MasterVolume, GGameUserSettingsIni);
 		GConfig->Flush(false, GGameUserSettingsIni);
 	}
+}
+
+FString ShieldbreakSettings::GetPlayerName()
+{
+	return ShieldbreakSettingsPrivate::Values().PlayerName;
+}
+
+void ShieldbreakSettings::SetPlayerName(const FString& Name)
+{
+	ShieldbreakSettingsPrivate::Values().PlayerName = SanitizePlayerName(Name);
+	ShieldbreakSettingsPrivate::Save();
 }
 
 float ShieldbreakSettings::GetSensitivity()

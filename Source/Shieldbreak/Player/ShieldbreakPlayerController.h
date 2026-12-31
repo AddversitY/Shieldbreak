@@ -9,7 +9,9 @@
 #include "Engine/EngineBaseTypes.h"
 #include "ShieldbreakPlayerController.generated.h"
 
-/** What a confirmed hit did, for the hit marker (bit flags in ClientHitConfirmed). */
+class AShieldbreakCharacter;
+
+/** What a confirmed hit did, for the hit marker (bit flags in ClientHitConfirmed and ClientKeyHitConfirmed). */
 namespace EShieldbreakHitFlags
 {
 	constexpr uint8 Kill = 1 << 0;
@@ -40,6 +42,8 @@ public:
 	// ---- Feedback (server -> owning client) ----
 	/** A hit on an enemy (EShieldbreakHitFlags): the hit marker and its sound. */
 	UFUNCTION(Client, Unreliable) void ClientHitConfirmed(uint8 Flags);
+	/** The same for a hit that killed or popped a shield. Reliable: these change what the shooter does next. */
+	UFUNCTION(Client, Reliable) void ClientKeyHitConfirmed(uint8 Flags);
 	/** A medal for this player (EShieldbreakMedal); queued for the HUD. */
 	UFUNCTION(Client, Reliable) void ClientMedal(uint8 Medal);
 	UFUNCTION(Client, Unreliable) void ClientDamagedFrom(FVector_NetQuantize SourceLocation);
@@ -65,6 +69,14 @@ public:
 	/** Server time of the pending respawn, or -1. */
 	float GetRespawnServerTime() const { return RespawnServerTime; }
 
+	// ---- Melee (owning client -> server) ----
+	/** Swinger swung. It comes through the controller because a pawn that dies while the message is on its way loses its
+	 *  owning connection, and with it every RPC still in flight. A living pawn swings as usual; one that has just died to a
+	 *  melee gets the trade (sb.MeleeTradeMs). */
+	UFUNCTION(Server, Reliable) void ServerMeleeSwing(AShieldbreakCharacter* Swinger);
+	/** Server, as DeadPawn dies and before it is unpossessed: remembers where it stood if a melee killed it. */
+	void NoteDeathForMeleeTrade(const AShieldbreakCharacter* DeadPawn, const AController* Killer);
+
 	// ---- Console commands ----
 	UFUNCTION(Exec) void SB_Bots(int32 Count);
 	UFUNCTION(Exec) void SB_Skill(int32 Skill);
@@ -86,6 +98,30 @@ private:
 	UFUNCTION(Server, Reliable) void ServerSetBots(int32 Count);
 	UFUNCTION(Server, Reliable) void ServerSetBotSkill(int32 Skill);
 	UFUNCTION(Server, Reliable) void ServerChangeMap(const FString& Map, const FString& Mode);
+
+	/** Server: this player's last death to a melee, kept until they respawn. */
+	struct FMeleeDeathSnapshot
+	{
+		TWeakObjectPtr<const AShieldbreakCharacter> DeadPawn;
+		TWeakObjectPtr<AShieldbreakCharacter> KillerPawn;
+		FVector Location = FVector::ZeroVector;
+		/** Flat aim direction, as a melee uses it. */
+		FVector Forward = FVector::ForwardVector;
+		/** World time. */
+		double DeathTime = 0.0;
+		bool bTradeUsed = false;
+	};
+	FMeleeDeathSnapshot MeleeDeath;
+	/** Server: a swing from a dead pawn. Lands on the killer if it qualifies. */
+	void TryMeleeTrade(AShieldbreakCharacter* Swinger);
+	/** Owning client: shows a confirmed hit (both hit RPCs). */
+	void ShowHitConfirm(uint8 Flags);
+
+	/** Asks the server to show this name; it is cleaned and made unique there (AShieldbreakGameMode::ChangeName). */
+	UFUNCTION(Server, Reliable) void ServerSetDisplayName(const FString& ChosenName);
+	/** Owning machine: sends the name from the settings if it changed since the last send. */
+	void SendDisplayName();
+	FString LastSentDisplayName;
 
 	bool AuthorizeMatchControl(const TCHAR* CommandName);
 	void AddInputContext();

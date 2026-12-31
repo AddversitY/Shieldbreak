@@ -29,7 +29,12 @@ public class Shieldbreak : ModuleRules
 		{
 			"Slate",
 			"SlateCore",
-			"NavigationSystem"
+			"NavigationSystem",
+			"RenderCore",
+			"RHI",
+			"Sockets",
+			"OnlineSubsystem",
+			"OnlineSubsystemUtils"
 		});
 	}
 }

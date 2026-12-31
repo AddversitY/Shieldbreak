@@ -11,7 +11,9 @@
 #include "Styling/CoreStyle.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Input/SButton.h"
+#include "Widgets/Input/SEditableTextBox.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
@@ -20,8 +22,8 @@
 
 namespace ShieldbreakOverlayMenusPrivate
 {
-	const FLinearColor Accent(0.35f, 0.8f, 1.f, 1.f);
-	const FLinearColor Muted(0.6f, 0.65f, 0.7f, 1.f);
+	const FLinearColor Accent(1.f, 0.66f, 0.2f, 1.f);
+	const FLinearColor Muted(0.66f, 0.66f, 0.66f, 1.f);
 
 	FSlateFontInfo Font(int32 Size, const ANSICHAR* Weight = "Regular")
 	{
@@ -57,12 +59,12 @@ namespace ShieldbreakOverlayMenusPrivate
 	}
 
 	/** Settings and Controls sit above the main menu (Z 100). */
-	void OpenOverlay(const TSharedRef<SWidget>& Overlay)
+	void OpenOverlay(const TSharedRef<SWidget>& Overlay, const TSharedPtr<SWidget>& InitialFocus)
 	{
 		if (GEngine && GEngine->GameViewport)
 		{
 			GEngine->GameViewport->AddViewportWidgetContent(Overlay, 200);
-			FSlateApplication::Get().SetAllUserFocus(Overlay, EFocusCause::SetDirectly);
+			FSlateApplication::Get().SetAllUserFocus(InitialFocus ? InitialFocus.ToSharedRef() : Overlay, EFocusCause::Navigation);
 		}
 	}
 
@@ -82,6 +84,41 @@ namespace ShieldbreakOverlayMenusPrivate
 	{
 		return SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(Color);
 	}
+
+	FSlateBrush PanelBrush(const FLinearColor& Color)
+	{
+		FSlateBrush Brush = *FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"));
+		Brush.TintColor = FSlateColor(Color);
+		return Brush;
+	}
+}
+
+const FButtonStyle& ShieldbreakMenuStyle::Button()
+{
+	using namespace ShieldbreakOverlayMenusPrivate;
+	static const FButtonStyle Style = FButtonStyle()
+		.SetNormal(PanelBrush(FLinearColor(0.065f, 0.063f, 0.060f)))
+		.SetHovered(PanelBrush(FLinearColor(0.20f, 0.125f, 0.045f)))
+		.SetPressed(PanelBrush(FLinearColor(0.30f, 0.17f, 0.045f)))
+		.SetNormalPadding(FMargin(0)).SetPressedPadding(FMargin(0));
+	return Style;
+}
+
+const FEditableTextBoxStyle& ShieldbreakMenuStyle::TextBox()
+{
+	using namespace ShieldbreakOverlayMenusPrivate;
+	static const FEditableTextBoxStyle Style = []()
+	{
+		FEditableTextBoxStyle Result = FEditableTextBoxStyle::GetDefault();
+		Result.SetBackgroundImageNormal(PanelBrush(FLinearColor(0.075f, 0.075f, 0.075f)))
+			.SetBackgroundImageHovered(PanelBrush(FLinearColor(0.14f, 0.10f, 0.055f)))
+			.SetBackgroundImageFocused(PanelBrush(FLinearColor(0.21f, 0.125f, 0.04f)))
+			.SetBackgroundColor(FSlateColor(FLinearColor::White)).SetForegroundColor(FSlateColor(FLinearColor::White))
+			.SetFocusedForegroundColor(FSlateColor(FLinearColor::White));
+		Result.TextStyle.SetSelectedBackgroundColor(FSlateColor(FLinearColor(0.48f, 0.24f, 0.035f)));
+		return Result;
+	}();
+	return Style;
 }
 
 TSharedRef<SWidget> ShieldbreakMenuStyle::MakeButton(const FText& Label, TFunction<void()> OnClick, float Width, int32 FontSize)
@@ -91,7 +128,7 @@ TSharedRef<SWidget> ShieldbreakMenuStyle::MakeButton(const FText& Label, TFuncti
 		.WidthOverride(Width)
 		.Padding(FMargin(6.f))
 		[
-			SNew(SButton)
+			SNew(SButton).ButtonStyle(&Button())
 			.HAlign(HAlign_Center)
 			.VAlign(VAlign_Center)
 			.ContentPadding(FMargin(12.f, 10.f))
@@ -103,20 +140,21 @@ TSharedRef<SWidget> ShieldbreakMenuStyle::MakeButton(const FText& Label, TFuncti
 				return FReply::Handled();
 			})
 			[
-				SNew(STextBlock).Text(Label).Font(Font(FontSize, "Bold"))
+				SNew(STextBlock).Text(Label).Font(Font(FontSize, "Bold")).ColorAndOpacity(FLinearColor::White)
 			]
 		];
 }
 
-TSharedRef<SWidget> ShieldbreakMenuStyle::MakeChooser(const FText& Label, TFunction<FText()> Value, TFunction<void(int32)> Step, float LabelWidth, float ValueWidth)
+TSharedRef<SWidget> ShieldbreakMenuStyle::MakeChooser(const FText& Label, TFunction<FText()> Value, TFunction<void(int32)> Step,
+	float LabelWidth, float ValueWidth, bool bCompact)
 {
 	using namespace ShieldbreakOverlayMenusPrivate;
-	auto Arrow = [Step](const FText& Glyph, int32 Delta) -> TSharedRef<SWidget>
+	auto Arrow = [Step, bCompact](const FText& Glyph, int32 Delta) -> TSharedRef<SWidget>
 	{
-		return SNew(SButton)
+		return SNew(SButton).ButtonStyle(&Button())
 			.HAlign(HAlign_Center)
 			.VAlign(VAlign_Center)
-			.ContentPadding(FMargin(14.f, 4.f))
+			.ContentPadding(FMargin(bCompact ? 11.f : 14.f, 4.f))
 			.PressedSoundOverride(MenuSound(true))
 			.OnClicked_Lambda([Step, Delta]()
 			{
@@ -124,7 +162,7 @@ TSharedRef<SWidget> ShieldbreakMenuStyle::MakeChooser(const FText& Label, TFunct
 				return FReply::Handled();
 			})
 			[
-				SNew(STextBlock).Text(Glyph).Font(Font(20, "Bold"))
+				SNew(STextBlock).Text(Glyph).Font(Font(bCompact ? 15 : 20, "Bold")).ColorAndOpacity(Accent)
 			];
 	};
 
@@ -133,7 +171,7 @@ TSharedRef<SWidget> ShieldbreakMenuStyle::MakeChooser(const FText& Label, TFunct
 		[
 			SNew(SBox).WidthOverride(LabelWidth)
 			[
-				SNew(STextBlock).Text(Label).Font(Font(20)).ColorAndOpacity(Muted)
+				SNew(STextBlock).Text(Label).Font(Font(bCompact ? 13 : 20)).ColorAndOpacity(Muted)
 			]
 		]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(4.f)
@@ -144,7 +182,7 @@ TSharedRef<SWidget> ShieldbreakMenuStyle::MakeChooser(const FText& Label, TFunct
 		[
 			SNew(SBox).WidthOverride(ValueWidth).HAlign(HAlign_Center)
 			[
-				SNew(STextBlock).Text_Lambda([Value]() { return Value(); }).Font(Font(24, "Bold")).ColorAndOpacity(FLinearColor::White)
+				SNew(STextBlock).Text_Lambda([Value]() { return Value(); }).Font(Font(bCompact ? 13 : 24, "Bold")).ColorAndOpacity(FLinearColor::White)
 			]
 		]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(4.f)
@@ -270,7 +308,7 @@ void SShieldbreakControlsMenu::Open(const TSharedPtr<SWidget>& ReturnFocus)
 {
 	TSharedRef<SShieldbreakControlsMenu> Menu = SNew(SShieldbreakControlsMenu);
 	Menu->ReturnFocus = ReturnFocus;
-	ShieldbreakOverlayMenusPrivate::OpenOverlay(Menu);
+	ShieldbreakOverlayMenusPrivate::OpenOverlay(Menu, Menu->FirstBinding.Pin());
 }
 
 void SShieldbreakControlsMenu::Construct(const FArguments& InArgs)
@@ -294,8 +332,7 @@ void SShieldbreakControlsMenu::Construct(const FArguments& InArgs)
 			BackdropImage(FLinearColor(0.f, 0.f, 0.f, 0.85f))
 		]
 		+ SOverlay::Slot()
-		.HAlign(HAlign_Center)
-		.VAlign(VAlign_Center)
+		[SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly)
 		[
 			SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 0.f, 0.f, 6.f)
@@ -305,9 +342,15 @@ void SShieldbreakControlsMenu::Construct(const FArguments& InArgs)
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 0.f, 0.f, 14.f)
 			[
 				SNew(STextBlock)
-				.Text(LOCTEXT("ControlsHint", "Click a control, then press the new key or mouse button. Esc cancels. Controller buttons are fixed."))
+				.Text(LOCTEXT("ControlsHint", "Click a control, then press a key or mouse button. Esc cancels. Gamepad buttons are fixed."))
 				.Font(Font(12))
 				.ColorAndOpacity(Muted)
+			]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 0.f, 0.f, 8.f)
+			[
+				SNew(STextBlock)
+				.Text(LOCTEXT("ControlsPadHint", "GAMEPAD     Left stick moves     Right stick looks     Menu opens match options"))
+				.Font(Font(12, "Bold")).ColorAndOpacity(Accent)
 			]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 			[
@@ -331,7 +374,7 @@ void SShieldbreakControlsMenu::Construct(const FArguments& InArgs)
 					ShieldbreakMenuStyle::MakeButton(LOCTEXT("ControlsBack", "BACK"), [this]() { Close(); })
 				]
 			]
-		]
+		]]
 	];
 }
 
@@ -340,41 +383,56 @@ TSharedRef<SWidget> SShieldbreakControlsMenu::MakeRow(int32 Index)
 	using namespace ShieldbreakOverlayMenusPrivate;
 	const FShieldbreakKeyBinding& Binding = UShieldbreakInputSet::Get()->GetBindings()[Index];
 
-	return SNew(SBox)
-		.WidthOverride(400.f)
+	TSharedPtr<SButton> BindingButton;
+	TSharedRef<SWidget> Row = SNew(SBox)
+		.WidthOverride(458.f)
 		.Padding(FMargin(0.f, 2.f))
 		[
-			SNew(SButton)
-			.ContentPadding(FMargin(12.f, 5.f))
-			.PressedSoundOverride(MenuSound(true))
-			.HoveredSoundOverride(MenuSound(false))
-			.OnClicked_Lambda([this, Index]()
-			{
-				Capturing = Index;
-				return FReply::Handled();
-			})
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.f)
 			[
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
+				SAssignNew(BindingButton, SButton).ButtonStyle(&ShieldbreakMenuStyle::Button())
+				.ContentPadding(FMargin(8.f, 5.f))
+				.PressedSoundOverride(MenuSound(true))
+				.HoveredSoundOverride(MenuSound(false))
+				.OnClicked_Lambda([this, Index]()
+				{
+					Capturing = Index;
+					return FReply::Handled();
+				})
 				[
-					SNew(STextBlock).Text(Binding.Label).Font(Font(15))
-				]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
-				[
-					SNew(STextBlock)
-					.Font(Font(15, "Bold"))
-					.Text_Lambda([this, Index]()
-					{
-						if (Capturing == Index)
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
+					[
+						SNew(STextBlock).Text(Binding.Label).Font(Font(14)).ColorAndOpacity(FLinearColor::White)
+					]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+					[
+						SNew(STextBlock)
+						.Font(Font(14, "Bold")).WrapTextAt(148.f)
+						.Text_Lambda([this, Index]()
 						{
-							return LOCTEXT("PressKey", "Press a key...");
-						}
-						return FText::FromString(UShieldbreakInputSet::Get()->GetKeyName(UShieldbreakInputSet::Get()->GetBindings()[Index].Id));
-					})
-					.ColorAndOpacity_Lambda([this, Index]() { return FSlateColor(Capturing == Index ? FLinearColor(1.f, 0.8f, 0.3f) : Accent); })
+							if (Capturing == Index)
+							{
+								return LOCTEXT("PressKey", "Press a key...");
+							}
+							return FText::FromString(UShieldbreakInputSet::Get()->GetKeyName(UShieldbreakInputSet::Get()->GetBindings()[Index].Id));
+						})
+						.ColorAndOpacity_Lambda([this, Index]() { return FSlateColor(Capturing == Index ? Accent : FLinearColor::White); })
+					]
+				]
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+			[
+				SNew(SBox).WidthOverride(114.f).HAlign(HAlign_Right)
+				[
+					SNew(STextBlock).Font(Font(12, "Bold")).ColorAndOpacity(Accent)
+					.Text(FText::FromString(UShieldbreakInputSet::Get()->GetKeyName(Binding.Id, true)))
 				]
 			]
 		];
+	if (Index == 0) { FirstBinding = BindingButton; }
+	return Row;
 }
 
 FReply SShieldbreakControlsMenu::Capture(const FKey& Key)
@@ -446,7 +504,7 @@ void SShieldbreakSettingsMenu::Open(const TSharedPtr<SWidget>& ReturnFocus)
 {
 	TSharedRef<SShieldbreakSettingsMenu> Menu = SNew(SShieldbreakSettingsMenu);
 	Menu->ReturnFocus = ReturnFocus;
-	ShieldbreakOverlayMenusPrivate::OpenOverlay(Menu);
+	ShieldbreakOverlayMenusPrivate::OpenOverlay(Menu, Menu->NameBox);
 }
 
 void SShieldbreakSettingsMenu::Construct(const FArguments& InArgs)
@@ -466,6 +524,24 @@ void SShieldbreakSettingsMenu::Construct(const FArguments& InArgs)
 			];
 	};
 
+	// Cap the field width so even a long paste cannot resize the settings overlay.
+	const TSharedRef<SWidget> Gameplay = SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 8)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+			[SNew(SBox).WidthOverride(204.f)
+				[SNew(STextBlock).Text(LOCTEXT("PlayerName", "Player Name")).Font(Font(20)).ColorAndOpacity(Muted)]]
+			+ SHorizontalBox::Slot().AutoWidth()
+			[SNew(SBox).WidthOverride(292.f)
+				[SAssignNew(NameBox, SEditableTextBox).Style(&ShieldbreakMenuStyle::TextBox())
+					.Font(Font(16)).Padding(FMargin(10, 6)).ClearKeyboardFocusOnCommit(false)
+					.Text(FText::FromString(ShieldbreakSettings::GetPlayerName()))
+					.HintText(LOCTEXT("NameHint", "Up to 16 characters"))
+					.OnTextCommitted_Lambda([this](const FText&, ETextCommit::Type) { SavePlayerName(); })]]
+		]
+		+ SVerticalBox::Slot().AutoHeight()[ShieldbreakMenuStyle::MakeGameplayRows()];
+
 	ChildSlot
 	[
 		SNew(SOverlay)
@@ -474,8 +550,7 @@ void SShieldbreakSettingsMenu::Construct(const FArguments& InArgs)
 			BackdropImage(FLinearColor(0.f, 0.f, 0.f, 0.85f))
 		]
 		+ SOverlay::Slot()
-		.HAlign(HAlign_Center)
-		.VAlign(VAlign_Center)
+		[SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly)
 		[
 			SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 0.f, 0.f, 16.f)
@@ -487,7 +562,7 @@ void SShieldbreakSettingsMenu::Construct(const FArguments& InArgs)
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top).Padding(16.f, 0.f)
 				[
-					Column(LOCTEXT("GameplayHeading", "GAMEPLAY"), ShieldbreakMenuStyle::MakeGameplayRows())
+					Column(LOCTEXT("GameplayHeading", "GAMEPLAY"), Gameplay)
 				]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top).Padding(16.f, 0.f)
 				[
@@ -498,11 +573,11 @@ void SShieldbreakSettingsMenu::Construct(const FArguments& InArgs)
 			[
 				ShieldbreakMenuStyle::MakeButton(LOCTEXT("SettingsBack", "BACK"), [this]() { Close(); })
 			]
-		]
+		]]
 	];
 }
 
-FReply SShieldbreakSettingsMenu::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent)
+FReply SShieldbreakSettingsMenu::OnPreviewKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent)
 {
 	const FKey Key = InKeyEvent.GetKey();
 	if (Key == EKeys::Escape || Key == EKeys::Gamepad_FaceButton_Right || Key == EKeys::Gamepad_Special_Right)
@@ -510,7 +585,7 @@ FReply SShieldbreakSettingsMenu::OnKeyDown(const FGeometry& MyGeometry, const FK
 		Close();
 		return FReply::Handled();
 	}
-	return SCompoundWidget::OnKeyDown(MyGeometry, InKeyEvent);
+	return FReply::Unhandled();
 }
 
 FReply SShieldbreakSettingsMenu::OnMouseButtonDown(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)
@@ -518,8 +593,19 @@ FReply SShieldbreakSettingsMenu::OnMouseButtonDown(const FGeometry& MyGeometry, 
 	return FReply::Handled();
 }
 
+void SShieldbreakSettingsMenu::SavePlayerName()
+{
+	const FString Entered = NameBox->GetText().ToString();
+	if (!Entered.Equals(ShieldbreakSettings::GetPlayerName(), ESearchCase::CaseSensitive))
+	{
+		ShieldbreakSettings::SetPlayerName(Entered);
+		NameBox->SetText(FText::FromString(ShieldbreakSettings::GetPlayerName()));
+	}
+}
+
 void SShieldbreakSettingsMenu::Close()
 {
+	SavePlayerName();
 	ShieldbreakOverlayMenusPrivate::CloseOverlay(AsShared(), ReturnFocus);
 }
 

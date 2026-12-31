@@ -751,11 +751,10 @@ void UShieldbreakBodyAnimator::SetArmorColor(const FLinearColor& TeamColor)
 	using namespace ShieldbreakBodyAnimatorPrivate;
 	if (bFullBodySuit)
 	{
-		// The HUD keeps the team colours; the soldier's plates are white (red team) or black (blue team). Free-for-all
-		// palette colours are neither, and tint the plates as before.
+		// The first two free-for-all slots share the team finishes. Other greys and amber keep their tint.
 		const int32 Look = CVarSoldier2Look.GetValueOnGameThread();
-		const bool bBlack = Look >= 0 ? Look == 1 : TeamColor.B > TeamColor.R + 0.1f && TeamColor.B > TeamColor.G;
-		const bool bWhite = Look >= 0 ? Look == 0 : TeamColor.R > TeamColor.B + 0.1f && TeamColor.R > TeamColor.G + 0.1f;
+		const bool bBlack = Look >= 0 ? Look == 1 : TeamColor.Equals(FLinearColor::Black, 0.05f);
+		const bool bWhite = Look >= 0 ? Look == 0 : TeamColor.Equals(FLinearColor::White, 0.05f);
 		const float Grey = bBlack ? CVarSoldier2Black.GetValueOnGameThread() : CVarSoldier2White.GetValueOnGameThread();
 		SuitPlate = bBlack || bWhite ? FLinearColor(Grey, Grey, Grey * 0.97f) : TeamColor * PlateBrightness;
 		// The white soldier's dark under-suit is lifted toward grey: from the side the plates alone left it mostly dark
@@ -773,10 +772,11 @@ void UShieldbreakBodyAnimator::SetArmorColor(const FLinearColor& TeamColor)
 	{
 		MID->SetVectorParameterValue(TEXT("BaseColor"), TeamColor * PlateBrightness);
 	}
+	const FLinearColor Trim(1.f, 0.66f, 0.2f);
 	for (UMaterialInstanceDynamic* MID : ArmorGlowMIDs)
 	{
-		MID->SetVectorParameterValue(TEXT("BaseColor"), TeamColor);
-		MID->SetVectorParameterValue(TEXT("EmissiveColor"), TeamColor * GlowBrightness);
+		MID->SetVectorParameterValue(TEXT("BaseColor"), Trim);
+		MID->SetVectorParameterValue(TEXT("EmissiveColor"), Trim * GlowBrightness);
 	}
 }
 

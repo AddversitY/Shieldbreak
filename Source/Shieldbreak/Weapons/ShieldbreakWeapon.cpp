@@ -9,7 +9,9 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
+#include "Misc/CommandLine.h"
 #include "Misc/PackageName.h"
+#include "Misc/Parse.h"
 #include "GameFramework/GameStateBase.h"
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -43,13 +45,48 @@ namespace ShieldbreakWeaponPrivate
 	const FVector EquippedOffset(46.f, 13.f, -15.f);
 	const FRotator EquippedRotation(1.5f, -4.f, 0.f);
 	constexpr float OriginTolerance = 150.f;
-	constexpr float DirectionToleranceDegrees = 5.f;
+	/** Slack on the shot against the aim the client sent with it: rounding only, spread and magnetism are added on top. */
+	constexpr float ShotAimToleranceDegrees = 0.5f;
+	/** How far the client's aim may be from the server's view of it. That view arrives in separate, unreliable updates a
+	 *  few frames older than the shot, so a fast flick is legitimately tens of degrees ahead; only a shot behind it fails. */
+	constexpr float AimLagToleranceDegrees = 90.f;
 	constexpr float RateTolerance = 1.25f;
 	constexpr float HeatIdleDelay = 0.25f;
 	/** Bullet magnetism never bends a shot that passes farther than this (cm) from the body line. */
 	constexpr float MagnetismMaxMiss = 70.f;
 	/** How far from the body line a shot still hits anyway (the capsule's radius). */
 	constexpr float MagnetismBodyRadius = 38.f;
+	/** A bent shot lands this far inside the body's edge. */
+	constexpr float MagnetismEdgeInset = 10.f;
+	/** Magnetism leaves closer enemies alone. */
+	constexpr float MagnetismMinDistance = 200.f;
+
+	// Keep per-round diagnostics out of normal matches. The lag runner sets this on both processes.
+	bool ShouldLogNetShots()
+	{
+		static const bool bEnabled = FParse::Param(FCommandLine::Get(), TEXT("SBLagHitsTest"))
+			|| FParse::Param(FCommandLine::Get(), TEXT("SBNetShotLog"));
+		return bEnabled;
+	}
+
+	/** The furthest ApplyMagnetism can turn a shot, in degrees. The fixed inset weighs most up close, so the worst case is
+	 *  a shot that only just qualifies at the minimum distance (about 5 degrees on the Battle Rifle). */
+	float MaxMagnetismBendDegrees(const FShieldbreakWeaponStats& WeaponStats)
+	{
+		if (WeaponStats.MagnetismDegrees <= 0.f || WeaponStats.MagnetismRange <= 0.f)
+		{
+			return 0.f;
+		}
+		const float Reach = FMath::Min(MagnetismMinDistance * FMath::Tan(FMath::DegreesToRadians(WeaponStats.MagnetismDegrees)), MagnetismMaxMiss);
+		const float Along = FMath::Sqrt(FMath::Max(1.f, FMath::Square(MagnetismMinDistance) - FMath::Square(Reach + MagnetismBodyRadius)));
+		return FMath::RadiansToDegrees(FMath::Atan2(Reach + MagnetismEdgeInset, Along));
+	}
+
+	/** Degrees between two unit vectors. A zero vector (nothing usable was sent) reads as 90. */
+	float ShotAngleDegrees(const FVector& A, const FVector& B)
+	{
+		return static_cast<float>(FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector::DotProduct(A, B), -1.0, 1.0))));
+	}
 }
 
 AShieldbreakWeapon::AShieldbreakWeapon()
@@ -594,6 +631,7 @@ void AShieldbreakWeapon::FireShotLocal()
 	const FVector SpreadDir = HalfAngle > 0.f ? FMath::VRandCone(AimDir, HalfAngle) : AimDir;
 	// Player shots bend onto an enemy they narrowly miss (bots aim with their own error model).
 	const FVector Direction = OwnerCharacter->IsPlayerControlled() ? ApplyMagnetism(Origin, SpreadDir) : SpreadDir;
+	++LocalShotNumber;
 
 	// Predict ammo / heat locally; the server's replicated values take over.
 	LastShotLocalTime = World->GetTimeSeconds();
@@ -634,9 +672,17 @@ void AShieldbreakWeapon::FireShotLocal()
 		}
 		// No recoil: the gun model jumps in the hands, the aim never moves.
 		PlayShotEffects(true);
+
+		// What this client saw, to compare with the server's "NetShot reject" lines (the lag test parses both).
+		const AShieldbreakCharacter* SeenHit = bHit && !HasAuthority() && !Stats.ProjectileClass && ShieldbreakWeaponPrivate::ShouldLogNetShots()
+			? Cast<AShieldbreakCharacter>(Hit.GetActor()) : nullptr;
+		if (SeenHit && SeenHit->IsAlive() && !ShieldbreakTeams::AreTeammates(OwnerCharacter, SeenHit))
+		{
+			UE_LOG(LogShieldbreak, Log, TEXT("NetShot client hit weapon=%s shot=%d target=%s"), *GetClass()->GetName(), LocalShotNumber, *SeenHit->GetName());
+		}
 	}
 
-	ServerFireShot(Origin, Direction);
+	ServerFireShot(Origin, Direction, AimDir);
 }
 
 FVector AShieldbreakWeapon::ApplyMagnetism(const FVector& Origin, const FVector& Direction) const
@@ -682,7 +728,7 @@ FVector AShieldbreakWeapon::ApplyMagnetism(const FVector& Origin, const FVector&
 		FVector OnRay, OnBody;
 		FMath::SegmentDistToSegmentSafe(Origin, Origin + Dir * Range, Bottom, Top, OnRay, OnBody);
 		const float Distance = static_cast<float>(FVector::Dist(Origin, OnBody));
-		if (Distance < 200.f || Distance > Range || Distance > BlockedAt + 150.f)
+		if (Distance < MagnetismMinDistance || Distance > Range || Distance > BlockedAt + 150.f)
 		{
 			continue;
 		}
@@ -712,7 +758,7 @@ FVector AShieldbreakWeapon::ApplyMagnetism(const FVector& Origin, const FVector&
 		// Bend only as far as needed: to just inside the body's edge on the side the shot passed.
 		const FVector Side = (OnRay - OnBody).GetSafeNormal();
 		Best = Other;
-		BestPoint = OnBody + Side * FMath::Min(MagnetismBodyRadius - 10.f, static_cast<float>(FVector::Dist(OnRay, OnBody)));
+		BestPoint = OnBody + Side * FMath::Min(MagnetismBodyRadius - MagnetismEdgeInset, static_cast<float>(FVector::Dist(OnRay, OnBody)));
 		BestScore = Score;
 	}
 	return Best ? (BestPoint - Origin).GetSafeNormal() : Direction;
@@ -720,9 +766,24 @@ FVector AShieldbreakWeapon::ApplyMagnetism(const FVector& Origin, const FVector&
 
 // ---- Server ----
 
-void AShieldbreakWeapon::ServerFireShot_Implementation(FVector_NetQuantize Origin, FVector_NetQuantizeNormal Direction)
+void AShieldbreakWeapon::LogShotReject(const TCHAR* Reason, const FString& Detail) const
+{
+	if (!ShieldbreakWeaponPrivate::ShouldLogNetShots()) { return; }
+	// Remote players only: the host's and the bots' shots never crossed the network.
+	const AShieldbreakCharacter* Shooter = GetOwningCharacter();
+	if (Shooter && Shooter->IsPlayerControlled() && !Shooter->IsLocallyControlled())
+	{
+		UE_LOG(LogShieldbreak, Log, TEXT("NetShot reject reason=%s weapon=%s shot=%d shooter=%s%s"),
+			Reason, *GetClass()->GetName(), ServerShotNumber, *Shooter->GetName(), *Detail);
+	}
+}
+
+void AShieldbreakWeapon::ServerFireShot_Implementation(FVector_NetQuantize Origin, FVector_NetQuantizeNormal Direction, FVector_NetQuantizeNormal ClientAim)
 {
 	using namespace ShieldbreakWeaponPrivate;
+
+	// Counted before any check: the RPC is reliable and ordered, so this matches the client's LocalShotNumber.
+	++ServerShotNumber;
 
 	AShieldbreakCharacter* OwnerCharacter = GetOwningCharacter();
 	UWorld* World = GetWorld();
@@ -759,12 +820,14 @@ void AShieldbreakWeapon::ServerFireShot_Implementation(FVector_NetQuantize Origi
 	LastServerTokenTime = Now;
 	if (ServerShotTokens < 1.f)
 	{
+		LogShotReject(TEXT("rate"));
 		return;
 	}
 	ServerShotTokens -= 1.f;
 
 	if (bReloading)
 	{
+		LogShotReject(TEXT("reload"));
 		return;
 	}
 
@@ -773,6 +836,7 @@ void AShieldbreakWeapon::ServerFireShot_Implementation(FVector_NetQuantize Origi
 	{
 		if (bOverheated)
 		{
+			LogShotReject(TEXT("ammo"));
 			return;
 		}
 		Heat = FMath::Min(1.f, Heat + Stats.HeatPerShot);
@@ -786,6 +850,7 @@ void AShieldbreakWeapon::ServerFireShot_Implementation(FVector_NetQuantize Origi
 	{
 		if (AmmoInMagazine <= 0)
 		{
+			LogShotReject(TEXT("ammo"));
 			return;
 		}
 		--AmmoInMagazine;
@@ -793,21 +858,27 @@ void AShieldbreakWeapon::ServerFireShot_Implementation(FVector_NetQuantize Origi
 	LastServerShotTime = Now;
 	LastShotLocalTime = World->GetTimeSeconds();
 
-	// Origin and direction must be close to what the server believes.
+	// The origin must be close to where the server has the shooter.
 	const FVector ServerOrigin = OwnerCharacter->GetAimOrigin();
 	const float OriginSlack = OriginTolerance + OwnerCharacter->GetVelocity().Size() * 0.25f;
 	if (FVector::DistSquared(FVector(Origin), ServerOrigin) > FMath::Square(OriginSlack))
 	{
-		UE_LOG(LogShieldbreak, Verbose, TEXT("Rejected shot from %s: origin too far."), *OwnerCharacter->GetName());
+		LogShotReject(TEXT("origin"), FString::Printf(TEXT(" off=%.0fcm limit=%.0fcm"), FVector::Dist(FVector(Origin), ServerOrigin), OriginSlack));
 		return;
 	}
 
+	// Two direction checks. The shot against the aim the client sent with it is tight: only spread (doubled, to cover the
+	// movement multiplier) and magnetism separate them. That aim against the server's older view of it is loose. A single
+	// tight check against the server's view used to throw away fast flicks.
 	const FVector ShotDir = FVector(Direction).GetSafeNormal();
-	const FVector ServerAim = OwnerCharacter->GetAimRotation().Vector();
-	const float MaxDeviation = Stats.MaxSpreadDegrees * 2.f + Stats.MagnetismDegrees + DirectionToleranceDegrees;
-	if (FVector::DotProduct(ShotDir, ServerAim) < FMath::Cos(FMath::DegreesToRadians(MaxDeviation)))
+	const FVector ShotAim = FVector(ClientAim).GetSafeNormal();
+	const float ShotOff = ShotAngleDegrees(ShotDir, ShotAim);
+	const float ShotLimit = FMath::Max(Stats.BaseSpreadDegrees, Stats.MaxSpreadDegrees) * 2.f + MaxMagnetismBendDegrees(Stats) + ShotAimToleranceDegrees;
+	const float AimOff = ShotAngleDegrees(ShotAim, OwnerCharacter->GetAimRotation().Vector());
+	if (ShotOff > ShotLimit || AimOff > AimLagToleranceDegrees)
 	{
-		UE_LOG(LogShieldbreak, Verbose, TEXT("Rejected shot from %s: direction off aim."), *OwnerCharacter->GetName());
+		LogShotReject(TEXT("direction"), FString::Printf(TEXT(" shotoff=%.1f shotlimit=%.1f aimoff=%.1f aimlimit=%.0f"),
+			ShotOff, ShotLimit, AimOff, AimLagToleranceDegrees));
 		return;
 	}
 
@@ -954,6 +1025,11 @@ bool AShieldbreakWeapon::PlayNearMiss(UWorld* World, const AActor* Shooter, cons
 	// A round that stops on (or in front of) you isn't a miss: the hit has its own feedback.
 	const bool bPassed = FVector::DistSquared(Closest, End) > FMath::Square(30.f);
 	const float Now = World->GetTimeSeconds();
+	if (Now < LastNearMissTime)
+	{
+		// A new map: world time started over, and the old map's time would keep near misses silent until it caught up.
+		LastNearMissTime = -1.f;
+	}
 	if (Distance > Reach || !bPassed || Now - LastNearMissTime < 0.03f)
 	{
 		return false;

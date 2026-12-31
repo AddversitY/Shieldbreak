@@ -452,10 +452,11 @@ void AShieldbreakHill::OnRep_ControllingTeam()
 
 void AShieldbreakHill::UpdateVisuals()
 {
-	FLinearColor Color(0.9f, 0.9f, 0.9f);
+	// Keep an unclaimed hill distinct from White control.
+	FLinearColor Color(0.35f, 0.35f, 0.35f);
 	if (ControllingTeam == ContestedTeam)
 	{
-		Color = FLinearColor(0.7f, 0.3f, 1.f);
+		Color = FLinearColor(1.f, 0.66f, 0.2f);
 	}
 	else if (ControllingTeam < ShieldbreakTeams::NumTeams)
 	{

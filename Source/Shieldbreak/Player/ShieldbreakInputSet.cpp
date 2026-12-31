@@ -1,6 +1,9 @@
 #include "Player/ShieldbreakInputSet.h"
 
 #include "EnhancedActionKeyMapping.h"
+#include "Engine/LocalPlayer.h"
+#include "GameFramework/InputDeviceSubsystem.h"
+#include "GameFramework/InputSettings.h"
 #include "InputAction.h"
 #include "InputCoreTypes.h"
 #include "InputMappingContext.h"
@@ -168,16 +171,60 @@ void UShieldbreakInputSet::ApplyMappings()
 	}
 }
 
+const FShieldbreakKeyBinding* UShieldbreakInputSet::FindBinding(FName Id) const
+{
+	return Bindings.FindByPredicate([Id](const FShieldbreakKeyBinding& B) { return B.Id == Id; });
+}
+
 FKey UShieldbreakInputSet::GetKey(FName Id) const
 {
-	const FShieldbreakKeyBinding* Binding = Bindings.FindByPredicate([Id](const FShieldbreakKeyBinding& B) { return B.Id == Id; });
+	const FShieldbreakKeyBinding* Binding = FindBinding(Id);
 	return Binding ? Binding->Key : EKeys::Invalid;
 }
 
-FString UShieldbreakInputSet::GetKeyName(FName Id) const
+bool UShieldbreakInputSet::UsesGamepad(const ULocalPlayer* LocalPlayer)
 {
-	const FKey Key = GetKey(Id);
-	return Key.IsValid() ? Key.GetDisplayName(false).ToString() : FString(TEXT("?"));
+	const UInputDeviceSubsystem* Devices = UInputDeviceSubsystem::Get();
+	return LocalPlayer && Devices && Devices->GetMostRecentlyUsedHardwareDevice(LocalPlayer->GetPlatformUserId()).PrimaryDeviceType
+		== EHardwareDevicePrimaryType::Gamepad;
+}
+
+FString UShieldbreakInputSet::GetKeyName(FName Id, bool bGamepad) const
+{
+	const FShieldbreakKeyBinding* Binding = FindBinding(Id);
+	if (!Binding)
+	{
+		// Mouse/stick look and the menu are fixed outside the rebindable rows.
+		if (Id == TEXT("Look")) { return bGamepad ? TEXT("Right stick") : TEXT("Mouse"); }
+		if (Id == TEXT("Pause")) { return bGamepad ? TEXT("Menu") : TEXT("Esc"); }
+		return TEXT("?");
+	}
+	if (!bGamepad)
+	{
+		const FKey& Key = Binding->Key;
+		if (Key == EKeys::LeftMouseButton) { return TEXT("LMB"); }
+		if (Key == EKeys::RightMouseButton) { return TEXT("RMB"); }
+		return Key.IsValid() ? Key.GetDisplayName(false).ToString() : FString(TEXT("?"));
+	}
+
+	// Compact Xbox labels by mapped key so the card and Controls never need a second action map.
+	if (Binding->MoveDirection) { return TEXT("Left stick"); }
+	if (Binding->GamepadKeys.IsEmpty()) { return TEXT("-"); }
+	const FKey& Key = Binding->GamepadKeys[0];
+	if (Key == EKeys::Gamepad_FaceButton_Bottom) { return TEXT("A"); }
+	if (Key == EKeys::Gamepad_FaceButton_Right) { return TEXT("B"); }
+	if (Key == EKeys::Gamepad_FaceButton_Left) { return TEXT("X"); }
+	if (Key == EKeys::Gamepad_FaceButton_Top) { return TEXT("Y"); }
+	if (Key == EKeys::Gamepad_LeftThumbstick) { return TEXT("LS click"); }
+	if (Key == EKeys::Gamepad_RightThumbstick) { return TEXT("RS click"); }
+	if (Key == EKeys::Gamepad_LeftTriggerAxis) { return TEXT("LT"); }
+	if (Key == EKeys::Gamepad_RightTriggerAxis) { return TEXT("RT"); }
+	if (Key == EKeys::Gamepad_LeftShoulder) { return TEXT("LB"); }
+	if (Key == EKeys::Gamepad_RightShoulder) { return TEXT("RB"); }
+	if (Key == EKeys::Gamepad_DPad_Up) { return TEXT("D-pad up"); }
+	if (Key == EKeys::Gamepad_DPad_Down) { return TEXT("D-pad down"); }
+	if (Key == EKeys::Gamepad_Special_Left) { return TEXT("View"); }
+	return Key.GetDisplayName(false).ToString();
 }
 
 bool UShieldbreakInputSet::CanBind(const FKey& Key)

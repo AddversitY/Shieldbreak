@@ -54,6 +54,8 @@ world/surface materials. See `SPIRE_ART_PASS.md` for placement and limitations.
 
 | Source | Publisher | License | Where it lives |
 |---|---|---|---|
+| Modular Scifi Mechanic Base (Fab) | Unverified | UNCONFIRMED — verify before public release | Keel structure and props in `Content/Modular_Scifi_Mechanic_Base/` (local only) |
+| Modular SciFi Season 1 Starter Bundle (Fab) | Unverified | UNCONFIRMED — verify before public release | Keel deck panels in `Content/StarterBundle/` (local only) |
 | Shieldbreak originals: menu music (`Art/audio/make_music.py`), textures, weapon/armor/environment meshes (`Art/blender/`) | Shieldbreak (synthesized/scripted from scratch, no samples) | Ours | `Art/Export/`, imported to `/Game/Shieldbreak/Art/` |
 | Modular Sci-Fi MegaKit, free Standard edition (itch.io `quaternius.itch.io/modular-sci-fi-megakit`, fetched by `Tools/GetSciFiKit.ps1`) | Quaternius | CC0 1.0 (public domain; credit given as a courtesy) | 27 pieces converted by `Art/blender/build_scifi_kit.py` to `Art/Export/SciFiKit`, imported with the kit's trim-sheet textures to `/Game/Shieldbreak/Art/SciFiKit` (material `M_SB_Trim`) |
 | Poly Haven texture scans `blue_metal_plate`, `metal_plate`, `metal_plate_02` (polyhaven.com, 2K, fetched by `Art/textures/make_keel_surfaces.py`) | Poly Haven (Rob Tuytel and others) | CC0 1.0 (public domain) | Packed into `Art/Export/Textures/T_SB_Keel*Masks.png` (wear, roughness and height only; tinted in game), materials in `/Game/Shieldbreak/Art/Keel` |

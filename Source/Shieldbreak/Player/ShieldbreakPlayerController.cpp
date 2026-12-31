@@ -11,10 +11,15 @@
 #include "Engine/World.h"
 #include "Game/ShieldbreakGameMode.h"
 #include "Game/ShieldbreakGameInstance.h"
+#include "Game/ShieldbreakGameState.h"
 #include "GameFramework/GameUserSettings.h"
 #include "GameFramework/PlayerInput.h"
+#include "Player/ShieldbreakCharacter.h"
 #include "Player/ShieldbreakInputSet.h"
+#include "Shield/ShieldHealthComponent.h"
+#include "Weapons/ShieldbreakDamageTypes.h"
 #include "HAL/FileManager.h"
+#include "HAL/IConsoleManager.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Paths.h"
@@ -26,6 +31,13 @@
 #include "InputCoreTypes.h"
 #include "Test/ShieldbreakNetworkTest.h"
 #include "Test/ShieldbreakConnectionTest.h"
+
+namespace ShieldbreakPlayerControllerPrivate
+{
+	constexpr float MaxMeleeTradeMs = 75.f;
+	TAutoConsoleVariable<float> CVarMeleeTradeMs(TEXT("sb.MeleeTradeMs"), 60.f,
+		TEXT("Server: a melee that arrives within this many ms of its player dying to a melee still hits the killer, so both land (a trade). 0 = off, at most 75."));
+}
 
 void AShieldbreakPlayerController::ShowMainMenu()
 {
@@ -60,6 +72,9 @@ void AShieldbreakPlayerController::CloseMainMenu()
 	SetIgnoreLookInput(false);
 	SetInputMode(FInputModeGameOnly());
 	SetShowMouseCursor(false);
+	// The name may have been edited in the menu. EndPlay also closes the menu; nothing to send on the way out.
+	const UWorld* World = GetWorld();
+	if (World && !World->bIsTearingDown && !IsActorBeingDestroyed()) { SendDisplayName(); }
 }
 
 void AShieldbreakPlayerController::OnEscape()
@@ -101,6 +116,7 @@ void AShieldbreakPlayerController::BeginPlay()
 		{
 			HelpAutoHideTime = World->GetTimeSeconds() + 12.f;
 		}
+		SendDisplayName();
 		SetupAutoShots();
 		FShieldbreakNetworkTest::Start(this);
 		ShieldbreakSettings::ApplyAudio();
@@ -160,6 +176,7 @@ void AShieldbreakPlayerController::OnPossess(APawn* InPawn)
 {
 	Super::OnPossess(InPawn);
 	RespawnServerTime = -1.f;
+	MeleeDeath = FMeleeDeathSnapshot();
 }
 
 void AShieldbreakPlayerController::OnUnPossess()
@@ -219,6 +236,16 @@ void AShieldbreakPlayerController::OnPause()
 
 void AShieldbreakPlayerController::ClientHitConfirmed_Implementation(uint8 Flags)
 {
+	ShowHitConfirm(Flags);
+}
+
+void AShieldbreakPlayerController::ClientKeyHitConfirmed_Implementation(uint8 Flags)
+{
+	ShowHitConfirm(Flags);
+}
+
+void AShieldbreakPlayerController::ShowHitConfirm(uint8 Flags)
+{
 	const bool bKill = (Flags & EShieldbreakHitFlags::Kill) != 0;
 	const bool bShieldBreak = (Flags & EShieldbreakHitFlags::ShieldBreak) != 0;
 	if (const UWorld* World = GetWorld())
@@ -268,6 +295,84 @@ void AShieldbreakPlayerController::ClientDamagedFrom_Implementation(FVector_NetQ
 void AShieldbreakPlayerController::ClientSetRespawnTime_Implementation(float ServerTimeOfRespawn)
 {
 	RespawnServerTime = ServerTimeOfRespawn;
+}
+
+// ---- Display name ----
+
+void AShieldbreakPlayerController::SendDisplayName()
+{
+	const FString ChosenName = ShieldbreakSettings::GetPlayerName();
+	if (!IsLocalController() || ChosenName.Equals(LastSentDisplayName, ESearchCase::CaseSensitive))
+	{
+		return;
+	}
+	LastSentDisplayName = ChosenName;
+	ServerSetDisplayName(ChosenName);
+}
+
+void AShieldbreakPlayerController::ServerSetDisplayName_Implementation(const FString& ChosenName)
+{
+	if (AShieldbreakGameMode* GameMode = GetWorld() ? GetWorld()->GetAuthGameMode<AShieldbreakGameMode>() : nullptr)
+	{
+		GameMode->ChangeName(this, ChosenName, true);
+	}
+}
+
+// ---- Melee trades ----
+
+void AShieldbreakPlayerController::ServerMeleeSwing_Implementation(AShieldbreakCharacter* Swinger)
+{
+	if (!Swinger)
+	{
+		return;
+	}
+	if (Swinger == GetPawn())
+	{
+		Swinger->DoMelee();
+		return;
+	}
+	TryMeleeTrade(Swinger);
+}
+
+void AShieldbreakPlayerController::NoteDeathForMeleeTrade(const AShieldbreakCharacter* DeadPawn, const AController* Killer)
+{
+	MeleeDeath = FMeleeDeathSnapshot();
+	const UWorld* World = GetWorld();
+	const UShieldHealthComponent* Shield = DeadPawn ? DeadPawn->GetShieldHealth() : nullptr;
+	const UDamageType* KillingBlow = Shield ? Shield->GetKillingDamageType() : nullptr;
+	if (!HasAuthority() || !World || !Killer || Killer == this || !KillingBlow || !KillingBlow->IsA<UDamageType_Melee>())
+	{
+		return;
+	}
+	MeleeDeath.DeadPawn = DeadPawn;
+	// Null when the killing blow was itself a trade, so trades never chain.
+	MeleeDeath.KillerPawn = Cast<AShieldbreakCharacter>(Killer->GetPawn());
+	MeleeDeath.Location = DeadPawn->GetActorLocation();
+	MeleeDeath.Forward = FRotator(0.f, DeadPawn->GetAimRotation().Yaw, 0.f).Vector();
+	MeleeDeath.DeathTime = World->GetTimeSeconds();
+}
+
+void AShieldbreakPlayerController::TryMeleeTrade(AShieldbreakCharacter* Swinger)
+{
+	using namespace ShieldbreakPlayerControllerPrivate;
+	const UWorld* World = GetWorld();
+	const AShieldbreakGameState* Match = World ? World->GetGameState<AShieldbreakGameState>() : nullptr;
+	const float WindowMs = FMath::Clamp(CVarMeleeTradeMs.GetValueOnGameThread(), 0.f, MaxMeleeTradeMs);
+	if (WindowMs <= 0.f || MeleeDeath.bTradeUsed || MeleeDeath.DeadPawn.Get() != Swinger || !Match || Match->IsMatchOver())
+	{
+		return;
+	}
+	const double LateMs = (World->GetTimeSeconds() - MeleeDeath.DeathTime) * 1000.0;
+	if (LateMs > WindowMs)
+	{
+		return;
+	}
+	// One swing per death, whether or not it connects.
+	MeleeDeath.bTradeUsed = true;
+	AShieldbreakCharacter* KillerPawn = MeleeDeath.KillerPawn.Get();
+	const bool bLanded = Swinger->LandMeleeTrade(this, KillerPawn, MeleeDeath.Location, MeleeDeath.Forward);
+	UE_LOG(LogShieldbreak, Log, TEXT("MeleeTrade %s swinger=%s killer=%s late=%.0fms"), bLanded ? TEXT("landed") : TEXT("missed"),
+		*Swinger->GetName(), *GetNameSafe(KillerPawn), LateMs);
 }
 
 // ---- Console ----

@@ -1,0 +1,217 @@
+// Self-test checks for the roadmap's Wave 1 features: white and black teams, the build label, player names and the
+// melee trade window. Run only these with -SBSelfTest -SBTestFilter=Roadmap.
+
+#include "Test/ShieldbreakSelfTest.h"
+
+#include "Engine/World.h"
+#include "Game/ShieldbreakBuildInfo.h"
+#include "Game/ShieldbreakTeams.h"
+#include "HAL/IConsoleManager.h"
+#include "HAL/PlatformProperties.h"
+#include "Kismet/GameplayStatics.h"
+#include "Misc/NetworkVersion.h"
+#include "Player/ShieldbreakCharacter.h"
+#include "Player/ShieldbreakPlayerController.h"
+#include "Player/ShieldbreakSettings.h"
+#include "Shield/ShieldHealthComponent.h"
+#include "Weapons/ShieldbreakDamageTypes.h"
+
+namespace ShieldbreakRoadmapStepsPrivate
+{
+	const TCHAR* const TradeCVarName = TEXT("sb.MeleeTradeMs");
+	constexpr float MaxTradeMs = 75.f;
+	/** Open floor on Crucible, the same spot the other melee-range checks use. */
+	const FVector VictimSpot(1200.f, 1450.f, 100.f);
+	constexpr float KillerGap = 150.f;
+
+	struct FTradeCase
+	{
+		const TCHAR* Name;
+		float WindowMs;
+		/** Seconds between the death and the late swing. */
+		float SwingDelay;
+		bool bShouldLand;
+	};
+
+	bool IsNeutral(const FLinearColor& Color)
+	{
+		return FMath::IsNearlyEqual(Color.R, Color.G, 0.01f) && FMath::IsNearlyEqual(Color.G, Color.B, 0.01f);
+	}
+
+	float TotalHealth(const AShieldbreakCharacter* Character)
+	{
+		const UShieldHealthComponent* Shield = Character ? Character->GetShieldHealth() : nullptr;
+		return Shield ? Shield->GetShield() + Shield->GetOvershield() + Shield->GetHealth() : -1.f;
+	}
+}
+
+void AShieldbreakSelfTest::BuildRoadmapSteps()
+{
+	using namespace ShieldbreakRoadmapStepsPrivate;
+
+	Steps.Add({ TEXT("Roadmap: teams are white and black"), [this]()
+	{
+		using namespace ShieldbreakTeams;
+		const FString WhiteName = GetTeamName(White);
+		const FString BlackName = GetTeamName(Black);
+		Check(TEXT("The teams are named White Team and Black Team"),
+			WhiteName.Equals(TEXT("White Team"), ESearchCase::CaseSensitive) && BlackName.Equals(TEXT("Black Team"), ESearchCase::CaseSensitive),
+			FString::Printf(TEXT("'%s' and '%s'"), *WhiteName, *BlackName));
+		Check(TEXT("...and a player without a team is on neither"), GetTeamName(NoTeam).Equals(TEXT("No Team"), ESearchCase::CaseSensitive), GetTeamName(NoTeam));
+		Check(TEXT("The older Red and Blue ids still mean White and Black"), Red == White && Blue == Black && White != Black);
+		Check(TEXT("Team armour and HUD colours have no hue (no red or blue)"),
+			IsNeutral(GetTeamColor(White)) && IsNeutral(GetTeamColor(Black)) && IsNeutral(GetTeamUIColor(White)) && IsNeutral(GetTeamUIColor(Black)),
+			FString::Printf(TEXT("armour %s / %s, HUD %s / %s"), *GetTeamColor(White).ToString(), *GetTeamColor(Black).ToString(),
+				*GetTeamUIColor(White).ToString(), *GetTeamUIColor(Black).ToString()));
+		Check(TEXT("...and White is the lighter of the two"), GetTeamColor(White).R > GetTeamColor(Black).R && GetTeamUIColor(White).R > GetTeamUIColor(Black).R);
+	}, nullptr, 5.f });
+
+	Steps.Add({ TEXT("Roadmap: build label"), [this]()
+	{
+		const FString Label = ShieldbreakBuildInfo::GetLabel();
+		Check(TEXT("The build label is one clean line of text"),
+			!Label.IsEmpty() && Label.TrimStartAndEnd().Len() == Label.Len() && !Label.Contains(TEXT("\n")) && !Label.Contains(TEXT("\r")),
+			FString::Printf(TEXT("'%s'"), *Label));
+		if (!FPlatformProperties::RequiresCookedData())
+		{
+			// A stamp left by the last packaging run must not leak into editor builds.
+			Check(TEXT("An uncooked build is labelled dev"), Label.Equals(TEXT("dev"), ESearchCase::CaseSensitive), Label);
+		}
+		const uint32 Expected = ShieldbreakBuildInfo::GetNetworkVersion();
+		const uint32 InUse = FNetworkVersion::GetLocalNetworkVersion(true);
+		Check(TEXT("The network version comes from the build label"), InUse == Expected, FString::Printf(TEXT("%u in use, %u expected"), InUse, Expected));
+	}, nullptr, 5.f });
+
+	Steps.Add({ TEXT("Roadmap: player names are cleaned"), [this]()
+	{
+		struct FNameCase
+		{
+			const TCHAR* Typed;
+			const TCHAR* Kept;
+		};
+		const FNameCase Cases[] =
+		{
+			{ TEXT("Nova_01-A"), TEXT("Nova_01-A") },
+			{ TEXT("  Two   Words  "), TEXT("Two Words") },
+			{ TEXT("<b>Nova</b>?listen"), TEXT("bNovablisten") },
+			{ TEXT("\tNo\r\nva"), TEXT("Nova") },
+			{ TEXT("ABCDEFGHIJKLMNOPQRST"), TEXT("ABCDEFGHIJKLMNOP") }, // 16 at most
+			{ TEXT("ABCDEFGHIJKLMNO PQ"), TEXT("ABCDEFGHIJKLMNO") },    // the 16th is a space, which is trimmed
+			{ TEXT("?!/=%"), TEXT("") },
+			{ TEXT("   "), TEXT("") },
+		};
+		// Exercise the shared client/server filter without writing test names to GameUserSettings.ini.
+		const FString Original = ShieldbreakSettings::GetPlayerName();
+		FString Wrong;
+		for (const FNameCase& Case : Cases)
+		{
+			const FString Got = ShieldbreakSettings::SanitizePlayerName(Case.Typed);
+			if (!Got.Equals(Case.Kept, ESearchCase::CaseSensitive))
+			{
+				Wrong += FString::Printf(TEXT("[%s] gave [%s], expected [%s]; "), Case.Typed, *Got, Case.Kept);
+			}
+		}
+		Check(TEXT("Player names keep 16 plain characters and drop markup, URL options and stray spaces"), Wrong.IsEmpty(),
+			Wrong.IsEmpty() ? FString::Printf(TEXT("%d names"), static_cast<int32>(UE_ARRAY_COUNT(Cases))) : Wrong);
+		Check(TEXT("...and the player's own name is unchanged and valid"),
+			ShieldbreakSettings::GetPlayerName().Equals(Original, ESearchCase::CaseSensitive)
+			&& ShieldbreakSettings::SanitizePlayerName(Original).Equals(Original, ESearchCase::CaseSensitive));
+	}, nullptr, 5.f });
+
+	Steps.Add({ TEXT("Roadmap: Break Pulse hit marker"),
+		[this]()
+		{
+			ClearDummies();
+			A = PossessLocalDummy(FTransform(VictimSpot));
+			const uint8 Team = ShieldbreakTeams::GetTeam(GetWorld()->GetFirstPlayerController());
+			B = SpawnTeamDummy(VictimSpot + FVector(250.f, 0.f, 0.f), 180.f,
+				Team == ShieldbreakTeams::White ? ShieldbreakTeams::Black : ShieldbreakTeams::White);
+		},
+		[this](float Elapsed)
+		{
+			if (Elapsed < 0.5f) { return false; }
+			AShieldbreakPlayerController* PC = Cast<AShieldbreakPlayerController>(GetWorld()->GetFirstPlayerController());
+			bool bConfirmed = false;
+			if (PC && A && B && PC->GetPawn() == A.Get() && A->GetShieldHealth() && B->GetShieldHealth())
+			{
+				A->SetInstigator(nullptr);
+				Damage(A, A->GetShieldHealth()->GetMaxShield(), UDamageType_Ballistic::StaticClass());
+				const float Before = B->GetShieldHealth()->GetShield();
+				const float LastMarker = PC->GetLastHitConfirmTime();
+				A->GetShieldHealth()->TryBreakPulse();
+				bConfirmed = B->GetShieldHealth()->GetShield() < Before
+					&& PC->GetLastHitConfirmTime() > LastMarker && PC->WasLastHitShield();
+			}
+			Check(TEXT("Break Pulse confirms shield damage to the controlling player without a spawn instigator"), bConfirmed);
+			ClearDummies();
+			return true;
+		}, 5.f });
+
+	Steps.Add({ TEXT("Roadmap: melee trade setting"), [this]()
+	{
+		const IConsoleVariable* Window = IConsoleManager::Get().FindConsoleVariable(TradeCVarName);
+		const float Value = Window ? Window->GetFloat() : -1.f;
+		Check(TEXT("sb.MeleeTradeMs is between 0 and 75"), Window && Value >= 0.f && Value <= MaxTradeMs, FString::Printf(TEXT("%.1f ms"), Value));
+	}, nullptr, 5.f });
+
+	// The variable itself takes any number; the server clamps it when a swing arrives. So the bounds are tested by what a
+	// late swing does. The first case proves a trade can land here at all, without which the other three would mean nothing.
+	static const FTradeCase TradeCases[] =
+	{
+		{ TEXT("a swing in time lands"), 10000.f, 0.f, true },
+		{ TEXT("a huge window still ends at 75 ms"), 10000.f, 0.1f, false },
+		{ TEXT("0 turns trades off"), 0.f, 0.f, false },
+		{ TEXT("a negative window counts as off"), -50.f, 0.f, false },
+	};
+	for (const FTradeCase& Case : TradeCases)
+	{
+		Steps.Add({ FString::Printf(TEXT("Roadmap: melee trade, %s"), Case.Name),
+			[this]()
+			{
+				ClearDummies();
+				A = PossessLocalDummy(FTransform(VictimSpot));
+				const uint8 VictimTeam = ShieldbreakTeams::GetTeam(GetWorld()->GetFirstPlayerController());
+				B = SpawnTeamDummy(VictimSpot + FVector(KillerGap, 0.f, 0.f), 180.f,
+					VictimTeam == ShieldbreakTeams::White ? ShieldbreakTeams::Black : ShieldbreakTeams::White);
+			},
+			[this, Case](float Elapsed)
+			{
+				AShieldbreakPlayerController* PC = Cast<AShieldbreakPlayerController>(GetWorld()->GetFirstPlayerController());
+				IConsoleVariable* Window = IConsoleManager::Get().FindConsoleVariable(TradeCVarName);
+				const FString What = FString::Printf(TEXT("Melee trade: %s"), Case.Name);
+				if (!PC || !Window || !A || !B || !B->GetController())
+				{
+					Check(What, false, TEXT("the two fighters or sb.MeleeTradeMs are missing"));
+					ClearDummies();
+					return true;
+				}
+				if (Phase == 0)
+				{
+					if (Elapsed < 0.5f) { return false; } // both land on the floor first
+					UGameplayStatics::ApplyDamage(A, 1000.f, B->GetController(), B, UDamageType_Melee::StaticClass());
+					if (A->IsAlive() || PC->GetPawn() == A.Get())
+					{
+						Check(What, false, TEXT("the melee did not kill the local player"));
+						ClearDummies();
+						return true;
+					}
+					Mark = Now();
+					Phase = 1;
+				}
+				const float Late = Now() - Mark;
+				if (Late < Case.SwingDelay) { return false; }
+
+				const float Before = TotalHealth(B);
+				const float Original = Window->GetFloat();
+				Window->Set(Case.WindowMs, ECVF_SetByConsole);
+				const float Applied = Window->GetFloat();
+				PC->ServerMeleeSwing(A);
+				Window->Set(Original, ECVF_SetByConsole);
+				const float Lost = Before - TotalHealth(B);
+				Check(What, FMath::IsNearlyEqual(Applied, Case.WindowMs) && (Lost > 1.f) == Case.bShouldLand,
+					FString::Printf(TEXT("window set to %.0f ms, swing %.0f ms after the death, killer lost %.1f"), Applied, Late * 1000.f, Lost));
+				ClearDummies();
+				return true;
+			}, 5.f });
+	}
+}

@@ -1,4 +1,4 @@
-// Per-player view and aim settings (mouse/stick sensitivity, field of view, invert look). Stored in
+// Per-player name, view and aim settings. Stored in
 // GameUserSettings.ini [Shieldbreak.Settings]; graphics quality is the engine's own scalability level. Edited from the main menu and the Esc menu.
 
 #pragma once
@@ -12,6 +12,12 @@ namespace ShieldbreakSettings
 	constexpr float MinFieldOfView = 70.f;
 	constexpr float MaxFieldOfView = 110.f;
 	constexpr float DefaultFieldOfView = 78.f;
+
+	/** Same 16-character rule at the menu, ini and server RPC boundaries. Does not read or write settings. */
+	SHIELDBREAK_API FString SanitizePlayerName(const FString& Name);
+	/** Empty until chosen. Up to 16 ASCII letters, digits, spaces, hyphens or underscores. */
+	SHIELDBREAK_API FString GetPlayerName();
+	SHIELDBREAK_API void SetPlayerName(const FString& Name);
 
 	/** Multiplier on look input; 1 is the tuned default. */
 	SHIELDBREAK_API float GetSensitivity();
