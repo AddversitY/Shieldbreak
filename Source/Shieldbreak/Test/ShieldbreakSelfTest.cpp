@@ -5401,6 +5401,102 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 			return true;
 		}, 3.f });
 
+	// -SBContactShots -SBNoHelp -SBTestFilter="BodyContact shots" captures matched stills with sb.BodyContact on and off.
+	// Set -SBShotTag to keep each set separate (<map>_<tag>_contact_*). Pictures only, no pose checks.
+	if (FParse::Param(FCommandLine::Get(), TEXT("SBContactShots")))
+	{
+		struct FContactShotState
+		{
+			int32 Contact = 1;
+			bool bShowHUD = true;
+		};
+		for (const TCHAR* Kind : { TEXT("wall"), TEXT("rail"), TEXT("scrape"), TEXT("fp_wall") })
+		{
+			for (const int32 Setting : { 1, 0 })
+			{
+				const FString Name = FString::Printf(TEXT("contact_%s_%s"), Kind, Setting ? TEXT("on") : TEXT("off"));
+				const bool bFirstPerson = FCString::Strcmp(Kind, TEXT("fp_wall")) == 0;
+				const bool bRail = FCString::Strcmp(Kind, TEXT("rail")) == 0;
+				const bool bScrape = FCString::Strcmp(Kind, TEXT("scrape")) == 0;
+				const TSharedRef<FContactShotState> Saved = MakeShared<FContactShotState>();
+				Steps.Add({ (bFirstPerson ? TEXT("BodyContact shots FP ") : TEXT("BodyContact shots TP ")) + Name,
+					[this, StartContactRun, FeelCam, DropFeelCam, ContactFace, Saved, Setting, bFirstPerson, bRail, bScrape]()
+					{
+						if (IConsoleVariable* Switch = IConsoleManager::Get().FindConsoleVariable(TEXT("sb.BodyContact")))
+						{
+							Saved->Contact = Switch->GetInt();
+							Switch->SetWithCurrentPriority(Setting, NAME_None, ECVF_SetByConsole, ECVF_SetByConstructor);
+						}
+						if (!bFirstPerson)
+						{
+							StartContactRun(bRail ? 100.f : 300.f, bScrape);
+							// Hide the spectator respawn countdown. Keep the reticle in first person for the sightline check.
+							APlayerController* Viewer = GetWorld()->GetFirstPlayerController();
+							if (AHUD* Overlay = Viewer ? Viewer->GetHUD() : nullptr)
+							{
+								Saved->bShowHUD = Overlay->bShowHUD;
+								Overlay->bShowHUD = false;
+							}
+							// Look along the wall so the soldier's back doesn't obscure the tuck.
+							if (bScrape) { FeelCam(ContactFace + FVector(-265.f, -90.f, 45.f), ContactFace + FVector(-40.f, 0.f, 0.f)); }
+							else { FeelCam(ContactFace + FVector(-28.f, -230.f, 15.f), ContactFace + FVector(-50.f, 0.f, -5.f)); }
+							return;
+						}
+						ClearDummies();
+						DropFeelCam();
+						SpawnTestBlock(FVector(ContactFace.X + 25.f, ContactFace.Y, FloorZ(RunwayStart)), FVector(50.f, 1600.f, 300.f));
+						A = PossessLocalDummy(FTransform(RunwayStart));
+						APlayerController* PC = GetWorld()->GetFirstPlayerController();
+						if (PC && A) { PC->SetViewTarget(A); }
+					},
+					[this, DropFeelCam, Saved, Name, bFirstPerson, bScrape](float Elapsed)
+					{
+						// The first-person arms need a moment to draw the gun; the run then takes about 0.7 s to the face.
+						const float Go = bFirstPerson ? 1.6f : 0.45f;
+						AShieldbreakCharacter* Runner = bFirstPerson ? A.Get() : B.Get();
+						if (Runner && Elapsed >= Go)
+						{
+							Runner->SetSprinting(true);
+							Runner->AddMovementInput(Runner->GetActorForwardVector(), 1.f);
+							// Follow the moving scrape along the wall, keeping the same angle for both settings.
+							if (bScrape)
+							{
+								APlayerController* Viewer = GetWorld()->GetFirstPlayerController();
+								AActor* Camera = Viewer ? Viewer->GetViewTarget() : nullptr;
+								if (Camera && Camera->ActorHasTag(TEXT("SBFeelCam")))
+								{
+									FVector Eye = Camera->GetActorLocation();
+									Eye.Y = Runner->GetActorLocation().Y - 90.f;
+									Camera->SetActorLocation(Eye);
+								}
+							}
+						}
+						static constexpr float StopTimes[] = { 0.55f, 0.75f, 0.85f, 0.95f, 1.1f, 1.8f };
+						static constexpr float ScrapeTimes[] = { 0.90f, 0.97f, 1.04f, 1.11f, 1.18f, 1.25f }; // it is gone along the wall after that
+						const float* Times = bScrape ? ScrapeTimes : StopTimes;
+						if (Phase < UE_ARRAY_COUNT(StopTimes))
+						{
+							if (Elapsed >= Go + Times[Phase]) { TakeShot(FString::Printf(TEXT("%s_%d"), *Name, Phase), bFirstPerson); ++Phase; }
+							return false;
+						}
+						if (Elapsed < Go + 2.1f) { return false; }
+						if (IConsoleVariable* Switch = IConsoleManager::Get().FindConsoleVariable(TEXT("sb.BodyContact")))
+						{
+							Switch->SetWithCurrentPriority(Saved->Contact, NAME_None, ECVF_SetByConsole, ECVF_SetByConstructor);
+						}
+						if (!bFirstPerson)
+						{
+							APlayerController* Viewer = GetWorld()->GetFirstPlayerController();
+							if (AHUD* Overlay = Viewer ? Viewer->GetHUD() : nullptr) { Overlay->bShowHUD = Saved->bShowHUD; }
+						}
+						DropFeelCam();
+						ClearDummies();
+						return true;
+					}, 8.f });
+			}
+		}
+	}
+
 	// A slide used to stop dead at a curb (or turn along it); it now rides up anything the walk can step up.
 	Steps.Add({ TEXT("A slide rides up a curb and keeps its speed"),
 		[this]()

@@ -1269,6 +1269,31 @@ void FShieldbreakBodyAnimProxy::ApplyBodyContact(FPoseContext& Output) const
 		const FQuat MuzzleDown(Axis, Tuck);
 		TurnInComponentSpace(Pose, FindCompactBone(Pose, TEXT("upperarm_l")), MuzzleDown);
 		TurnInComponentSpace(Pose, FindCompactBone(Pose, TEXT("upperarm_r")), MuzzleDown);
+
+		// The gun swings about the right shoulder, which carries the forend up to 8.5 cm out of the left arm's reach (desktop
+		// self-test, 2026-12-30). Bend the trigger arm and draw the gun in until the support arm reaches it with some bend left.
+		const FCompactPoseBoneIndex UpperL = FindCompactBone(Pose, TEXT("upperarm_l")), LowerL = FindCompactBone(Pose, TEXT("lowerarm_l"));
+		const FCompactPoseBoneIndex HandL = FindCompactBone(Pose, TEXT("hand_l")), KnuckleL = FindCompactBone(Pose, TEXT("middle_01_l"));
+		const FCompactPoseBoneIndex HandR = FindCompactBone(Pose, TEXT("hand_r")), Weapon = FindCompactBone(Pose, TEXT("weapon_r"));
+		if (bSupportInGun && SupportWeight > 0.f && UpperL.IsValid() && LowerL.IsValid() && HandL.IsValid() && KnuckleL.IsValid()
+			&& HandR.IsValid() && (RightGrip || Weapon.IsValid()))
+		{
+			constexpr double ElbowSlack = 3.0; // cm
+			const FTransform HandCS = ComponentSpaceOf(Pose, HandR);
+			// Where ApplyGunInHand is about to put the gun, and the wrist ApplySupportHand will ask for (it aims the palm's middle).
+			const FTransform GunCS = RightGrip ? RightGrip->GetTransform() * HandCS : ComponentSpaceOf(Pose, Weapon);
+			const double PalmLength = 0.5 * FVector::Dist(ComponentSpaceOf(Pose, HandL).GetLocation(), ComponentSpaceOf(Pose, KnuckleL).GetLocation());
+			const FVector Wrist = GunCS.TransformPosition(SupportTarget) - GunCS.TransformVectorNoScale(SupportFingers).GetSafeNormal() * PalmLength;
+			const FVector ToShoulder = ComponentSpaceOf(Pose, UpperL).GetLocation() - Wrist;
+			const double ArmLength = Pose[LowerL].GetTranslation().Size() + Pose[HandL].GetTranslation().Size();
+			// Eased in over the first 20 degrees, so a light tuck never pops.
+			const double Pull = FMath::Max(0.0, ToShoulder.Size() - (ArmLength - ElbowSlack)) * SupportWeight * FMath::Min(1.f, Tuck / FMath::DegreesToRadians(20.f));
+			if (Pull > 0.0)
+			{
+				SolveTwoBone(Pose, FindCompactBone(Pose, TEXT("upperarm_r")), FindCompactBone(Pose, TEXT("lowerarm_r")), HandR,
+					HandCS.GetLocation() + ToShoulder.GetSafeNormal() * Pull, HandCS.GetRotation(), -FVector::UpVector);
+			}
+		}
 	}
 }
 
