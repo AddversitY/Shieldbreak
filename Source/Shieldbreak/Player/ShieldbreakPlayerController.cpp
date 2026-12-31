@@ -11,13 +11,17 @@
 #include "Engine/World.h"
 #include "Game/ShieldbreakGameMode.h"
 #include "Game/ShieldbreakGameInstance.h"
+#include "Game/ShieldbreakGameState.h"
 #include "GameFramework/GameUserSettings.h"
 #include "GameFramework/PlayerInput.h"
 #include "Player/ShieldbreakInputSet.h"
 #include "HAL/FileManager.h"
+#include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Paths.h"
+#include "Practice/ShieldbreakDrillCatalog.h"
+#include "Practice/ShieldbreakDrillDirector.h"
 #include "TimerManager.h"
 #include "UnrealClient.h"
 #include "UI/SShieldbreakMainMenu.h"
@@ -149,6 +153,8 @@ void AShieldbreakPlayerController::SetupInputComponent()
 		EnhancedInput->BindAction(Inputs->Scoreboard, ETriggerEvent::Completed, this, &AShieldbreakPlayerController::OnScoreboardCompleted);
 		EnhancedInput->BindAction(Inputs->ToggleHelp, ETriggerEvent::Started, this, &AShieldbreakPlayerController::OnToggleHelp);
 		EnhancedInput->BindAction(Inputs->Pause, ETriggerEvent::Started, this, &AShieldbreakPlayerController::OnPause);
+		EnhancedInput->BindAction(Inputs->ReloadVent, ETriggerEvent::Started, this, &AShieldbreakPlayerController::OnDrillRetry);
+		EnhancedInput->BindAction(Inputs->Interact, ETriggerEvent::Started, this, &AShieldbreakPlayerController::OnDrillNext);
 	}
 	else
 	{
@@ -187,11 +193,23 @@ bool AShieldbreakPlayerController::IsHelpVisible() const
 		return false;
 	}
 	const UWorld* World = GetWorld();
+	// A drill teaches one control at a time; F1 still brings up the whole list.
+	const AShieldbreakGameState* State = World ? World->GetGameState<AShieldbreakGameState>() : nullptr;
+	if (State && State->IsDrillMode())
+	{
+		return false;
+	}
 	return World && World->GetTimeSeconds() < HelpAutoHideTime;
 }
 
 void AShieldbreakPlayerController::OnScoreboardStarted()
 {
+	const FDrillHudState* Drill = GetDrillInputState();
+	if (Drill && Drill->State == EDrillState::Briefing && Drill->bCanSkip)
+	{
+		ServerDrillSkip();
+		return;
+	}
 	bScoreboardVisible = true;
 }
 
@@ -268,6 +286,61 @@ void AShieldbreakPlayerController::ClientDamagedFrom_Implementation(FVector_NetQ
 void AShieldbreakPlayerController::ClientSetRespawnTime_Implementation(float ServerTimeOfRespawn)
 {
 	RespawnServerTime = ServerTimeOfRespawn;
+}
+
+// ---- Guided practice drills ----
+
+const FDrillHudState* AShieldbreakPlayerController::GetDrillInputState() const
+{
+	const UWorld* World = GetWorld();
+	const AShieldbreakGameState* State = World ? World->GetGameState<AShieldbreakGameState>() : nullptr;
+	if (!State || !State->IsDrillMode() || MainMenu.IsValid())
+	{
+		return nullptr;
+	}
+	const AShieldbreakDrillDirector* Director = AShieldbreakDrillDirector::Find(World);
+	return Director ? &Director->GetHudState() : nullptr;
+}
+
+void AShieldbreakPlayerController::OnDrillRetry()
+{
+	const FDrillHudState* Drill = GetDrillInputState();
+	if (Drill && Drill->IsShowingResults())
+	{
+		ServerDrillRetry();
+	}
+}
+
+void AShieldbreakPlayerController::OnDrillNext()
+{
+	const FDrillHudState* Drill = GetDrillInputState();
+	if (Drill && Drill->State == EDrillState::Passed && Drill->bHasNextDrill)
+	{
+		ServerDrillNext();
+	}
+}
+
+void AShieldbreakPlayerController::RequestFromDrill(EDrillRequest NewRequest, const TCHAR* CommandName)
+{
+	if (!AuthorizeMatchControl(CommandName)) { return; }
+	if (AShieldbreakDrillDirector* Director = AShieldbreakDrillDirector::Find(GetWorld()))
+	{
+		Director->Request(NewRequest);
+	}
+}
+
+void AShieldbreakPlayerController::ServerDrillRetry_Implementation() { RequestFromDrill(EDrillRequest::Retry, TEXT("drill retry")); }
+void AShieldbreakPlayerController::ServerDrillNext_Implementation() { RequestFromDrill(EDrillRequest::Next, TEXT("next drill")); }
+void AShieldbreakPlayerController::ServerDrillSkip_Implementation() { RequestFromDrill(EDrillRequest::Skip, TEXT("skip drill")); }
+
+void AShieldbreakPlayerController::ClientRecordDrillResult_Implementation(FName DrillId, const FDrillRunResult& Result)
+{
+	if (Result.AttemptId <= DrillOutcomeAttempt || !ShieldbreakDrillCatalog::Find(DrillId))
+	{
+		return;
+	}
+	DrillOutcome = ShieldbreakDrillProgress::RecordResult(DrillId, Result);
+	DrillOutcomeAttempt = Result.AttemptId;
 }
 
 // ---- Console ----
@@ -369,4 +442,21 @@ void AShieldbreakPlayerController::ServerChangeMap_Implementation(const FString&
 	{
 		GameMode->ChangeMap(Map, Mode);
 	}
+}
+
+void AShieldbreakPlayerController::SB_Drill(const FString& DrillId)
+{
+	ServerStartDrill(DrillId);
+}
+
+void AShieldbreakPlayerController::ServerStartDrill_Implementation(const FString& DrillId)
+{
+	if (!AuthorizeMatchControl(TEXT("SB_Drill"))) { return; }
+	const FDrillDefinition* Drill = ShieldbreakDrillCatalog::Find(FName(*DrillId));
+	if (!Drill || !Drill->bLive)
+	{
+		ClientMessage(FString::Printf(TEXT("No playable drill '%s'."), *DrillId));
+		return;
+	}
+	UGameplayStatics::OpenLevel(this, TEXT("/Engine/Maps/Entry"), true, ShieldbreakDrillCatalog::BuildTravelOptions(Drill->Id));
 }

@@ -11,10 +11,13 @@
 #include "ShieldbreakHUD.generated.h"
 
 class AShieldbreakCharacter;
+class AShieldbreakDrillDirector;
 class AShieldbreakGameState;
 class AShieldbreakPlayerController;
 class UFont;
 class UShieldHealthComponent;
+struct FDrillDefinition;
+struct FDrillHudState;
 
 UCLASS()
 class SHIELDBREAK_API AShieldbreakHUD : public AHUD
@@ -31,6 +34,12 @@ public:
 	/** Enemies moving slower than this (crouch-walking or standing still) stay off the tracker. */
 	UPROPERTY(EditAnywhere, Category = "Motion Tracker")
 	float MotionTrackerSpeedThreshold = 300.f;
+
+	/** Both HUD variants and the practice sentry use the same enemy signature. */
+	bool ShowsTrackerMotion(const FVector& Velocity) const
+	{
+		return Velocity.Size2D() >= MotionTrackerSpeedThreshold || FMath::Abs(Velocity.Z) >= 150.f;
+	}
 
 private:
 	// Sections.
@@ -54,6 +63,58 @@ private:
 	void DrawMedals(const class AShieldbreakPlayerController* PC);
 	/** A few new-player tips, one every few seconds, in the first match of each launch (ShieldbreakSettings). */
 	void DrawTips(const class AShieldbreakCharacter* Character);
+
+	// Guided practice drills (ShieldbreakHUDDrills.cpp). Text is laid out only when something changes and then just drawn.
+	struct FDrillTextRun
+	{
+		FText Text;
+		FLinearColor Color = FLinearColor::White;
+		/** Pixels from the screen's centre line and from the top of the block. */
+		FVector2D Offset = FVector2D::ZeroVector;
+		float Scale = 1.f;
+	};
+	struct FDrillHudCache
+	{
+		TWeakObjectPtr<AShieldbreakDrillDirector> Director;
+		/** When to look for the director and re-read the key bindings and the tips setting (twice a second). */
+		float NextPollTime = -1.f;
+		uint32 BindingHash = 0;
+		bool bTips = true;
+		bool bGamepad = false;
+		// What the laid-out text was made for.
+		bool bValid = false;
+		int32 Revision = INDEX_NONE;
+		int32 OutcomeAttempt = INDEX_NONE;
+		float LaidOutScale = 0.f;
+		TArray<FDrillTextRun> Runs;
+		float BlockHeight = 0.f;
+		float StarsY = 0.f;
+		float RuleY = 0.f;
+		// Text that changes on its own clock.
+		int32 ClockSeconds = INDEX_NONE;
+		FDrillTextRun Clock;
+		int32 MarkerMeters = INDEX_NONE;
+		FDrillTextRun Marker;
+		// For the sound cues.
+		bool bHeardAny = false;
+		uint8 HeardState = 0;
+		int32 HeardStep = 0;
+		int32 HeardCount = 0;
+	};
+	void DrawDrill(AShieldbreakCharacter* Character, AShieldbreakPlayerController* PC);
+	/** Finds the director and re-reads the player's settings now and then. Null while no drill is up. */
+	const AShieldbreakDrillDirector* PollDrill(const AShieldbreakCharacter* Character);
+	void LayOutDrillPrompt(const FDrillDefinition& Drill, const FDrillHudState& State);
+	void LayOutDrillResults(const FDrillDefinition& Drill, const FDrillHudState& State, const AShieldbreakPlayerController* PC);
+	/** Fills in key names, colours the [bracketed] parts amber, wraps and centres. Returns the Y below the last line. */
+	float AddDrillText(const FString& Source, float Y, float LineHeight, float MaxWidth, const FLinearColor& Color);
+	/** One plain run. Align: -1 = X is its left edge, 0 = its centre, 1 = its right edge. */
+	void AddDrillRun(const FString& Source, float X, float Y, float LineHeight, const FLinearColor& Color, int32 Align);
+	void DrawDrillRun(const FDrillTextRun& Run, float X, float Y);
+	void DrawDrillResults(const FDrillHudState& State);
+	void DrawDrillClock(const FDrillDefinition& Drill, const FDrillHudState& State, float Y);
+	void DrawDrillMarker(const FVector& WorldLocation);
+	void PlayDrillCues(const FDrillHudState& State);
 
 	// Shield Crown HUD (ShieldbreakHUDCrown.cpp; sb.HUDClassic 1 = the old flat bars).
 	static bool UseClassicHUD();
@@ -143,4 +204,5 @@ private:
 	float ScopeLock = 0.f;
 	/** World time the tips started, or a negative value before the first spawn. */
 	float TipsStartTime = -1.f;
+	FDrillHudCache DrillHud;
 };

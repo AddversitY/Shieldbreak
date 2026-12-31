@@ -64,6 +64,8 @@ public:
 	void SetGameType(EShieldbreakGameType NewGameType);
 	/** Server: which map layout every machine builds. */
 	void SetMapId(FName NewMapId);
+	/** Server: the guided practice drill in progress, or None. */
+	void SetDrillId(FName NewDrillId);
 	/** Adds (or with a negative delta, removes) team points. */
 	void AddTeamScore(uint8 Team, int32 Delta);
 
@@ -85,6 +87,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Shieldbreak") bool IsTeamGame() const { return bTeamGame; }
 	UFUNCTION(BlueprintPure, Category = "Shieldbreak") EShieldbreakGameType GetGameType() const { return GameType; }
 	UFUNCTION(BlueprintPure, Category = "Shieldbreak") FName GetMapId() const { return MapId; }
+	UFUNCTION(BlueprintPure, Category = "Shieldbreak") FName GetDrillId() const { return DrillId; }
+	/** This is a guided drill (?Drill=), not a match or free Practice. */
+	UFUNCTION(BlueprintPure, Category = "Shieldbreak") bool IsDrillMode() const { return !DrillId.IsNone(); }
 	UFUNCTION(BlueprintPure, Category = "Shieldbreak") int32 GetTeamScore(uint8 Team) const { return TeamScores.IsValidIndex(Team) ? TeamScores[Team] : 0; }
 
 	/** Non-spectator players by kills (desc), then deaths (asc), then join order. */
@@ -115,6 +120,10 @@ public:
 
 	UPROPERTY(ReplicatedUsing = OnRep_MapId, BlueprintReadOnly, Category = "Shieldbreak")
 	FName MapId;
+
+	/** None outside guided drills. */
+	UPROPERTY(Replicated, BlueprintReadOnly, Category = "Shieldbreak")
+	FName DrillId;
 
 	/** Indexed by ShieldbreakTeams::Red / Blue. */
 	UPROPERTY(Replicated, BlueprintReadOnly, Category = "Shieldbreak")

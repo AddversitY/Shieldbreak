@@ -43,6 +43,11 @@ public:
 
 	/** True once it has hit something and the short fuse is running (the arming light blinks fast). */
 	bool IsArmed() const { return bArmed; }
+	/** Read-only practice observations. A wall contact is distinct from arming on the floor. */
+	bool HasHitWall() const { return bHitWall; }
+	bool LiftedThrower() const { return bLiftedThrower; }
+	bool HasExploded() const { return bExploded; }
+	float GetBlastRadius() const { return OuterRadius; }
 	/** The arming light's current brightness, 0..1 (for the self-test). */
 	float GetBlinkLevel() const { return BlinkLevel; }
 
@@ -83,6 +88,8 @@ private:
 
 	FTimerHandle FuseTimerHandle;
 	bool bBounced = false;
+	bool bHitWall = false;
+	bool bLiftedThrower = false;
 	float LastBounceTime = -100.f;
 	/** Cosmetic, every machine: the model tumbles about its own centre, rolls when on the ground. */
 	FQuat Spin = FQuat::Identity;

@@ -13,8 +13,10 @@
 class AShieldbreakArena;
 class AShieldbreakBotController;
 class AShieldbreakCharacter;
+class AShieldbreakDrillDirector;
 class APlayerController;
 class APlayerState;
+struct FDrillAnchorSet;
 
 /** A controller waiting to respawn. */
 struct FShieldbreakPendingRespawn
@@ -76,6 +78,24 @@ public:
 	/** Kill-feed style event line, e.g. "Player 1 took the flag". Who may be null (system event). */
 	void AnnounceObjective(AShieldbreakCharacter* Who, const FString& Action, uint8 Team);
 	bool IsFriendlyFireEnabled() const { return bFriendlyFire; }
+
+	// ---- Guided practice drills (Practice/ShieldbreakDrillDirector.h) ----
+
+	/** Started with ?Drill=<Id>: one local player on Keel, no match bots, no objectives and no match end. */
+	bool IsDrillMode() const { return !DrillId.IsNone(); }
+	/** The drill in progress, or None. */
+	FName GetDrillId() const { return DrillId; }
+	/** Started with ?Practice=1. Nothing depends on it yet; ?Drill alone decides drill mode. */
+	bool IsPracticeSession() const { return bPracticeSession; }
+
+	/** Spawns the drill director if needed and begins the drill. Only in drill mode, or from the self-test, which enters it this way. */
+	bool BeginDrillSession(FName NewDrillId);
+	/** Called by the director when it moves on to another drill in place. */
+	void SetActiveDrill(FName NewDrillId);
+	/** A drill anchor in world space, on ForController's half of the map. */
+	bool ResolveDrillAnchor(FName AnchorName, const AController* ForController, FDrillAnchorSet& OutAnchor);
+	/** Where the drill player spawns: the director's checkpoint, or the drill's start anchor before there is a director. */
+	bool GetDrillSpawnTransform(AController* ForController, FTransform& OutTransform);
 
 protected:
 	/** Arena spawn farthest from living enemies, picked at random among the best few. */
@@ -147,6 +167,18 @@ protected:
 
 private:
 	bool bFrontEnd = false;
+
+	// ---- Guided practice drills ----
+	/** Reads ?Drill and ?Practice; may switch the match settings above to the drill ones. */
+	void ParseDrillOptions(const FString& Options);
+	void ApplyDrillRules();
+
+	UPROPERTY(Transient)
+	TObjectPtr<AShieldbreakDrillDirector> DrillDirector;
+
+	FName DrillId;
+	bool bPracticeSession = false;
+
 	// ---- Bots ----
 	void SpawnInitialBots();
 	void ReconcileBots();

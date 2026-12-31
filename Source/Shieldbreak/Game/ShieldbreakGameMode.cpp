@@ -11,6 +11,7 @@
 #include "UI/ShieldbreakMenu.h"
 #include "Weapons/ShieldbreakDamageTypes.h"
 #include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
@@ -25,6 +26,8 @@
 #include "Player/ShieldbreakCharacter.h"
 #include "Player/ShieldbreakPlayerController.h"
 #include "Player/ShieldbreakPlayerState.h"
+#include "Practice/ShieldbreakDrillCatalog.h"
+#include "Practice/ShieldbreakDrillDirector.h"
 #include "Test/ShieldbreakSelfTest.h"
 #include "UI/ShieldbreakHUD.h"
 
@@ -48,6 +51,10 @@ namespace ShieldbreakGameModePrivate
 	constexpr float FloorTraceUp = 100.f;
 	constexpr float FloorTraceDown = 500.f;
 	constexpr float FallbackTraceRange = 5000.f;
+	/** A drill player is back almost at once: dying is part of the lesson, waiting is not. */
+	constexpr float DrillRespawnDelay = 0.5f;
+	/** Drill anchors are exact floor heights, so their floor search starts lower: some stand under a deck or a doorway. */
+	constexpr float DrillFloorTraceUp = 50.f;
 	/** Spawn line-of-sight check: eye height above the spawn's feet, how far an enemy counts as seeing it (beyond
 	 *  the Battle Rifle's 40 m precision range), and how much a seen spawn's rating drops. */
 	constexpr double SpawnEyeHeight = 160.0;
@@ -136,7 +143,9 @@ void AShieldbreakGameMode::InitGame(const FString& MapName, const FString& Optio
 	}
 	else if (AShieldbreakSelfTest::IsRequested())
 	{
-		MapId = FName(TEXT("Crucible"));
+		// The drill suite needs the drills' own map.
+		const bool bDrillMap = FParse::Param(FCommandLine::Get(), TEXT("SBDrills")) || FParse::Param(FCommandLine::Get(), TEXT("SBDrillShots"));
+		MapId = bDrillMap ? ShieldbreakDrillCatalog::GetMapId() : FName(TEXT("Crucible"));
 	}
 	if (MapId.IsNone() || !ShieldbreakMaps::GetMapIds().Contains(MapId))
 	{
@@ -175,6 +184,8 @@ void AShieldbreakGameMode::InitGame(const FString& MapName, const FString& Optio
 		TeamScoreLimit = FMath::Max(1, UGameplayStatics::GetIntOption(Options, TEXT("ScoreLimit"), TeamScoreLimit));
 	}
 
+	ParseDrillOptions(Options);
+
 	// Local players log in before BeginPlay, so the spawn points must exist this early.
 	EnsureArena();
 }
@@ -189,6 +200,7 @@ void AShieldbreakGameMode::InitGameState()
 		SBGameState->SetTeamGame(bTeamGame);
 		SBGameState->SetGameType(GameType);
 		SBGameState->SetMapId(MapId);
+		SBGameState->SetDrillId(DrillId);
 		SBGameState->SetScoreLimit(GetModeScoreLimit());
 	}
 }
@@ -200,7 +212,14 @@ void AShieldbreakGameMode::StartPlay()
 
 	Super::StartPlay();
 
-	SpawnObjectives();
+	if (IsDrillMode())
+	{
+		BeginDrillSession(DrillId);
+	}
+	else
+	{
+		SpawnObjectives();
+	}
 
 	if (AShieldbreakSelfTest::IsRequested())
 	{
@@ -302,8 +321,8 @@ void AShieldbreakGameMode::RestartPlayer(AController* NewPlayer)
 		return;
 	}
 
-	// During a self-test run the human only watches.
-	if (AShieldbreakSelfTest::IsRequested() && Cast<APlayerController>(NewPlayer))
+	// During a self-test run the human only watches, except in the drill suite, which needs a real player to drill.
+	if (AShieldbreakSelfTest::IsRequested() && !IsDrillMode() && Cast<APlayerController>(NewPlayer))
 	{
 		return;
 	}
@@ -327,6 +346,12 @@ void AShieldbreakGameMode::RestartPlayer(AController* NewPlayer)
 FTransform AShieldbreakGameMode::ChooseSpawnTransform(AController* ForController)
 {
 	using namespace ShieldbreakGameModePrivate;
+
+	FTransform DrillSpawn;
+	if (IsDrillMode() && Cast<APlayerController>(ForController) && GetDrillSpawnTransform(ForController, DrillSpawn))
+	{
+		return DrillSpawn;
+	}
 
 	UWorld* const CurrentWorld = GetWorld();
 	const AShieldbreakArena* Arena = EnsureArena();
@@ -520,6 +545,16 @@ void AShieldbreakGameMode::NotifyKilled(AController* Killer, AController* Victim
 
 	UE_LOG(LogShieldbreak, Log, TEXT("%s killed %s%s"), *KillerName, *VictimName, bSuicide ? TEXT(" (suicide)") : TEXT(""));
 
+	if (IsDrillMode())
+	{
+		// Only the player comes back by themselves; opponents belong to the director. No team points, no score limit.
+		if (VictimController && VictimController->IsPlayerController())
+		{
+			ScheduleRespawn(VictimController, RespawnDelay);
+		}
+		return;
+	}
+
 	if (VictimController)
 	{
 		ScheduleRespawn(VictimController, RespawnDelay);
@@ -635,6 +670,12 @@ void AShieldbreakGameMode::AwardMedal(AController* Player, AShieldbreakPlayerSta
 
 void AShieldbreakGameMode::SetBotCount(int32 NewCount)
 {
+	if (IsDrillMode())
+	{
+		UE_LOG(LogShieldbreak, Log, TEXT("Bots are off during a drill."));
+		return;
+	}
+
 	NumBots = FMath::Clamp(NewCount, 0, ShieldbreakGameModePrivate::MaxBots);
 
 	GetWorldTimerManager().ClearTimer(InitialBotsTimerHandle);
@@ -988,7 +1029,7 @@ void AShieldbreakGameMode::RescueStrandedControllers()
 	for (FConstControllerIterator It = CurrentWorld->GetControllerIterator(); It; ++It)
 	{
 		AController* Candidate = It->Get();
-		if (!Candidate || IsRespawnPending(Candidate))
+		if (!Candidate || IsRespawnPending(Candidate) || (IsDrillMode() && !Candidate->IsPlayerController()))
 		{
 			continue;
 		}
@@ -1011,7 +1052,7 @@ void AShieldbreakGameMode::RescueStrandedControllers()
 
 void AShieldbreakGameMode::FinishMatch(const FString& Winner)
 {
-	if (bMatchOver)
+	if (bMatchOver || IsDrillMode())
 	{
 		return;
 	}
@@ -1108,6 +1149,105 @@ float AShieldbreakGameMode::GetServerTimeSeconds() const
 
 	const UWorld* CurrentWorld = GetWorld();
 	return CurrentWorld ? static_cast<float>(CurrentWorld->GetTimeSeconds()) : 0.f;
+}
+
+// ---- Guided practice drills ----
+
+void AShieldbreakGameMode::ParseDrillOptions(const FString& Options)
+{
+	bPracticeSession = UGameplayStatics::GetIntOption(Options, TEXT("Practice"), 0) != 0;
+
+	const FString DrillOption = UGameplayStatics::ParseOption(Options, TEXT("Drill"));
+	if (DrillOption.IsEmpty())
+	{
+		return;
+	}
+	const FDrillDefinition* Drill = ShieldbreakDrillCatalog::Find(FName(*DrillOption));
+	const UWorld* World = GetWorld();
+	if (!Drill || !Drill->bLive)
+	{
+		UE_LOG(LogShieldbreak, Warning, TEXT("Drill '%s' does not exist or cannot be played yet; starting a normal match."), *DrillOption);
+		return;
+	}
+	if (UGameplayStatics::HasOption(Options, TEXT("listen")) || !World || World->GetNetMode() == NM_DedicatedServer)
+	{
+		UE_LOG(LogShieldbreak, Warning, TEXT("Drills are single-player; starting a normal match."));
+		return;
+	}
+
+	DrillId = Drill->Id;
+	MapId = ShieldbreakDrillCatalog::GetMapId();
+	GameType = EShieldbreakGameType::Slayer;
+	bTeamGame = true;
+	ApplyDrillRules();
+}
+
+void AShieldbreakGameMode::ApplyDrillRules()
+{
+	NumBots = 0;
+	bFriendlyFire = false;
+	RespawnDelay = ShieldbreakGameModePrivate::DrillRespawnDelay;
+}
+
+bool AShieldbreakGameMode::BeginDrillSession(FName NewDrillId)
+{
+	UWorld* const CurrentWorld = GetWorld();
+	const FDrillDefinition* Drill = ShieldbreakDrillCatalog::Find(NewDrillId);
+	if (!CurrentWorld || !Drill || MapId != ShieldbreakDrillCatalog::GetMapId() || (!IsDrillMode() && !AShieldbreakSelfTest::IsRequested()))
+	{
+		return false;
+	}
+	ApplyDrillRules();
+	SetActiveDrill(Drill->Id);
+	if (!IsValid(DrillDirector))
+	{
+		FActorSpawnParameters Params;
+		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		DrillDirector = CurrentWorld->SpawnActor<AShieldbreakDrillDirector>(AShieldbreakDrillDirector::StaticClass(), FTransform::Identity, Params);
+	}
+	return DrillDirector && DrillDirector->BeginDrill(Drill->Id);
+}
+
+void AShieldbreakGameMode::SetActiveDrill(FName NewDrillId)
+{
+	DrillId = NewDrillId;
+	if (AShieldbreakGameState* SBGameState = GetGameState<AShieldbreakGameState>())
+	{
+		SBGameState->SetDrillId(DrillId);
+	}
+}
+
+bool AShieldbreakGameMode::ResolveDrillAnchor(FName AnchorName, const AController* ForController, FDrillAnchorSet& OutAnchor)
+{
+	const AShieldbreakArena* Arena = EnsureArena();
+	const bool bMirror = ShieldbreakTeams::GetTeam(ForController) == ShieldbreakTeams::Blue;
+	if (!Arena || !ShieldbreakDrillCatalog::ResolveAnchor(Arena->GetLayout(), AnchorName, bMirror, OutAnchor))
+	{
+		return false;
+	}
+	OutAnchor.Location = Arena->GetActorTransform().TransformPosition(OutAnchor.Location);
+	OutAnchor.Yaw = static_cast<float>(FRotator::NormalizeAxis(OutAnchor.Yaw + Arena->GetActorRotation().Yaw));
+	return true;
+}
+
+bool AShieldbreakGameMode::GetDrillSpawnTransform(AController* ForController, FTransform& OutTransform)
+{
+	using namespace ShieldbreakGameModePrivate;
+	FDrillAnchorSet Anchor;
+	if (IsValid(DrillDirector) && DrillDirector->GetDrill())
+	{
+		Anchor = DrillDirector->GetCheckpoint();
+	}
+	else
+	{
+		const FDrillDefinition* Drill = ShieldbreakDrillCatalog::Find(DrillId);
+		if (!Drill || !ResolveDrillAnchor(Drill->StartAnchor, ForController, Anchor))
+		{
+			return false;
+		}
+	}
+	OutTransform = FTransform(FRotator(0.0, Anchor.Yaw, 0.0), SnapToFloor(Anchor.Location, ForController, DrillFloorTraceUp, FloorTraceDown));
+	return true;
 }
 
 // ---- Objective modes ----
@@ -1297,8 +1437,13 @@ void AShieldbreakGameMode::ChangeMap(const FString& NewMap, const FString& NewMo
 	const FString TravelMap = NewMap.IsEmpty() ? MapId.ToString() : NewMap;
 	const FString TravelMode = NewMode.IsEmpty() ? ModeName : NewMode;
 	// Same engine level (the map is built from code), new options.
-	const FString URL = FString::Printf(TEXT("%s?Map=%s?Mode=%s?Bots=%d?Skill=%d?Teams=%d"), *UWorld::RemovePIEPrefix(CurrentWorld->GetOutermost()->GetName()),
+	FString URL = FString::Printf(TEXT("%s?Map=%s?Mode=%s?Bots=%d?Skill=%d?Teams=%d"), *UWorld::RemovePIEPrefix(CurrentWorld->GetOutermost()->GetName()),
 		*TravelMap, *TravelMode, NumBots, BotSkill, bTeamGame ? 1 : 0);
+	if (IsDrillMode())
+	{
+		// Server travel carries over options it is not given, and a kept ?Drill= would put us straight back in the drill.
+		URL += TEXT("?Drill=");
+	}
 	UE_LOG(LogShieldbreak, Log, TEXT("Changing map: %s"), *URL);
 	CurrentWorld->ServerTravel(URL);
 }

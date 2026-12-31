@@ -444,6 +444,16 @@ void AShieldbreakSelfTest::BuildSteps()
 		BuildImpactShotSteps();
 		return;
 	}
+	if (FParse::Param(FCommandLine::Get(), TEXT("SBDrillShots")))
+	{
+		BuildDrillShotSteps();
+		return;
+	}
+	if (FParse::Param(FCommandLine::Get(), TEXT("SBDrills")))
+	{
+		BuildDrillSteps();
+		return;
+	}
 	if (FParse::Param(FCommandLine::Get(), TEXT("SBShots")) || FParse::Param(FCommandLine::Get(), TEXT("SBFPShots")) || FParse::Param(FCommandLine::Get(), TEXT("SBShieldShots"))
 		|| FParse::Param(FCommandLine::Get(), TEXT("SBSoldierShots")) || FParse::Param(FCommandLine::Get(), TEXT("SBGunLookShots")))
 	{

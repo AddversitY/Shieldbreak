@@ -31,6 +31,9 @@
 #include "Player/ShieldbreakMovementComponent.h"
 #include "Player/ShieldbreakPlayerController.h"
 #include "Player/ShieldbreakPlayerState.h"
+#include "Practice/ShieldbreakDrillLogicShield.h"
+#include "Practice/ShieldbreakDrillLogicCombat.h"
+#include "Practice/ShieldbreakDrillLogicSandbox.h"
 #include "Shield/ShieldHealthComponent.h"
 #include "Shield/ShieldTuningData.h"
 #include "UObject/ConstructorHelpers.h"
@@ -324,6 +327,11 @@ void AShieldbreakCharacter::NotifyControllerChanged()
 bool AShieldbreakCharacter::ShouldTakeDamage(float Damage, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) const
 {
 	if (!Super::ShouldTakeDamage(Damage, DamageEvent, EventInstigator, DamageCauser))
+	{
+		return false;
+	}
+
+	if (DrillCombatEvents && !DrillCombatEvents->BeginHit(DamageCauser))
 	{
 		return false;
 	}
@@ -1147,6 +1155,7 @@ void AShieldbreakCharacter::Input_CrouchCompleted() { StopCrouchOrSlide(); }
 
 void AShieldbreakCharacter::StartFire()
 {
+	if (DrillSandboxEvents && bAegisRaised) { DrillSandboxEvents->FireWhileRaised(); }
 	if (!IsAlive() || !CurrentWeapon || bAegisRaised || !CanFireWhileCarrying() || IsThrowingGrenade())
 	{
 		return;
@@ -1159,6 +1168,10 @@ void AShieldbreakCharacter::StopFire()
 {
 	if (CurrentWeapon)
 	{
+		if (DrillSandboxEvents && CurrentWeapon->IsCharging())
+		{
+			DrillSandboxEvents->ReleaseFraction = CurrentWeapon->GetChargeFraction();
+		}
 		CurrentWeapon->StopFire();
 	}
 }
@@ -1230,7 +1243,12 @@ void AShieldbreakCharacter::ReloadOrVent()
 	{
 		return;
 	}
-	if (ShieldHealth && ShieldHealth->GetVentMarkerPosition() >= 0.f)
+	const float VentMarker = ShieldHealth ? ShieldHealth->GetVentMarkerPosition() : -1.f;
+	if (DrillShieldEvents)
+	{
+		DrillShieldEvents->OnVentPress(VentMarker);
+	}
+	if (VentMarker >= 0.f)
 	{
 		ShieldHealth->TryVent();
 		return;
@@ -1238,6 +1256,7 @@ void AShieldbreakCharacter::ReloadOrVent()
 	if (CurrentWeapon)
 	{
 		CurrentWeapon->StartReload();
+		if (DrillCombatEvents) { DrillCombatEvents->ObserveReload(); }
 	}
 }
 
@@ -1249,6 +1268,10 @@ void AShieldbreakCharacter::Melee()
 	}
 
 	// Break Pulse is checked on every melee press, even during the melee cooldown.
+	if (DrillShieldEvents)
+	{
+		DrillShieldEvents->OnMeleePress();
+	}
 	if (ShieldHealth)
 	{
 		ShieldHealth->TryBreakPulse();
@@ -1345,6 +1368,7 @@ void AShieldbreakCharacter::DoMelee()
 
 	if (!Best)
 	{
+		if (DrillCombatEvents) { ++DrillCombatEvents->Whiffs; }
 		// A miss shows nothing: a puff in the air filled the swinger's view (the white sphere in the first-person shots).
 		return;
 	}
@@ -1451,6 +1475,7 @@ void AShieldbreakCharacter::DoThrowGrenade()
 	LastServerThrowTime = Now;
 	// Spent at the press, so a second press during the wind-up can't throw a grenade we no longer have.
 	--GrenadeCount;
+	if (DrillCombatEvents) { ++DrillCombatEvents->Throws; }
 	MulticastPlayAction(static_cast<uint8>(EShieldbreakAction::GrenadeThrow));
 
 	// The grenade leaves when the throwing hand comes forward, not at the press (both the first-person arm and the
@@ -1498,6 +1523,7 @@ void AShieldbreakCharacter::ReleaseGrenade()
 	if (AShieldbreakGrenade* Grenade = World->SpawnActor<AShieldbreakGrenade>(GrenadeClass, SpawnLocation, AimDir.Rotation(), Params))
 	{
 		Grenade->Launch(ThrowDir, GetVelocity());
+		if (DrillCombatEvents) { DrillCombatEvents->Released(Grenade); }
 	}
 }
 
@@ -1533,7 +1559,9 @@ void AShieldbreakCharacter::DoSwapWeapon()
 		{
 			CurrentWeapon->StopFire();
 		}
+		if (DrillCombatEvents) { DrillCombatEvents->ObserveReload(); } // unequipping cancels even an automatic reload
 		EquipWeapon(Other);
+		if (DrillCombatEvents) { DrillCombatEvents->Swapped(); }
 	}
 }
 
@@ -1560,6 +1588,10 @@ void AShieldbreakCharacter::ServerInteract_Implementation()
 
 void AShieldbreakCharacter::DoInteract()
 {
+	if (bDrillDisarmed)
+	{
+		return;
+	}
 	TArray<AActor*> Overlapping;
 	GetOverlappingActors(Overlapping, AShieldbreakWeaponPickup::StaticClass());
 	for (AActor* Candidate : Overlapping)
@@ -1737,6 +1769,7 @@ void AShieldbreakCharacter::HandleDeath(AController* Killer)
 		return;
 	}
 	bDeathHandled = true;
+	if (DrillSandboxEvents) { DrillSandboxEvents->bRaisedAtDeath = bAegisRaised; }
 
 	bZoomed = false;
 	ZoomLevel = 0;

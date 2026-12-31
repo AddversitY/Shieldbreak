@@ -323,6 +323,15 @@ private:
 
 	void SpawnDefaultInventory();
 	void DestroyInventory();
+	// The local drill director can clear both slots at staging. Only the active shield lesson observes presses.
+	friend class AShieldbreakDrillDirector;
+	friend class UShieldbreakDrillShieldEvents;
+	bool bDrillDisarmed = false;
+	UPROPERTY(Transient) TObjectPtr<class UShieldbreakDrillShieldEvents> DrillShieldEvents;
+	friend class UShieldbreakDrillCombatEvents;
+	UPROPERTY(Transient) TObjectPtr<class UShieldbreakDrillCombatEvents> DrillCombatEvents;
+	friend class UShieldbreakDrillSandboxEvents;
+	UPROPERTY(Transient) TObjectPtr<class UShieldbreakDrillSandboxEvents> DrillSandboxEvents;
 	void ApplyPlayerColor();
 	void TintMesh(UStaticMeshComponent* MeshComponent, const FLinearColor& Color, TObjectPtr<UMaterialInstanceDynamic>& OutMID);
 

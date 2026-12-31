@@ -190,6 +190,7 @@ void AShieldbreakGrenade::HandleBounce(const FHitResult& ImpactResult, const FVe
 	{
 		return;
 	}
+	bHitWall |= FMath::Abs(ImpactResult.ImpactNormal.Z) < 0.25;
 	// Bounce sound for everyone, by how hard it hit along the surface normal; rolling doesn't spam it.
 	const float Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.f;
 	const float Impact = static_cast<float>(FMath::Abs(FVector::DotProduct(ImpactVelocity, ImpactResult.ImpactNormal)));
@@ -252,6 +253,7 @@ void AShieldbreakGrenade::Explode()
 			const float Distance = static_cast<float>(Offset.Size());
 			const float Falloff = 1.f - FMath::Clamp((Distance - InnerRadius) / FMath::Max(1.f, OuterRadius - InnerRadius), 0.f, 1.f);
 			const FVector Push = Offset.GetSafeNormal() * KnockbackStrength * Falloff + FVector(0.f, 0.f, KnockbackUp * Falloff);
+			if (HitCharacter == GetInstigator() && Push.Z > 0.0) { bLiftedThrower = true; }
 			HitCharacter->LaunchCharacter(Push, false, false);
 		}
 	}

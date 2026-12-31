@@ -3,6 +3,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+#include "Practice/ShieldbreakDrillCatalog.h"
 
 bool ShieldbreakMenu::ShouldShowMainMenu(const FString& Options, const TCHAR* CommandLine)
 {
@@ -26,6 +27,12 @@ bool ShieldbreakMenu::ShouldShowMainMenu(const FString& Options, const TCHAR* Co
 		{
 			return false;
 		}
+	}
+	// A direct drill URL needs no Map or Mode. The game mode supplies Keel and Slayer.
+	const FString DrillOption = UGameplayStatics::ParseOption(Options, TEXT("Drill"));
+	if (!DrillOption.IsEmpty() && ShieldbreakDrillCatalog::IsLive(FName(*DrillOption)))
+	{
+		return false;
 	}
 	// Self-tests and play-test screenshots expect to land in a match.
 	FString Unused;

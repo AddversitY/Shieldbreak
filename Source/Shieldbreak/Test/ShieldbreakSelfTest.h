@@ -97,6 +97,30 @@ private:
 	void BuildShotSteps();
 	/** -SBImpactShots: bullet hits, shield flares and muzzle flashes captured mid-effect, then 20 s of firing FPS (ShieldbreakImpactFXShots.cpp). */
 	void BuildImpactShotSteps();
+	/** -SBDrills: the guided practice drills, on Keel (ShieldbreakDrillTests.cpp). */
+	void BuildDrillSteps();
+	/** Check geometry and orders in the initial Slayer world, before the first drill takes possession. */
+	void BuildMovementDrillSetupSteps();
+	void BuildMovementDrillSteps();
+	void BuildShieldDrillSteps();
+	void BuildSandboxDrillSteps();
+	void BuildDrillMatchControl();
+	void BuildCombatDrillSteps();
+	void BuildFinaleDrillSteps();
+	/** -SBSelfTest -SBDrillShots, using the same -SBShotTag as the other comparison shots. */
+	void BuildDrillShotSteps();
+	void BuildDrillPageShot();
+	/** Check 18 combines the isolated bot steps with the partners in D06 and D08. */
+	struct FDrillOrderChecks
+	{
+		bool bHold = false;
+		bool bStrafe = false;
+		bool bStrafeFire = false;
+		bool bPressure = false;
+		bool bPulse = false;
+	};
+	FDrillOrderChecks DrillOrderChecks;
+
 	void TakeShot(const FString& Name, bool bShowUI);
 	/** Spawns a soldier and gives it to the local player controller (the human has no pawn during a self-test). */
 	AShieldbreakCharacter* PossessLocalDummy(const FTransform& Where);

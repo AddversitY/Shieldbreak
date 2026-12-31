@@ -30,6 +30,7 @@ void AShieldbreakGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>
 	DOREPLIFETIME(AShieldbreakGameState, bTeamGame);
 	DOREPLIFETIME(AShieldbreakGameState, GameType);
 	DOREPLIFETIME(AShieldbreakGameState, MapId);
+	DOREPLIFETIME(AShieldbreakGameState, DrillId);
 	DOREPLIFETIME(AShieldbreakGameState, TeamScores);
 }
 
@@ -59,6 +60,15 @@ void AShieldbreakGameState::SetMapId(FName NewMapId)
 	if (HasAuthority())
 	{
 		MapId = NewMapId;
+		ForceNetUpdate();
+	}
+}
+
+void AShieldbreakGameState::SetDrillId(FName NewDrillId)
+{
+	if (HasAuthority() && DrillId != NewDrillId)
+	{
+		DrillId = NewDrillId;
 		ForceNetUpdate();
 	}
 }

@@ -185,10 +185,16 @@ void AShieldbreakHUD::DrawHUD()
 		DrawMotionTracker(Character);
 		DrawTeammateNames(Character);
 		DrawEquipmentStatus(Character);
-		DrawObjectives(Character);
+		if (!GameState || !GameState->IsDrillMode()) { DrawObjectives(Character); }
 	}
 
-	if (GameState)
+	const bool bDrill = GameState && GameState->IsDrillMode();
+	if (bDrill)
+	{
+		// The kill feed and the scores mean nothing here, and the prompt should have no competition.
+		DrawDrill(Character, PC);
+	}
+	else if (GameState)
 	{
 		DrawKillFeed(GameState);
 		DrawTopScores(GameState);
@@ -210,7 +216,7 @@ void AShieldbreakHUD::DrawHUD()
 	{
 		DrawHelp();
 	}
-	else
+	else if (!bDrill)
 	{
 		DrawTips(Character);
 	}
@@ -1034,7 +1040,7 @@ void AShieldbreakHUD::DrawMotionTracker(AShieldbreakCharacter* Character)
 		// Halo rule: allies always show; enemies only when running or jumping (crouch-walking hides them).
 		const bool bAlly = ShieldbreakTeams::AreTeammates(Other, Character);
 		const FVector OtherVelocity = Other->GetVelocity();
-		if (!bAlly && OtherVelocity.Size2D() < MotionTrackerSpeedThreshold && FMath::Abs(OtherVelocity.Z) < 150.f)
+		if (!bAlly && !ShowsTrackerMotion(OtherVelocity))
 		{
 			continue;
 		}
