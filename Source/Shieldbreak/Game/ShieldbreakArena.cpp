@@ -30,6 +30,7 @@
 #include "Materials/Material.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
+#include "Math/Color.h"
 #include "Misc/App.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
@@ -112,6 +113,12 @@ namespace ShieldbreakArenaPrivate
 	bool KeelRoughFixOn()
 	{
 		return !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelRoughFix"));
+	}
+
+	/** Construction-time palette only. Keep the rough-spot and Lumen comparisons independent. */
+	bool KeelPass2On(FName MapId)
+	{
+		return MapId == FName(TEXT("Keel")) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelPass2"));
 	}
 
 	/** The view in Keel's space windows. */
@@ -588,11 +595,15 @@ void AShieldbreakArena::BuildTrim()
 	const FName RedStyle(TEXT("red")), BlueStyle(TEXT("blue"));
 	UInstancedStaticMeshComponent* Strips[3] = { nullptr, nullptr, nullptr };
 	FLinearColor Colors[3] = { ShieldbreakMapArt::GetLook(MapId).Trim, TrimRed, TrimBlue };
-	// Keel: the team trim lines were most of the light in the bridges, so their bounce painted the scanned steel
-	// terracotta red (-SBTrimGlow=0 shot the pillars near black). Mostly the hall's cold white with a hint of team.
-	// -SBKeelTeamTrim keeps the full team colours.
-	if (MapId == FName(TEXT("Keel")) && !FParse::Param(FCommandLine::Get(), TEXT("SBKeelTeamTrim")))
+	const bool bPass2 = KeelPass2On(MapId);
+	// Both bridges use the same legacy block style. Keep the bounce neutral on either side.
+	if (bPass2)
 	{
+		Colors[1] = Colors[2] = FLinearColor(0.44f, 0.44f, 0.44f);
+	}
+	else if (MapId == FName(TEXT("Keel")) && !FParse::Param(FCommandLine::Get(), TEXT("SBKeelTeamTrim")))
+	{
+		// Original bridge tint. -SBKeelTeamTrim with -SBNoKeelPass2 keeps the full legacy colours.
 		Colors[1] = FMath::Lerp(TrimRed, Colors[0], 0.7f);
 		Colors[2] = FMath::Lerp(TrimBlue, Colors[0], 0.7f);
 	}
@@ -610,6 +621,10 @@ void AShieldbreakArena::BuildTrim()
 		if (UMaterialInstanceDynamic* MID = ApplySurface(Strips[Index], TEXT("glow"), Colors[Index]))
 		{
 			MID->SetScalarParameterValue(TEXT("EmissiveStrength"), TrimGlow);
+			if (bPass2 && Index != 0)
+			{
+				MID->SetScalarParameterValue(TEXT("Roughness"), 0.45f);
+			}
 		}
 	}
 
@@ -1562,14 +1577,16 @@ bool AShieldbreakArena::BuildKeelPackKit()
 	// keeps the pack there.
 	const bool bAlienSlice = !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelAlienSlice")) && CubeMesh;
 	const bool bShell = bAlienSlice && ShieldbreakArenaPrivate::KeelShellOn(MapId);
-	const bool bRefineSurfaces = bShell && ShieldbreakArenaPrivate::KeelRoughFixOn()
-		&& !FParse::Param(FCommandLine::Get(), TEXT("SBLegacyKeelHull"));
+	const bool bScannedShell = bShell && !FParse::Param(FCommandLine::Get(), TEXT("SBLegacyKeelHull"));
+	const bool bRefineSurfaces = bScannedShell && ShieldbreakArenaPrivate::KeelRoughFixOn();
+	const bool bPass2 = bScannedShell && ShieldbreakArenaPrivate::KeelPass2On(MapId);
 	// 2026-11-17: the look now covers the whole ship (-SBKeelAlienBridgesOnly keeps it to the two bridges).
 	const bool bBridgesOnly = FParse::Param(FCommandLine::Get(), TEXT("SBKeelAlienBridgesOnly"));
 	auto InSlice = [bAlienSlice, bBridgesOnly](const FVector& P) { return bAlienSlice && (!bBridgesOnly || (FMath::Abs(P.X) > 3860.0 && FMath::Abs(P.Y) < 2000.0)); };
 	UInstancedStaticMeshComponent* SkinWalls = nullptr;
 	UInstancedStaticMeshComponent* SkinDecks = nullptr;
 	UInstancedStaticMeshComponent* Underglow = nullptr;
+	UMaterialInstanceDynamic* ColumnSeam = nullptr;
 	UInstancedStaticMeshComponent* Panels = nullptr;
 	UInstancedStaticMeshComponent* PanelsB = nullptr;
 	UInstancedStaticMeshComponent* Decks = nullptr;
@@ -1702,13 +1719,22 @@ bool AShieldbreakArena::BuildKeelPackKit()
 			SkinWalls->SetMaterial(0, Mauve);
 			// The plates below the bridge windows share these four instanced sets with the rest of the ship.
 			// Suppress both the cloudy albedo and its matching roughness variation on one shared wall finish.
-			// Leave the ceiling, columns, purple insets and the source Mauve instance alone.
-			if (bRefineSurfaces)
+			// Leave the ceiling, column faces, purple insets and the source Mauve instance alone.
+			if (bRefineSurfaces || bPass2)
 			{
 				UMaterialInstanceDynamic* Wall = UMaterialInstanceDynamic::Create(Mauve, this);
-				Wall->SetScalarParameterValue(TEXT("DetailContrast"), 0.20f);
-				Wall->SetScalarParameterValue(TEXT("RoughnessMin"), 0.41f);
-				Wall->SetScalarParameterValue(TEXT("RoughnessMax"), 0.52f);
+				if (bRefineSurfaces)
+				{
+					Wall->SetScalarParameterValue(TEXT("DetailContrast"), 0.20f);
+				}
+				// Lift the panel field behind black armour. Keep the reveals and cover darker,
+				// and broaden highlights so the plates stay distinct from white armour.
+				if (bPass2)
+				{
+					Wall->SetVectorParameterValue(TEXT("BaseColor"), FLinearColor(0.104f, 0.108f, 0.122f));
+				}
+				Wall->SetScalarParameterValue(TEXT("RoughnessMin"), bPass2 ? 0.46f : 0.41f);
+				Wall->SetScalarParameterValue(TEXT("RoughnessMax"), bPass2 ? 0.56f : 0.52f);
 				for (UInstancedStaticMeshComponent* Set : { Panels, PanelsB, PanelsC, PanelsD })
 				{
 					if (Set)
@@ -1727,11 +1753,17 @@ bool AShieldbreakArena::BuildKeelPackKit()
 			Underglow->SetMaterial(0, GlowMaterial);
 			if (UMaterialInstanceDynamic* MID = Underglow->CreateDynamicMaterialInstance(0))
 			{
-				// 2026-12-07 light language: the wall line is the same deep blue as every other edge line (shell kit
-				// ShellGlowBlue), not its own purple. -SBKeelPurpleLines keeps the old colour.
-				const FLinearColor Purple = FParse::Param(FCommandLine::Get(), TEXT("SBKeelPurpleLines")) ? FLinearColor(0.62f, 0.22f, 1.0f) : FLinearColor(0.12f, 0.28f, 1.0f);
-				MID->SetVectorParameterValue(TEXT("BaseColor"), Purple * 0.2f);
-				MID->SetVectorParameterValue(TEXT("EmissiveColor"), Purple);
+				const bool bPurpleLines = FParse::Param(FCommandLine::Get(), TEXT("SBKeelPurpleLines"));
+				FLinearColor Line = bPurpleLines ? FLinearColor(0.62f, 0.22f, 1.0f) : FLinearColor(0.12f, 0.28f, 1.0f);
+				if (bPass2 && !bPurpleLines)
+				{
+					// Share this subdued pearl line with the column seams at player height.
+					Line = FLinearColor(0.125f, 0.115f, 0.145f);
+					MID->SetScalarParameterValue(TEXT("Roughness"), 0.45f);
+					ColumnSeam = MID;
+				}
+				MID->SetVectorParameterValue(TEXT("BaseColor"), Line * 0.2f);
+				MID->SetVectorParameterValue(TEXT("EmissiveColor"), Line);
 				// Hull pass (2026-11-21): 6 lit pink pools on the walls round every strip; 4 keeps the line, not the wash.
 				MID->SetScalarParameterValue(TEXT("EmissiveStrength"), FParse::Param(FCommandLine::Get(), TEXT("SBKeelBrightGlows")) ? 6.f : 4.f);
 			}
@@ -2517,6 +2549,12 @@ bool AShieldbreakArena::BuildKeelPackKit()
 	{
 		if (Column.Value)
 		{
+			// Only the deck and tall columns carry this slot. Older shrouds have no seam.
+			const int32 SeamSlot = ColumnSeam ? Column.Value->GetMaterialIndex(TEXT("M_ShellGlowBlue")) : INDEX_NONE;
+			if (SeamSlot != INDEX_NONE)
+			{
+				Column.Value->SetMaterial(SeamSlot, ColumnSeam);
+			}
 			UE_LOG(LogShieldbreak, Log, TEXT("Keel alien kit: %d x %s."), Column.Value->GetInstanceCount(), *Column.Key);
 			Column.Value->RegisterComponent();
 			AddInstanceComponent(Column.Value);
@@ -2607,6 +2645,8 @@ void AShieldbreakArena::BuildKeelDepth()
 	}
 	const double CeilingZ = Layout.FloorZ + 1500.0;
 	int32 Placed = 0;
+	// Retain a tighter highlight on brushed steel than on the graphite wall panels.
+	const bool bPass2 = ShieldbreakArenaPrivate::KeelPass2On(MapId);
 	auto Place = [&](const TCHAR* Piece, TArrayView<const FTransform> Transforms) -> UInstancedStaticMeshComponent*
 	{
 		UStaticMesh* Mesh = ShieldbreakArenaPrivate::LoadKeelShell(Piece);
@@ -2712,11 +2752,11 @@ void AShieldbreakArena::BuildKeelDepth()
 				{
 					MID->SetVectorParameterValue(TEXT("BaseColor"), FLinearColor(0.19f, 0.15f, 0.24f));
 					MID->SetScalarParameterValue(TEXT("Metallic"), 0.94f);
-					MID->SetScalarParameterValue(TEXT("RoughnessMin"), 0.20f);
+					MID->SetScalarParameterValue(TEXT("RoughnessMin"), bPass2 ? 0.41f : 0.20f);
 					MID->SetScalarParameterValue(TEXT("RoughnessMax"), 0.48f);
 					MID->SetScalarParameterValue(TEXT("TileSize"), 150.f);
 					MID->SetScalarParameterValue(TEXT("ReliefDepth"), 0.0018f);
-					MID->SetScalarParameterValue(TEXT("DetailContrast"), 1.15f);
+					MID->SetScalarParameterValue(TEXT("DetailContrast"), bPass2 ? 0.55f : 1.15f);
 				}
 			}
 		}
@@ -2772,11 +2812,11 @@ void AShieldbreakArena::BuildKeelDepth()
 					{
 						MID->SetVectorParameterValue(TEXT("BaseColor"), FLinearColor(0.175f, 0.145f, 0.220f));
 						MID->SetScalarParameterValue(TEXT("Metallic"), 0.94f);
-						MID->SetScalarParameterValue(TEXT("RoughnessMin"), 0.21f);
+						MID->SetScalarParameterValue(TEXT("RoughnessMin"), bPass2 ? 0.41f : 0.21f);
 						MID->SetScalarParameterValue(TEXT("RoughnessMax"), 0.44f);
 						MID->SetScalarParameterValue(TEXT("TileSize"), 140.f);
 						MID->SetScalarParameterValue(TEXT("ReliefDepth"), 0.0020f);
-						MID->SetScalarParameterValue(TEXT("DetailContrast"), 1.18f);
+						MID->SetScalarParameterValue(TEXT("DetailContrast"), bPass2 ? 0.55f : 1.18f);
 					}
 				}
 			}
