@@ -26,6 +26,7 @@ namespace ShieldbreakObjectivesPrivate
 	}
 
 	const FLinearColor BallColor(1.f, 0.9f, 0.3f);
+	const FLinearColor DrillAmber(1.f, 0.72f, 0.25f);
 }
 
 // ---- Carriable (flag / ball) ----
@@ -110,7 +111,9 @@ void AShieldbreakCarriable::OnRep_Setup()
 void AShieldbreakCarriable::UpdateVisuals()
 {
 	const bool bFlag = Kind == EShieldbreakCarriableKind::Flag;
-	const FLinearColor Color = bFlag ? ShieldbreakTeams::GetTeamColor(Team) : ShieldbreakObjectivesPrivate::BallColor;
+	const AShieldbreakGameMode* Rules = GetWorld() ? GetWorld()->GetAuthGameMode<AShieldbreakGameMode>() : nullptr;
+	const FLinearColor Color = Rules && Rules->IsDrillMode() ? ShieldbreakObjectivesPrivate::DrillAmber
+		: bFlag ? ShieldbreakTeams::GetTeamColor(Team) : ShieldbreakObjectivesPrivate::BallColor;
 
 	if (!BannerMID && BannerMesh)
 	{
@@ -453,7 +456,13 @@ void AShieldbreakHill::OnRep_ControllingTeam()
 void AShieldbreakHill::UpdateVisuals()
 {
 	FLinearColor Color(0.9f, 0.9f, 0.9f);
-	if (ControllingTeam == ContestedTeam)
+	const AShieldbreakGameMode* Rules = GetWorld() ? GetWorld()->GetAuthGameMode<AShieldbreakGameMode>() : nullptr;
+	if (Rules && Rules->IsDrillMode())
+	{
+		Color = ControllingTeam == ContestedTeam ? ShieldbreakObjectivesPrivate::DrillAmber
+			: ControllingTeam == ShieldbreakTeams::NoTeam ? FLinearColor(0.42f, 0.42f, 0.42f) : FLinearColor::White;
+	}
+	else if (ControllingTeam == ContestedTeam)
 	{
 		Color = FLinearColor(0.7f, 0.3f, 1.f);
 	}

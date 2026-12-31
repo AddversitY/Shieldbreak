@@ -1,5 +1,8 @@
 #include "Player/ShieldbreakPlayerState.h"
 
+#include "Engine/World.h"
+#include "Game/ShieldbreakGameMode.h"
+#include "Game/ShieldbreakTeams.h"
 #include "Net/UnrealNetwork.h"
 
 AShieldbreakPlayerState::AShieldbreakPlayerState()
@@ -104,7 +107,9 @@ void AShieldbreakPlayerState::SetPlayerColor(const FLinearColor& NewColor, int32
 		return;
 	}
 
-	PlayerColor = NewColor;
+	const AShieldbreakGameMode* Rules = GetWorld() ? GetWorld()->GetAuthGameMode<AShieldbreakGameMode>() : nullptr;
+	PlayerColor = Rules && Rules->IsDrillMode() && TeamId < ShieldbreakTeams::NumTeams
+		? (TeamId == 0 ? FLinearColor::White : FLinearColor(0.045f, 0.045f, 0.045f)) : NewColor;
 	ColorIndex = PaletteIndex;
 	ForceNetUpdate();
 }

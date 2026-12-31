@@ -7,6 +7,8 @@
 #include "GameFramework/PlayerController.h"
 #include "TimerManager.h"
 #include "Engine/EngineBaseTypes.h"
+#include "Practice/ShieldbreakDrillProgress.h"
+#include "Practice/ShieldbreakDrillTypes.h"
 #include "ShieldbreakPlayerController.generated.h"
 
 /** What a confirmed hit did, for the hit marker (bit flags in ClientHitConfirmed). */
@@ -62,6 +64,12 @@ public:
 	const TArray<FMedalPopup>& GetMedalPopups() const { return MedalPopups; }
 	FVector GetLastDamageSource() const { return LastDamageSource; }
 	float GetLastDamagedTime() const { return LastDamagedTime; }
+	/** A guided drill attempt ended: saves it to this player's progress. A repeat of the same attempt is ignored. */
+	UFUNCTION(Client, Reliable) void ClientRecordDrillResult(FName DrillId, const FDrillRunResult& Result);
+	/** What the last recorded attempt changed, and its AttemptId (0 = none yet), for the results panel. */
+	const FDrillRecordOutcome& GetDrillOutcome() const { return DrillOutcome; }
+	int32 GetDrillOutcomeAttempt() const { return DrillOutcomeAttempt; }
+
 	/** Server time of the pending respawn, or -1. */
 	float GetRespawnServerTime() const { return RespawnServerTime; }
 
@@ -70,6 +78,8 @@ public:
 	UFUNCTION(Exec) void SB_Skill(int32 Skill);
 	/** Console: "SB_Map Keel" or "SB_Map Bastion KOTH". Maps: Keel, Bastion, Sanctum, Creekbed, Spire, Crucible. Modes: Slayer, CTF, KOTH, Oddball. */
 	UFUNCTION(Exec) void SB_Map(const FString& Map, const FString& Mode);
+	/** Console: "SB_Drill D01" starts a guided practice drill (host only; travels to Keel). */
+	UFUNCTION(Exec) void SB_Drill(const FString& DrillId);
 
 protected:
 	virtual void BeginPlay() override;
@@ -86,9 +96,19 @@ private:
 	UFUNCTION(Server, Reliable) void ServerSetBots(int32 Count);
 	UFUNCTION(Server, Reliable) void ServerSetBotSkill(int32 Skill);
 	UFUNCTION(Server, Reliable) void ServerChangeMap(const FString& Map, const FString& Mode);
+	UFUNCTION(Server, Reliable) void ServerStartDrill(const FString& DrillId);
+	UFUNCTION(Server, Reliable) void ServerDrillRetry();
+	UFUNCTION(Server, Reliable) void ServerDrillNext();
+	UFUNCTION(Server, Reliable) void ServerDrillSkip();
 
 	bool AuthorizeMatchControl(const TCHAR* CommandName);
 	void AddInputContext();
+	/** Results panel and briefing keys. Bound here, not on the pawn, so they work while it is dead. */
+	void OnDrillRetry();
+	void OnDrillNext();
+	/** The drill's HUD state, or null when no drill is up or the menu is open. */
+	const FDrillHudState* GetDrillInputState() const;
+	void RequestFromDrill(EDrillRequest NewRequest, const TCHAR* CommandName);
 	void OnScoreboardStarted();
 	void OnScoreboardCompleted();
 	void OnToggleHelp();
@@ -119,4 +139,7 @@ private:
 	FVector LastDamageSource = FVector::ZeroVector;
 	float LastDamagedTime = -100.f;
 	float RespawnServerTime = -1.f;
+
+	FDrillRecordOutcome DrillOutcome;
+	int32 DrillOutcomeAttempt = 0;
 };

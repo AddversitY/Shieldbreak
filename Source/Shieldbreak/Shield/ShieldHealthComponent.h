@@ -51,6 +51,12 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Shield")
 	void GrantOvershield(float Amount);
 
+	/**
+	 * Server, guided practice drills only: full shield and health, no overshield and no recharge, vent or pulse left over
+	 * from the last attempt. Does nothing outside drill mode, and is never bound to input.
+	 */
+	void ResetForDrill();
+
 	/** Largest overshield possible (the power-up amount); the HUD scales the gold bar against this. */
 	float GetMaxOvershield() const;
 

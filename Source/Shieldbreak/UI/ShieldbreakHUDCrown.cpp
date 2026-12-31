@@ -716,7 +716,7 @@ void AShieldbreakHUD::DrawTrackerDisc(AShieldbreakCharacter* Character)
 		}
 		const bool bAlly = ShieldbreakTeams::AreTeammates(Other, Character);
 		const FVector OtherVelocity = Other->GetVelocity();
-		if (!bAlly && OtherVelocity.Size2D() < MotionTrackerSpeedThreshold && FMath::Abs(OtherVelocity.Z) < 150.f)
+		if (!bAlly && !ShowsTrackerMotion(OtherVelocity))
 		{
 			continue;
 		}
