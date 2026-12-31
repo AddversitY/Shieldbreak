@@ -2162,45 +2162,6 @@ void AShieldbreakSelfTest::BuildSteps()
 			return true;
 		}, 3.f });
 
-	// Keel's windows show a known space material, and the one a flag asks for (or the painted view when the photos can't
-	// be shown). Guards the switch only: not the look, nor which view should ship.
-	Steps.Add({ TEXT("Keel window material resolves"),
-		nullptr,
-		[this](float Elapsed)
-		{
-			const TCHAR* CommandLine = FCommandLine::Get();
-			const AShieldbreakArena* Arena = AShieldbreakArena::Find(GetWorld());
-			if (!Arena || Arena->GetMapId() != FName(TEXT("Keel")) || FParse::Param(CommandLine, TEXT("SBNoKeelWindow"))
-				|| FParse::Param(CommandLine, TEXT("SBNoMapArt")) || FParse::Param(CommandLine, TEXT("SBNoKeelDecals")))
-			{
-				return true;
-			}
-			const FString Photo(TEXT("M_SB_KeelPhotoSpace")), Painted(TEXT("M_SB_KeelDeepSpace")), Flat(TEXT("M_SB_KeelSpace"));
-			TArray<FString> Allowed = { Photo, Painted, Flat };
-			if (Arena->DidKeelSpaceFallBack()) { Allowed = { Painted, Flat }; }
-			else if (FParse::Param(CommandLine, TEXT("SBKeelPhotoSpace"))) { Allowed = { Photo }; }
-			else if (FParse::Param(CommandLine, TEXT("SBKeelPaintedSpace"))) { Allowed = { Painted }; }
-			else if (FParse::Param(CommandLine, TEXT("SBKeelSpaceOff"))) { Allowed = { FString(TEXT("BasicShapeMaterial")) }; }
-			else if (FParse::Param(CommandLine, TEXT("SBKeelFlatSpace"))) { Allowed = { Flat }; }
-			int32 Windows = 0, Right = 0;
-			TArray<UStaticMeshComponent*> Parts;
-			Arena->GetComponents(Parts);
-			for (const UStaticMeshComponent* Part : Parts)
-			{
-				if (!Part || !Part->GetName().StartsWith(TEXT("KeelWindow_"))) // not KeelWindowGlass_ or KeelWindowFrame_
-				{
-					continue;
-				}
-				UMaterialInterface* Material = Part->GetMaterial(0);
-				const UMaterial* Base = Material ? Material->GetBaseMaterial() : nullptr;
-				++Windows;
-				Right += Base && Allowed.Contains(Base->GetName()) ? 1 : 0;
-			}
-			Check(TEXT("Keel window material resolves"), Windows > 0 && Right == Windows,
-				FString::Printf(TEXT("%d of %d windows, %s"), Right, Windows, *Arena->GetKeelSpaceNote()));
-			return true;
-		}, 3.f });
-
 	auto AimAt = [](AShieldbreakCharacter* Shooter, const FVector& Target)
 	{
 		if (AAIController* AI = Cast<AAIController>(Shooter ? Shooter->GetController() : nullptr))
@@ -4016,6 +3977,44 @@ void AShieldbreakSelfTest::BuildPresentationSteps()
 
 void AShieldbreakSelfTest::BuildMapSteps(const AShieldbreakArena* Arena)
 {
+	// Keel's windows show a known space material, and the one a flag asks for (or the painted view when the photos can't
+	// be shown). Guards the switch only: not the look, nor which view should ship.
+	Steps.Add({ TEXT("Keel window material resolves"),
+		nullptr,
+		[this, Arena](float Elapsed)
+		{
+			const TCHAR* CommandLine = FCommandLine::Get();
+			if (Arena->GetMapId() != FName(TEXT("Keel")) || FParse::Param(CommandLine, TEXT("SBNoKeelWindow"))
+				|| FParse::Param(CommandLine, TEXT("SBNoMapArt")) || FParse::Param(CommandLine, TEXT("SBNoKeelDecals")))
+			{
+				return true;
+			}
+			const FString Photo(TEXT("M_SB_KeelPhotoSpace")), Painted(TEXT("M_SB_KeelDeepSpace")), Flat(TEXT("M_SB_KeelSpace"));
+			TArray<FString> Allowed = { Photo, Painted, Flat };
+			if (Arena->DidKeelSpaceFallBack()) { Allowed = { Painted, Flat }; }
+			else if (FParse::Param(CommandLine, TEXT("SBKeelPhotoSpace"))) { Allowed = { Photo }; }
+			else if (FParse::Param(CommandLine, TEXT("SBKeelPaintedSpace"))) { Allowed = { Painted }; }
+			else if (FParse::Param(CommandLine, TEXT("SBKeelSpaceOff"))) { Allowed = { FString(TEXT("BasicShapeMaterial")) }; }
+			else if (FParse::Param(CommandLine, TEXT("SBKeelFlatSpace"))) { Allowed = { Flat }; }
+			int32 Windows = 0, Right = 0;
+			TArray<UStaticMeshComponent*> Parts;
+			Arena->GetComponents(Parts);
+			for (const UStaticMeshComponent* Part : Parts)
+			{
+				if (!Part || !Part->GetName().StartsWith(TEXT("KeelWindow_"))) // not KeelWindowGlass_ or KeelWindowFrame_
+				{
+					continue;
+				}
+				UMaterialInterface* Material = Part->GetMaterial(0);
+				const UMaterial* Base = Material ? Material->GetBaseMaterial() : nullptr;
+				++Windows;
+				Right += Base && Allowed.Contains(Base->GetName()) ? 1 : 0;
+			}
+			Check(TEXT("Keel window material resolves"), Windows > 0 && Right == Windows,
+				FString::Printf(TEXT("%d of %d windows, %s"), Right, Windows, *Arena->GetKeelSpaceNote()));
+			return true;
+		}, 3.f });
+
 	const FTransform ToWorld = Arena->GetActorTransform();
 	const FShieldbreakMapLayout& Layout = Arena->GetLayout();
 	const FString MapName = Arena->GetMapId().ToString();
