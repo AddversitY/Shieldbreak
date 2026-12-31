@@ -9,6 +9,7 @@
 #include "CoreMinimal.h"
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimInstanceProxy.h"
+#include "Visuals/ShieldbreakBodyContact.h"
 #include "ShieldbreakBodyAnimInstance.generated.h"
 
 class UAnimSequenceBase;
@@ -75,6 +76,8 @@ private:
 	/** Third person: the lean into acceleration and the hit flinch (rotation vectors, component space) spread over the
 	 *  spine, plus the head's own snap on a head hit. */
 	void ApplyBodyLeanAndFlinch(FPoseContext& Output) const;
+	/** Third person: react to cover after aiming, before fitting the gun and support hand. */
+	void ApplyBodyContact(FPoseContext& Output) const;
 	/** Third person: drops the pelvis for the lower foot (stairs, slopes) and the landing, then a two-bone IK puts each
 	 *  foot on its own floor height, tipped to the floor's slope, and lifts it for a turn-in-place step. */
 	void ApplyFootPlacement(FPoseContext& Output) const;
@@ -129,6 +132,7 @@ private:
 	FVector SeenFlinchTotal = FVector::ZeroVector;
 	FVector SeenHeadFlinchTotal = FVector::ZeroVector;
 	FVector BodyLean = FVector::ZeroVector;
+	FShieldbreakBodyContactPose BodyContact;
 	float TurnYaw = 0.f;
 	float FootWeight = 0.f;
 	float FootOffset[2] = {};
@@ -264,6 +268,9 @@ public:
 	void AddHitFlinch(const FVector& TorsoImpulse, const FVector& HeadImpulse) { FlinchTotal += TorsoImpulse; HeadFlinchTotal += HeadImpulse; }
 	/** Lean into the body's acceleration: a rotation vector (radians, component space) spread over the spine. */
 	void SetBodyLean(const FVector& RotationVector) { BodyLeanVector = RotationVector; }
+	/** The body animator supplies this on the game thread. First-person arms keep the identity pose. */
+	void SetBodyContact(const FShieldbreakBodyContactPose& InPose) { BodyContact = InPose; }
+	const FShieldbreakBodyContactPose& GetBodyContact() const { return BodyContact; }
 	/** Turn in place: degrees the hips and legs are turned against the capsule (the spine turns back by as much). */
 	void SetTurnInPlace(float YawDegrees) { TurnYawDegrees = YawDegrees; }
 	/** Foot placement, Weight 0-1: each foot's floor height relative to the capsule's base (cm, up positive), its floor
@@ -318,6 +325,7 @@ private:
 	FVector FlinchTotal = FVector::ZeroVector;
 	FVector HeadFlinchTotal = FVector::ZeroVector;
 	FVector BodyLeanVector = FVector::ZeroVector;
+	FShieldbreakBodyContactPose BodyContact;
 	float TurnYawDegrees = 0.f;
 	float FootWeight = 0.f;
 	float FootOffsets[2] = {};

@@ -12,6 +12,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "Visuals/ShieldbreakBodyContact.h"
 #include "Visuals/ShieldbreakViewmodelMoves.h"
 #include "ShieldbreakBodyAnimator.generated.h"
 
@@ -129,6 +130,8 @@ public:
 	float GetLandingDrop() const { return LandDrop; }
 	float GetSprintCarry() const { return TPSprintBlend; }
 	float GetBodyLeanDegrees() const { return FMath::RadiansToDegrees(static_cast<float>(LeanVector.Size())); }
+	/** How the body meets walls, railings and low cover (sb.BodyContact). */
+	const FShieldbreakBodyContact& GetBodyContact() const { return BodyContact; }
 	/** The procedural first-person motion (walk bob, look sway, strafe lean, sprint pose, jump and landing, shot
 	 *  kick) applied around the gun hand on top of the arms' placement. Identity when still. */
 	const FTransform& GetFirstPersonMotion() const { return FirstPersonMotion; }
@@ -317,6 +320,18 @@ private:
 
 	/** Third person: turn in place, lean into acceleration, foot placement and landing crouch (TickComponent). */
 	void UpdateThirdPersonRealism(class UShieldbreakBodyAnimInstance* Instance, USkeletalMeshComponent* Body, float DeltaSeconds);
+	/** Body contact: senses the wall or railing the body is against, hands the body its pose and plays the impact.
+	 *  Runs before the first-person arms, which read it. */
+	void UpdateBodyContact(USkeletalMeshComponent* Body, float DeltaSeconds);
+	/** An impact with the world: knees, braking lean and the local player's gun. Into: world direction; Strength 0-1. */
+	void AddContactImpact(const FVector& Into, float Strength);
+	/** How far the held gun's muzzle reaches from the body's centre (cm), or 0 without a gun. */
+	float GetGunReach() const;
+	FShieldbreakBodyContact BodyContact;
+	/** World time of the last shot everyone else saw (the gun stays level for a moment after it). */
+	float LastBodyShotTime = -100.f;
+	/** Until then the stop itself doesn't tip the body back: the impact has its own reaction. */
+	float ContactLeanHoldUntil = -100.f;
 	float TurnInPlaceYaw = 0.f;
 	/** Third person: 0-1 into the sprint carry (rifle low, body leaned in). */
 	float TPSprintBlend = 0.f;
