@@ -5,6 +5,7 @@
 
 #include "CoreMinimal.h"
 #include "AIController.h"
+#include "Practice/ShieldbreakDrillTypes.h"
 #include "ShieldbreakBotController.generated.h"
 
 class AShieldbreakArena;
@@ -27,6 +28,17 @@ public:
 	/** 0 Easy, 1 Normal, 2 Heroic, 3 Legendary. */
 	void SetSkill(int32 NewSkill);
 	int32 GetSkill() const { return Skill; }
+
+	/**
+	 * Practice drills only (ShieldbreakBotDrillOrders.cpp): while an order other than Duel is set, the bot does that and nothing
+	 * else. Duel, the default, is no order: the bot plays as in any match.
+	 */
+	void SetDrillOrder(EDrillBotOrder NewOrder, const FDrillOrderParams& NewParams);
+	/** Last tracker contact, independent of the bot's line of fire. */
+	float GetDrillContactTime() const { return DrillContactTime; }
+	float GetDrillContactSpeed() const { return DrillContactSpeed; }
+	EDrillBotOrder GetDrillOrder() const { return DrillOrder; }
+	const FDrillOrderParams& GetDrillOrderParams() const { return DrillOrderParams; }
 
 protected:
 	virtual void OnPossess(APawn* InPawn) override;
@@ -109,4 +121,23 @@ private:
 	float VentPressAt = -1.f;
 	bool bVentDecided = false;
 	float LastSeenShieldBreak = -1.f;
+
+	// Drill orders.
+	void TickDrillOrder(float DeltaSeconds);
+	void DrillStandStill();
+	void DrillFace(const FVector& Point, float DeltaSeconds);
+	void DrillStrafe(float DeltaSeconds);
+	void DrillFire();
+	AShieldbreakCharacter* FindDrillTrainee() const;
+
+	EDrillBotOrder DrillOrder = EDrillBotOrder::Duel;
+	FDrillOrderParams DrillOrderParams;
+	/** StrafeOnly: when the next shot may start. */
+	float NextDrillShotTime = 0.f;
+	float DrillContactTime = -1.f;
+	float DrillContactSpeed = 0.f;
+	void DrillSentry(AShieldbreakCharacter* Trainee, float DeltaSeconds);
+
+	// Practice-only controller reuses Perceive and combat without changing the normal match tick.
+	friend class AShieldbreakDrillSandboxBot;
 };

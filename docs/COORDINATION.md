@@ -1,3 +1,13 @@
+**Guided Practice Drills D01–D20 (multi-model team, cloud, 2026-12-31, branch `mm/shieldbreak-drills`, base `43ea610b`).**
+- **Play > Practice > GUIDED DRILLS** opens the 20-drill sequence on Keel. The [player guide](PRACTICE_DRILLS.md) covers the drills, scoring and local progress. Home, Play and the free Practice launch options are unchanged.
+- **Claude Opus 5.6** built the P0 skeleton and D01, then D03–D05 and the bot orders. A usage limit cut the latter session short.
+- **GPT-6.3 Astra** handled V0 source verification, D06–D08 and D14–D17, the merge, then D02, D09–D13, D18–D20 and `-SBDrillShots`. D02 slows the Sidearm bot's firing cadence. D08 uses the director's shield-only damage fallback.
+- **Gemini 4 Neon** wrote `docs/PRACTICE_DRILLS.md`.
+- **I1 source review** fixed direct launch with a valid `?Drill=` alone, kept `?Menu` precedence, extended the launch assertions and applied the neutral and amber drill palette to the Practice entry and reset copy.
+- **UNCOMPILED AND UNTESTED in Unreal.** No build, self-test, screenshot capture or FPS measurement was run. The desktop was not used.
+- **Known blocker.** Self-test check 8 (`Drills.Anchors.SlideRamp`) requires 1,500 uu downhill. Keel's longest ramp runs 800 uu, so this check cannot pass. The map and threshold are unchanged.
+- **Open question.** The spec allows skipping any briefing. The director offers Skip only when another drill follows, so D20 has no Skip action. The guide describes the current behavior.
+
 **Hands hold every gun properly, first and third person (Claude, DESKTOP-888HMR5, 2026-12-24, branch `claude/wizardly-ishizaka-2c0564`).** Vincent: "fix how the hands sit on the weapons. This has been an issue for months".
 - **Causes:** the palm direction was read off the thumb and tilted about 40 degrees; the animations hold a gun a quarter turn off from how ours point; the per-frame finger solver only saw bone lines; the spliced wrists were torn open.
 - **Change:** each gun has its own posed grip, solved offline on the real glove and gun (`Art/blender/pose_grips.py` -> `Visuals/ShieldbreakGripPoses.inl`) and applied exactly. Wrists rebuilt closed (`Tools/make_fp_arms.py`). `sb.GripPoses 0` = old solver.

@@ -147,6 +147,11 @@ void AShieldbreakBotController::Tick(float DeltaSeconds)
 	{
 		return;
 	}
+	if (DrillOrder != EDrillBotOrder::Duel)
+	{
+		TickDrillOrder(DeltaSeconds);
+		return;
+	}
 
 	PerceiveTimer -= DeltaSeconds;
 	if (PerceiveTimer <= 0.f)

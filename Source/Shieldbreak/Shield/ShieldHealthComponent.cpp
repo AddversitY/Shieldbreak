@@ -2,6 +2,7 @@
 
 #include "Shield/ShieldTuningData.h"
 #include "Shield/ShieldbreakDamageType.h"
+#include "Game/ShieldbreakGameMode.h"
 #include "Game/ShieldbreakTeams.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
@@ -348,6 +349,34 @@ void UShieldHealthComponent::Die(AController* Killer)
 	bDead = true;
 	RechargeStartServerTime = -1.f;
 	OnDeath.Broadcast(Killer);
+}
+
+void UShieldHealthComponent::ResetForDrill()
+{
+	const AActor* Owner = GetOwner();
+	const UWorld* World = GetWorld();
+	const AShieldbreakGameMode* Rules = World ? World->GetAuthGameMode<AShieldbreakGameMode>() : nullptr;
+	if (!Owner || !Owner->HasAuthority() || !Rules || !Rules->IsDrillMode())
+	{
+		return;
+	}
+
+	bDead = false;
+	bPendingHeadshot = false;
+	bKilledByHeadshot = false;
+	KillingDamageType.Reset();
+
+	RechargeStartServerTime = -1.f;
+	bVentUsedThisRecharge = false;
+	NextRechargeServerTime = 0.f;
+	PendingRechargePenalty = 0.f;
+	ShieldBrokenServerTime = -1.f;
+	LastBreakPulsePressServerTime = -1.f;
+	LastShieldBreakLocalTime = -1.f;
+
+	SetOvershieldInternal(0.f);
+	SetShieldInternal(GetMaxShield());
+	SetHealthInternal(GetMaxHealth());
 }
 
 // ---- State helpers ----
