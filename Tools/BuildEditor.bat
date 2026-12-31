@@ -16,7 +16,8 @@ if exist "%VSWHERE%" (
 dir /b "%ProgramFiles(x86)%\Windows Kits\10\Include" >> "%LOG%" 2>&1
 
 echo === Build === >> "%LOG%"
-call "%UE%\Engine\Build\BatchFiles\Build.bat" ShieldbreakEditor Win64 Development -Project="%PROJ%" -WaitMutex -NoHotReload >> "%LOG%" 2>&1
-echo EXITCODE=%ERRORLEVEL% >> "%LOG%"
-echo Build finished with code %ERRORLEVEL%. See Saved\Logs\BuildEditor.log
-endlocal
+call "%UE%\Engine\Build\BatchFiles\Build.bat" ShieldbreakEditor Win64 Development -Project="%PROJ%" -WaitMutex -NoHotReload -MaxParallelActions=2 >> "%LOG%" 2>&1
+set "CODE=%ERRORLEVEL%"
+echo EXITCODE=%CODE% >> "%LOG%"
+echo Build finished with code %CODE%. See Saved\Logs\BuildEditor.log
+endlocal & exit /b %CODE%

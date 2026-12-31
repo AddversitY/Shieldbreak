@@ -7,8 +7,29 @@
 #include "Engine/PendingNetGame.h"
 #include "Engine/World.h"
 #include "Game/ShieldbreakGameMode.h"
+#include "Kismet/GameplayStatics.h"
+#include "Online/ShieldbreakOnlineSession.h"
 #include "Player/ShieldbreakPlayerController.h"
 #include "UObject/UObjectGlobals.h"
+
+// Visible only when Shieldbreak.Build.cs lists Sockets. Without it GetLanAddress() returns empty.
+#if __has_include("SocketSubsystem.h") && __has_include("IPAddress.h")
+	#define SHIELDBREAK_HAS_SOCKETS 1
+	#include "IPAddress.h"
+	#include "SocketSubsystem.h"
+#else
+	#define SHIELDBREAK_HAS_SOCKETS 0
+#endif
+
+namespace ShieldbreakGameInstancePrivate
+{
+	/** Another PC can't use loopback, unassigned or self-assigned addresses, and the Join box takes IPv4 only. */
+	bool IsUsableLanAddress(const FString& Address)
+	{
+		return Address.Contains(TEXT(".")) && !Address.Contains(TEXT(":")) && !Address.StartsWith(TEXT("127."))
+			&& !Address.StartsWith(TEXT("0.")) && !Address.StartsWith(TEXT("169.254."));
+	}
+}
 
 void UShieldbreakGameInstance::Init()
 {
@@ -20,6 +41,11 @@ void UShieldbreakGameInstance::Init()
 	}
 	FNetDelegates::OnPendingNetGameConnectionCreated.AddUObject(this, &UShieldbreakGameInstance::HandlePendingConnectionCreated);
 	FCoreUObjectDelegates::PostLoadMapWithWorld.AddUObject(this, &UShieldbreakGameInstance::HandlePostLoadMap);
+
+	JoinCodeSession = MakeShared<FShieldbreakOnlineSession>(this);
+	JoinCodeSession->OnHostReady.BindUObject(this, &UShieldbreakGameInstance::HandleOnlineHostReady);
+	JoinCodeSession->OnJoinReady.BindUObject(this, &UShieldbreakGameInstance::HandleOnlineJoinReady);
+	JoinCodeSession->OnFailed.BindUObject(this, &UShieldbreakGameInstance::HandleOnlineFailed);
 }
 
 void UShieldbreakGameInstance::Shutdown()
@@ -31,6 +57,11 @@ void UShieldbreakGameInstance::Shutdown()
 	}
 	FNetDelegates::OnPendingNetGameConnectionCreated.RemoveAll(this);
 	FCoreUObjectDelegates::PostLoadMapWithWorld.RemoveAll(this);
+	if (JoinCodeSession.IsValid())
+	{
+		JoinCodeSession->Leave();
+		JoinCodeSession.Reset();
+	}
 	Super::Shutdown();
 }
 
@@ -40,6 +71,93 @@ void UShieldbreakGameInstance::BeginJoin(const FString& Address)
 	ClearConnectionError();
 	PendingJoinDriver.Reset();
 	bJoinPending = true;
+	bRelayJoin = false;
+}
+
+FString UShieldbreakGameInstance::GetLanAddress() const
+{
+#if SHIELDBREAK_HAS_SOCKETS
+	using namespace ShieldbreakGameInstancePrivate;
+	// The platform's own sockets by name: with EOS on, the default subsystem deals in EOS IDs, not IPs.
+	ISocketSubsystem* Sockets = ISocketSubsystem::Get(PLATFORM_SOCKETSUBSYSTEM);
+	if (!Sockets) { return FString(); }
+
+	bool bCanBindAll = false;
+	const FString Preferred = Sockets->GetLocalHostAddr(*GLog, bCanBindAll)->ToString(false);
+	if (IsUsableLanAddress(Preferred)) { return Preferred; }
+
+	TArray<TSharedPtr<FInternetAddr>> Adapters;
+	if (Sockets->GetLocalAdapterAddresses(Adapters))
+	{
+		for (const TSharedPtr<FInternetAddr>& Adapter : Adapters)
+		{
+			const FString Address = Adapter.IsValid() ? Adapter->ToString(false) : FString();
+			if (IsUsableLanAddress(Address)) { return Address; }
+		}
+	}
+#endif
+	return FString();
+}
+
+bool UShieldbreakGameInstance::IsJoinCodeAvailable() const
+{
+	return JoinCodeSession.IsValid() && JoinCodeSession->IsAvailable();
+}
+
+bool UShieldbreakGameInstance::HostWithJoinCode(const FString& Options)
+{
+	return JoinCodeSession.IsValid() && JoinCodeSession->BeginHost(Options);
+}
+
+bool UShieldbreakGameInstance::JoinByCode(const FString& Code)
+{
+	return JoinCodeSession.IsValid() && JoinCodeSession->BeginJoin(Code);
+}
+
+FString UShieldbreakGameInstance::GetActiveJoinCode() const
+{
+	return JoinCodeSession.IsValid() ? JoinCodeSession->GetActiveCode() : FString();
+}
+
+void UShieldbreakGameInstance::HandleOnlineHostReady(const FString& Options)
+{
+	// Same path as Host Match: the arena is built at runtime on the engine's Entry map.
+	UGameplayStatics::OpenLevel(GetWorld(), TEXT("/Engine/Maps/Entry"), true, Options);
+}
+
+void UShieldbreakGameInstance::HandleOnlineJoinReady(const FString& ConnectString)
+{
+	APlayerController* LocalPC = GetFirstLocalPlayerController();
+	if (!LocalPC)
+	{
+		JoinCodeSession->Leave();
+		return;
+	}
+	// Not BeginJoin(), which would save the host's EOS ID as the last address.
+	ClearConnectionError();
+	PendingJoinDriver.Reset();
+	bJoinPending = true;
+	bRelayJoin = true;
+	LocalPC->ClientTravel(ConnectString, TRAVEL_Absolute);
+}
+
+void UShieldbreakGameInstance::HandleOnlineFailed(const FString& Message)
+{
+	StoreConnectionError(Message);
+	ShowErrorOnFrontEnd();
+}
+
+void UShieldbreakGameInstance::ShowErrorOnFrontEnd()
+{
+	const UWorld* CurrentWorld = GetWorld();
+	const AShieldbreakGameMode* Rules = CurrentWorld ? CurrentWorld->GetAuthGameMode<AShieldbreakGameMode>() : nullptr;
+	if (Rules && Rules->IsFrontEnd())
+	{
+		if (AShieldbreakPlayerController* LocalPC = Cast<AShieldbreakPlayerController>(GetFirstLocalPlayerController()))
+		{
+			LocalPC->ShowMainMenu();
+		}
+	}
 }
 
 void UShieldbreakGameInstance::ClearConnectionError()
@@ -62,13 +180,26 @@ void UShieldbreakGameInstance::HandlePendingConnectionCreated(UPendingNetGame* P
 
 	// This also covers direct startup URLs and console joins. Cache ownership before
 	// the engine's failure listener can cancel the pending game (whose World may be null).
-	BeginJoin(FString::Printf(TEXT("%s:%d"), *PendingGame->URL.Host, PendingGame->URL.Port));
+	if (bRelayJoin || FShieldbreakOnlineSession::IsRelayAddress(PendingGame->URL.Host)
+		|| PendingGame->URL.Protocol.Equals(TEXT("EOS"), ESearchCase::IgnoreCase))
+	{
+		ClearConnectionError();
+		bJoinPending = true;
+		bRelayJoin = true;
+	}
+	else
+	{
+		// Going to a direct address leaves any online match behind.
+		if (JoinCodeSession.IsValid()) { JoinCodeSession->Leave(); }
+		BeginJoin(FString::Printf(TEXT("%s:%d"), *PendingGame->URL.Host, PendingGame->URL.Port));
+	}
 	PendingJoinDriver = PendingGame->NetDriver;
 }
 
 void UShieldbreakGameInstance::HandlePostLoadMap(UWorld* LoadedWorld)
 {
 	if (!LoadedWorld || LoadedWorld->GetGameInstance() != this) { return; }
+	if (JoinCodeSession.IsValid()) { JoinCodeSession->NotifyMapLoaded(*LoadedWorld); }
 	const AShieldbreakGameMode* Rules = LoadedWorld->GetAuthGameMode<AShieldbreakGameMode>();
 	if (LoadedWorld->GetNetMode() == NM_Client || (Rules && !Rules->IsFrontEnd()))
 	{
@@ -76,6 +207,7 @@ void UShieldbreakGameInstance::HandlePostLoadMap(UWorld* LoadedWorld)
 		ClearConnectionError();
 		PendingJoinDriver.Reset();
 		bJoinPending = false;
+		bRelayJoin = false;
 	}
 }
 
@@ -85,6 +217,12 @@ void UShieldbreakGameInstance::StoreConnectionError(const FString& Message)
 	PendingConnectionError = Message;
 	bJoinPending = false;
 	PendingJoinDriver.Reset();
+	if (bRelayJoin)
+	{
+		// The lobby was joined but the match wasn't: give the slot back.
+		bRelayJoin = false;
+		if (JoinCodeSession.IsValid()) { JoinCodeSession->Leave(); }
+	}
 	UE_LOG(LogShieldbreak, Warning, TEXT("Connection recovery: %s"), *Message);
 }
 
@@ -111,7 +249,8 @@ void UShieldbreakGameInstance::HandleNetworkFailure(UWorld* FailedWorld, UNetDri
 		Message = TEXT("Connection to the host was lost. You can reconnect or join another match.");
 		break;
 	case ENetworkFailure::ConnectionTimeout:
-		Message = bWasJoining ? TEXT("Connection timed out. Check the host address and try again.")
+		Message = bRelayJoin ? TEXT("Connection timed out. Check the code with the host and try again.")
+			: bWasJoining ? TEXT("Connection timed out. Check the host address and try again.")
 			: TEXT("Connection to the host timed out. You can reconnect or join another match.");
 		break;
 	case ENetworkFailure::OutdatedClient:
@@ -129,15 +268,7 @@ void UShieldbreakGameInstance::HandleNetworkFailure(UWorld* FailedWorld, UNetDri
 	// failure has no driver to disconnect and can leave the existing front end alive.
 	if (!FailedDriver)
 	{
-		const UWorld* CurrentWorld = GetWorld();
-		const AShieldbreakGameMode* Rules = CurrentWorld ? CurrentWorld->GetAuthGameMode<AShieldbreakGameMode>() : nullptr;
-		if (Rules && Rules->IsFrontEnd())
-		{
-			if (AShieldbreakPlayerController* LocalPC = Cast<AShieldbreakPlayerController>(GetFirstLocalPlayerController()))
-			{
-				LocalPC->ShowMainMenu();
-			}
-		}
+		ShowErrorOnFrontEnd();
 	}
 }
 
@@ -148,3 +279,5 @@ void UShieldbreakGameInstance::HandleTravelFailure(UWorld* FailedWorld, ETravelF
 	if (!bJoinPending && FailedWorld->GetNetMode() != NM_Client) { return; }
 	StoreConnectionError(TEXT("Could not load the match. Check that you and the host have the same game version, then try again."));
 }
+
+#undef SHIELDBREAK_HAS_SOCKETS

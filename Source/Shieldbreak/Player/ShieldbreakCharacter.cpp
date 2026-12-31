@@ -53,6 +53,8 @@ namespace ShieldbreakCharacterPrivate
 	TAutoConsoleVariable<int32> CVarArmorSuit(TEXT("sb.ArmorSuit"), 1, TEXT("1: armored soldiers wear the matte polymer suit (new spawns)."));
 	constexpr float LungeSpeed = 1500.f;
 	constexpr float MeleeConeDot = 0.7f;
+	/** Added to MeleeLungeRange: how far from the swinger's centre a swing finds a body's capsule. */
+	constexpr float MeleeReachSlack = 40.f;
 	constexpr float ZoomInterpSpeed = 14.f;
 	/** Death camera: pulled back behind the body and raised, looking down at it. */
 	constexpr float DeathCameraBack = 280.f;
@@ -82,8 +84,11 @@ namespace ShieldbreakCharacterPrivate
 	constexpr float AimAssistMouseFollow = 0.4f;
 	/** Pull and follow act only this long after look input (or while moving). */
 	constexpr float AimAssistActiveTime = 0.2f;
-	/** Seconds after the last stick input that a player still counts as on a controller. */
-	constexpr float AimAssistMemory = 2.f;
+	/** Look speed while scoped, at a weapon's first zoom. */
+	constexpr float ZoomLookScale = 0.55f;
+	/** Taking over from the mouse needs a deliberate push of the stick, so one resting just outside its dead zone never
+	 *  does. In look input per second: UShieldbreakInputSet scales a full push to 120 sideways, 80 up and down. */
+	constexpr float StickTakeoverRate = 12.f;
 
 	// Movement feel: forgiving jump timing and a camera that rides over steps instead of snapping.
 	/** A jump pressed this long before landing still goes off on touchdown. */
@@ -896,17 +901,24 @@ void AShieldbreakCharacter::Input_Look(const FInputActionValue& Value)
 	// Aim assist slowdown, lighter than on a controller: the mouse drags while the crosshair is on an enemy.
 	const FVector2D Axis = Value.Get<FVector2D>() * FMath::Lerp(1.f, ShieldbreakCharacterPrivate::AimAssistMouseFriction, AimAssistStrength);
 	// Zoomed aim is slower so the scope stays usable.
-	const float Scale = (bZoomed ? 0.55f : 1.f) * ShieldbreakSettings::GetSensitivity();
+	const float Scale = GetZoomLookScale() * ShieldbreakSettings::GetSensitivity();
 	AddControllerYawInput(Axis.X * Scale);
 	AddControllerPitchInput((ShieldbreakSettings::GetInvertLook() ? Axis.Y : -Axis.Y) * Scale);
 }
 
 void AShieldbreakCharacter::Input_LookGamepad(const FInputActionValue& Value)
 {
-	NotifyGamepadLook();
+	// The value arrives with the dead zone taken out and scaled by frame time. Once the stick has the view any movement
+	// counts; taking it from the mouse needs a real push.
+	const FVector2D Stick = Value.Get<FVector2D>();
+	const double FrameTime = GetWorld() ? GetWorld()->GetDeltaSeconds() : 0.0;
+	if (!Stick.IsNearlyZero() && (IsUsingGamepadLook() || Stick.Size() >= ShieldbreakCharacterPrivate::StickTakeoverRate * FrameTime))
+	{
+		NotifyGamepadLook();
+	}
 	// Aim assist friction: the stick turns slower while the crosshair is on or near an enemy.
-	const FVector2D Axis = Value.Get<FVector2D>() * FMath::Lerp(1.f, ShieldbreakCharacterPrivate::AimAssistFriction, AimAssistStrength);
-	const float Scale = (bZoomed ? 0.55f : 1.f) * ShieldbreakSettings::GetSensitivity();
+	const FVector2D Axis = Stick * FMath::Lerp(1.f, ShieldbreakCharacterPrivate::AimAssistFriction, AimAssistStrength);
+	const float Scale = GetZoomLookScale() * ShieldbreakSettings::GetSensitivity();
 	AddControllerYawInput(Axis.X * Scale);
 	AddControllerPitchInput((ShieldbreakSettings::GetInvertLook() ? Axis.Y : -Axis.Y) * Scale);
 }
@@ -934,8 +946,24 @@ bool AShieldbreakCharacter::IsAimAssistEnabled() const
 
 bool AShieldbreakCharacter::IsUsingGamepadLook() const
 {
-	const UWorld* World = GetWorld();
-	return World && World->GetTimeSeconds() - LastGamepadLookTime <= ShieldbreakCharacterPrivate::AimAssistMemory;
+	// Whichever moved the view last, however long ago: picking up the mouse switches at once, and holding the stick still
+	// to line up a shot doesn't.
+	return LastGamepadLookTime > LastMouseLookTime;
+}
+
+float AShieldbreakCharacter::GetZoomLookScale() const
+{
+	if (!bZoomed)
+	{
+		return 1.f;
+	}
+	float Scale = ShieldbreakCharacterPrivate::ZoomLookScale;
+	if (ZoomLevel >= 2 && CurrentWeapon && CurrentWeapon->GetStats().ZoomFOV > 0.f && CurrentWeapon->GetStats().ZoomFOV2 > 0.f)
+	{
+		// The same hand movement crosses the same share of the screen in both zooms.
+		Scale *= CurrentWeapon->GetStats().ZoomFOV2 / CurrentWeapon->GetStats().ZoomFOV;
+	}
+	return Scale;
 }
 
 void AShieldbreakCharacter::UpdateAimAssist(float DeltaSeconds)
@@ -1272,15 +1300,71 @@ void AShieldbreakCharacter::Melee()
 	{
 		DoMelee();
 	}
-	else
+	else if (AShieldbreakPlayerController* SwingerPC = Cast<AShieldbreakPlayerController>(GetController()))
 	{
-		ServerMelee();
+		SwingerPC->ServerMeleeSwing(this);
 	}
 }
 
-void AShieldbreakCharacter::ServerMelee_Implementation()
+bool AShieldbreakCharacter::ScoreMeleeTarget(const AShieldbreakCharacter* Candidate, const FVector& From, const FVector& Facing, float& OutScore) const
 {
-	DoMelee();
+	const UWorld* World = GetWorld();
+	if (!World || !Candidate || Candidate == this || !Candidate->IsAlive())
+	{
+		return false;
+	}
+
+	const FVector ToTarget = Candidate->GetActorLocation() - From;
+	const float Dot = FVector::DotProduct(ToTarget.GetSafeNormal2D(), Facing);
+	if (Dot < ShieldbreakCharacterPrivate::MeleeConeDot)
+	{
+		return false;
+	}
+
+	// Line of sight at chest height.
+	FHitResult Block;
+	FCollisionQueryParams LosParams(SCENE_QUERY_STAT(ShieldbreakMeleeLOS), false, this);
+	LosParams.AddIgnoredActor(Candidate);
+	if (World->LineTraceSingleByChannel(Block, From, Candidate->GetActorLocation(), ECC_Visibility, LosParams))
+	{
+		return false;
+	}
+
+	OutScore = Dot - static_cast<float>(ToTarget.Size()) / (MeleeLungeRange * 4.f);
+	return true;
+}
+
+bool AShieldbreakCharacter::LandMeleeTrade(AController* Attacker, AShieldbreakCharacter* Target, const FVector& From, const FVector& Facing)
+{
+	using namespace ShieldbreakCharacterPrivate;
+
+	const UWorld* World = GetWorld();
+	if (!HasAuthority() || !World || !Attacker || !Target)
+	{
+		return false;
+	}
+	// Someone whose last swing already counted has no second one to trade.
+	const float Now = World->GetTimeSeconds();
+	if (Now - LastServerMeleeTime < MeleeCooldown * 0.8f)
+	{
+		return false;
+	}
+	LastServerMeleeTime = Now;
+
+	const float Gap = static_cast<float>(FVector::Dist(Target->GetActorLocation(), From)) - Target->GetCapsuleComponent()->GetScaledCapsuleRadius();
+	float Score = 0.f;
+	if (Gap > MeleeLungeRange + MeleeReachSlack || !ScoreMeleeTarget(Target, From, Facing, Score))
+	{
+		return false;
+	}
+
+	UGameplayStatics::ApplyDamage(Target, MeleeDamage, Attacker, this, UDamageType_Melee::StaticClass());
+	if (AShieldbreakPlayerController* TargetPC = Cast<AShieldbreakPlayerController>(Target->GetController()))
+	{
+		TargetPC->ClientDamagedFrom(FVector_NetQuantize(From));
+	}
+	MulticastMeleeFX(Target->GetActorLocation(), false);
+	return true;
 }
 
 void AShieldbreakCharacter::DoMelee()
@@ -1307,36 +1391,15 @@ void AShieldbreakCharacter::DoMelee()
 	TArray<FOverlapResult> Overlaps;
 	FCollisionObjectQueryParams ObjectParams(ECC_Pawn);
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(ShieldbreakMelee), false, this);
-	World->OverlapMultiByObjectType(Overlaps, Origin, FQuat::Identity, ObjectParams, FCollisionShape::MakeSphere(MeleeLungeRange + 40.f), Params);
+	World->OverlapMultiByObjectType(Overlaps, Origin, FQuat::Identity, ObjectParams, FCollisionShape::MakeSphere(MeleeLungeRange + MeleeReachSlack), Params);
 
 	AShieldbreakCharacter* Best = nullptr;
 	float BestScore = -1.f;
 	for (const FOverlapResult& Overlap : Overlaps)
 	{
 		AShieldbreakCharacter* Candidate = Cast<AShieldbreakCharacter>(Overlap.GetActor());
-		if (!Candidate || Candidate == this || !Candidate->IsAlive())
-		{
-			continue;
-		}
-
-		const FVector ToTarget = Candidate->GetActorLocation() - Origin;
-		const float Dot = FVector::DotProduct(ToTarget.GetSafeNormal2D(), AimForward);
-		if (Dot < MeleeConeDot)
-		{
-			continue;
-		}
-
-		// Line of sight at chest height.
-		FHitResult Block;
-		FCollisionQueryParams LosParams(SCENE_QUERY_STAT(ShieldbreakMeleeLOS), false, this);
-		LosParams.AddIgnoredActor(Candidate);
-		if (World->LineTraceSingleByChannel(Block, Origin, Candidate->GetActorLocation(), ECC_Visibility, LosParams))
-		{
-			continue;
-		}
-
-		const float Score = Dot - static_cast<float>(ToTarget.Size()) / (MeleeLungeRange * 4.f);
-		if (Score > BestScore)
+		float Score = 0.f;
+		if (ScoreMeleeTarget(Candidate, Origin, AimForward, Score) && Score > BestScore)
 		{
 			BestScore = Score;
 			Best = Candidate;
@@ -1811,6 +1874,12 @@ void AShieldbreakCharacter::HandleDeath(AController* Killer)
 	}
 
 	AController* VictimController = GetController();
+	// A swing this player sent before they knew they were dead can still trade; remember where they stood for it. Must come
+	// before the detach below, which takes away the controller the aim is read from.
+	if (AShieldbreakPlayerController* VictimPC = Cast<AShieldbreakPlayerController>(VictimController))
+	{
+		VictimPC->NoteDeathForMeleeTrade(this, Killer);
+	}
 	if (UWorld* World = GetWorld())
 	{
 		if (AShieldbreakGameMode* GameMode = World->GetAuthGameMode<AShieldbreakGameMode>())

@@ -28,7 +28,7 @@
 namespace
 {
 	TAutoConsoleVariable<int32> CVarHUDClassic(TEXT("sb.HUDClassic"), 0,
-		TEXT("1: the old flat HUD (blue bar, boxy panels) for an A/B; 0: the Shield Crown HUD."));
+		TEXT("1: the old flat HUD (segmented bar, boxy panels) for an A/B; 0: the Shield Crown HUD."));
 	TAutoConsoleVariable<float> CVarCrownPreview(TEXT("sb.HUDCrownPreview"), -1.f,
 		TEXT("Screenshots only: >= 0 draws the Shield Crown at this shield fraction (0-1) whatever the real shield is; -1 = off."));
 
@@ -43,7 +43,6 @@ namespace
 		const FLinearColor Plate(0.015f, 0.018f, 0.022f, 1.f);
 		const FLinearColor Socket(0.04f, 0.055f, 0.07f, 1.f);
 		const FLinearColor Hostile(1.f, 0.3f, 0.14f, 1.f);
-		const FLinearColor Graphite(0.16f, 0.17f, 0.19f, 1.f);
 
 		FLinearColor A(const FLinearColor& C, float Alpha) { return FLinearColor(C.R, C.G, C.B, Alpha); }
 
@@ -71,18 +70,7 @@ namespace
 			return { X0, X0 + CellW, YC - H * 0.5f, YC + H * 0.5f, H };
 		}
 
-		/** The team a HUD plate shows: team 0 wears white armour, team 1 black. */
-		FLinearColor TeamTint(uint8 Team) { return Team == 0 ? Ivory : Graphite; }
-		FString TeamLabel(uint8 Team) { return Team == 0 ? TEXT("WHITE") : TEXT("BLACK"); }
-		/** Kill feed entries carry the old red/blue team colours: show them as white/black armour instead. */
-		FLinearColor FeedTint(const FLinearColor& C)
-		{
-			const FLinearColor Red = ShieldbreakTeams::GetTeamColor(0);
-			const FLinearColor Blue = ShieldbreakTeams::GetTeamColor(1);
-			if (FLinearColor::Dist(C, Red) < 0.05f) { return Ivory; }
-			if (FLinearColor::Dist(C, Blue) < 0.05f) { return FLinearColor(0.55f, 0.58f, 0.62f, 1.f); }
-			return Ivory;
-		}
+		FString TeamLabel(uint8 Team) { return Team == ShieldbreakTeams::White ? TEXT("WHITE") : TEXT("BLACK"); }
 	}
 }
 
@@ -321,7 +309,7 @@ void AShieldbreakHUD::DrawShieldCrown(const UShieldHealthComponent* Shield, floa
 			P(Side, OuterEnd - 14.f, TipY + (H1 * 0.5f + 7.f) * S),
 			P(Side, 42.f, (Top + CoreH + 7.f) * S),
 			P(Side, 0.f, (Top + CoreH + 7.f) * S) };
-		PolyN(Shape, 7, A(Plate, 0.66f));
+		PolyN(Shape, 7, A(Plate, 0.94f));
 	}
 	for (const float Side : { -1.f, 1.f })
 	{
@@ -390,7 +378,7 @@ void AShieldbreakHUD::DrawShieldCrown(const UShieldHealthComponent* Shield, floa
 		for (int32 I = 0; I < Cells; ++I)
 		{
 			CellSpan(Side, I, 0.f, 1.f, 0.f, 1.f, Q);
-			PolyN(Q, 4, bEmpty ? A(Hot, 0.1f + 0.12f * Pulse) : A(Socket, 0.55f));
+			PolyN(Q, 4, bEmpty ? A(Hot, 0.1f + 0.12f * Pulse) : A(Socket, 0.92f));
 			Outline(Q, 4, bEmpty ? A(Hot, 0.35f + 0.3f * Pulse) : A(Ivory, 0.16f), 1.f * S);
 
 			const float CellFill = FMath::Clamp(Filled - I, 0.f, 1.f);
@@ -426,7 +414,7 @@ void AShieldbreakHUD::DrawShieldCrown(const UShieldHealthComponent* Shield, floa
 	if (Fraction > 0.f)
 	{
 		const float Len = (Filled * (CellW + CellGap)) * S;
-		const FLinearColor G = A(bLow ? Amber : Ivory, bRecharging ? 0.22f : 0.12f);
+		const FLinearColor G = A(bLow ? Amber : Ivory, bRecharging ? 0.14f : 0.07f);
 		Glow(CX + Inner * S - 8.f * S, CY - 16.f * S, Len + 16.f * S, 30.f * S, G);
 		Glow(CX - Inner * S - Len - 8.f * S, CY - 16.f * S, Len + 16.f * S, 30.f * S, G);
 	}
@@ -477,7 +465,8 @@ void AShieldbreakHUD::DrawShieldCrown(const UShieldHealthComponent* Shield, floa
 	}
 
 	// Health: a V of pips under the core, Halo style only once hurt or the shield is down.
-	if (bEmpty || Shield->GetHealth() < Shield->GetMaxHealth())
+	const bool bShowHealth = bEmpty || Shield->GetHealth() < Shield->GetMaxHealth();
+	if (bShowHealth)
 	{
 		constexpr int32 Pips = 8;
 		const float Health = Shield->GetMaxHealth() > 0.f ? Shield->GetHealth() / Shield->GetMaxHealth() : 0.f;
@@ -486,6 +475,9 @@ void AShieldbreakHUD::DrawShieldCrown(const UShieldHealthComponent* Shield, floa
 		const float Total = Pips * PipW + (Pips - 1) * PipGap;
 		const float Y = Top + CoreH + 16.f;
 		const FLinearColor HealthColor = Health < 0.35f ? Hot : Ivory;
+		const float HW = (Total * 0.5f + 7.f) * S;
+		Poly({ { CX - HW, (Y - 8.f) * S }, { CX + HW, (Y - 8.f) * S },
+			{ CX + HW - 5.f * S, (Y + 9.f) * S }, { CX - HW + 5.f * S, (Y + 9.f) * S } }, A(Plate, 0.94f));
 		for (int32 K = 0; K < Pips; ++K)
 		{
 			const float X = -Total * 0.5f + K * (PipW + PipGap);
@@ -503,14 +495,20 @@ void AShieldbreakHUD::DrawShieldCrown(const UShieldHealthComponent* Shield, floa
 	{
 		const float L = CX - OuterEnd * S;
 		const float R = CX + OuterEnd * S;
-		const float Y = (Top + CoreH + 12.f) * S;
-		Seg(L, Y, R, Y, A(Ivory, 0.3f), 1.f * S);
+		// Leave room for the health pips when recharging after a break.
+		const float Y = (Top + CoreH + (bShowHealth ? 38.f : 20.f)) * S;
+		Seg(L, Y, R, Y, A(Plate, 0.94f), 18.f * S);
+		Seg(L, Y, R, Y, A(Ivory, 0.55f), 1.5f * S);
 		const float SX = L + (R - L) * Tuning->VentSweetSpotStart;
 		const float SW = (R - L) * Tuning->VentSweetSpotWidth;
-		Poly({ { SX, Y - 5.f * S }, { SX + SW, Y - 5.f * S }, { SX + SW, Y + 5.f * S }, { SX, Y + 5.f * S } }, A(Amber, 0.45f));
+		Poly({ { SX, Y - 5.f * S }, { SX + SW, Y - 5.f * S }, { SX + SW, Y + 5.f * S }, { SX, Y + 5.f * S } }, A(Amber, 0.9f));
 		const float MX = L + (R - L) * Marker;
+		Seg(MX, Y - 9.f * S, MX, Y + 9.f * S, Plate, 6.f * S);
 		Poly({ { MX - 1.5f * S, Y - 9.f * S }, { MX + 1.5f * S, Y - 9.f * S }, { MX + 1.5f * S, Y + 9.f * S }, { MX - 1.5f * S, Y + 9.f * S } }, HiWhite);
-		Text(FString::Printf(TEXT("[%s]  VENT"), *UShieldbreakInputSet::Get()->GetKeyName(TEXT("ReloadVent"))), SX + SW * 0.5f, Y + 10.f * S, Amber, GEngine->GetSmallFont(), S, true);
+		const float PromptX = SX + SW * 0.5f;
+		Seg(PromptX - 80.f * S, Y + 21.f * S, PromptX + 80.f * S, Y + 21.f * S, A(Plate, 0.94f), 24.f * S);
+		Text(FString::Printf(TEXT("[%s]  VENT"), *UShieldbreakInputSet::Get()->GetKeyName(TEXT("ReloadVent"), bGamepadLabels)),
+			PromptX, Y + 13.f * S, Amber, GEngine->GetSmallFont(), S, true, false, 144.f * S);
 	}
 	if (Now - VentResultTime < 1.f)
 	{
@@ -547,10 +545,10 @@ void AShieldbreakHUD::DrawWeaponPanel(AShieldbreakCharacter* Character)
 	using namespace Crown;
 	const float R = Canvas->ClipX - 44.f * S;
 	const float B = Canvas->ClipY - 40.f * S;
-	const float L = R - 330.f * S;
-	const float T = B - 124.f * S;
+	const float L = R - 356.f * S;
+	const float T = B - 140.f * S;
 	const FVector2D Shape[6] = { { L + 22.f * S, T }, { R, T }, { R, B - 18.f * S }, { R - 18.f * S, B }, { L, B }, { L, T + 22.f * S } };
-	PolyN(Shape, 6, A(Plate, 0.66f));
+	PolyN(Shape, 6, A(Plate, 0.9f));
 	Outline(Shape, 6, A(Ivory, 0.22f), 1.f * S);
 	Seg(L + 22.f * S, T, L + 110.f * S, T, A(Amber, 0.9f), 2.f * S);
 	Seg(R - 1.f * S, B - 60.f * S, R - 1.f * S, B - 20.f * S, A(Amber, 0.9f), 2.f * S);
@@ -563,7 +561,7 @@ void AShieldbreakHUD::DrawWeaponPanel(AShieldbreakCharacter* Character)
 	for (int32 K = 0; K < Character->GetMaxGrenades(); ++K)
 	{
 		const float X = L + (34.f + K * 20.f) * S;
-		const float Y = B - 26.f * S;
+		const float Y = B - 23.f * S;
 		const FVector2D D[4] = { { X, Y - 7.f * S }, { X + 7.f * S, Y }, { X, Y + 7.f * S }, { X - 7.f * S, Y } };
 		if (K < Character->GetGrenadeCount())
 		{
@@ -585,7 +583,7 @@ void AShieldbreakHUD::DrawWeaponPanel(AShieldbreakCharacter* Character)
 			const float Heat = FMath::Clamp(Weapon->GetHeat(), 0.f, 1.f);
 			for (int32 K = 0; K < 12; ++K)
 			{
-				const float X = L + (26.f + K * 15.f) * S;
+				const float X = L + (26.f + K * 13.f) * S;
 				const float Y = T + 44.f * S;
 				const bool bLit = Heat > (K + 0.5f) / 12.f;
 				const FLinearColor C = Weapon->IsOverheated() ? Hot : FMath::Lerp(Ivory, Hot, static_cast<float>(K) / 11.f);
@@ -615,15 +613,18 @@ void AShieldbreakHUD::DrawWeaponPanel(AShieldbreakCharacter* Character)
 			Poly({ { L + 26.f * S, T + 72.f * S }, { L + (26.f + 150.f * Reload) * S, T + 72.f * S },
 				{ L + (26.f + 150.f * Reload) * S, T + 75.f * S }, { L + 26.f * S, T + 75.f * S } }, A(Amber, 0.95f));
 		}
-		// Divider for the reserve count.
-		Seg(R - 98.f * S, T + 80.f * S, R - 82.f * S, T + 44.f * S, A(Ivory, 0.35f), 1.5f * S);
+		// Keep the divider inside the ammo row, clear of the swap label below.
+		if (!Stats.bUsesHeat)
+		{
+			Seg(R - 98.f * S, T + 78.f * S, R - 82.f * S, T + 42.f * S, A(Ivory, 0.5f), 1.5f * S);
+		}
 		FlushTris();
 
 		Text(Stats.DisplayName.ToString().ToUpper(), L + 26.f * S, T + 14.f * S, A(Ivory, 0.85f), Small, S * 1.05f);
 		if (Stats.bUsesHeat)
 		{
-			Text(FString::Printf(TEXT("%d%%"), FMath::RoundToInt(Weapon->GetHeat() * 100.f)), R - 104.f * S, T + 30.f * S,
-				Weapon->IsOverheated() ? Hot : HiWhite, Big, S * 2.4f, false, true);
+			Text(FString::Printf(TEXT("%d%%"), FMath::RoundToInt(Weapon->GetHeat() * 100.f)), R - 18.f * S, T + 30.f * S,
+				Weapon->IsOverheated() ? Hot : HiWhite, Big, S * 2.4f, false, true, 138.f * S);
 			if (Weapon->IsOverheated())
 			{
 				Text(TEXT("OVERHEATED"), Canvas->ClipX * 0.5f, Canvas->ClipY * 0.5f + 40.f * S, Hot, Small, S, true);
@@ -632,8 +633,8 @@ void AShieldbreakHUD::DrawWeaponPanel(AShieldbreakCharacter* Character)
 		else
 		{
 			const int32 Mag = Weapon->GetAmmoInMagazine();
-			Text(FString::Printf(TEXT("%02d"), Mag), R - 104.f * S, T + 28.f * S, Mag == 0 ? Hot : HiWhite, Big, S * 2.8f, false, true);
-			Text(FString::FromInt(Weapon->GetReserveAmmo()), R - 18.f * S, T + 52.f * S, A(Ivory, 0.65f), Medium, S * 1.6f, false, true);
+			Text(FString::Printf(TEXT("%02d"), Mag), R - 110.f * S, T + 30.f * S, Mag == 0 ? Hot : HiWhite, Big, S * 2.8f, false, true, 58.f * S);
+			Text(FString::FromInt(Weapon->GetReserveAmmo()), R - 18.f * S, T + 52.f * S, A(Ivory, 0.85f), Medium, S * 1.6f, false, true, 56.f * S);
 		}
 		if (Reload >= 0.f)
 		{
@@ -641,7 +642,7 @@ void AShieldbreakHUD::DrawWeaponPanel(AShieldbreakCharacter* Character)
 		}
 		else if (!Stats.bUsesHeat && Weapon->GetAmmoInMagazine() == 0)
 		{
-			Text(Weapon->GetReserveAmmo() > 0 ? FString::Printf(TEXT("RELOAD [%s]"), *UShieldbreakInputSet::Get()->GetKeyName(TEXT("ReloadVent"))) : FString(TEXT("NO AMMO")),
+			Text(Weapon->GetReserveAmmo() > 0 ? FString::Printf(TEXT("RELOAD [%s]"), *UShieldbreakInputSet::Get()->GetKeyName(TEXT("ReloadVent"), bGamepadLabels)) : FString(TEXT("NO AMMO")),
 				Canvas->ClipX * 0.5f, Canvas->ClipY * 0.5f + 40.f * S, Hot, Small, S, true);
 		}
 	}
@@ -649,8 +650,10 @@ void AShieldbreakHUD::DrawWeaponPanel(AShieldbreakCharacter* Character)
 
 	if (const AShieldbreakWeapon* Holstered = Character->GetHolsteredWeapon())
 	{
-		Text(FString::Printf(TEXT("[%s]  %s"), *UShieldbreakInputSet::Get()->GetKeyName(TEXT("SwapWeapon")), *Holstered->GetStats().DisplayName.ToString().ToUpper()),
-			R - 18.f * S, B - 30.f * S, A(Ivory, 0.55f), Small, S * 0.9f, false, true);
+		const float SwapLeft = L + (34.f + Character->GetMaxGrenades() * 20.f) * S;
+		const float SwapRight = R - 18.f * S;
+		Text(FString::Printf(TEXT("[%s]  %s"), *UShieldbreakInputSet::Get()->GetKeyName(TEXT("SwapWeapon"), bGamepadLabels), *Holstered->GetStats().DisplayName.ToString().ToUpper()),
+			SwapRight, B - 31.f * S, A(Ivory, 0.9f), Small, S, false, true, SwapRight - SwapLeft);
 	}
 }
 
@@ -759,26 +762,27 @@ void AShieldbreakHUD::DrawScorePlates(AShieldbreakGameState* GameState)
 	auto DrawPlate = [&](float Fill, const FLinearColor& Tint, bool bMe, const FString& Label, int32 Score)
 	{
 		const FVector2D Shape[4] = { { L + 10.f * S, Y }, { R, Y }, { R - 10.f * S, Y + BH }, { L, Y + BH } };
-		PolyN(Shape, 4, A(Plate, 0.5f));
+		PolyN(Shape, 4, A(Plate, 0.94f));
 		const float FW = (BW - 10.f * S) * FMath::Clamp(Fill, 0.f, 1.f);
-		Poly({ { L + 10.f * S, Y }, { L + 10.f * S + FW, Y }, { L + FW, Y + BH }, { L, Y + BH } }, A(Tint, 0.75f));
+		// A low rail keeps the text on a consistent background at every score.
+		Poly({ { L + 1.f * S, Y + BH - 3.f * S }, { L + 1.f * S + FW, Y + BH - 3.f * S },
+			{ L + FW, Y + BH }, { L, Y + BH } }, Tint);
 		Outline(Shape, 4, bMe ? A(Amber, 0.9f) : A(Ivory, 0.25f), (bMe ? 1.5f : 1.f) * S);
 		FlushTris();
-		const bool bDarkText = bMe && Tint.GetLuminance() > 0.5f && Fill > 0.25f;
-		Text(Label, L + 18.f * S, Y + 4.f * S, bDarkText ? FLinearColor(0.04f, 0.04f, 0.04f, 0.95f) : A(Ivory, 0.9f), Font, S);
-		Text(FString::FromInt(Score), R - 16.f * S, Y + 4.f * S, HiWhite, Font, S, false, true);
+		Text(Label, L + 18.f * S, Y + 3.f * S, Tint, Font, S, false, false, BW - 80.f * S);
+		Text(FString::FromInt(Score), R - 16.f * S, Y + 3.f * S, HiWhite, Font, S, false, true);
 		Y += 30.f * S;
 	};
 
 	if (GameState->IsTeamGame())
 	{
 		const uint8 MyTeam = ShieldbreakTeams::GetTeam(Mine);
-		const uint8 First = MyTeam == ShieldbreakTeams::Blue ? ShieldbreakTeams::Blue : ShieldbreakTeams::Red;
-		const uint8 Second = First == ShieldbreakTeams::Red ? ShieldbreakTeams::Blue : ShieldbreakTeams::Red;
+		const uint8 First = MyTeam == ShieldbreakTeams::Black ? ShieldbreakTeams::Black : ShieldbreakTeams::White;
+		const uint8 Second = First == ShieldbreakTeams::White ? ShieldbreakTeams::Black : ShieldbreakTeams::White;
 		for (const uint8 Team : { First, Second })
 		{
 			const float Fill = static_cast<float>(GameState->GetTeamScore(Team)) / FMath::Max(1, GameState->GetScoreLimit());
-			DrawPlate(Fill, TeamTint(Team), Team == MyTeam, TeamLabel(Team), GameState->GetTeamScore(Team));
+			DrawPlate(Fill, ShieldbreakTeams::GetTeamUIColor(Team), Team == MyTeam, TeamLabel(Team), GameState->GetTeamScore(Team));
 		}
 		return;
 	}
@@ -804,7 +808,7 @@ void AShieldbreakHUD::DrawScorePlates(AShieldbreakGameState* GameState)
 			continue;
 		}
 		const float Fill = static_cast<float>(Entry->GetKills()) / FMath::Max(1, GameState->GetScoreLimit());
-		DrawPlate(Fill, Entry == Mine ? Ivory : Graphite, Entry == Mine, FString::Printf(TEXT("%d  %s"), Index + 1, *Entry->GetPlayerName().ToUpper()), Entry->GetKills());
+		DrawPlate(Fill, Entry == Mine ? Ivory : LoShade, Entry == Mine, FString::Printf(TEXT("%d  %s"), Index + 1, *Entry->GetPlayerName().ToUpper()), Entry->GetKills());
 	}
 }
 
@@ -852,7 +856,7 @@ void AShieldbreakHUD::DrawKillFeedPlates(AShieldbreakGameState* GameState)
 		const float Arrow = (!Left.IsEmpty() && !Entry.bEvent) ? 26.f * S : (Left.IsEmpty() ? 0.f : 8.f * S);
 		const float W = 24.f * S + LW + Arrow + RW;
 		const float X0 = X - (1.f - SlideIn) * 30.f * S;
-		Poly({ { X0, Y }, { X0 + W + 8.f * S, Y }, { X0 + W, Y + 22.f * S }, { X0, Y + 22.f * S } }, A(Plate, 0.45f * Fade));
+		Poly({ { X0, Y }, { X0 + W + 8.f * S, Y }, { X0 + W, Y + 22.f * S }, { X0, Y + 22.f * S } }, A(Plate, 0.92f * Fade));
 		Seg(X0 + 1.f * S, Y, X0 + 1.f * S, Y + 22.f * S, A(Amber, 0.9f * Fade), 2.f * S);
 		if (!Left.IsEmpty() && !Entry.bEvent)
 		{
@@ -864,7 +868,7 @@ void AShieldbreakHUD::DrawKillFeedPlates(AShieldbreakGameState* GameState)
 		{
 			Text(Left, X0 + 12.f * S, Y + 3.f * S, A(FeedTint(Entry.KillerColor), Fade), Font, S);
 		}
-		const FLinearColor RightColor = Entry.bEvent && !Left.IsEmpty() ? A(Ivory, 0.7f * Fade) : A(FeedTint(Entry.bEvent ? Entry.KillerColor : Entry.VictimColor), 0.75f * Fade);
+		const FLinearColor RightColor = Entry.bEvent && !Left.IsEmpty() ? A(Ivory, 0.7f * Fade) : A(FeedTint(Entry.bEvent ? Entry.KillerColor : Entry.VictimColor), 0.95f * Fade);
 		Text(Right, X0 + 12.f * S + LW + Arrow, Y + 3.f * S, RightColor, Font, S);
 		Y += 27.f * S;
 	}

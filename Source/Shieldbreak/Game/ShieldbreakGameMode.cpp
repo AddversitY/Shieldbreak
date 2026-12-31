@@ -25,6 +25,7 @@
 #include "Player/ShieldbreakCharacter.h"
 #include "Player/ShieldbreakPlayerController.h"
 #include "Player/ShieldbreakPlayerState.h"
+#include "Player/ShieldbreakSettings.h"
 #include "Test/ShieldbreakSelfTest.h"
 #include "UI/ShieldbreakHUD.h"
 
@@ -53,6 +54,10 @@ namespace ShieldbreakGameModePrivate
 	constexpr double SpawnEyeHeight = 160.0;
 	constexpr double SpawnSightRange = 6000.0;
 	constexpr double SeenSpawnPenalty = 0.01;
+	/** Longest human name, including a " (2)" suffix. */
+	constexpr int32 MaxHumanNameLength = 20;
+	/** Extra humans one team may have before the match reset evens them out. */
+	constexpr int32 MaxHumanLead = 1;
 
 	struct FSpawnCandidate
 	{
@@ -76,18 +81,15 @@ AShieldbreakGameMode::AShieldbreakGameMode()
 
 	PlayerColors =
 	{
-		FLinearColor(0.80f, 0.06f, 0.06f), // Red
-		FLinearColor(0.06f, 0.24f, 0.90f), // Blue
-		FLinearColor(0.12f, 0.55f, 0.10f), // Green
-		FLinearColor(0.95f, 0.42f, 0.04f), // Orange
-		FLinearColor(0.45f, 0.10f, 0.80f), // Violet
-		FLinearColor(0.90f, 0.75f, 0.08f), // Yellow
-		FLinearColor(0.04f, 0.75f, 0.85f), // Cyan
-		FLinearColor(0.95f, 0.35f, 0.65f), // Pink
-		FLinearColor(0.55f, 0.90f, 0.15f), // Lime
-		FLinearColor(0.42f, 0.47f, 0.55f), // Steel
-		FLinearColor(0.40f, 0.22f, 0.08f), // Brown
-		FLinearColor(0.92f, 0.92f, 0.92f)  // White
+		// One per player slot (eight). The first two are the team armours, which the soldier's materials are tuned for.
+		ShieldbreakTeams::GetTeamColor(ShieldbreakTeams::White),
+		ShieldbreakTeams::GetTeamColor(ShieldbreakTeams::Black),
+		FLinearColor(1.00f, 0.66f, 0.20f), // Amber
+		FLinearColor(0.50f, 0.50f, 0.50f), // Grey
+		FLinearColor(0.55f, 0.30f, 0.06f), // Dark amber
+		FLinearColor(0.25f, 0.25f, 0.25f), // Dark grey
+		FLinearColor(1.00f, 0.85f, 0.58f), // Pale amber
+		FLinearColor(0.12f, 0.12f, 0.12f)  // Charcoal
 	};
 }
 
@@ -164,11 +166,12 @@ void AShieldbreakGameMode::InitGame(const FString& MapName, const FString& Optio
 	{
 		GameType = EShieldbreakGameType::Slayer;
 	}
-	// Objective modes are always red vs blue.
+	// Objective modes are always white vs black.
 	if (GameType != EShieldbreakGameType::Slayer)
 	{
 		bTeamGame = true;
 	}
+	bAutoBalanceTeams = UGameplayStatics::GetIntOption(Options, TEXT("Balance"), bAutoBalanceTeams ? 1 : 0) != 0;
 	bFriendlyFire = UGameplayStatics::GetIntOption(Options, TEXT("FriendlyFire"), bFriendlyFire ? 1 : 0) != 0;
 	if (bTeamGame)
 	{
@@ -223,11 +226,8 @@ void AShieldbreakGameMode::PostLogin(APlayerController* NewPlayer)
 	// Name and tint before Super, which spawns the pawn (and the pawn reads the tint on possession).
 	if (NewPlayer)
 	{
-		APlayerState* NewState = NewPlayer->GetPlayerState<APlayerState>();
-		if (bUseGenericPlayerNames && NewState)
-		{
-			ChangeName(NewPlayer, MakeHumanName(NewState), false);
-		}
+		// "Player N" until the player's own machine sends the chosen name (ServerSetDisplayName).
+		ChangeName(NewPlayer, FString(), false);
 		EnsurePlayerColor(NewPlayer);
 	}
 
@@ -770,8 +770,25 @@ FString AShieldbreakGameMode::MakeBotName() const
 
 // ---- Players ----
 
-FString AShieldbreakGameMode::MakeHumanName(const APlayerState* ForState) const
+void AShieldbreakGameMode::ChangeName(AController* Other, const FString& NewName, bool bNameChange)
 {
+	const APlayerState* OtherState = Other ? Other->GetPlayerState<APlayerState>() : nullptr;
+	if (!OtherState)
+	{
+		return;
+	}
+	if (!Cast<APlayerController>(Other))
+	{
+		Super::ChangeName(Other, NewName, bNameChange);
+		return;
+	}
+	Super::ChangeName(Other, MakeHumanName(OtherState, bNameChange ? NewName : FString()), bNameChange);
+}
+
+FString AShieldbreakGameMode::MakeHumanName(const APlayerState* ForState, const FString& Requested) const
+{
+	using namespace ShieldbreakGameModePrivate;
+
 	TSet<FString> Taken;
 	if (GameState)
 	{
@@ -782,6 +799,19 @@ FString AShieldbreakGameMode::MakeHumanName(const APlayerState* ForState) const
 				Taken.Add(Other->GetPlayerName());
 			}
 		}
+	}
+
+	// FString compares ignore case, so "vince" and "Vince" count as the same name.
+	const FString Chosen = ShieldbreakSettings::SanitizePlayerName(Requested);
+	if (!Chosen.IsEmpty())
+	{
+		FString Candidate = Chosen;
+		for (int32 Copy = 2; Taken.Contains(Candidate); ++Copy)
+		{
+			const FString Suffix = FString::Printf(TEXT(" (%d)"), Copy);
+			Candidate = Chosen.Left(MaxHumanNameLength - Suffix.Len()).TrimEnd() + Suffix;
+		}
+		return Candidate;
 	}
 
 	for (int32 Number = 1; Number <= 64; ++Number)
@@ -863,9 +893,82 @@ void AShieldbreakGameMode::AssignTeam(AController* ForController)
 			}
 		}
 		Team = Counts[ShieldbreakTeams::Blue] < Counts[ShieldbreakTeams::Red] ? ShieldbreakTeams::Blue : ShieldbreakTeams::Red;
-		ForState->SetTeamId(Team);
 	}
+	SetTeamAndColor(ForState, Team);
+}
+
+void AShieldbreakGameMode::SetTeamAndColor(AShieldbreakPlayerState* ForState, uint8 Team)
+{
+	ForState->SetTeamId(Team);
 	ForState->SetPlayerColor(ShieldbreakTeams::GetTeamColor(Team), Team);
+}
+
+void AShieldbreakGameMode::BalanceTeams()
+{
+	UWorld* const CurrentWorld = GetWorld();
+	if (!bTeamGame || !bAutoBalanceTeams || !CurrentWorld)
+	{
+		return;
+	}
+
+	TArray<AShieldbreakPlayerState*> TeamHumans[ShieldbreakTeams::NumTeams];
+	TArray<AShieldbreakPlayerState*> TeamBots[ShieldbreakTeams::NumTeams];
+	for (FConstControllerIterator It = CurrentWorld->GetControllerIterator(); It; ++It)
+	{
+		AController* Candidate = It->Get();
+		if (!IsValid(Candidate) || Candidate->IsPendingKillPending())
+		{
+			continue;
+		}
+		// Humans still loading in count too: they already hold a slot.
+		AShieldbreakPlayerState* State = Candidate->GetPlayerState<AShieldbreakPlayerState>();
+		if (!State || State->IsOnlyASpectator() || State->GetTeamId() >= ShieldbreakTeams::NumTeams)
+		{
+			continue;
+		}
+		if (Cast<APlayerController>(Candidate))
+		{
+			TeamHumans[State->GetTeamId()].Add(State);
+		}
+		else if (Cast<AShieldbreakBotController>(Candidate))
+		{
+			TeamBots[State->GetTeamId()].Add(State);
+		}
+	}
+
+	const bool bWhiteHasMore = TeamHumans[ShieldbreakTeams::White].Num() > TeamHumans[ShieldbreakTeams::Black].Num();
+	const uint8 From = bWhiteHasMore ? ShieldbreakTeams::White : ShieldbreakTeams::Black;
+	const uint8 To = bWhiteHasMore ? ShieldbreakTeams::Black : ShieldbreakTeams::White;
+	while (TeamHumans[From].Num() - TeamHumans[To].Num() > ShieldbreakGameModePrivate::MaxHumanLead)
+	{
+		// Player ids count up as humans join, so the highest is the newest.
+		int32 Newest = 0;
+		for (int32 Index = 1; Index < TeamHumans[From].Num(); ++Index)
+		{
+			if (TeamHumans[From][Index]->GetPlayerId() > TeamHumans[From][Newest]->GetPlayerId())
+			{
+				Newest = Index;
+			}
+		}
+		AShieldbreakPlayerState* const Mover = TeamHumans[From][Newest];
+		TeamHumans[From].RemoveAt(Newest);
+		TeamHumans[To].Add(Mover);
+		SetTeamAndColor(Mover, To);
+
+		// A bot goes back the other way, unless the team sizes work out without it (matches with few or no bots).
+		const int32 FromSize = TeamHumans[From].Num() + TeamBots[From].Num();
+		const int32 ToSize = TeamHumans[To].Num() + TeamBots[To].Num();
+		if (ToSize > FromSize && TeamBots[To].Num() > 0)
+		{
+			AShieldbreakPlayerState* const SwappedBot = TeamBots[To].Pop();
+			TeamBots[From].Add(SwappedBot);
+			SetTeamAndColor(SwappedBot, From);
+		}
+
+		const FString Notice = FString::Printf(TEXT("%s moved to %s"), *Mover->GetPlayerName(), *ShieldbreakTeams::GetTeamName(To));
+		AnnounceObjective(nullptr, Notice, To);
+		UE_LOG(LogShieldbreak, Log, TEXT("Team balance: %s."), *Notice);
+	}
 }
 
 bool AShieldbreakGameMode::CanParticipate(AController* Candidate)
@@ -1082,6 +1185,9 @@ void AShieldbreakGameMode::PerformMatchReset()
 		}
 	}
 
+	// Nobody has a pawn at this point, so a team change cannot leave a body in the old colors.
+	BalanceTeams();
+
 	TArray<AController*> Participants;
 	for (FConstControllerIterator It = CurrentWorld->GetControllerIterator(); It; ++It)
 	{
@@ -1297,8 +1403,18 @@ void AShieldbreakGameMode::ChangeMap(const FString& NewMap, const FString& NewMo
 	const FString TravelMap = NewMap.IsEmpty() ? MapId.ToString() : NewMap;
 	const FString TravelMode = NewMode.IsEmpty() ? ModeName : NewMode;
 	// Same engine level (the map is built from code), new options.
-	const FString URL = FString::Printf(TEXT("%s?Map=%s?Mode=%s?Bots=%d?Skill=%d?Teams=%d"), *UWorld::RemovePIEPrefix(CurrentWorld->GetOutermost()->GetName()),
+	FString URL = FString::Printf(TEXT("%s?Map=%s?Mode=%s?Bots=%d?Skill=%d?Teams=%d"), *UWorld::RemovePIEPrefix(CurrentWorld->GetOutermost()->GetName()),
 		*TravelMap, *TravelMode, NumBots, BotSkill, bTeamGame ? 1 : 0);
+	if (!bAutoBalanceTeams)
+	{
+		URL += TEXT("?Balance=0");
+	}
+	// Relative travel keeps the launch URL's other options (?ScoreLimit, ?FriendlyFire). ?listen is spelled out so a
+	// host always reopens for its clients, however the match was started.
+	if (GetNetMode() == NM_ListenServer)
+	{
+		URL += TEXT("?listen");
+	}
 	UE_LOG(LogShieldbreak, Log, TEXT("Changing map: %s"), *URL);
 	CurrentWorld->ServerTravel(URL);
 }

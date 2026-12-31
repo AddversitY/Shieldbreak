@@ -38,7 +38,6 @@ void UShieldbreakCharacterAudio::BeginPlay()
 
 	ObservedShield = ShieldComponent;
 	LastShieldValue = ShieldComponent->GetShield();
-	ShieldComponent->OnRechargeStarted.AddUniqueDynamic(this, &UShieldbreakCharacterAudio::HandleRechargeStarted);
 	ShieldComponent->OnShieldChanged.AddUniqueDynamic(this, &UShieldbreakCharacterAudio::HandleShieldChanged);
 	ShieldComponent->OnShieldBroken.AddUniqueDynamic(this, &UShieldbreakCharacterAudio::HandleShieldBroken);
 	ShieldComponent->OnBreakPulse.AddUniqueDynamic(this, &UShieldbreakCharacterAudio::HandleBreakPulse);
@@ -52,7 +51,6 @@ void UShieldbreakCharacterAudio::EndPlay(const EEndPlayReason::Type EndPlayReaso
 
 	if (UShieldHealthComponent* ShieldComponent = ObservedShield.Get())
 	{
-		ShieldComponent->OnRechargeStarted.RemoveAll(this);
 		ShieldComponent->OnShieldChanged.RemoveAll(this);
 		ShieldComponent->OnShieldBroken.RemoveAll(this);
 		ShieldComponent->OnBreakPulse.RemoveAll(this);
@@ -78,10 +76,35 @@ void UShieldbreakCharacterAudio::TickComponent(float DeltaTime, ELevelTick TickT
 		return;
 	}
 
+	// A failed Vent can reset the timer without a false -> true recharge event.
+	// Reconcile once after notifications, even when the result and drop arrive on different frames.
+	const bool bRecharging = ShieldComponent->IsRecharging() && ShieldComponent->GetShield() < ShieldComponent->GetMaxShield();
+	if (bRecharging)
+	{
+		// If the RPC arrived first, the old Vent window is still visible. Wait for
+		// the replicated Vent consumption or the shield drop that stopped our sound.
+		const bool bRestart = bPendingRechargeRestart && (!RechargeWhine || ShieldComponent->GetVentMarkerPosition() < 0.f);
+		if (!bWasRecharging || bRestart)
+		{
+			StopRechargeWhine();
+			RechargeWhine = FShieldbreakSFX::Play2D(this, EShieldbreakSound::ShieldRecharge, 0.7f);
+			bRestartedThisRecharge = bRestart || ShieldComponent->GetVentMarkerPosition() < 0.f;
+			bPendingRechargeRestart = false;
+		}
+		bWasRecharging = true;
+		return; // A finished or culled one-shot must never re-enable the alarm.
+	}
+	if (bWasRecharging)
+	{
+		StopRechargeWhine();
+		bWasRecharging = false;
+		bPendingRechargeRestart = false;
+		bRestartedThisRecharge = false;
+	}
+
 	const float Now = World->GetTimeSeconds();
 	const float Fraction = ShieldComponent->GetShield() / FMath::Max(ShieldComponent->GetMaxShield(), 1.f);
-	const bool bRecharging = RechargeWhine && RechargeWhine->IsPlaying();
-	if (Fraction < LowShieldFraction && !bRecharging && Now >= NextBeepTime)
+	if (Fraction < LowShieldFraction && Now >= NextBeepTime)
 	{
 		NextBeepTime = Now + LowShieldBeepInterval;
 		FShieldbreakSFX::Play2D(this, EShieldbreakSound::ShieldLowBeep, 0.55f);
@@ -142,14 +165,32 @@ void UShieldbreakCharacterAudio::TickFootsteps(float DeltaTime)
 	// The slide scrapes for as long as it lasts (the sound is a 1.5 s scrape that eases off; a short slide fades it).
 	const UShieldbreakMovementComponent* SlideMovement = Cast<UShieldbreakMovementComponent>(Movement);
 	const bool bSliding = SlideMovement && SlideMovement->IsSliding();
-	if (bSliding && !bWasSliding)
+	const float Speed = Movement->Velocity.Size2D();
+	if (bSliding)
 	{
-		StopSlideSound();
-		const float SlideVolume = FMath::GetMappedRangeValueClamped(FVector2D(600.f, 1450.f), FVector2D(0.5f, 0.9f), static_cast<float>(Movement->Velocity.Size2D()));
-		SlideSound = PlayMovementSoundTracked(EShieldbreakSound::Slide, SlideVolume);
-		++SlideSoundCount;
+		const float Target = FMath::Clamp((Speed - 600.f) / 850.f, 0.f, 1.f);
+		if (!bWasSliding)
+		{
+			StopSlideSound();
+			SlideSpeedAlpha = Target;
+			const float Volume = FMath::Lerp(0.5f, 0.9f, Target);
+			SlideSound = PlayMovementSoundTracked(EShieldbreakSound::Slide, Volume);
+			++SlideSoundCount;
+			if (SlideSound)
+			{
+				// Preserve the owner mix and per-play bank jitter through every update.
+				SlideVolumeScale = SlideSound->VolumeMultiplier / Volume;
+				SlideBasePitch = SlideSound->PitchMultiplier;
+			}
+		}
+		if (SlideSound && SlideSound->IsPlaying() && (!bWasSliding || SlideSpeedAlpha != Target))
+		{
+			SlideSpeedAlpha = FMath::FInterpTo(SlideSpeedAlpha, Target, DeltaTime, 14.f);
+			SlideSound->SetVolumeMultiplier(SlideVolumeScale * FMath::Lerp(0.5f, 0.9f, SlideSpeedAlpha));
+			SlideSound->SetPitchMultiplier(SlideBasePitch * FMath::Lerp(0.88f, 1.f, SlideSpeedAlpha));
+		}
 	}
-	else if (!bSliding && bWasSliding)
+	else if (bWasSliding)
 	{
 		StopSlideSound();
 	}
@@ -187,9 +228,7 @@ void UShieldbreakCharacterAudio::TickFootsteps(float DeltaTime)
 	}
 	FallSpeed = 0.f;
 
-	const UShieldbreakMovementComponent* ShieldbreakMovement = Cast<UShieldbreakMovementComponent>(Movement);
-	const float Speed = Movement->Velocity.Size2D();
-	if (!Movement->IsMovingOnGround() || Speed < 120.f || (ShieldbreakMovement && ShieldbreakMovement->IsSliding()))
+	if (!Movement->IsMovingOnGround() || Speed < 120.f || bSliding)
 	{
 		// Standing still resets the cadence so the first step after moving lands quickly.
 		StrideDistance = FMath::Min(StrideDistance, StrideWalk * 0.6f);
@@ -248,21 +287,13 @@ void UShieldbreakCharacterAudio::StopRechargeWhine()
 	}
 }
 
-void UShieldbreakCharacterAudio::HandleRechargeStarted()
-{
-	if (IsLocalPlayer())
-	{
-		StopRechargeWhine();
-		RechargeWhine = FShieldbreakSFX::Play2D(this, EShieldbreakSound::ShieldRecharge, 0.7f);
-	}
-}
-
 void UShieldbreakCharacterAudio::HandleShieldChanged(float NewValue, float MaxValue)
 {
 	// Any hit interrupts the recharge; reaching full ends it.
 	if (NewValue < LastShieldValue || NewValue >= MaxValue)
 	{
 		StopRechargeWhine();
+		bPendingRechargeRestart = NewValue < MaxValue && (bWasRecharging || bPendingRechargeRestart);
 	}
 
 	LastShieldValue = NewValue;
@@ -297,6 +328,8 @@ void UShieldbreakCharacterAudio::HandleVentResult(bool bSuccess)
 {
 	if (IsLocalPlayer())
 	{
+		// A late result must not replay a whine already restarted by the shield drop.
+		bPendingRechargeRestart = !bSuccess && !bRestartedThisRecharge;
 		FShieldbreakSFX::Play2D(this, bSuccess ? EShieldbreakSound::VentSuccess : EShieldbreakSound::VentFail, 0.8f);
 	}
 }
@@ -304,6 +337,9 @@ void UShieldbreakCharacterAudio::HandleVentResult(bool bSuccess)
 void UShieldbreakCharacterAudio::HandleDeath(AController* Killer)
 {
 	StopRechargeWhine();
+	bWasRecharging = false;
+	bPendingRechargeRestart = false;
+	bRestartedThisRecharge = false;
 	StopSlideSound();
 	if (GetOwner())
 	{

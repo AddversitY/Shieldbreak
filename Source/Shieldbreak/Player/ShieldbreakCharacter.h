@@ -133,8 +133,12 @@ public:
 	float GetAimAssistStrength() const { return AimAssistStrength; }
 	/** A human player with aim assist on (the Aim assist setting and sb.AimAssist). Bots never get it. */
 	bool IsAimAssistEnabled() const;
-	/** True while the right stick was used recently: full slowdown and tracking. Mouse players get a lighter slowdown. */
+	/** True when the right stick moved the view more recently than the mouse: full slowdown and tracking. Mouse players get
+	 *  a lighter slowdown. */
 	bool IsUsingGamepadLook() const;
+	/** Look speed multiplier for the current zoom: 1 at the hip, 0.55 scoped, and lower again in a second zoom in
+	 *  proportion to its narrower FOV (about 0.21 on the sniper). */
+	float GetZoomLookScale() const;
 
 	// ---- Action animations (cosmetic) ----
 
@@ -153,6 +157,11 @@ public:
 	/** A bullet hit the raised barrier: drain it instead of hurting the character. */
 	void AbsorbWithAegis(float Damage, const FVector& ImpactPoint);
 	void GrantCamo(float Duration);
+	/** Swings now: picks the enemy in front, lunges and lands the hit. */
+	void DoMelee();
+	/** This player is dead, but their swing was already on its way: lands it on Target (their killer) as thrown From where
+	 *  they died, facing Facing. A plain hit, never an assassination, and no lunge. Returns whether it connected. */
+	bool LandMeleeTrade(AController* Attacker, AShieldbreakCharacter* Target, const FVector& From, const FVector& Facing);
 
 protected:
 	virtual void BeginPlay() override;
@@ -273,7 +282,7 @@ private:
 	void Input_CrouchCompleted();
 
 	// ---- Server RPCs ----
-	UFUNCTION(Server, Reliable) void ServerMelee();
+	// (Melee goes through AShieldbreakPlayerController::ServerMeleeSwing.)
 	UFUNCTION(Server, Reliable) void ServerThrowGrenade();
 	UFUNCTION(Server, Reliable) void ServerSwapWeapon();
 	UFUNCTION(Server, Reliable) void ServerInteract();
@@ -293,7 +302,9 @@ private:
 
 	UFUNCTION(NetMulticast, Unreliable) void MulticastMeleeFX(FVector_NetQuantize ImpactLocation, bool bAssassination);
 
-	void DoMelee();
+	/** Whether a swing From there, facing Facing, can hit Candidate (alive, in the cone, in sight) and how good a target it
+	 *  is. Reach is the caller's to check. */
+	bool ScoreMeleeTarget(const AShieldbreakCharacter* Candidate, const FVector& From, const FVector& Facing, float& OutScore) const;
 	void DoThrowGrenade();
 	/** Server: the hand lets go (sb.GrenadeReleaseDelay after the press), so the grenade leaves where the arm is. */
 	void ReleaseGrenade();
@@ -368,7 +379,7 @@ private:
 	/** The armor can attach after the first tint; the suit material is swapped in when it does. */
 	bool bAppliedArmored = false;
 	float LastLocalMeleeTime = -100.f;
-	/** Last time the right stick moved the view: aim assist is stronger on a controller. */
+	/** Last time the right stick moved the view. Newer than the mouse's = on a controller, where aim assist is stronger. */
 	float LastGamepadLookTime = -100.f;
 	/** Last time the mouse moved the view: aim assist follows a target only while the player is aiming or moving. */
 	float LastMouseLookTime = -100.f;

@@ -51,9 +51,20 @@ namespace ShieldbreakTeams
 	{
 		switch (Team)
 		{
-		case Red: return FLinearColor(0.85f, 0.12f, 0.08f);
-		case Blue: return FLinearColor(0.1f, 0.35f, 0.95f);
+		// SetArmorColor recognises the two endpoints. Leave some reflectance on black flags.
+		case White: return FLinearColor::White;
+		case Black: return FLinearColor(0.035f, 0.035f, 0.035f);
 		default: return FLinearColor(0.6f, 0.6f, 0.6f);
+		}
+	}
+
+	FLinearColor GetTeamUIColor(uint8 Team)
+	{
+		switch (Team)
+		{
+		case White: return FLinearColor(0.96f, 0.96f, 0.96f);
+		case Black: return FLinearColor(0.52f, 0.52f, 0.52f);
+		default: return FLinearColor(1.f, 0.66f, 0.2f);
 		}
 	}
 
@@ -61,8 +72,8 @@ namespace ShieldbreakTeams
 	{
 		switch (Team)
 		{
-		case Red: return TEXT("Red Team");
-		case Blue: return TEXT("Blue Team");
+		case White: return TEXT("White Team");
+		case Black: return TEXT("Black Team");
 		default: return TEXT("No Team");
 		}
 	}

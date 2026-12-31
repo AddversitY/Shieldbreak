@@ -3,6 +3,7 @@ Binaries/
 DerivedDataCache/
 Intermediate/
 Saved/
+Content/Splash/BuildStamp.txt
 # Build output, except the hand-made exe icon (Art/branding/make_branding.py)
 /Build/*
 !Build/Windows/

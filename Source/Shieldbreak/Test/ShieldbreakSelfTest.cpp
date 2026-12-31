@@ -1279,6 +1279,7 @@ void AShieldbreakSelfTest::BuildSteps()
 	{
 	// (Slayer-only steps below are not re-indented, to keep diffs readable.)
 	BuildPresentationSteps();
+	BuildRoadmapSteps();
 
 	// ---- Front end ----
 	Steps.Add({ TEXT("Main menu launch rules"), nullptr,

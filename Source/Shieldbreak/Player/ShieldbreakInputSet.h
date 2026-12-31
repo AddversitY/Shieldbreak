@@ -12,6 +12,7 @@
 
 class UInputAction;
 class UInputMappingContext;
+class ULocalPlayer;
 
 /** One rebindable keyboard/mouse control. Movement directions share the Move action. */
 struct FShieldbreakKeyBinding
@@ -62,8 +63,10 @@ public:
 	const TArray<FShieldbreakKeyBinding>& GetBindings() const { return Bindings; }
 	/** The current key of a control by Id (e.g. "Melee"), or an invalid key. */
 	FKey GetKey(FName Id) const;
-	/** Short display name of a control's key, e.g. "F" or "LMB"-style names from the engine. */
-	FString GetKeyName(FName Id) const;
+	/** Falls back to keyboard/mouse when there is no device history. */
+	static bool UsesGamepad(const ULocalPlayer* LocalPlayer);
+	/** Live keyboard binding or the corresponding fixed gamepad control. */
+	FString GetKeyName(FName Id, bool bGamepad = false) const;
 	/** Keyboard and mouse buttons only; Escape stays the menu key. */
 	static bool CanBind(const FKey& Key);
 	/** Binds a control to Key. A control already on Key swaps to this control's old key. Saves and applies. */
@@ -73,6 +76,7 @@ public:
 	void SetAllKeys(const TArray<FKey>& Keys);
 
 private:
+	const FShieldbreakKeyBinding* FindBinding(FName Id) const;
 	void Build();
 	void AddBinding(FName Id, const FText& Label, UInputAction* Action, const TArray<FKey>& KeyboardKeys, const TArray<FKey>& PadKeys, uint8 MoveDirection = 0);
 	void LoadOverrides();

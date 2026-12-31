@@ -195,7 +195,7 @@ namespace ShieldbreakAmbiencePrivate
 	}
 
 	/** A procedural wave that queues the same loop again every time it runs dry, so it plays until stopped. */
-	USoundWaveProcedural* LoopingWave(const TSharedRef<FPCM>& PCM)
+	USoundWaveProcedural* LoopingWave(const TSharedRef<FPCM>& PCM, int32 StartSample)
 	{
 		USoundWaveProcedural* Wave = NewObject<USoundWaveProcedural>(GetTransientPackage());
 		Wave->SetSampleRate(Rate);
@@ -205,7 +205,9 @@ namespace ShieldbreakAmbiencePrivate
 		Wave->bLooping = false;
 		const uint8* Bytes = reinterpret_cast<const uint8*>(PCM->GetData());
 		const int32 Size = PCM->Num() * sizeof(int16);
-		Wave->QueueAudio(Bytes, Size);
+		// Procedural waves read queued samples in order. Seek only the first pass.
+		const int32 Offset = StartSample * sizeof(int16);
+		Wave->QueueAudio(Bytes + Offset, Size - Offset);
 		Wave->QueueAudio(Bytes, Size);
 		Wave->OnSoundWaveProceduralUnderflow = FOnSoundWaveProceduralUnderflow::CreateLambda([PCM](USoundWaveProcedural* Dry, int32)
 		{
@@ -227,7 +229,8 @@ namespace ShieldbreakAmbiencePrivate
 		return Attenuation;
 	}
 
-	UAudioComponent* AddLoop(AActor* Arena, const TSharedRef<FPCM>& PCM, float Volume, const FVector* WorldLocation, USoundAttenuation* Attenuation)
+	UAudioComponent* AddLoop(AActor* Arena, const TSharedRef<FPCM>& PCM, float Volume, const FVector* WorldLocation, USoundAttenuation* Attenuation,
+		int32 StartSample = 0, float Pitch = 1.f)
 	{
 		UAudioComponent* Component = NewObject<UAudioComponent>(Arena);
 		Component->bAutoActivate = false;
@@ -244,7 +247,8 @@ namespace ShieldbreakAmbiencePrivate
 		{
 			Component->bAllowSpatialization = false;
 		}
-		Component->SetSound(LoopingWave(PCM));
+		Component->SetSound(LoopingWave(PCM, StartSample));
+		Component->SetPitchMultiplier(Pitch);
 		Component->SetVolumeMultiplier(Volume);
 		Component->FadeIn(2.f, Volume);
 		return Component;
@@ -338,10 +342,14 @@ void ShieldbreakAmbience::Start(AActor* Arena, FName MapId, bool bIndoor, const 
 			const FTransform& ToWorld = Arena->GetActorTransform();
 			USoundAttenuation* FanFalloff = Falloff(150.f, 1600.f);
 			const TSharedRef<FPCM> Fan = VentFan(static_cast<int32>(Seed) ^ 0xFA4);
+			// Space starts across one 3 Hz blade cycle, with slightly different motor speeds.
+			constexpr float FanPitches[] = { 0.981f, 1.012f, 0.996f, 1.019f, 0.989f, 1.004f };
+			int32 FanIndex = 0;
 			for (const double X : { -3400.0, -2600.0, -1000.0, 1000.0, 2600.0, 3400.0 })
 			{
 				const FVector Location = ToWorld.TransformPosition(FVector(X, -3540.0, 850.0));
-				AddLoop(Arena, Fan, 0.28f, &Location, FanFalloff);
+				AddLoop(Arena, Fan, 0.28f, &Location, FanFalloff, FanIndex * Rate / 18, FanPitches[FanIndex]);
+				++FanIndex;
 				++Sources;
 			}
 			const FVector Reactor = ToWorld.TransformPosition(FVector(0.0, -2800.0, 300.0));

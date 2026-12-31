@@ -183,6 +183,7 @@ float UShieldHealthComponent::ApplyShieldbreakDamage(float Damage, const UDamage
 	const UShieldbreakDamageType* SBType = Cast<UShieldbreakDamageType>(DamageType);
 	const float ShieldMultiplier = SBType ? SBType->ShieldDamageMultiplier : 1.f;
 
+	AShieldbreakPlayerController* ShooterPC = FindHitMarkerPlayer(InstigatedBy);
 	const float ShieldBefore = Shield + Overshield;
 	const bool bHadShield = Shield > 0.f;
 	const float Leftover = AbsorbWithShield(Damage, ShieldMultiplier);
@@ -205,17 +206,26 @@ float UShieldHealthComponent::ApplyShieldbreakDamage(float Damage, const UDamage
 		}
 	}
 
-	ConfirmHit(InstigatedBy, bShieldHit, bShieldBroke, bHeadshot);
+	ConfirmHit(ShooterPC, bShieldHit, bShieldBroke, bHeadshot);
 	return Damage;
 }
 
-void UShieldHealthComponent::ConfirmHit(AController* InstigatedBy, bool bShieldHit, bool bShieldBroke, bool bHeadshot) const
+AShieldbreakPlayerController* UShieldHealthComponent::FindHitMarkerPlayer(AController* InstigatedBy) const
 {
-	// Every weapon, grenade, rocket and melee lands here, so they all give the shooter the same hit marker. Hurting
-	// yourself or a teammate gives none.
+	// Every weapon, grenade, rocket, melee and Break Pulse asks here, so they all give the shooter the same hit marker.
+	// Hurting yourself or a teammate gives none.
 	AShieldbreakPlayerController* ShooterPC = Cast<AShieldbreakPlayerController>(InstigatedBy);
 	const APawn* OwnerPawn = Cast<APawn>(GetOwner());
 	if (!ShooterPC || !OwnerPawn || OwnerPawn->GetController() == InstigatedBy || ShieldbreakTeams::AreTeammates(InstigatedBy, GetOwner()))
+	{
+		return nullptr;
+	}
+	return ShooterPC;
+}
+
+void UShieldHealthComponent::ConfirmHit(AShieldbreakPlayerController* ShooterPC, bool bShieldHit, bool bShieldBroke, bool bHeadshot) const
+{
+	if (!ShooterPC)
 	{
 		return;
 	}
@@ -224,7 +234,15 @@ void UShieldHealthComponent::ConfirmHit(AController* InstigatedBy, bool bShieldH
 	if (bDead && bHeadshot) { Flags |= EShieldbreakHitFlags::Headshot; }
 	if (bShieldHit) { Flags |= EShieldbreakHitFlags::Shield; }
 	if (bShieldBroke) { Flags |= EShieldbreakHitFlags::ShieldBreak; }
-	ShooterPC->ClientHitConfirmed(Flags);
+	// The two results a player acts on must not be lost with a dropped packet; ordinary hits are frequent and expendable.
+	if (Flags & (EShieldbreakHitFlags::Kill | EShieldbreakHitFlags::ShieldBreak))
+	{
+		ShooterPC->ClientKeyHitConfirmed(Flags);
+	}
+	else
+	{
+		ShooterPC->ClientHitConfirmed(Flags);
+	}
 }
 
 void UShieldHealthComponent::ApplyShieldOnlyDamage(float Damage, AController* InstigatedBy)
@@ -234,8 +252,17 @@ void UShieldHealthComponent::ApplyShieldOnlyDamage(float Damage, AController* In
 		return;
 	}
 
+	AShieldbreakPlayerController* ShooterPC = FindHitMarkerPlayer(InstigatedBy);
+	const float ShieldBefore = Shield + Overshield;
+	const bool bHadShield = Shield > 0.f;
 	AbsorbWithShield(Damage, 1.f);
 	ResetRechargeDelay(0.f);
+
+	// No marker when there was no shield to strip: nothing was damaged, and a marker would say otherwise.
+	if (Shield + Overshield < ShieldBefore)
+	{
+		ConfirmHit(ShooterPC, true, bHadShield && Shield <= 0.f, false);
+	}
 }
 
 float UShieldHealthComponent::AbsorbWithShield(float RawDamage, float ShieldMultiplier)
@@ -298,7 +325,9 @@ void UShieldHealthComponent::DoBreakPulse()
 
 	const UShieldTuningData& T = GetTuning();
 	const FVector Origin = Owner->GetActorLocation();
-	AController* InstigatorController = Owner->GetInstigatorController();
+	// A pawn's spawn instigator can be absent or unrelated to the player pressing Pulse.
+	const APawn* PulsePawn = Cast<APawn>(Owner);
+	AController* InstigatorController = PulsePawn ? PulsePawn->GetController() : Owner->GetInstigatorController();
 
 	TArray<FOverlapResult> Overlaps;
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(ShieldbreakBreakPulse), false, Owner);

@@ -8,6 +8,7 @@
 #include "ShieldHealthComponent.generated.h"
 
 class AController;
+class AShieldbreakPlayerController;
 class UDamageType;
 class UShieldTuningData;
 
@@ -108,8 +109,11 @@ private:
 
 	/** Returns the raw (pre-multiplier) damage the shield layers did not absorb. */
 	float AbsorbWithShield(float RawDamage, float ShieldMultiplier);
-	/** Server: tells the player who did this damage what it did (hit marker flags). */
-	void ConfirmHit(AController* InstigatedBy, bool bShieldHit, bool bShieldBroke, bool bHeadshot) const;
+	/** Server: the player to show a hit marker for damage by InstigatedBy, or null (bots, yourself, a teammate). Ask before
+	 *  applying the damage: a killed owner has already lost the controller and team this compares. */
+	AShieldbreakPlayerController* FindHitMarkerPlayer(AController* InstigatedBy) const;
+	/** Server: tells that player what the damage did (hit marker flags). Kills and shield breaks are sent reliably. */
+	void ConfirmHit(AShieldbreakPlayerController* ShooterPC, bool bShieldHit, bool bShieldBroke, bool bHeadshot) const;
 	void ResetRechargeDelay(float ExtraDelay);
 	void SetShieldInternal(float NewShield);
 	void SetOvershieldInternal(float NewOvershield);

@@ -160,7 +160,8 @@ Bindings (keyboard/mouse | gamepad):
 - Local UI state readable by HUD: `bool IsScoreboardVisible() const`, `bool IsHelpVisible() const`
   (help visible by default for the first 12 s of play).
 - Feedback Client RPCs (server calls these; implementations store local `GetWorld()->GetTimeSeconds()` stamps):
-  - `UFUNCTION(Client, Unreliable) void ClientHitConfirmed(bool bKill, bool bHeadshot);`
+  - `UFUNCTION(Client, Unreliable) void ClientHitConfirmed(uint8 Flags);` for ordinary damage
+  - `UFUNCTION(Client, Reliable) void ClientKeyHitConfirmed(uint8 Flags);` for shield breaks and kills
   - `UFUNCTION(Client, Unreliable) void ClientDamagedFrom(FVector_NetQuantize SourceLocation);`
   - `UFUNCTION(Client, Reliable) void ClientSetRespawnTime(float ServerTimeOfRespawn);`
   - Getters: `float GetLastHitConfirmTime() const`, `bool WasLastHitKill() const`, `bool WasLastHitHeadshot() const`,
@@ -292,12 +293,14 @@ void AddReserveAmmo(int32 Amount);                           // server
 Firing: the local machine runs the fire-rate/burst timer and computes the spread direction from
 `GetAimRotation()`, then applies bullet magnetism (`ApplyMagnetism`, players only; see `docs/GAME_FEEL.md`), with a
 cosmetic tracer and gun kick (no recoil: the aim never moves). Each shot calls
-`UFUNCTION(Server, Reliable) ServerFireShot(FVector_NetQuantize Origin, FVector_NetQuantizeNormal Direction)`.
-The server validates rate (with tolerance), ammo/heat, origin within 150 uu of `GetAimOrigin()`, and direction
-within `MaxSpread + MagnetismDegrees + 5°` of the server aim. It then traces `ECC_Weapon` (ignoring owner + self) and applies
+`UFUNCTION(Server, Reliable) void ServerFireShot(FVector_NetQuantize Origin, FVector_NetQuantizeNormal Direction, FVector_NetQuantizeNormal ClientAim);`.
+The server checks rate, ammo, heat and origin distance (150 cm plus 0.25 seconds of movement at current speed).
+It checks the final direction against the unbent client aim using twice the larger of base and maximum spread,
+the maximum magnetism bend and 0.5° of rounding slack. Client aim must be within 90° of the server view.
+For hitscan weapons it then traces `ECC_Weapon` (ignoring owner + self) and applies
 `UGameplayStatics::ApplyPointDamage` with `DamageCauser = this`. **Headshot rule**: if the hit component is the
 victim's `GetHeadMesh()` and `bPrecision` and the victim's shield + overshield ≤ 0 → damage × `HeadshotMultiplier`.
-After damage it calls `ClientHitConfirmed` on the instigator's `AShieldbreakPlayerController` and
+After damage, shield health sends the appropriate hit confirmation to the shooter's controller. The weapon calls
 `ClientDamagedFrom` on the victim's. It plays `MulticastShotFX(End)` (unreliable; skip the owning
 client, which already drew it). Ammo/heat/reload state is replicated `COND_OwnerOnly`. Heat weapons have no
 magazine. The cosmetic tracer is `AShieldbreakTracer::Spawn(World, Start, End, Color)`.
@@ -410,9 +413,9 @@ Rail Lance, Overshield, Aegis). Not an SMG or Plasma Rifle.
 - **Health pips** under the shield bar (only visible when shield is down). Low health turns red.
 - **Break Pulse prompt**: for `BreakPulseWindow + 0.25` s after `GetLastShieldBreakLocalTime()`, flash "PULSE" near the crosshair
   (teaches the timing).
-- Crosshair per weapon: dot + ring scaled by `GetCurrentSpreadDegrees()`. Red when a trace from the camera hits an enemy
-  character within range. Hit marker (X) for 0.28 s after `GetLastHitConfirmTime()`: white on health, blue on shield,
-  a bursting ring on a shield pop, larger and red on kills (flags from `UShieldHealthComponent::ConfirmHit`).
+- Each weapon has a dot and ring scaled by `GetCurrentSpreadDegrees()`. The ring turns orange over enemies in range.
+  The X lasts 0.28 s after `GetLastHitConfirmTime()`. Health hits are white, shield hits amber and kills larger and orange.
+  A shield pop adds a bursting ring (flags from `UShieldHealthComponent::ConfirmHit`).
   "HEADSHOT" text on headshot kills.
 - Damage direction arc toward `GetLastDamageSource()` for 1 s.
 - Bottom-right: weapon name, magazine/reserve or heat bar (OVERHEATED), reload progress. Grenade count. Holstered weapon name.

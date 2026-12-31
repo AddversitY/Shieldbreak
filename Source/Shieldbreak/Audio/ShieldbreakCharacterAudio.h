@@ -54,7 +54,6 @@ private:
 	void TickFootsteps(float DeltaTime);
 	void PlayMovementSound(EShieldbreakSound Sound, float Volume);
 
-	UFUNCTION() void HandleRechargeStarted();
 	UFUNCTION() void HandleShieldChanged(float NewValue, float MaxValue);
 	UFUNCTION() void HandleShieldBroken();
 	UFUNCTION() void HandleBreakPulse();
@@ -66,6 +65,9 @@ private:
 	/** The slide scrape in progress (faded out when the slide ends). */
 	UPROPERTY(Transient)
 	TObjectPtr<UAudioComponent> SlideSound;
+	float SlideSpeedAlpha = 0.f;
+	float SlideVolumeScale = 1.f;
+	float SlideBasePitch = 1.f;
 	bool bWasSliding = false;
 	int32 SlideSoundCount = 0;
 	int32 JumpSoundCount = 0;
@@ -74,6 +76,9 @@ private:
 	void StopSlideSound();
 
 	TWeakObjectPtr<UShieldHealthComponent> ObservedShield;
+	bool bWasRecharging = false;
+	bool bPendingRechargeRestart = false;
+	bool bRestartedThisRecharge = false;
 	float LastShieldValue = -1.f;
 	float NextBeepTime = 0.f;
 	float StrideDistance = 0.f;

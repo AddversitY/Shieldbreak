@@ -4,6 +4,22 @@ Current multiplayer uses an Unreal listen server with direct-address joins. Matc
 parties, ready-up lobbies, internet/NAT traversal, dedicated hosting and eight-human play
 are not yet verified or implemented as a complete service.
 
+## Roadmap changes pending desktop verification (2026-12-30)
+
+- Direct-address joins remain the default. The [EOS join-code scaffold](EOS_SETUP.md) is disabled.
+  Use the same package stamp on both ends. Uncooked sessions share the `dev` version, so rebuild both
+  ends from the same source when testing changed RPCs.
+- Players choose up to 16 plain characters. The server cleans names again, assigns a generic fallback and
+  appends a number for duplicates. Engine login logs can still include the computer name. Review before sharing.
+- Team resets move the newest human first when human counts differ by at least two. Bots swap back as needed.
+  `?Balance=0` disables this. Test a host map change with a connected client and confirm the host still listens.
+- `sb.MeleeTradeMs` defaults to 60 on the server. Zero disables late swings and the server caps the window at 75 ms.
+- Run `Tools/TestLagHits.ps1` after the local join and recovery tests. It sets `-SBLagHitsTest` on both processes
+  and simulates 0, 60 and 120 ms **each way**. For ordinary manual play, `-SBNetShotLog` on both ends enables only
+  the shot logs. In `Saved/Logs/LagHits-Summary.txt`, refusals match client hits by weapon and shot number.
+  Damage includes rounds the client thought missed, so the difference is a net count. Weapon swaps, raised
+  Aegis and carrying restrictions fall outside the five refusal categories.
+
 ## Server rules
 
 - `ShieldbreakMatchRules::MaxPlayers` is eight (two teams of four). The server applies this

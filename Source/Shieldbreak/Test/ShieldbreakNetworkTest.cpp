@@ -2,10 +2,12 @@
 
 #include "Shieldbreak.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "Game/ShieldbreakGameMode.h"
 #include "Game/ShieldbreakGameState.h"
 #include "Game/ShieldbreakTeams.h"
 #include "GameFramework/GameSession.h"
+#include "HAL/IConsoleManager.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "Player/ShieldbreakPlayerController.h"
@@ -13,7 +15,208 @@
 #include "Player/ShieldbreakCharacter.h"
 #include "Shield/ShieldHealthComponent.h"
 #include "Weapons/ShieldbreakDamageTypes.h"
+#include "Weapons/ShieldbreakWeapon.h"
 #include "TimerManager.h"
+#include "UObject/StrongObjectPtrTemplates.h"
+
+// ---- -SBLagHitsTest (Tools/TestLagHits.ps1): what a lagged client sees hit, against what the server accepts ----
+
+namespace ShieldbreakLagHitsPrivate
+{
+	// Crucible's clear lane on the -Y side: the client shoots along it at the host, who strafes across it.
+	const FVector ShooterMark(-2400.f, -1440.f, 100.f);
+	const FVector TargetMark(-1300.f, -1440.f, 100.f);
+	constexpr float StrafeHalfWidth = 160.f;
+	/** Shorter than a frame at the test's 60 FPS cap, so movement input and aim are refreshed every frame. */
+	constexpr float DriveInterval = 0.005f;
+	constexpr double PhaseSeconds = 12.0;
+	constexpr double FlickSeconds = 1.0;
+	constexpr double FlickDegrees = 60.0;
+	const TCHAR* const PhaseNames[] = { TEXT("track"), TEXT("strafe"), TEXT("flick") };
+
+	struct FServerState
+	{
+		TWeakObjectPtr<AShieldbreakCharacter> Shooter;
+		TWeakObjectPtr<AShieldbreakCharacter> Target;
+		double NextUpkeep = 0.0;
+		float StrafeSign = 1.f;
+	};
+
+	struct FClientState
+	{
+		double FirstTick = -1.0;
+		double ReadySince = -1.0;
+		double PhaseStart = 0.0;
+		int32 Phase = INDEX_NONE;
+		float StrafeSign = 1.f;
+		double PingSum = 0.0;
+		int32 PingSamples = 0;
+	};
+
+	/** Walks back and forth across the lane. */
+	void Strafe(AShieldbreakCharacter* Pawn, float& Sign)
+	{
+		const double Offset = Pawn->GetActorLocation().Y - ShooterMark.Y;
+		if (Offset > StrafeHalfWidth) { Sign = -1.f; }
+		else if (Offset < -StrafeHalfWidth) { Sign = 1.f; }
+		Pawn->AddMovementInput(FVector::RightVector, Sign);
+	}
+
+	void DriveServer(AShieldbreakPlayerController* HostPC, FServerState& State, UShieldbreakLagHitRecorder* Recorder)
+	{
+		UWorld* World = HostPC->GetWorld();
+		AShieldbreakCharacter* Target = Cast<AShieldbreakCharacter>(HostPC->GetPawn());
+		AShieldbreakCharacter* Shooter = nullptr;
+		for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
+		{
+			const APlayerController* Other = It->Get();
+			if (Other && !Other->IsLocalController()) { Shooter = Cast<AShieldbreakCharacter>(Other->GetPawn()); }
+		}
+		if (!Target || !Shooter || !Target->IsAlive() || !Shooter->IsAlive()) { return; }
+
+		if (State.Target.Get() != Target)
+		{
+			State.Target = Target;
+			Target->OnTakeAnyDamage.AddDynamic(Recorder, &UShieldbreakLagHitRecorder::HandleDamage);
+			const bool bPlaced = Target->TeleportTo(TargetMark, FRotator(0.f, 180.f, 0.f));
+			UE_LOG(LogShieldbreak, Log, TEXT("LagHits server placed target=%s ok=%d"), *Target->GetName(), bPlaced ? 1 : 0);
+		}
+		if (State.Shooter.Get() != Shooter)
+		{
+			State.Shooter = Shooter;
+			const bool bPlaced = Shooter->TeleportTo(ShooterMark, FRotator::ZeroRotator);
+			UE_LOG(LogShieldbreak, Log, TEXT("LagHits server placed shooter=%s ok=%d"), *Shooter->GetName(), bPlaced ? 1 : 0);
+		}
+		Strafe(Target, State.StrafeSign);
+
+		const double Now = World->GetTimeSeconds();
+		if (Now < State.NextUpkeep) { return; }
+		State.NextUpkeep = Now + 0.25;
+		// The target never dies and the shooter never runs dry, so one gun's shot numbers cover the whole run.
+		if (UShieldHealthComponent* Shield = Target->GetShieldHealth()) { Shield->GrantOvershield(Shield->GetMaxOvershield()); }
+		if (AShieldbreakWeapon* Weapon = Shooter->GetCurrentWeapon()) { Weapon->AddReserveAmmo(36); }
+	}
+
+	/** Returns true once the run is over. */
+	bool DriveClient(AShieldbreakPlayerController* PC, FClientState& State)
+	{
+		UWorld* World = PC->GetWorld();
+		const double Now = World->GetTimeSeconds();
+		if (State.FirstTick < 0.0) { State.FirstTick = Now; }
+
+		AShieldbreakCharacter* Shooter = Cast<AShieldbreakCharacter>(PC->GetPawn());
+		const AShieldbreakCharacter* Target = nullptr;
+		for (TActorIterator<AShieldbreakCharacter> It(World); It; ++It)
+		{
+			if (*It != Shooter && It->IsAlive() && !ShieldbreakTeams::AreTeammates(Shooter, *It)) { Target = *It; }
+		}
+		const bool bReady = Shooter && Shooter->IsAlive() && Shooter->GetCurrentWeapon() && Target
+			&& FVector::Dist2D(Shooter->GetActorLocation(), ShooterMark) < 500.0
+			&& FVector::Dist2D(Target->GetActorLocation(), TargetMark) < 500.0;
+		if (!bReady)
+		{
+			if (State.Phase != INDEX_NONE)
+			{
+				UE_LOG(LogShieldbreak, Error, TEXT("LagHits client failed: lost the shooter or the target mid-run."));
+				return true;
+			}
+			State.ReadySince = -1.0;
+			if (Now - State.FirstTick > 90.0)
+			{
+				UE_LOG(LogShieldbreak, Error, TEXT("LagHits client failed: the two players were never in place."));
+				return true;
+			}
+			return false;
+		}
+
+		if (State.Phase == INDEX_NONE)
+		{
+			if (State.ReadySince < 0.0) { State.ReadySince = Now; }
+			if (Now - State.ReadySince < 3.0) { return false; } // let the corrections from the teleport settle
+		}
+		if (State.Phase == INDEX_NONE || Now - State.PhaseStart >= PhaseSeconds)
+		{
+			Shooter->StopFire();
+			++State.Phase;
+			State.PhaseStart = Now;
+			if (State.Phase >= static_cast<int32>(UE_ARRAY_COUNT(PhaseNames)))
+			{
+				UE_LOG(LogShieldbreak, Log, TEXT("LagHits client done ping=%.0f"), State.PingSamples > 0 ? State.PingSum / State.PingSamples : 0.0);
+				return true;
+			}
+			UE_LOG(LogShieldbreak, Log, TEXT("LagHits client phase=%s"), PhaseNames[State.Phase]);
+		}
+		if (const AShieldbreakPlayerState* PlayerState = PC->GetPlayerState<AShieldbreakPlayerState>())
+		{
+			State.PingSum += PlayerState->GetPingInMilliseconds();
+			++State.PingSamples;
+		}
+
+		// Aim where this machine draws the target. How stale that is under lag is what the test measures.
+		FRotator Aim = (Target->GetActorLocation() + FVector(0.f, 0.f, 25.f) - Shooter->GetAimOrigin()).Rotation();
+		bool bFire = true;
+		if (State.Phase == 1)
+		{
+			Strafe(Shooter, State.StrafeSign);
+		}
+		else if (State.Phase == 2)
+		{
+			// Look well away, snap onto the target and fire at once: the server's view of the aim is still behind.
+			const double InPhase = Now - State.PhaseStart;
+			const double InFlick = FMath::Fmod(InPhase, FlickSeconds);
+			bFire = InFlick >= 0.5 && InFlick < 0.7;
+			if (InFlick < 0.5)
+			{
+				Aim.Yaw += static_cast<int32>(InPhase / FlickSeconds) % 2 == 0 ? FlickDegrees : -FlickDegrees;
+			}
+		}
+		PC->SetControlRotation(Aim);
+		const bool bFiring = Shooter->GetCurrentWeapon()->IsFiring();
+		if (bFire && !bFiring) { Shooter->StartFire(); }
+		else if (!bFire && bFiring) { Shooter->StopFire(); }
+		return false;
+	}
+
+	void StartProbe(AShieldbreakPlayerController* TestController, UWorld* TestWorld)
+	{
+		const ENetMode NetMode = TestWorld->GetNetMode();
+		if (NetMode != NM_Client && NetMode != NM_ListenServer) { return; } // the client's own world before it joins
+		// NetEmulation.* are console commands, not variables, and shipping builds leave them out.
+		UE_LOG(LogShieldbreak, Log, TEXT("LagHits NetEmulation.PktLag registered=%d"),
+			IConsoleManager::Get().IsNameRegistered(TEXT("NetEmulation.PktLag")) ? 1 : 0);
+
+		const TWeakObjectPtr<AShieldbreakPlayerController> WeakController(TestController);
+		const TSharedRef<FTimerHandle> DriveTimer = MakeShared<FTimerHandle>();
+		if (NetMode == NM_Client)
+		{
+			TestWorld->GetTimerManager().SetTimer(*DriveTimer, FTimerDelegate::CreateLambda([WeakController, DriveTimer, State = FClientState()]() mutable
+			{
+				AShieldbreakPlayerController* PC = WeakController.Get();
+				UWorld* World = PC ? PC->GetWorld() : nullptr;
+				if (World && DriveClient(PC, State)) { World->GetTimerManager().ClearTimer(*DriveTimer); }
+			}), DriveInterval, true);
+			return;
+		}
+		const TStrongObjectPtr<UShieldbreakLagHitRecorder> Recorder(NewObject<UShieldbreakLagHitRecorder>());
+		TestWorld->GetTimerManager().SetTimer(*DriveTimer, FTimerDelegate::CreateLambda([WeakController, Recorder, State = FServerState()]() mutable
+		{
+			AShieldbreakPlayerController* HostPC = WeakController.Get();
+			if (HostPC && HostPC->GetWorld()) { DriveServer(HostPC, State, Recorder.Get()); }
+		}), DriveInterval, true);
+		UE_LOG(LogShieldbreak, Log, TEXT("LagHits server ready"));
+	}
+}
+
+void UShieldbreakLagHitRecorder::HandleDamage(AActor* DamagedActor, float Damage, const UDamageType* DamageType, AController* InstigatedBy, AActor* DamageCauser)
+{
+	const AShieldbreakWeapon* Weapon = Cast<AShieldbreakWeapon>(DamageCauser);
+	if (Weapon && InstigatedBy && !InstigatedBy->IsLocalController())
+	{
+		UE_LOG(LogShieldbreak, Log, TEXT("LagHits server landed weapon=%s damage=%.1f"), *Weapon->GetClass()->GetName(), Damage);
+	}
+}
+
+// ---- Entry point ----
 
 void FShieldbreakNetworkTest::Start(AShieldbreakPlayerController* TestController)
 {
@@ -51,6 +254,11 @@ void FShieldbreakNetworkTest::Start(AShieldbreakPlayerController* TestController
 				World->GetTimerManager().ClearTimer(*ImpactTimer);
 			}
 		}), 0.5f, true);
+		return;
+	}
+	if (FParse::Param(FCommandLine::Get(), TEXT("SBLagHitsTest")))
+	{
+		ShieldbreakLagHitsPrivate::StartProbe(TestController, TestWorld);
 		return;
 	}
 	if (!FParse::Param(FCommandLine::Get(), TEXT("SBNetworkTest"))) { return; }
