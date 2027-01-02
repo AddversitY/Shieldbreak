@@ -407,6 +407,11 @@ void AShieldbreakSelfTest::BuildKeelTraversalSteps(const AShieldbreakArena* Aren
 			Check(TEXT("Keel traversal: all mirrored spawns have floor and standing room"), SafeSpawns == 10 && SafeSpawns == Layout.Spawns.Num(),
 				FString::Printf(TEXT("%d/%d clear"), SafeSpawns, Layout.Spawns.Num()));
 
+			// -SBKeelLoop4Sightlines moves the consoles 80 cm toward mid and takes 220 cm off the baffles' inner end
+			// (ApplyLoop4Sightlines in ShieldbreakArena.cpp).
+			const bool bSightlines = (Flags & SBKeelBit_Loop4Sightlines) != 0;
+			const double ConsoleX = bSightlines ? 4390.0 : 4470.0;
+			const double BaffleY = bSightlines ? 1670.0 : 1560.0, BaffleLength = bSightlines ? 600.0 : 820.0;
 			bool bBridge = true, bBalcony = true, bDock = true, bCover = true, bJumps = true;
 			for (const double X : { -1.0, 1.0 })
 			{
@@ -424,7 +429,7 @@ void AShieldbreakSelfTest::BuildKeelTraversalSteps(const AShieldbreakArena* Aren
 				for (const double Y : { -1.0, 1.0 })
 				{
 					bBridge &= HasFlight(FVector(X * 4750, Y * 1150, 350), FVector(X * 4750, Y * 450, 700), 300)
-						&& HasBlock(FVector(X * 4470, Y * 750, 405), FVector(200, 300, 110))
+						&& HasBlock(FVector(X * ConsoleX, Y * 750, 405), FVector(200, 300, 110))
 						&& Clear(FVector(X * 4450, Y * 2200, 350), FVector(X * 4450, Y * 1000, 350));
 					bBalcony &= HasBlock(FVector(X * 2400, Y * 2180, 330), FVector(800, 300, 40))
 						&& HasFlight(FVector(X * 2000, Y * 2180, 350), FVector(X * 1300, Y * 2180, 0), 300)
@@ -433,7 +438,7 @@ void AShieldbreakSelfTest::BuildKeelTraversalSteps(const AShieldbreakArena* Aren
 						&& Clear(FVector(X * 1300, Y * 2180, 0), FVector(X * 1300, Y * 2530, 0));
 					bDock &= HasFlight(FVector(X * 3900, Y * 2280, 350), FVector(X * 3200, Y * 2280, 0), 500);
 					// The baffle leaves 390 cm from the flank jamb and 480 cm from the window wall.
-					bCover &= HasBlock(FVector(X * 3290, Y * 1560, 455), FVector(200, 820, 210))
+					bCover &= HasBlock(FVector(X * 3290, Y * BaffleY, 455), FVector(200, BaffleLength, 210))
 						&& Screened(FVector(X * 4200, Y * 1500, 506), FVector(0, Y * 1500, 506))
 						&& Clear(FVector(X * 3600, Y * 1500, 350), FVector(X * 3600, 0, 350));
 					bJumps &= HasBlock(FVector(X * 400, Y * 350, 700), FVector(200, 100, 100))

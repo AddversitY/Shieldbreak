@@ -13,6 +13,7 @@ enum EShieldbreakKeelLayoutBits : uint32
 	SBKeelBit_B3_DockStairs = 1u << 4,     // -SBNoKeelB3 (its bridge door move also needs B1)
 	SBKeelBit_B4_CoverFlag = 1u << 5,      // -SBNoKeelB4
 	SBKeelBit_B5_SkillJumps = 1u << 6,     // -SBNoKeelB5
+	SBKeelBit_Loop4Sightlines = 1u << 7,   // -SBKeelLoop4Sightlines (opt-in, default off)
 };
 
 // Shared by the local arena builder, GameState replication and the layout A/B tests.

@@ -57,6 +57,11 @@ namespace ShieldbreakTeams
 		}
 	}
 
+	FLinearColor GetObjectiveColor(uint8 Team)
+	{
+		return Team == Blue ? FLinearColor(0.42f, 0.40f, 0.37f) : GetTeamColor(Team);
+	}
+
 	bool IsTeamColor(const FLinearColor& Color)
 	{
 		return Color.Equals(GetTeamColor(Red)) || Color.Equals(GetTeamColor(Blue));

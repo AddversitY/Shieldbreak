@@ -1,0 +1,1 @@
+SM_SB_Kit_KeelLoop4_GravLiftPad: 780 tris, 448 verts, X -90.0..90.0 Y -90.0..90.0 Z 0.0..30.0, slots M_HullFrame, M_HullPlate, M_HullAmber
