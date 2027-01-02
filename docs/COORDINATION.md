@@ -1,30 +1,31 @@
-## Keel loop 3: review fixes, white and black teams, five set pieces, side cues. MERGED LOCALLY, NOT YET BUILT OR RUN IN UNREAL (2027-01-02)
+## Keel loop 3 desktop results (DESKTOP-888HMR5, 2027-01-02, 04:50–05:52 ET)
 
-Local branch `mm/loop3/merged` on `main` `6ae68555`, not pushed. It joins T2 (GPT-6.2 Sol, `9a9ac624`), T3b (GPT-6.2 Sol, `c07c43f2`), T4 (Claude Opus 5.6, `30ed5e79`) and T5 (GPT-6.3 Astra, `5d91cb54`). Merged and reviewed by Claude Opus 5.6 (T9); all four merged without conflicts. No desktop claim was made.
+Built and tested in Unreal Engine 5.8.4 on Vincent's desktop (`DESKTOP-888HMR5`, AutoSDK `UE_SDKS_ROOT` + `-Compiler=VisualStudio2022`). Local branch `mm/loop3/merged` on `main` `6ae68555`, not pushed and not merged. Joins T2 (GPT-6.2 Sol, `9a9ac624`), T3b (GPT-6.2 Sol backup for Gemini Neon 429, `c07c43f2`), T4 (Claude Opus 5.6, `30ed5e79`), T5 (GPT-6.3 Astra, `5d91cb54`), and T9 (Claude Opus 5.6 integration + final combined-diff review, `5bc3a898`). Desktop lock claimed at 04:50 ET and released at 05:53 ET.
 
-- **T2:** the artifact self-test fails when a mesh is missing. The controls panel stays hidden with `-SBArtifactShots` or `-SBCleanShots`.
-- **T3b:** teams are White (id 0, -X) and Black (id 1, +X) with amber trim, in place of red and blue.
-- **T4:** five Blender set pieces, 20 placed, 15,200 triangles, visual only ([KEEL_LOOP3_ARTIFACTS.md](KEEL_LOOP3_ARTIFACTS.md)). `-SBNoKeelLoop3Artifacts` removes them; `-SBNoKeelArtifacts` removes both sets.
-- **T5:** instanced door, threshold and stair markings ([KEEL_LOOP3_VISUALS.md](KEEL_LOOP3_VISUALS.md)). `-SBNoKeelLoop3Visuals` removes them.
-
-**Fixed in the review (T9)**
-- The fail-closed artifact test now covers the loop 3 set too: meshes, one component per half for team pieces, instance counts, clearance, and zero components when switched off. **Import the loop 3 meshes before any Keel self-test.**
-- Black team names, objective markers and classic-HUD feed text were the new dark graphite; they now use the grey of the kill feed.
-- A hill nobody holds was white, like one the White team holds. It is now amber, in the world and on the HUD.
-- `VerifyKeelLoop2.ps1` expects all 11 meshes and reruns its steps when a loop 3 mesh changes.
-- Self-test report lines say white and black. The `NetTest roster red= blue=` tokens stay, because `Test4v4Network.ps1` reads them.
-
-**Checked offline.** Both artifact checkers and `git diff --check` pass. The artifact, visuals, map data and artifact self-test code compiled against small stand-in UE types and ran on the real Keel layout, with B1 to B5 on, off and one at a time. No T5 strip meets a T4 or loop 2 piece: the nearest is 197 cm below a Fairlead, and the lintel strips end at z 733 (Fairleads start at 930). The team colour functions were compiled the same way, and no free-for-all colour matches a team. The HUD, arena, armour and objective changes have only been read.
-
-**Desktop, in order (T10):**
-1. `Tools\ImportKeelLoop3Artifacts.bat`; check `MapArtImport.txt` for `RESULT OK, 5 meshes`. Then build.
-2. Full suite, Keel tour, traversal, and `-SBTestFilter=artifacts` by default, with `-SBNoKeelLoop3Artifacts` and with `-SBNoKeelArtifacts`.
-3. Three alternating 1080p fixed-view runs, default against `-SBNoKeelLoop3Artifacts` and against `-SBNoKeelLoop3Visuals` (target 78.1 FPS or more).
-4. `Tools\Test4v4Network.ps1`, and a King of the Hill and a Capture the Flag match, for the new colours.
-5. Look at the bridges: pass 2 made their strips neutral to stop coloured bounce light, and they are amber again. If the hull turns orange, compare with `-SBTrimGlow=0`.
-6. Commit the five imported `.uasset` files through Git LFS.
-
-**Desktop results:** pending T10.
+- **Baseline on `main` `6ae68555` (T1, covers rebuild of ragdoll-logging commit `aba93eff`):**
+  - Build: `BUILD_EXIT=0` (143s).
+  - Full self-test suite: **223 passed, 4 failed** (3 reload-pose sampling flakes + 1 ragdoll pile-up check; avg 106.6 FPS over 75s with 4 bots).
+  - Keel tour: **77 passed, 0 failed** (avg 139.5 FPS over 75s with 4 bots).
+  - Traversal: **24 passed, 0 failed**. Artifacts: **4 passed, 0 failed**.
+  - 1080p fixed-view FPS medians (3 alternating runs each): **108.9 FPS** with artifacts ON (`108.9 / 107.4 / 109.4`), **109.1 FPS** with `-SBNoKeelArtifacts` (`109.4 / 108.4 / 109.1`).
+- **Loop 3 merged (`mm/loop3/merged`, `5bc3a898` + 5 Loop 3 uassets, T10):**
+  - UE Import + Nanite (`Tools\ImportKeelLoop3Artifacts.bat`): `IMPORT_EXIT=0` (28s), 5 uassets (`SM_SB_Kit_KeelLoop3_{Fairlead,Figurehead,Floodgate,Loom,SoundingLine}.uasset`).
+  - C++ Build: `BUILD_EXIT=0` (108s).
+  - Full self-test suite: **229 passed, 0 failed** (avg **135.4 FPS** over 75s with 4 bots).
+  - Keel tour: **79 passed, 0 failed** (avg **161.3 FPS** over 75s with 4 bots).
+  - Traversal: **24 passed, 0 failed**.
+  - Fail-closed artifact tests: **6/6** ON (`6/6` Loop 2 + `8/8` Loop 3 components, least drop 580 cm), **5/5** with `-SBNoKeelLoop3Artifacts` (0 Loop 3 components), **4/4** with `-SBNoKeelArtifacts` (0 Loop 2 + 0 Loop 3 components).
+  - 1080p fixed-view FPS medians (3 alternating runs each):
+    - **ALL ON** (Loop 2 + Loop 3 artifacts + Loop 3 visuals): **109.2 FPS** (`109.1 / 109.6 / 109.2`, **+0.3 FPS** vs baseline `108.9 FPS`).
+    - `-SBNoKeelLoop3Artifacts`: **109.4 FPS** (`109.3 / 109.4 / 109.5`).
+    - `-SBNoKeelLoop3Visuals`: **109.0 FPS** (`109.0 / 108.5 / 109.0`).
+    - `-SBNoKeelArtifacts -SBNoKeelLoop3Visuals`: **108.9 FPS** (`108.9 / 108.9 / 108.9`).
+  - Visual check: `a01`/`a03` artifact captures confirmed free of the controls overlay; HUD shows WHITE / BLACK with amber trim (zero red/blue); door/bridge framing and all 5 Loop 3 Blender artifacts verified clean with no orange hull wash.
+- **Simulated-lag report on PR #49 (`1d51832f`, T7, report only — NOT merged):**
+  - Build: `BUILD_EXIT=0` (138s). `Tools\TestLagCompSim.ps1` ran 4 local two-process listen matches (205s, exit 1).
+  - At 60 ms ± 10 ms per-process delay (~236 ms RTT): `sb.LagComp 0` confirmed **2/24 (8.3%)** with **22 ghost misses**; `sb.LagComp 1` confirmed **20/23 (87.0%, +18 shots)** with **3 ghost misses (-19)**, **0 ghost hits**, **0 rejected**, and **20 historical damage hits** (max rewind 150 ms).
+  - Exit 1 reason: even at 0 ms added delay on 60 Hz `-nullrhi` loopback, UE authoritative `MeanPingMs` reported 86.8 ms / 84.2 ms (exceeding the script's hard `<= 50 ms` zero-delay ceiling) and 20/24 confirmed (below `>= 22/24`).
+- **Not run in T10:** `Tools\Test4v4Network.ps1` and manual KotH/CTF playtest for the new team colours (still worth a quick spot check before release).
 
 ## Keel loop 2 desktop results (DESKTOP-888HMR5, 2027-01-02, about 01:35-02:46 ET)
 
