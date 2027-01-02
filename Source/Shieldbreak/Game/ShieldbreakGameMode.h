@@ -196,6 +196,7 @@ private:
 	float StrandedCheckCountdown = 1.f;
 	// Objective modes.
 	void SpawnObjectives();
+	void ResetHillRotation(const AShieldbreakArena& Arena);
 	void ResetObjectives();
 	void TickObjectives(float DeltaSeconds);
 	int32 GetModeScoreLimit() const;
@@ -207,6 +208,7 @@ private:
 	TObjectPtr<AShieldbreakHill> Hill;
 
 	int32 HillIndex = 0;
+	bool bReverseKeelSideHills = false;
 	float HillMoveTimer = 0.f;
 	float ObjectiveSecondAccumulator = 0.f;
 

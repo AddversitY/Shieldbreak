@@ -3,6 +3,7 @@
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Game/ShieldbreakArena.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "Net/UnrealNetwork.h"
@@ -65,6 +66,7 @@ void AShieldbreakWeaponPickup::GetLifetimeReplicatedProps(TArray<FLifetimeProper
 void AShieldbreakWeaponPickup::BeginPlay()
 {
 	Super::BeginPlay();
+	AShieldbreakArena::TrimKeelPickup(this);
 
 	if (HasAuthority())
 	{
