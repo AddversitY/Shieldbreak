@@ -1,0 +1,5 @@
+SM_SB_Kit_KeelLoop5_RampStringer: 324 tris, 188 verts, X -100.0..100.0 Y -9.0..17.3 Z -46.0..2.4, slots M_HullFrame, M_Ivory, M_HullAmber, M_AlienDark, M_HullPlate
+SM_SB_Kit_KeelLoop5_CoverArmor: 404 tris, 232 verts, X -75.0..75.0 Y -10.0..20.2 Z 0.0..162.2, slots M_HullFrame, M_Ivory, M_HullAmber, M_AlienDark, M_HullPlate
+SM_SB_Kit_KeelLoop5_PlatformFascia: 504 tris, 286 verts, X -100.0..100.0 Y -9.0..20.8 Z -58.0..2.4, slots M_HullFrame, M_Ivory, M_HullAmber, M_AlienDark, M_HullPlate
+SM_SB_Kit_KeelLoop5_WallButtress: 772 tris, 420 verts, X -80.0..80.0 Y 0.0..23.0 Z 0.0..380.0, slots M_HullFrame, M_AlienDark, M_Ivory, M_HullPlate, M_ShellPlate
+SM_SB_Kit_KeelLoop5_CornerCap: 294 tris, 165 verts, X -19.0..22.0 Y -19.0..22.0 Z 0.0..162.4, slots M_HullFrame, M_Ivory, M_AlienDark, M_HullPlate, M_HullAmber
