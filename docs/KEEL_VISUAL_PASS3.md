@@ -1,6 +1,6 @@
 # Keel visual pass 3
 
-**On by default. Uncompiled in Unreal.** Launch with `-SBNoKeelPass3` to restore the
+**On by default. Built and run on the desktop as part of `5a2840c0` (2027-01-01); Vincent has not approved the look yet.** Launch with `-SBNoKeelPass3` to restore the
 [pass 2](KEEL_VISUAL_PASS2.md) look with all other options held constant. To compare
 against #41, disable both passes. The rough fixes, FPS trim and window selection are
 independent. Painted space remains the default, with photos opt-in via `-SBKeelPhotoSpace`.

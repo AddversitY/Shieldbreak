@@ -65,7 +65,8 @@ the Lumen reflections and Lumen scene lighting passes.
 
 ## FPS pass 3 (2027-01-01)
 
-**Not built or run yet.** No gain is claimed. On by default; `-SBNoKeelFpsPass3` turns all of it off. It is separate from
+**Built and run on the desktop as part of `5a2840c0` (2027-01-01), before the setting rename below.** It has not been measured on
+its own, so no separate gain is claimed. On by default; `-SBNoKeelFpsPass3` turns all of it off. It is separate from
 `-SBNoKeelFpsTrim`, `-SBNoKeelRoughFix` and `-SBNoKeelPass2`.
 
 | Change | Was | Now | What could look different |

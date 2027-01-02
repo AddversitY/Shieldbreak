@@ -31,7 +31,7 @@ All Keel walls with openings are **60 cm thick** (`Design/maps/shieldbreak_maps.
 | **South band wall** (`y = -2000`) | **Deck–Galleries ramp door** | `y = -2000` | `x = ±2800..±2300` | 5.0 m | `350 → 700` | 3.5 m | Approach deck ↔ Galleries lane ramp | `shieldbreak_maps.py:287-288` |
 | **South band wall** (`y = -2000`) | **Galleries trench mouth** | `y = -2000` | `x = -1000..1000` (two mirrored halves meeting at `x = 0`) | 20.0 m | `0 → 450` | 4.5 m | Cradle trench ↔ Galleries floor | `shieldbreak_maps.py:287-288` |
 
-> **Since these notes (2027-01-01, uncompiled):** each `x = ±2550, y = ±2000` flank door now has a flat landing 270 cm deep
+> **Since these notes (2027-01-01, built and tested on the desktop in `5a2840c0`):** each `x = ±2550, y = ±2000` flank door now has a flat landing 270 cm deep
 > (`y = ±2030..±2300`, as wide as the door) and its stairs run `(±2550, ±2300, 350)` → `(±2550, ±3000, 0)`, 26.6°. The overwatch
 > stairs' foot is at `x = ±4170` (240 cm from the window wall). Both are applied when the map is built, so the map script and the
 > tables here still show the old numbers. `-SBNoKeelDoorLandings` removes the landings, `-SBNoKeelTraversalFix` removes both.
