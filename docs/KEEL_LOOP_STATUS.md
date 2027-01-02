@@ -327,6 +327,7 @@ Gathered directly from `Source/Shieldbreak/Game/ShieldbreakArena.cpp`, `Source/S
 | `-SBNoSpawnFix` | off (fix **on**) | Restores the old spawn sightline selection (all maps). |
 | `-SBNoKeelCenteredNav` | off (on) | Restores the old Keel bot waypoint grid. |
 | `-SBNoKeelHillShuffle` | off (on) | Restores the fixed Keel hill order. |
+| `-SBNoKeelArtifacts` | off (artifacts **on**) | Removes the six hanging artifacts ([KEEL_ARTIFACTS.md](KEEL_ARTIFACTS.md)). Visual only, no collision. |
 | `-SBNoKeelPass3` | off (Pass 3 **on**) | Disables Visual Pass 3 (amber door/trench cues, lighter jambs, neutral edge/overhead guides, neutral bridge canopy lights, warm grey 01/02 decals), restoring Pass 2 look. |
 | `-SBNoKeelFpsPass3` | off (FPS Pass 3 **on**) | Disables FPS Pass 3 (translucency lighting CVars, fan rotor/pickup Lumen distance-field opt-out, unrendered fan pause). |
 | `-SBNoKeelPass2` | off (Pass 2 **on**) | Disables Visual Pass 2 (graphite plate tint/roughness, calmer steel, neutral silver bridge trim, pearl wall/column seams), restoring `#41` look. |

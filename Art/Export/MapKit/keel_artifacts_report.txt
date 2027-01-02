@@ -1,0 +1,6 @@
+SM_SB_Kit_KeelArtifact_Keelstone: 1976 tris, 1080 verts, X -860.0..860.0 Y -634.5..634.5 Z -352.0..0.0, slots M_HullPlate, M_HullAmber, M_HullFrame
+SM_SB_Kit_KeelArtifact_Tourniquet: 1536 tris, 836 verts, X -105.0..105.0 Y -431.6..382.6 Z -462.9..0.0, slots M_HullPlate, M_HullAmber, M_HullFrame
+SM_SB_Kit_KeelArtifact_Choir: 1556 tris, 878 verts, X -505.0..505.0 Y 0.0..152.0 Z 0.0..784.0, slots M_HullFrame, M_HullPlate, M_HullAmber
+SM_SB_Kit_KeelArtifact_Astrolabe: 1668 tris, 880 verts, X -316.6..316.6 Y -320.0..320.0 Z -161.8..6.0, slots M_HullPlate, M_HullAmber, M_HullFrame, M_ShellLamp
+SM_SB_Kit_KeelArtifact_Semaphore: 1296 tris, 724 verts, X -55.0..55.0 Y -442.1..442.1 Z -172.2..210.0, slots M_HullPlate, M_HullFrame, M_HullAmber, M_ShellLamp
+SM_SB_Kit_KeelArtifact_MooringWinch: 1532 tris, 828 verts, X -360.0..385.0 Y -190.0..222.0 Z -523.4..0.0, slots M_HullFrame, M_HullPlate, M_HullAmber
