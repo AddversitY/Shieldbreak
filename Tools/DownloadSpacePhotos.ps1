@@ -10,7 +10,7 @@ $files = @(
     # NASA/JPL/SSI PIA07782, Cassini cylindrical map of Jupiter: https://photojournal.jpl.nasa.gov/catalog/PIA07782
     @{ Url = "https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia07/pia07782/PIA07782.tif"; Name = "T_SB_SpacePlanet.tif" },
     # NASA SVS 4720, CGI Moon Kit (LRO colour, 4k): https://svs.gsfc.nasa.gov/4720
-    @{ Url = "https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/lroc_color_poles_4k.tif"; Name = "T_SB_SpaceMoon.tif" }
+    @{ Url = "https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/lroc_color_poles_4k.tif"; Name = "T_SB_SpaceMoon.tif" }
 )
 
 function Confirm-SpacePhoto([string]$Path, [string]$Name) {
