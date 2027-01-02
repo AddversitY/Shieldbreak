@@ -1,7 +1,7 @@
 """Checks Keel's loop 5 structural kit without Unreal or Blender: python Tools/check_keel_loop5_struct_kit.py
 
 Reads the exported FBX files themselves, the build report, the map data (both layouts: B1-B5 on, and off) and the C++, and plans
-the same placements the game does. Fails if:
+the same placements the game does, under loop 5's trusses and loop 4's. Fails if:
   - an FBX is missing, empty, differs from the build report, or has a slot the game does not bind;
   - a piece or the whole kit is outside its triangle budget, or a mesh is outside its declared size;
   - a mesh path the C++ loads has no FBX, or an FBX has no C++ name;
@@ -63,10 +63,17 @@ def shape_problems(name, points, tris):
 def constants():
     code = CODE.read_text().split('PLAN BEGIN', 1)[1].split('PLAN END', 1)[0]
     values = {k: float(v) for k, v in re.findall(r'(\w+) = (\d+\.\d+)[,;]', code)}
+    corbel = re.search(r'DeckEdge = ([\d.]+), WallY = ([\d.]+), DeckZ = ([\d.]+), CorbelZ = ([\d.]+);', code)
     posts = [tuple(base.numbers(m)) for m in re.findall(r'\{ ([-\d., ]+) \},', code.split('WallPosts[]', 1)[1].split('};', 1)[0])]
-    if len(posts) != 4 or any(k not in values for k in ('StringerLength', 'ArmorWidth', 'FasciaHeight', 'ButtressHeight', 'CapHeight', 'RampMargin', 'PodSkin')):
+    if len(posts) != 2 or not corbel or any(k not in values for k in ('StringerLength', 'ArmorWidth', 'FasciaHeight', 'ButtressHeight', 'CapHeight', 'RampMargin', 'PodSkin')):
         raise RuntimeError('Could not read the plan in ' + CODE.name)
-    return values, posts
+    return values, posts, [float(n) for n in corbel.groups()]
+
+
+def trusses(decluttered):
+    """Where the vault trusses hang, from ShieldbreakKeelLoop5Declutter.cpp."""
+    row = re.search(r'double %s\[\] = \{(.*?)\};' % ('Bays' if decluttered else 'Loop4'), (GAME / 'ShieldbreakKeelLoop5Declutter.cpp').read_text())
+    return base.numbers(row.group(1))
 
 
 Side = namedtuple('Side', 'along_x out plane start end')
@@ -77,9 +84,9 @@ def half_up(value):
 
 
 class Plan:
-    def __init__(self, solids, ramps, thickness):
-        """solids: [(low, high)]; ramps: [(start, end, width)]; thickness: one per ramp."""
-        self.c, posts = constants()
+    def __init__(self, solids, ramps, thickness, hung):
+        """solids: [(low, high)]; ramps: [(start, end, width)]; thickness: one per ramp; hung: the trusses' x."""
+        self.c, posts, (deck_edge, wall_y, deck_z, corbel_z) = constants()
         self.solids, self.ramps, self.out = solids, list(zip(ramps, thickness)), []
         for low, high in solids:
             size = [b - a for a, b in zip(low, high)]
@@ -98,6 +105,12 @@ class Plan:
             for sx in (-1, 1):
                 for sy in (-1, 1):
                     self.pilaster(Side(True, sy * out, sy * y, 0, 0), sx * x, z0, z1, 1.0)
+        half = self.c['ButtressWidth'] / 2
+        for x in hung:
+            for sy in (-1, 1) if abs(x) >= deck_edge else ():
+                side = Side(True, -sy, sy * wall_y, x - half, x + half)
+                if len(self.showing(side, deck_z, corbel_z, 2 * half)) == 1:
+                    self.pilaster(side, x, deck_z, corbel_z, 1.0)
 
     @staticmethod
     def sides(low, high):
@@ -248,11 +261,11 @@ class Plan:
                                           length / count / self.c['StringerLength'], 1.0))
 
 
-def plan(reworked=True):
+def plan(reworked=True, decluttered=True):
     solids, ramps = base.layout(reworked)
     # Every Keel ramp is a 40 cm slab, except B1's overwatch flights, which are filled down to the deck.
     thickness = [320.0 if reworked and abs(r[0][0]) == 4750 else 40.0 for r in ramps]
-    return Plan(solids, ramps, thickness).out
+    return Plan(solids, ramps, thickness, trusses(decluttered)).out
 
 
 def box_of(place, skin=0.0):
@@ -321,9 +334,9 @@ def check_files(problems):
     return tris_of
 
 
-def check_plan(reworked, tris_of, problems):
-    kind = 'B1-B5' if reworked else 'authored'
-    places, (_, ramps) = plan(reworked), base.layout(reworked)
+def check_plan(reworked, decluttered, tris_of, problems):
+    kind = ('B1-B5' if reworked else 'authored') + ('' if decluttered else ', loop 4 ceiling')
+    places, (_, ramps) = plan(reworked, decluttered), base.layout(reworked)
     counts = Counter(p.kind for p in places)
     spots = [Counter((p.kind, round(abs(p.x)), round(p.y), round(p.z), round(p.sx, 2), round(p.sz, 2)) for p in places if (p.x > 0) == right) for right in (False, True)]
     if spots[0] != spots[1]:
@@ -333,7 +346,7 @@ def check_plan(reworked, tris_of, problems):
     twice = [spot for spot, n in Counter((p.kind, round(p.x), round(p.y), round(p.z), round(p.yaw)) for p in places).items() if n > 1]
     problems += [f'{kind}: placed twice: {spot}' for spot in twice]
     # The pack kit's column and plinth dressing is not there when this kit is.
-    overhead = [(what, box) for what, box in loop3.dressing() if what in ('command canopy', 'torn rib', 'vent fan', 'truss corbel') or what.startswith('loop 2')]
+    overhead = [(what, box) for what, box in loop3.dressing({abs(x) for x in trusses(decluttered)}) if what in ('command canopy', 'torn rib', 'vent fan', 'truss corbel') or what.startswith('loop 2')]
     overhead += [('loop 3 ' + name, loop3.placed(v, place)) for name, piece in loop3.pieces().items() for place in piece.places for v in piece.volumes]
     for p in places:
         limit, low_high = LIMITS[p.kind], box_of(p, HULL_SKIN)
@@ -356,14 +369,15 @@ def check_plan(reworked, tris_of, problems):
                     and low_high[0][2] < top + 200 and low_high[1][2] > top + 5:
                 problems.append(f'{spot}: on the flight {ramp}')
     total = sum(tris_of.get(k, 0) * n for k, n in counts.items())
-    print(f'{kind:8} ' + ', '.join(f'{counts[k]} {k}' for k in LIMITS) + f': {len(places)} instances, {total} triangles before Nanite')
+    print(f'{kind:24} ' + ', '.join(f'{counts[k]} {k}' for k in LIMITS) + f': {len(places)} instances, {total} triangles before Nanite')
 
 
 def main():
     problems = []
     tris_of = check_files(problems)
     for reworked in (True, False):
-        check_plan(reworked, tris_of, problems)
+        for decluttered in (True, False):
+            check_plan(reworked, decluttered, tris_of, problems)
     print('RESULT ' + ('OK' if not problems else 'FAILED\n  ' + '\n  '.join(problems)))
     return 1 if problems else 0
 

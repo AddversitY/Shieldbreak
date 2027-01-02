@@ -3,6 +3,8 @@
 // components of either set, with -SBNoKeelLoop3Artifacts zero of the loop 3 set.
 // The gravity lifts must wear the loop 4 floor emitter and show no pole; with -SBNoKeelLoop4GravLift, both old shapes.
 // The loop 5 structure check verifies that imported meshes actually reach the live arena, and that the off switch removes them.
+// The loop 5 materials check does the same for the hull finishes.
+// The loop 5 declutter check counts everything that hangs from the ceiling, against loop 4's numbers with -SBNoKeelLoop5Declutter.
 // -SBArtifactShots captures the artifact views plus the loop 5 comparisons (-SBShotTag=<name>, -SBCleanShots hides the HUD).
 
 #include "Test/ShieldbreakSelfTest.h"
@@ -20,11 +22,15 @@
 #include "Game/ShieldbreakGameMode.h"
 #include "Game/ShieldbreakGravLift.h"
 #include "Game/ShieldbreakKeelArtifacts.h"
+#include "Game/ShieldbreakKeelLayout.h"
 #include "Game/ShieldbreakKeelLoop3Artifacts.h"
+#include "Game/ShieldbreakKeelLoop5Declutter.h"
+#include "Game/ShieldbreakKeelLoop5StructKit.h"
 #include "Game/ShieldbreakObjectives.h"
 #include "Game/ShieldbreakTeams.h"
 #include "GameFramework/HUD.h"
 #include "GameFramework/PlayerController.h"
+#include "Materials/MaterialInstance.h"
 #include "Math/BoxSphereBounds.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
@@ -43,19 +49,24 @@ namespace ShieldbreakKeelArtifactStepsPrivate
 		TArray<FBox> Volumes;
 	};
 
-	TArray<FExpected> Loop2()
+	TArray<FExpected> Loop2(bool bDeclutter)
 	{
 		TArray<FExpected> Out;
 		for (const ShieldbreakKeelArtifacts::FPiece& Piece : ShieldbreakKeelArtifacts::Pieces())
 		{
-			Out.Add({ FString::Printf(TEXT("KeelArtifact_%s"), Piece.Name), FString::Printf(TEXT("SM_SB_Kit_KeelArtifact_%s"), Piece.Name),
-				Piece.At, Piece.Volumes });
+			FExpected Set{ FString::Printf(TEXT("KeelArtifact_%s"), Piece.Name), FString::Printf(TEXT("SM_SB_Kit_KeelArtifact_%s"), Piece.Name),
+				Piece.At, Piece.Volumes };
+			if (bDeclutter)
+			{
+				Set.At.RemoveAll([&Piece](const FTransform& Where) { return !ShieldbreakKeelLoop5Declutter::KeepsArtifact(Piece.Name, Where); });
+			}
+			Out.Add(MoveTemp(Set));
 		}
 		return Out;
 	}
 
 	/** The team pieces have one component per half of the map. */
-	TArray<FExpected> Loop3(uint32 LayoutFlags)
+	TArray<FExpected> Loop3(uint32 LayoutFlags, bool bDeclutter)
 	{
 		TArray<FExpected> Out;
 		for (const ShieldbreakKeelLoop3Artifacts::FPiece& Piece : ShieldbreakKeelLoop3Artifacts::Pieces())
@@ -67,20 +78,116 @@ namespace ShieldbreakKeelArtifactStepsPrivate
 					{}, Piece.Volumes };
 				for (const FTransform& Where : Piece.At)
 				{
-					if ((!Piece.bTeam || (Where.GetLocation().X < 0.0) == (Team == 0)) && ShieldbreakKeelLoop3Artifacts::IsPlaced(Where, LayoutFlags))
+					if ((!Piece.bTeam || (Where.GetLocation().X < 0.0) == (Team == 0)) && ShieldbreakKeelLoop3Artifacts::IsPlaced(Where, LayoutFlags)
+						&& (!bDeclutter || ShieldbreakKeelLoop5Declutter::KeepsLoop3Piece(Piece.Name, Where)))
 					{
 						Set.At.Add(Where);
 					}
 				}
-				Out.Add(MoveTemp(Set));
+				if (!Set.At.IsEmpty())
+				{
+					Out.Add(MoveTemp(Set));
+				}
 			}
 		}
 		return Out;
 	}
 
+	/** The ceiling's own pieces, counted by mesh. Plain numbers, not the game's rules, so a change to those shows up here. */
+	TArray<FString> CheckLoop5Ceiling(const AShieldbreakArena& Arena, bool bDeclutter, bool bArtifacts, bool bLoop3)
+	{
+		// The side-door Fairleads are only there with B1's and B3's doors.
+		const int32 SideDoors = ShieldbreakKeelLayout::BridgeDoorY(Arena.GetKeelLayoutFlags()) == 1500.0 ? 4 : 0;
+		struct FCount
+		{
+			const TCHAR* Mesh;
+			int32 Loop4, Loop5;
+		};
+		const FCount Counts[] = {
+			{ TEXT("SM_SB_Kit_KeelShell_VaultTruss"), 6, 4 },
+			{ TEXT("SM_SB_Kit_KeelShell_CableDrape"), 16, 0 },
+			{ TEXT("SM_SB_Kit_KeelShell_LouvrePanel"), 80, 0 },
+			{ TEXT("SM_SB_Kit_KeelShell_TornRib"), 5, 3 },
+			{ TEXT("SM_SB_Kit_KeelShell_CommandCanopy"), 2, 2 },
+			{ TEXT("SM_SB_Kit_KeelShell_ReactorCrown"), 1, 1 },
+			{ TEXT("SM_SB_Kit_CeilingBeam"), 8, 0 },
+			{ TEXT("SM_SB_Kit_KeelArtifact_Keelstone"), bArtifacts ? 1 : 0, bArtifacts ? 1 : 0 },
+			{ TEXT("SM_SB_Kit_KeelArtifact_Tourniquet"), bArtifacts ? 1 : 0, bArtifacts ? 1 : 0 },
+			{ TEXT("SM_SB_Kit_KeelArtifact_Semaphore"), bArtifacts ? 2 : 0, bArtifacts ? 2 : 0 },
+			{ TEXT("SM_SB_Kit_KeelArtifact_MooringWinch"), bArtifacts ? 4 : 0, bArtifacts ? 2 : 0 },
+			{ TEXT("SM_SB_Kit_KeelLoop3_Fairlead"), bLoop3 ? 8 + SideDoors : 0, bLoop3 ? SideDoors : 0 },
+			{ TEXT("SM_SB_Kit_KeelLoop3_SoundingLine"), bLoop3 ? 2 : 0, 0 },
+			{ TEXT("SM_SB_Kit_KeelLoop3_Loom"), bLoop3 ? 2 : 0, 0 },
+		};
+		TArray<FString> Problems;
+		TArray<UInstancedStaticMeshComponent*> Sets;
+		Arena.GetComponents(Sets);
+		for (const FCount& Count : Counts)
+		{
+			int32 Found = 0;
+			for (const UInstancedStaticMeshComponent* Set : Sets)
+			{
+				if (Set->GetStaticMesh() && Set->GetStaticMesh()->GetName() == Count.Mesh && Set->IsRegistered() && Set->IsVisible())
+				{
+					Found += Set->GetInstanceCount();
+				}
+			}
+			const int32 Wanted = bDeclutter ? Count.Loop5 : Count.Loop4;
+			if (Found != Wanted)
+			{
+				Problems.Add(FString::Printf(TEXT("%s: %d, wanted %d"), Count.Mesh, Found, Wanted));
+			}
+		}
+
+		// Every truss in its bay, and the same on both halves.
+		for (const UInstancedStaticMeshComponent* Set : Sets)
+		{
+			if (!bDeclutter || !Set->GetStaticMesh() || Set->GetStaticMesh()->GetName() != TEXT("SM_SB_Kit_KeelShell_VaultTruss"))
+			{
+				continue;
+			}
+			for (const double X : { -3200.0, -1600.0, 1600.0, 3200.0 })
+			{
+				bool bThere = false;
+				for (int32 Index = 0; Index < Set->GetInstanceCount(); ++Index)
+				{
+					FTransform Where;
+					bThere |= Set->GetInstanceTransform(Index, Where, false) && FMath::IsNearlyEqual(Where.GetLocation().X, X, 1.0);
+				}
+				if (!bThere)
+				{
+					Problems.Add(FString::Printf(TEXT("no truss at x %.0f"), X));
+				}
+			}
+		}
+		return Problems;
+	}
+
 	bool HasNonzeroBounds(const FBoxSphereBounds& Bounds)
 	{
 		return !Bounds.ContainsNaN() && Bounds.BoxExtent.GetMin() > 0.0 && Bounds.SphereRadius > 0.0;
+	}
+
+	/** Material slots on Arena that use one of the loop 5 finishes, directly or through a dynamic instance. */
+	int32 CountLoop5Finishes(const AShieldbreakArena& Arena)
+	{
+		TArray<UStaticMeshComponent*> Components;
+		Arena.GetComponents(Components);
+		int32 Slots = 0;
+		for (const UStaticMeshComponent* Component : Components)
+		{
+			for (int32 Slot = 0; Slot < Component->GetNumMaterials(); ++Slot)
+			{
+				const UMaterialInterface* Finish = Component->GetMaterial(Slot);
+				while (Finish && !Finish->GetName().StartsWith(TEXT("MI_SB_KeelLoop5")))
+				{
+					const UMaterialInstance* Instance = Cast<UMaterialInstance>(Finish);
+					Finish = Instance ? Instance->Parent.Get() : nullptr;
+				}
+				Slots += Finish ? 1 : 0;
+			}
+		}
+		return Slots;
 	}
 
 	TArray<FString> CheckLoop5StructKit(const AShieldbreakArena& Arena, bool bOff)
@@ -128,6 +235,11 @@ namespace ShieldbreakKeelArtifactStepsPrivate
 			for (const FString& Name : Missing)
 			{
 				Problems.Add(TEXT("no live instances of ") + Name);
+			}
+			const int32 Live = ShieldbreakKeelLoop5StructKit::CountComponents(Arena);
+			if (Live != ShieldbreakKeelLoop5StructKit::NumComponents)
+			{
+				Problems.Add(FString::Printf(TEXT("%d of %d sets are live"), Live, static_cast<int32>(ShieldbreakKeelLoop5StructKit::NumComponents)));
 			}
 		}
 		return Problems;
@@ -255,8 +367,9 @@ void AShieldbreakSelfTest::BuildKeelArtifactSteps(const AShieldbreakArena* Arena
 	};
 	// The loop 3 set is built with the loop 2 set, so turning that off removes both.
 	const bool bAllOff = FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelArtifacts"));
-	AddSetStep(TEXT("Keel artifacts"), TEXT("KeelArtifact_"), Loop2(), bAllOff);
-	AddSetStep(TEXT("Keel loop 3 artifacts"), TEXT("KeelLoop3_"), Loop3(Arena->GetKeelLayoutFlags()),
+	const bool bDeclutter = ShieldbreakKeelLoop5Declutter::IsOn(Arena->GetMapId());
+	AddSetStep(TEXT("Keel artifacts"), TEXT("KeelArtifact_"), Loop2(bDeclutter), bAllOff);
+	AddSetStep(TEXT("Keel loop 3 artifacts"), TEXT("KeelLoop3_"), Loop3(Arena->GetKeelLayoutFlags(), bDeclutter),
 		bAllOff || FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelLoop3Artifacts")));
 
 	// A missing pad makes the game fall back to the old shapes with only a warning, so here it is a failure.
@@ -355,8 +468,8 @@ void AShieldbreakSelfTest::BuildKeelArtifactSteps(const AShieldbreakArena* Arena
 			return true;
 		}, 10.f });
 
-	const bool bNoLoop5Kit = FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelLoop5StructKit"))
-		|| FParse::Param(FCommandLine::Get(), TEXT("SBNoMapArt")) || FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelShell"));
+	// On a machine with the local Fab pack grid, that grid dresses these blocks and the kit has to stay out.
+	const bool bNoLoop5Kit = !ShieldbreakKeelLoop5StructKit::IsOn(Arena->GetMapId()) || ShieldbreakKeelLoop5StructKit::IsReplacedByPackGrid(*Arena);
 	Steps.Add({ TEXT("Keel artifacts: loop 5 structural kit"),
 		nullptr,
 		[this, Arena, bNoLoop5Kit](float Elapsed)
@@ -371,6 +484,53 @@ void AShieldbreakSelfTest::BuildKeelArtifactSteps(const AShieldbreakArena* Arena
 				Problems.IsEmpty(), FString::Join(Problems, TEXT("; ")));
 			return true;
 		}, 10.f });
+
+	// Missing finishes make the game keep loop 4's with only a warning, so here that is a failure.
+	bool bLoop5Finishes = true;
+	for (const TCHAR* Off : { TEXT("SBNoKeelLoop5Materials"), TEXT("SBNoMapArt"), TEXT("SBLegacyKeelHull"), TEXT("SBNoKeelShell"), TEXT("SBNoKeelAlienSlice") })
+	{
+		bLoop5Finishes &= !FParse::Param(FCommandLine::Get(), Off);
+	}
+	Steps.Add({ TEXT("Keel artifacts: loop 5 materials"),
+		nullptr,
+		[this, Arena, bLoop5Finishes](float Elapsed)
+		{
+			if (Elapsed < 0.5f)
+			{
+				return false;
+			}
+			const int32 Slots = CountLoop5Finishes(*Arena);
+			const bool bRight = bLoop5Finishes ? Slots > 0 : Slots == 0;
+			Check(bLoop5Finishes ? TEXT("Keel loop 5 materials are on the hull") : TEXT("Keel loop 5 materials are absent"),
+				bRight, bRight ? FString() : FString::Printf(TEXT("%d slots (Tools/MakeKeelSurfaces.bat makes them)"), Slots));
+			return true;
+		}, 10.f });
+
+	// Only for the shipping look: without the shell, the depth kit or the map art there is no such ceiling in either state.
+	bool bShippingCeiling = true;
+	for (const TCHAR* Off : { TEXT("SBNoMapArt"), TEXT("SBNoKeelDepth"), TEXT("SBNoKeelShell"), TEXT("SBNoKeelAlienSlice"), TEXT("SBLegacyKeelHero") })
+	{
+		bShippingCeiling &= !FParse::Param(FCommandLine::Get(), Off);
+	}
+	if (bShippingCeiling)
+	{
+		const bool bArtifacts = ShieldbreakKeelArtifacts::IsOn(Arena->GetMapId()), bLoop3 = ShieldbreakKeelLoop3Artifacts::IsOn(Arena->GetMapId());
+		const bool bOldCeiling = FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelLoop5Declutter"));
+		Steps.Add({ TEXT("Keel artifacts: loop 5 ceiling declutter"),
+			nullptr,
+			[this, Arena, bArtifacts, bLoop3, bOldCeiling](float Elapsed)
+			{
+				if (Elapsed < 0.5f)
+				{
+					return false;
+				}
+				const TArray<FString> Problems = CheckLoop5Ceiling(*Arena, !bOldCeiling, bArtifacts, bLoop3);
+				Check(bOldCeiling ? TEXT("Keel loop 5 declutter is off and the loop 4 ceiling is complete")
+					: TEXT("Keel loop 5 declutter leaves four even trusses and one landmark per room"),
+					Problems.IsEmpty(), FString::Join(Problems, TEXT("; ")));
+				return true;
+			}, 10.f });
+	}
 
 	// The generic -SBShots path bypasses the map steps. These cameras keep a living local pawn
 	// for DrawObjectives and use -SBNoHelp to keep the HUD visible without the controls overlay.
@@ -536,9 +696,9 @@ void AShieldbreakSelfTest::BuildKeelArtifactSteps(const AShieldbreakArena* Arena
 	{
 		AddArtifactView(View);
 	}
-	// Fit the reference against the SoundingLine weights, pod hanger poles and Keelstone rib tips. From the Black
+	// Fitted to the reference by loop 4's SoundingLine weights, pod hanger poles and Keelstone rib tips. From the Black
 	// approach, the X-axis pod ramp enters at left, the B5 step fills the foreground and the White column frames the right.
 	AddArtifactView({ TEXT("l5_vincent_view"), FVector(1523, -1120, 479), FVector(750, -558, 771) }, 89.2f);
-	// Along the vault from between the White-side column rows. Keep the louvre bays to both sides of the Keelstone.
+	// Along the vault from between the White-side column rows, with the ceiling bays to both sides of the Keelstone.
 	AddArtifactView({ TEXT("l5_ceiling_overview"), FVector(-2850, -200, 540), FVector(0, 0, 1460) }, 100.f);
 }

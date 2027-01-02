@@ -1,7 +1,7 @@
 # Keel Architectural & Visual Style Guide
 
-**Status:** Active Loop 5 reference standard (2027-01-02)  
-**Scope:** Keel vertical slice (`AShieldbreakArena`, `Art/blender/`, `Tools/create_keel_surfaces.py`, and all Loop 5+ visual passes)  
+**Status:** Active Loop 5 reference standard (2027-01-02)
+**Scope:** Keel vertical slice (`AShieldbreakArena`, `Art/blender/`, `Tools/create_keel_surfaces.py`, and all Loop 5+ visual passes)
 **Benchmark:** AAA competitive arena clarity (Halo Infinite-level material & silhouette polish) with **100% original Shieldbreak designs** — never Halo copies, never red/blue team paint, and **zero collision or gameplay changes**.
 
 ---

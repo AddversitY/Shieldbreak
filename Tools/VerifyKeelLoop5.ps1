@@ -118,7 +118,7 @@ $keelNoBots = '"/Engine/Maps/Entry?Map=Keel?Mode=Slayer?Bots=0"'
 $small = @('-windowed', '-ResX=1280', '-ResY=720')
 $large = @('-windowed', '-ResX=1920', '-ResY=1080', '-ForceRes')
 $fixedView = @($keel) + $large + @('-SBShots', '-SBHeroShots', '-SBCleanShots')
-$artifactViews = @($keelNoBots) + $large + @('-SBArtifactShots', '-SBCleanShots', '-SBTestFilter="Keel artifacts"')
+$artifactViews = @($keelNoBots) + $large + @('-SBArtifactShots', '-SBCleanShots', '-SBTestFilter=artifacts')
 $artifactNames = @('l5_vincent_view', 'l5_ceiling_overview', 'a01_keelstone_deck', 'a02_keelstone_trench',
     'a03_tourniquet_floor', 'a05_choir_ring', 'a09_semaphore_window')
 $heroNames = @('6_hero_deck', '19_hero_louvres', '22_hero_ribs', '25_hero_reactor')
@@ -144,6 +144,7 @@ try {
 
     $null = Invoke-EditorStep 'selftest-full' 'SelfTest.txt' $small
     $null = Invoke-EditorStep 'selftest-keel' 'SelfTest-Keel.txt' (@($keel) + $small)
+    $null = Invoke-EditorStep 'selftest-keel-off' 'SelfTest-Keel.txt' (@($keel) + $small + $off)
     $null = Invoke-EditorStep 'traversal' 'SelfTest-Filtered.txt' (@($keel) + $small + '-SBTestFilter=traversal')
 
     foreach ($case in $cases.Keys) {
@@ -152,6 +153,14 @@ try {
         $kitCheck = if ($case -eq 'after') { 'has five live visual-only mesh types' } else { 'is absent' }
         if ($report -notmatch "(?m)^PASS  Keel loop 5 structural kit $kitCheck\r?$") {
             throw "$id did not verify the expected structural kit state."
+        }
+        $finishCheck = if ($case -eq 'after') { 'are on the hull' } else { 'are absent' }
+        if ($report -notmatch "(?m)^PASS  Keel loop 5 materials $finishCheck\r?$") {
+            throw "$id did not verify the expected material state."
+        }
+        $ceilingCheck = if ($case -eq 'after') { 'leaves four even trusses and one landmark per room' } else { 'is off and the loop 4 ceiling is complete' }
+        if ($report -notmatch "(?m)^PASS  Keel loop 5 declutter $ceilingCheck\r?$") {
+            throw "$id did not verify the expected ceiling state."
         }
         $pairDir = Join-Path $runRoot $case
         New-Item -ItemType Directory -Path $pairDir | Out-Null

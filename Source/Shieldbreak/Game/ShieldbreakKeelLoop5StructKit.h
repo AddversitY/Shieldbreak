@@ -7,6 +7,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Containers/ArrayView.h"
 
 class AShieldbreakArena;
 struct FShieldbreakMapLayout;
@@ -28,8 +29,12 @@ namespace ShieldbreakKeelLoop5StructKit
 		int32 Team;
 	};
 
-	/** Where every piece goes on this layout. The same layout always gives the same list. */
-	SHIELDBREAK_API TArray<FPlacement> Plan(const FShieldbreakMapLayout& Layout);
+	/** Where every piece goes on this layout. TrussX is where the vault trusses hang: their corbels get a pilaster each. The same
+	 *  arguments always give the same list. */
+	SHIELDBREAK_API TArray<FPlacement> Plan(const FShieldbreakMapLayout& Layout, TConstArrayView<double> TrussX);
+
+	/** The local Fab pack grid (BuildKeelPackKit) dresses these blocks on this machine, so the kit stays out. */
+	SHIELDBREAK_API bool IsReplacedByPackGrid(const AShieldbreakArena& Arena);
 
 	/** Keel without -SBNoKeelLoop5StructKit, -SBNoMapArt or -SBNoKeelShell. */
 	SHIELDBREAK_API bool IsOn(FName MapId);

@@ -7,6 +7,7 @@
 #include "Game/ShieldbreakArena.h"
 #include "Game/ShieldbreakKeelArtifacts.h"
 #include "Game/ShieldbreakKeelLayout.h"
+#include "Game/ShieldbreakKeelLoop5Declutter.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "Misc/CommandLine.h"
@@ -161,6 +162,7 @@ void ShieldbreakKeelLoop3Artifacts::Spawn(AShieldbreakArena& Arena)
 		}
 	}
 
+	const bool bDeclutter = ShieldbreakKeelLoop5Declutter::IsOn(Arena.GetMapId());
 	int32 Kinds = 0, Placed = 0;
 	for (const FPiece& Piece : Pieces())
 	{
@@ -174,6 +176,19 @@ void ShieldbreakKeelLoop3Artifacts::Spawn(AShieldbreakArena& Arena)
 		// One instanced component per kind, or one per half for the team pieces.
 		for (int32 Team = 0; Team < (Piece.bTeam ? 2 : 1); ++Team)
 		{
+			TArray<FTransform> Spots;
+			for (const FTransform& Where : Piece.At)
+			{
+				if ((!Piece.bTeam || (Where.GetLocation().X < 0.0) == (Team == 0)) && IsPlaced(Where, Arena.GetKeelLayoutFlags())
+					&& (!bDeclutter || ShieldbreakKeelLoop5Declutter::KeepsLoop3Piece(Piece.Name, Where)))
+				{
+					Spots.Add(Where);
+				}
+			}
+			if (Spots.IsEmpty())
+			{
+				continue;   // the loop 5 declutter left this kind out
+			}
 			// The same settings as the loop 2 artifacts: a stable name on every machine, static, no collision, navigation or
 			// shadow, and out of Lumen's scene.
 			auto* Set = NewObject<UInstancedStaticMeshComponent>(&Arena,
@@ -202,16 +217,11 @@ void ShieldbreakKeelLoop3Artifacts::Spawn(AShieldbreakArena& Arena)
 					Set->SetMaterial(Index, Use);   // the amber and lamp slots keep the instances the importer gave them
 				}
 			}
-			for (const FTransform& Where : Piece.At)
+			for (const FTransform& Where : Spots)
 			{
-				const FVector Spot = Where.GetLocation();
-				if ((Piece.bTeam && (Spot.X < 0.0) != (Team == 0)) || !IsPlaced(Where, Arena.GetKeelLayoutFlags()))
-				{
-					continue;
-				}
-				Set->AddInstance(FTransform(Where.GetRotation(), Spot + FVector(0.0, 0.0, Arena.GetLayout().FloorZ)));
-				++Placed;
+				Set->AddInstance(FTransform(Where.GetRotation(), Where.GetLocation() + FVector(0.0, 0.0, Arena.GetLayout().FloorZ)));
 			}
+			Placed += Spots.Num();
 			Set->RegisterComponent();
 			Arena.AddInstanceComponent(Set);
 		}

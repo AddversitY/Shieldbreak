@@ -151,6 +151,14 @@ Apply these **6 deterministic, surgical edits** (all gated by `bDeclutter = Shie
    - Filter each `FExpected`'s `At` via the exact `IsPlaced(...)` predicates above, and only `Out.Add(Set)` when `!Set.At.IsEmpty()`.
    - Result: default launch fail-closed asserts **6 Loop 2 components (9 instances)** + **4 Loop 3 components (8 instances)** and **0** stray `SoundingLine`/`Loom` components; `-SBNoKeelLoop5Declutter` fail-closed asserts the full **6 Loop 2 (11 instances)** + **8 Loop 3 (20 instances)**.
 
+### 2.5 As Built (L5-T6)
+
+The rules are in `ShieldbreakKeelLoop5Declutter.cpp`, and `Tools/check_keel_loop5_declutter.py` checks them offline. Three things differ from the plan above:
+
+- **Trusses at `X = ±1600, ±3200`, not `±1600, ±3400`.** That is one every 16 m with `Keelstone` in the middle bay, on the style guide's 400 cm grid. At `±3400` the arch still crossed the `Figurehead` and the painted numbers as seen from the decks.
+- **The structural kit's pilasters follow the trusses.** L5-T1 had them fixed under the old `±1800, ±3500` corbels. In the default layout the `±3200` corbels get none, because B4's cover stands against that stretch of wall.
+- **`Keelstone`'s amber is at `0.5`, not `0.75`.** All sixteen rib tips share the slot with the blades and the eye, so this is as far as it goes without a mesh edit.
+
 ---
 
 ## 3. Wall Texture & Structural Plainness Audit

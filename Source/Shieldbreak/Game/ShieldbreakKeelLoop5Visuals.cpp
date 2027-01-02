@@ -182,6 +182,14 @@ void ShieldbreakKeelLoop5Visuals::Apply(AShieldbreakArena& Arena, UStaticMesh* C
 			if (Name == TEXT("SM_H_BandAccent")) { Replace(TEXT("M_HullAmber"), Rail); }
 			if (Name == TEXT("SM_H_WallPlate")) { Replace(TEXT("M_HullAmber"), Thin); }
 		}
+		else if (Name.StartsWith(TEXT("SM_SB_Kit_KeelLoop5_")))
+		{
+			// The structural kit sits on these same blocks, so its plain slots share their finish. Its team coats, amber
+			// inlay and purple insets are its own (ShieldbreakKeelLoop5StructKit::Spawn).
+			Replace(TEXT("M_HullPlate"), Plate);
+			Replace(TEXT("M_HullFrame"), Frame);
+			Replace(TEXT("M_AlienDark"), Dark);
+		}
 		else if (Name == TEXT("SM_SB_Kit_AlienRampEdge"))
 		{
 			Replace(TEXT("M_AlienHull"), Plate);

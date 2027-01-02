@@ -5,6 +5,7 @@
 #include "Engine/CollisionProfile.h"
 #include "Engine/StaticMesh.h"
 #include "Game/ShieldbreakArena.h"
+#include "Game/ShieldbreakKeelLoop5Declutter.h"
 #include "Game/ShieldbreakMaps.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
@@ -373,17 +374,33 @@ namespace ShieldbreakKeelLoop5StructKitPrivate
 		}
 	}
 
-	/** Pilasters on the band walls, each with a job: under a truss's corbel, or beside a trench mouth. */
+	/** Pilasters beside the trench mouths' portals, on both faces of the band walls. */
 	struct FWallPost { double X, Y, Out, Z0, Z1; };
 	const FWallPost WallPosts[] = {
-		{ 1800.0, 1970.0, -1.0, 350.0, 900.0 },   // under the trusses' corbels, on the deck side
-		{ 3500.0, 1970.0, -1.0, 350.0, 900.0 },
-		{ 1190.0, 1970.0, -1.0, 0.0, 900.0 },     // beside the trench mouths' portals, on both faces
+		{ 1190.0, 1970.0, -1.0, 0.0, 900.0 },
 		{ 1190.0, 2030.0, 1.0, 0.0, 900.0 },
 	};
+
+	/** Under a truss's two corbels, from the approach deck up. Only where the wall is bare: cover stands against part of it. */
+	void DressCorbels(const FShieldbreakMapLayout& Layout, double X, FBuilder& Work)
+	{
+		constexpr double DeckEdge = 1300.0, WallY = 1970.0, DeckZ = 350.0, CorbelZ = 900.0;
+		if (FMath::Abs(X) < DeckEdge)
+		{
+			return;   // over a trench mouth, which has its own pair
+		}
+		for (const double Y : { -1.0, 1.0 })
+		{
+			const FSide Side{ true, -Y, Y * WallY, X - ButtressWidth * 0.5, X + ButtressWidth * 0.5 };
+			if (Showing(Layout, Side, DeckZ, CorbelZ, ButtressWidth).Num() == 1)
+			{
+				Work.Pilaster(Side, X, DeckZ, CorbelZ, 1.0);
+			}
+		}
+	}
 }
 
-TArray<ShieldbreakKeelLoop5StructKit::FPlacement> ShieldbreakKeelLoop5StructKit::Plan(const FShieldbreakMapLayout& Layout)
+TArray<ShieldbreakKeelLoop5StructKit::FPlacement> ShieldbreakKeelLoop5StructKit::Plan(const FShieldbreakMapLayout& Layout, TConstArrayView<double> TrussX)
 {
 	using namespace ShieldbreakKeelLoop5StructKitPrivate;
 	FBuilder Work;
@@ -408,6 +425,10 @@ TArray<ShieldbreakKeelLoop5StructKit::FPlacement> ShieldbreakKeelLoop5StructKit:
 				Work.Pilaster({ true, Y * Post.Out, Y * Post.Y, 0.0, 0.0 }, X * Post.X, Post.Z0, Post.Z1, 1.0);
 			}
 		}
+	}
+	for (const double X : TrussX)
+	{
+		DressCorbels(Layout, X, Work);
 	}
 	return MoveTemp(Work.Out);
 }
@@ -451,17 +472,22 @@ int32 ShieldbreakKeelLoop5StructKit::CountComponents(const AShieldbreakArena& Ar
 	return Count;
 }
 
+bool ShieldbreakKeelLoop5StructKit::IsReplacedByPackGrid(const AShieldbreakArena& Arena)
+{
+	TArray<UInstancedStaticMeshComponent*> Sets;
+	Arena.GetComponents(Sets);
+	return Sets.ContainsByPredicate([](const UInstancedStaticMeshComponent* Set) { return Set->GetName().StartsWith(TEXT("KeelPackKit")); });
+}
+
 void ShieldbreakKeelLoop5StructKit::Spawn(AShieldbreakArena& Arena)
 {
 	if (Arena.GetNetMode() == NM_DedicatedServer || !IsOn(Arena.GetMapId()))
 	{
 		return;
 	}
-	// The local Fab pack grid (BuildKeelPackKit) already puts sculpted plinths, columns, ramp edges and deck strips on these same
-	// faces. The two would stand inside each other, so the kit dresses only the hull cladding everyone else sees.
-	TArray<UInstancedStaticMeshComponent*> Existing;
-	Arena.GetComponents(Existing);
-	if (Existing.ContainsByPredicate([](const UInstancedStaticMeshComponent* Set) { return Set->GetName().StartsWith(TEXT("KeelPackKit")); }))
+	// The pack grid already puts sculpted plinths, columns, ramp edges and deck strips on these same faces. The two would stand
+	// inside each other, so the kit dresses only the hull cladding everyone else sees.
+	if (IsReplacedByPackGrid(Arena))
 	{
 		UE_LOG(LogShieldbreak, Log, TEXT("Keel loop 5 structural kit: left out, the local pack grid dresses these blocks."));
 		return;
@@ -551,7 +577,8 @@ void ShieldbreakKeelLoop5StructKit::Spawn(AShieldbreakArena& Arena)
 			Sets[Kind][Half] = Set;
 		}
 	}
-	const TArray<FPlacement> Placements = Plan(Arena.GetLayout());
+	const TArray<FPlacement> Placements = Plan(Arena.GetLayout(),
+		ShieldbreakKeelLoop5Declutter::TrussX(ShieldbreakKeelLoop5Declutter::IsOn(Arena.GetMapId())));
 	for (const FPlacement& Placement : Placements)
 	{
 		Sets[Placement.Kind][Placement.Team]->AddInstance(Placement.At);

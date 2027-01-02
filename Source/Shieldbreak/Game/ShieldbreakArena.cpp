@@ -32,6 +32,7 @@
 #include "Game/ShieldbreakGameState.h"
 #include "Game/ShieldbreakKeelLayout.h"
 #include "Game/ShieldbreakKeelLoop3Visuals.h"
+#include "Game/ShieldbreakKeelLoop5Declutter.h"
 #include "Game/ShieldbreakKeelLoop5Visuals.h"
 #include "Materials/Material.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -3362,7 +3363,8 @@ bool AShieldbreakArena::BuildKeelPackKit()
 	{
 		return ShellReach.ContainsByPredicate([&Point](const FBox& Reach) { return Reach.ExpandBy(80.0).IsInside(Point); });
 	};
-	if (bAlienSlice && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelCeilingRibs")))
+	// The loop 5 declutter leaves the ceiling plain between the trusses.
+	if (bAlienSlice && !ShieldbreakKeelLoop5Declutter::IsOn(MapId) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelCeilingRibs")))
 	{
 		if (UStaticMesh* RibMesh = ShieldbreakArt::Load<UStaticMesh>(TEXT("/Game/Shieldbreak/Art/MapKit/SM_SB_Kit_AlienCeilingRib.SM_SB_Kit_AlienCeilingRib")))
 		{
@@ -3548,7 +3550,9 @@ void AShieldbreakArena::BuildKeelDepth()
 	};
 	// Vault trusses across the middle band (band walls at y = +-20 m), clear of the doors' lintels and the pod:
 	// over the trench mouths (x = +-10 m), over each approach deck (+-18 m) and in front of each bridge window (+-35 m).
-	const double TrussX[] = { -3500.0, -1800.0, -1000.0, 1000.0, 1800.0, 3500.0 };
+	// Loop 5 hangs four at an even 16 m instead, and nothing between them (ShieldbreakKeelLoop5Declutter).
+	const bool bDeclutter = ShieldbreakKeelLoop5Declutter::IsOn(MapId);
+	const TConstArrayView<double> TrussX = ShieldbreakKeelLoop5Declutter::TrussX(bDeclutter);
 	TArray<FTransform> Trusses;
 	for (const double X : TrussX)
 	{
@@ -3568,7 +3572,10 @@ void AShieldbreakArena::BuildKeelDepth()
 			}
 		}
 	}
-	Place(TEXT("CableDrape"), Cables);
+	if (!bDeclutter)
+	{
+		Place(TEXT("CableDrape"), Cables);
+	}
 	// Truss segments under the Breach catwalk (x -32..32 m, y 31..36 m, underside at 6.1 m).
 	TArray<FTransform> Catwalk;
 	for (int32 Segment = 0; Segment < 16; ++Segment)
@@ -3589,7 +3596,10 @@ void AShieldbreakArena::BuildKeelDepth()
 			}
 		}
 	}
-	Place(TEXT("LouvrePanel"), Louvres);
+	if (!bDeclutter)
+	{
+		Place(TEXT("LouvrePanel"), Louvres);
+	}
 	// Batch 3. Bridges: a faceted command canopy over each flag (frame 1.2 m and lens 2.6 m under the ceiling, 8.9 m over
 	// the deck; clear of the overwatch edge at 48 m and the ramps at y +-11.5 m). +X faces the window: blue turned round.
 	const double CanopyX = 4300.0;
@@ -3611,7 +3621,8 @@ void AShieldbreakArena::BuildKeelDepth()
 				Canopies->SetMaterial(SlotIdx, CanopyHullMat);
 				if (UMaterialInstanceDynamic* MID = Canopies->CreateDynamicMaterialInstance(SlotIdx))
 				{
-					MID->SetVectorParameterValue(TEXT("BaseColor"), FLinearColor(0.11f, 0.042f, 0.17f));
+					// Loop 5: graphite, so the Astrolabe under it stands out instead of the canopy.
+					MID->SetVectorParameterValue(TEXT("BaseColor"), bDeclutter ? FLinearColor(0.055f, 0.056f, 0.062f) : FLinearColor(0.11f, 0.042f, 0.17f));
 					MID->SetScalarParameterValue(TEXT("Metallic"), 0.88f);
 					// Lens and frame share ShellHull. Soften the high-contrast scan and keep the whole
 					// finish above the reflection threshold. Preserve the steel bezels and luminous strips.
@@ -3646,6 +3657,10 @@ void AShieldbreakArena::BuildKeelDepth()
 	const float RibYaw[] = { 8.f, -14.f, 4.f, 14.f, -8.f };
 	for (int32 Index = 0; Index < 5; ++Index)
 	{
+		if (bDeclutter && !ShieldbreakKeelLoop5Declutter::KeepsTornRib(RibX[Index]))
+		{
+			continue;
+		}
 		// 1.6x: at authored size they were small and dark from the floor (batch 3 shots). Bottom ~7.14 m over the floor.
 		Ribs.Add(FTransform(FRotator(0.f, RibYaw[Index], 0.f), FVector(RibX[Index], 2600.0, CeilingZ), FVector(1.6f)));
 	}
@@ -3887,6 +3902,10 @@ void AShieldbreakArena::BuildKeelDepth()
 			}
 			for (int32 Index = 0; Index < 5; ++Index)
 			{
+				if (bDeclutter && !ShieldbreakKeelLoop5Declutter::KeepsTornRib(RibX[Index]))
+				{
+					continue;   // no rib, no lamps
+				}
 				float SinYaw = 0.f;
 				float CosYaw = 1.f;
 				FMath::SinCos(&SinYaw, &CosYaw, FMath::DegreesToRadians(RibYaw[Index]));
@@ -3919,7 +3938,7 @@ void AShieldbreakArena::BuildKeelDepth()
 			AddLamp(FVector(At.X, At.Y, Layout.FloorZ + 320.0), FLinearColor(1.f, 0.7f, 0.4f), PodCd * 0.5f, 550.f);
 		}
 	}
-	UE_LOG(LogShieldbreak, Log, TEXT("Keel depth: %d overhead pieces, %d lamps."), Placed, Lights);
+	UE_LOG(LogShieldbreak, Log, TEXT("Keel depth: %d overhead pieces, %d lamps, loop 5 declutter %s."), Placed, Lights, bDeclutter ? TEXT("on") : TEXT("off"));
 }
 
 void AShieldbreakArena::BuildCreekbedOutposts()
@@ -4315,13 +4334,16 @@ void AShieldbreakArena::BuildInteriorLights()
 	UInstancedStaticMeshComponent* Fixtures = nullptr;
 	UInstancedStaticMeshComponent* LampHousings = nullptr;
 	bool bPackLampFixtures = false;
+	// Loop 5: slim warm panels, all along the ship, and none glowing behind a landmark. Every light stays.
+	const bool bDeclutter = ShieldbreakKeelLoop5Declutter::IsOn(MapId);
+	const bool bArtifacts = ShieldbreakKeelArtifacts::IsOn(MapId);
 	if (bSpots && CubeMesh && GlowMaterial)
 	{
 		Fixtures = AddDecoration<UInstancedStaticMeshComponent>(TEXT("LampFixture"), CubeMesh);
 		Fixtures->SetCastShadow(false);
-		if (UMaterialInstanceDynamic* MID = ApplySurface(Fixtures, TEXT("glow"), Look.InteriorLight))
+		if (UMaterialInstanceDynamic* MID = ApplySurface(Fixtures, TEXT("glow"), bDeclutter ? FLinearColor(1.f, 0.88f, 0.74f) : Look.InteriorLight))
 		{
-			MID->SetScalarParameterValue(TEXT("EmissiveStrength"), 9.f);
+			MID->SetScalarParameterValue(TEXT("EmissiveStrength"), bDeclutter ? 3.5f : 9.f);
 		}
 		if (MapId == FName(TEXT("Spire")) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoSpireArchitecture")))
 		{
@@ -4406,17 +4428,18 @@ void AShieldbreakArena::BuildInteriorLights()
 					Spot->SetSpecularScale(bBreachPair ? 0.08f : 0.25f);
 				}
 				Lamp = Spot;
-				if (Fixtures)
+				if (Fixtures && !(bDeclutter && ShieldbreakKeelLoop5Declutter::HidesLampPanel(At, bArtifacts)))
 				{
+					const FRotator PanelTurn(0.f, !bDeclutter && (IX + IY) % 2 ? 90.f : 0.f, 0.f);
 					// A 1.6 x 0.5 m light panel flush under the ceiling, turned a quarter on alternate rows.
 					if (!bPackLampFixtures)
 					{
-						Fixtures->AddInstance(FTransform(FRotator(0.f, (IX + IY) % 2 ? 90.f : 0.f, 0.f), FVector(At.X, At.Y, CeilingZ - 6.f),
-							FVector(1.6f, 0.5f, 0.06f)));
+						Fixtures->AddInstance(FTransform(PanelTurn, FVector(At.X, At.Y, CeilingZ - (bDeclutter ? 3.f : 6.f)),
+							bDeclutter ? FVector(2.4f, 0.18f, 0.03f) : FVector(1.6f, 0.5f, 0.06f)));
 					}
 					if (LampHousings)
 					{
-						LampHousings->AddInstance(FTransform(FRotator(0.f, (IX + IY) % 2 ? 90.f : 0.f, 0.f),
+						LampHousings->AddInstance(FTransform(PanelTurn,
 							FVector(At.X, At.Y, CeilingZ - (bPackLampFixtures ? 61.f : 22.f)), FVector(1.f)));
 					}
 				}
