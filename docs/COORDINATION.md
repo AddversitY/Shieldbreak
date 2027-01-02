@@ -1,3 +1,5 @@
+**Keel loop 2, D1: stale docs and desktop verification runner. SCRIPT NOT RUN ON WINDOWS OR WITH UNREAL (Claude Sonnet 5.6, 2027-01-02, branch `mm/keel-loop2/extra-sonnet`, local only).** Corrected the out-of-date build status in `KEEL_FPS_RECOVERY.md`, `KEEL_MAP_DESIGN_REVIEW.md` and `KEEL_LOOP_STATUS.md` from results already in this log. Added `Tools/VerifyKeelLoop2.ps1`: self-tests, traversal, 1080p fixed-view FPS with and without `-SBNoKeelArtifacts`, before/after screenshots, resumable. Run `powershell -ExecutionPolicy Bypass -File Tools\VerifyKeelLoop2.ps1 -Build` after the loop 2 branches are merged and the artifacts imported. Checked only with PowerShell 7.4 on Linux against a stand-in editor.
+
 ## Keel finish loop: door landings, traversal, visual pass 3, FPS pass 3, map fixes (multi-model, 2027-01-01 evening)
 
 Local branch `mm/keel-loop/keel` at `bbc6d293` (code identical to desktop-tested `7071763b`; later commits are docs only). Not pushed; exported as `/workspace/shieldbreak-roadmap/keel-loop-keel.patch.txt` against base `02382331` (draft #44 merged with #41 desktop fixes). Desktop: DESKTOP-888HMR5, UE 5.8.4.

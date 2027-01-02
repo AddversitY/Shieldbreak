@@ -1,6 +1,8 @@
 # Keel Map-Design Review
 
-> **Status: Uncompiled, untested code review.** Nothing in this report was built, launched, or playtested in Unreal Engine. All findings come from reading the Keel layout generator, C++ arena/movement/mode code, and Blender kit scripts at base `02382331` (draft PR #44 merged with #41's desktop fixes). The one exception is the ramp-top collision bump, which matches existing Dec 8 desktop telemetry (`docs/playtests/2026-12-08_physics_pass7/Phys7Walk-Keel.csv`).
+> **Status (updated 2027-01-02):** the review was written without running Unreal. Some of its fixes, and the door/stair work, were then built and tested in PR #47 (section 5). Vincent has since approved all five bigger suggestions, B1-B5 (section 4), for the next pass; that work is not covered by any result here.
+>
+> **As written:** nothing in the review itself was built, launched, or playtested in Unreal Engine. All findings come from reading the Keel layout generator, C++ arena/movement/mode code, and Blender kit scripts at base `02382331` (draft PR #44 merged with #41's desktop fixes). The one exception is the ramp-top collision bump, which matches existing Dec 8 desktop telemetry (`docs/playtests/2026-12-08_physics_pass7/Phys7Walk-Keel.csv`).
 >
 > *Sources merged:* Gemini 4 Neon's door/stair traversal audit (`A1`) and Gemini 4 Carbon's map-design review (`A2`).
 
@@ -89,7 +91,7 @@ These fixes come from Carbon's audit (`A2`) and are **separate from the door/sta
 
 ## 4. Bigger Suggestions for Vincent to Decide
 
-Each option below changes room geometry, stair orientation, or lane cover enough that it needs your call first.
+Each option below changes room geometry, stair orientation, or lane cover enough that it needed Vincent's call first. **Vincent approved B1-B5 for the next pass** (B1 Overwatch stairs, B2 flank doors, B3 Dock stairs, B4 sightline and flag cover, B5 crouch-jump routes and cover). The text below is the proposal as written; its numbers describe the layout before that pass.
 
 ### 1. Overwatch stairs & Bridge corner pockets
 *Why:* The two Overwatch stairs are the #1 reason the Bridge doors feel boxed in and descending feels like hitting a wall.
@@ -121,8 +123,10 @@ Each option below changes room geometry, stair orientation, or lane cover enough
 
 ---
 
-## 5. Verification Caveat
+## 5. Verification Status
 
-- **Nothing in this report was compiled or run in Unreal Engine.**
-- FPS impact for the minimal fixes is estimated as neutral (`0` new lights, materials, or meshes); actual performance must still be measured on the desktop PC (`DESKTOP-888HMR5`) against the **78.1 FPS** 1080p fixed-view target (current #41 median is `~73 FPS`, and #44 pass 2 has not been built or measured yet).
-- Once the current door/stair fix branch builds, Neon's proposed automated door/ramp sweeps (`A1 §6`) and a live walk/slide check on `R00`, `R12`, and `R18` will verify every fix directly in UE 5.8.4.
+- **The review's findings** come from reading code; they were not each reproduced in the engine.
+- **Built and tested in PR #47** (`5a2840c0`, then `7071763b`; DESKTOP-888HMR5, UE 5.8.4, details in [COORDINATION.md](COORDINATION.md)): the door landings and traversal fixes, and the map fixes for spawn sightlines, the centred bot grid and the Keel hill shuffle.
+  - `7071763b`: build OK; full suite `229/229`; Keel tour `67/67`; traversal `16/16`; 1080p fixed view `83.5` and `83.5 FPS`.
+  - `5a2840c0`: full suite `229/229`; Keel tour `67/67` twice; traversal `16/16` twice; 1080p fixed-view median `83.4 FPS` against the **78.1 FPS** target.
+- **Not done:** no human play test and no online test. B1-B5 have no build or test result recorded here.
