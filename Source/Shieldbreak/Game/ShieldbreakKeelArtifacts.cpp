@@ -5,6 +5,7 @@
 #include "Engine/CollisionProfile.h"
 #include "Engine/StaticMesh.h"
 #include "Game/ShieldbreakArena.h"
+#include "Game/ShieldbreakKeelLoop3Artifacts.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "Misc/CommandLine.h"
@@ -212,4 +213,5 @@ void ShieldbreakKeelArtifacts::Build(AShieldbreakArena& Arena)
 		UE_LOG(LogShieldbreak, Warning, TEXT("Keel artifacts: %d kinds are not imported, so they are left out. Run Tools\\ImportKeelArtifacts.bat."),
 			Pieces().Num() - Kinds);
 	}
+	ShieldbreakKeelLoop3Artifacts::Spawn(Arena);
 }
