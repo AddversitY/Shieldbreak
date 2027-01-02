@@ -1,6 +1,6 @@
 # Desktop only, after the approved build. See docs/KEEL_MEASURING.md and docs/playtests/2026-12-28_keel_space_windows/README.md.
 param(
-    [ValidateSet("Windows", "Bisect", "Bots", "Pass2")] [string]$Mode = "Windows",
+    [ValidateSet("Windows", "Bisect", "Bots", "Pass2", "Pass3", "Pass3Bots")] [string]$Mode = "Windows",
     [int]$Runs = 3,
     [switch]$ArmorShots,
     [switch]$SpaceShots
@@ -209,8 +209,17 @@ function Get-Median {
     return [math]::Round((($s[$mid - 1] + $s[$mid]) / 2.0), 2)
 }
 
+$botsFixture = $Mode -in "Bots", "Pass3Bots"
+$comparePass3 = $Mode -in "Pass3", "Pass3Bots"
 $cases = [ordered]@{ default = "" }
-if ($Mode -eq "Bots") {
+if ($comparePass3) {
+    # Same visual comparison in the fixed view and the four-bot match. Leave FPS tuning unchanged.
+    $cases = [ordered]@{
+        nopass3 = "-SBNoKeelPass3"
+        pass3 = ""
+    }
+}
+if ($botsFixture) {
     $fixture = "-windowed -ResX=1280 -ResY=720 -ForceRes -SBTestFilter=`"Bot match sanity`""
     $report = Join-Path $logs "SelfTest-Filtered.txt"
     $pattern = '(?m)^INFO\s+average ([0-9.]+) FPS over .* with 4 bots'
@@ -233,7 +242,7 @@ if ($Mode -eq "Bots") {
             pass2 = ""
             nopass2 = "-SBNoKeelPass2"
         }
-    } else {
+    } elseif ($Mode -eq "Windows") {
         if (!(Test-Path -LiteralPath "$root\Content\Shieldbreak\Art\Keel\M_SB_KeelPhotoSpace.uasset")) {
             throw "Build PhotoSpace before measuring the window selections."
         }
@@ -256,7 +265,7 @@ foreach ($run in 1..$Runs) {
         )
         # The default has no flags. Start-Process can reject an empty argument, so add them only when there are some.
         if ($cases[$case]) { $arguments += $cases[$case] }
-        if ($Mode -ne "Bots") { $arguments += "-SBShotTag=$tag" }
+        if (!$botsFixture) { $arguments += "-SBShotTag=$tag" }
 
         $preLoad = Sample-PreRunLoad
         $existingCsvs = @{}
@@ -308,7 +317,14 @@ foreach ($run in 1..$Runs) {
         }
         Move-Item -LiteralPath $report -Destination "$folder\$tag.txt"
         $body = Get-Content -LiteralPath "$folder\$tag.txt" -Raw
-        if ($Mode -ne "Bots" -and $body -notmatch "screenshot keel_${tag}_") { throw "Wrong shot report for $tag" }
+        if ($comparePass3) {
+            # A stale editor build silently ignores the new flag and would compare the same look twice.
+            $expected = if ($case -eq "nopass3") { "off" } else { "on" }
+            if (!(Select-String -LiteralPath $log -SimpleMatch "Keel visual pass 3: $expected" -Quiet)) {
+                throw "$tag did not confirm visual pass 3 $expected. Check the editor build and $log"
+            }
+        }
+        if (!$botsFixture -and $body -notmatch "screenshot keel_${tag}_") { throw "Wrong shot report for $tag" }
         $measurements = [regex]::Matches([string]$body, $pattern)
         if ($measurements.Count -ne 1 -or $body -notmatch 'RESULT\s+\d+ passed, 0 failed') {
             throw "Failed or missing measurement. Check $folder\$tag.txt"
@@ -316,7 +332,7 @@ foreach ($run in 1..$Runs) {
         # The report names the windows it measured. A photo run that fell back is not a photo result.
         if ($body -match 'Keel windows: .*FALLBACK.*') { throw "$tag did not show the requested windows. $($Matches[0])" }
         $fps = [double]$measurements[0].Groups[1].Value
-        if ($Mode -ne "Bots" -and $ArmorShots) {
+        if (!$botsFixture -and $ArmorShots) {
             foreach ($view in "37_armor_deck", "38_armor_trench", "39_armor_bridge") {
                 $shot = Join-Path $root "Saved\Screenshots\Shots\keel_${tag}_$view.png"
                 if (!(Test-Path -LiteralPath $shot -PathType Leaf)) { throw "Missing armour shot $shot" }
@@ -326,7 +342,7 @@ foreach ($run in 1..$Runs) {
         # Keep self-test FPS but exclude missing or partial profiles from clean runs.
         $flags = New-Object System.Collections.Generic.List[string]
         $csvStats = $null
-        if ($Mode -ne "Bots") {
+        if (!$botsFixture) {
             $newCsv = @(Get-ChildItem -LiteralPath $csvDir -File -Filter "*.csv" -ErrorAction SilentlyContinue |
                 Where-Object {
                     (-not $existingCsvs.ContainsKey($_.FullName)) -or ($_.LastWriteTimeUtc -gt $existingCsvs[$_.FullName])
