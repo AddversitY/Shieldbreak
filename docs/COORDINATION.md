@@ -27,6 +27,9 @@ Local branch `mm/keel-loop2/merged`, not pushed, on PR #47's `4ac1259c`. It join
 - Views 23, 24, 26, 27, `t08` and `t25` aim at the moved columns and doors.
 - Seen, not changed: the Dock edge strip (4.5 cm) also crosses the Galleries walkway's entry (|X| 3900, Y -3600 to -3100). It is older than this loop.
 
+**F2 visual polish from Astra R2 (local only, 2027-01-02).** Keelstone amber emission drops from 1.5 to 1.1. The iris shares that slot with the blade shoes and rib tips. The Breach ceiling lamp and housing move together to X -240, Y 2400. Both B2 Breach flights reuse the pearl seam on the exposed curb. Both B5 catwalk blocks share a separate instance group so their recessed panels can use roughness 0.58 without changing the trim or other cover. No collision changes or added lights.
+- `git diff --check` and `python3 Tools/check_keel_artifacts.py` passed. No Unreal build, captures or FPS measurement for F2. Recheck a01, a03–a04, 11, 22 and 30 on desktop and compare FPS.
+
 **Desktop, one at a time:**
 1. `Tools\ImportKeelArtifacts.bat`, then `powershell -ExecutionPolicy Bypass -File Tools\VerifyKeelLoop2.ps1 -Build`: build, full suite, Keel tour, traversal, artifact checks with the 12 `a01` to `a12` views on and off, three 1080p fixed-view runs with and without the artifacts (target 78.1 FPS or more), and "before" views for each of B1 to B5.
 2. `Tools\TestArenaNetwork.ps1`, then again with `-TestKeelFlagMismatch`.

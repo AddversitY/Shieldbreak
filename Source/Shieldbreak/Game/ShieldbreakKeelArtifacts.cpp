@@ -164,11 +164,21 @@ void ShieldbreakKeelArtifacts::Build(AShieldbreakArena& Arena)
 		Set->bAffectDistanceFieldLighting = false;
 		Set->SetupAttachment(Arena.GetRootComponent());
 
+		const bool bKeelstone = FCString::Strcmp(Piece.Name, TEXT("Keelstone")) == 0;
 		const bool bBreathes = Pulse && FCString::Strcmp(Piece.Name, TEXT("Choir")) == 0;
 		const TArray<FStaticMaterial>& Slots = Mesh->GetStaticMaterials();
 		for (int32 Index = 0; Index < Slots.Num(); ++Index)
 		{
 			const FString Slot = Slots[Index].MaterialSlotName.ToString();
+			// The iris shares HullAmber with the blade shoes and rib tips. Keep the reduction local to this mesh.
+			if (bKeelstone && Slot.StartsWith(TEXT("M_HullAmber")))
+			{
+				if (UMaterialInstanceDynamic* Amber = Set->CreateDynamicMaterialInstance(Index))
+				{
+					Amber->SetScalarParameterValue(TEXT("EmissiveStrength"), 1.1f); // authored at 1.5
+				}
+				continue;
+			}
 			UMaterialInterface* Use = Slot.StartsWith(TEXT("M_HullPlate")) ? Plate : Slot.StartsWith(TEXT("M_HullFrame")) ? Frame
 				: bBreathes && Slot.StartsWith(TEXT("M_HullAmber")) ? Pulse : nullptr;
 			if (!Use)

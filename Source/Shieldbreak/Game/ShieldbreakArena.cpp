@@ -2564,13 +2564,25 @@ bool AShieldbreakArena::BuildKeelPackKit()
 			if (bPlinth && ColumnSize.Equals(FVector(100, 300, 100), 1.0)) { Authored = FVector(200, 300, 110); }
 			const FString ColumnName = FString(bColumn ? TEXT("SM_SB_Kit_AlienColumn_") : TEXT("SM_SB_Kit_AlienPlinth_")) + FString::Printf(TEXT("%dx%dx%d"), FMath::RoundToInt(Authored.X),
 				FMath::RoundToInt(Authored.Y), FMath::RoundToInt(Authored.Z));
-			UInstancedStaticMeshComponent*& Set = ColumnSets.FindOrAdd(ColumnName);
+			// Keep the catwalk panels separate from the pod rims and other plinths using this mesh.
+			const bool bCatwalkCover = (KeelLayoutFlags & SBKeelBit_B5_SkillJumps)
+				&& FVector(FMath::Abs(BlockCenter.X), BlockCenter.Y, BlockCenter.Z).Equals(FVector(1100, 3175, 705), 1.0);
+			UInstancedStaticMeshComponent*& Set = ColumnSets.FindOrAdd(bCatwalkCover ? ColumnName + TEXT("_Catwalk") : ColumnName);
 			if (!Set)
 			{
 				if (UStaticMesh* ColumnMesh = ShieldbreakArt::Load<UStaticMesh>(*FString::Printf(TEXT("/Game/Shieldbreak/Art/MapKit/%s.%s"), *ColumnName, *ColumnName)))
 				{
 					Set = MakeSet(ColumnMesh);
 					ApplyKitSurfaces(Set, ShieldbreakMapArt::GetLook(MapId), 0.f);
+					// The recessed face panels share ShellPlate. Leave the steel trim alone.
+					const int32 Panel = bCatwalkCover ? Set->GetMaterialIndex(TEXT("M_ShellPlate")) : INDEX_NONE;
+					if (Panel != INDEX_NONE)
+					{
+						if (UMaterialInstanceDynamic* Finish = Set->CreateDynamicMaterialInstance(Panel))
+						{
+							Finish->SetScalarParameterValue(TEXT("Roughness"), 0.58f);
+						}
+					}
 				}
 			}
 			if (Set)
@@ -3146,6 +3158,13 @@ bool AShieldbreakArena::BuildKeelPackKit()
 			const FVector Side = Along.RotateVector(FVector(0.0, Ramp.Width * 0.5, 0.0));
 			RampEdges->AddInstance(FTransform(Along, Middle + Side, FVector(Length / 100.0, 1.0, 1.0)));
 			RampEdges->AddInstance(FTransform(Along * FQuat(FVector::UpVector, PI), Middle - Side, FVector(Length / 100.0, 1.0, 1.0)));
+			// Cap the 9 cm curb on the exposed (+Y) side of both Breach flights with the existing pearl strip.
+			if (ColumnSeam && (KeelLayoutFlags & SBKeelBit_B2_FlankBalcony)
+				&& Ramp.Start.Y > 0 && Ramp.Start.GetAbs().Equals(FVector(2000, 2180, 350), 1.0))
+			{
+				const FVector Cap = Middle + FVector(0, Ramp.Width * 0.5 + 2.0, 0) + Along.RotateVector(FVector(0, 0, 10));
+				Underglow->AddInstance(FTransform(Along, Cap, FVector(Length / 100.0, 0.10, 0.025)));
+			}
 		}
 		// Sloped walkways (the "ramp" style, steeper than 8 degrees) become flights of the pack's step piece: one tread
 		// every 15 cm of rise, each touching the collision slope at its back edge, so the walking surface stays the
@@ -4271,6 +4290,11 @@ void AShieldbreakArena::BuildInteriorLights()
 			if (bBreachPair)
 			{
 				At = FVector(IX == 1 ? -2400.0 : 2400.0, 2600.0, LampZ);
+			}
+			else if (bAdjustBreach && IX == 2 && IY == 2)
+			{
+				// Move the fixture and its spot together, clear of the Tourniquet hinge in a03 and a04.
+				At.X -= 240.0;
 			}
 			// No margin on Z: the lamps hang 40 cm under the ceiling slab, so a 50 cm margin counted every lamp as inside
 			// the ceiling and Keel had none at all (R38: "0 interior spot lamps"; its halls were lit only by the amber
