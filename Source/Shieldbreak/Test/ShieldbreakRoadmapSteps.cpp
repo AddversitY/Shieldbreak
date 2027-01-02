@@ -105,27 +105,36 @@ void AShieldbreakSelfTest::BuildRoadmapSteps()
 	Steps.Add({ TEXT("Roadmap: Sanctum team sigils are white and black"), [this]()
 	{
 		// Planning the scenery is pure data, so Sanctum need not be the loaded map.
-		const FName Sanctum(TEXT("Sanctum"));
 		FShieldbreakMapLayout Layout;
-		ShieldbreakMaps::Build(Sanctum, Layout);
+		const FName MapId = ShieldbreakMaps::Build(FName(TEXT("Sanctum")), Layout);
 		int32 WhiteEnd = 0, BlackEnd = 0;
-		bool bNeutral = true;
-		float WhiteTint = -1.f, BlackTint = -1.f;
-		for (const FShieldbreakArtGroup& Group : ShieldbreakMapArt::Plan(Sanctum, Layout))
+		int32 Total = 0;
+		FLinearColor WhiteTint = FLinearColor::Transparent;
+		FLinearColor BlackTint = FLinearColor::Transparent;
+		for (const FShieldbreakArtGroup& Group : ShieldbreakMapArt::Plan(MapId, Layout))
 		{
 			if (Group.Piece != FName(TEXT("Sigil"))) { continue; }
-			bNeutral &= IsNeutral(Group.TeamTint) && Group.TeamTint.A > 0.f;
 			for (const FTransform& At : Group.Instances)
 			{
-				const bool bWhiteHalf = At.GetLocation().X < 0.0;
-				++(bWhiteHalf ? WhiteEnd : BlackEnd);
-				(bWhiteHalf ? WhiteTint : BlackTint) = Group.TeamTint.R;
+				++Total;
+				if (At.GetLocation().X < 0.0)
+				{
+					++WhiteEnd;
+					WhiteTint = Group.TeamTint;
+				}
+				else if (At.GetLocation().X > 0.0)
+				{
+					++BlackEnd;
+					BlackTint = Group.TeamTint;
+				}
 			}
 		}
-		Check(TEXT("Sanctum has one team sigil at each end, both tinted without hue"), WhiteEnd == 1 && BlackEnd == 1 && bNeutral,
-			FString::Printf(TEXT("%d at -X, %d at +X"), WhiteEnd, BlackEnd));
-		Check(TEXT("...and the White end's sigil is the lighter one"), WhiteTint > BlackTint,
-			FString::Printf(TEXT("%.3f against %.3f"), WhiteTint, BlackTint));
+		Check(TEXT("Sanctum has one team sigil at each end"), WhiteEnd == 1 && BlackEnd == 1 && Total == 2,
+			FString::Printf(TEXT("%d at -X, %d at +X, %d total"), WhiteEnd, BlackEnd, Total));
+		Check(TEXT("Sanctum team sigils are white and black"),
+			WhiteTint.Equals(FLinearColor(0.6f, 0.6f, 0.6f), 0.01f)
+			&& BlackTint.Equals(ShieldbreakTeams::GetTeamColor(ShieldbreakTeams::Black), 0.01f),
+			FString::Printf(TEXT("%s at -X, %s at +X"), *WhiteTint.ToString(), *BlackTint.ToString()));
 	}, nullptr, 5.f });
 
 	Steps.Add({ TEXT("Roadmap: build label"), [this]()

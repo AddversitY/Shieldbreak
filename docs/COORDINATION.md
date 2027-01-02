@@ -1,3 +1,9 @@
+**2027-01-01 · G10 merged Goal 2 review (GPT-6.2 Sol, `mm/keel-loop/goal2-review`) · UNCOMPILED in Unreal.**
+
+- Static review confirmed that `sb.LagComp 0` keeps the pre-rewind validation, live trace, head check and damage path. Reviewed UHT header order, includes, unity scopes and test registration.
+- Strengthened the Sanctum Roadmap step to check the intended white and near-black tints, exactly one sigil on each half, and two total. The default Crucible Slayer self-test registers it under `-SBTestFilter=Roadmap`.
+- Build on UE 5.8.4, then run the Roadmap and LagComp filters and the local comparison in [LAG_COMPENSATION.md](LAG_COMPENSATION.md). Sanctum visibility, gameplay, simulated lag and FPS remain unverified. The shared arena trim and plate palette still contains legacy team colours.
+
 **2027-01-01 · G8 lag compensation review (GPT-6.2 Sol, `mm/keel-loop/lagfix`) · UNCOMPILED in Unreal.**
 
 - Reviewed UHT layout, engine headers, unity scope and module dependencies. Fixed rewind timing, nearly vertical traces, range-end hits and the Aegis turn interpolation. The default `sb.LagComp 0` selects the original live hitscan path and keeps the history idle. The cap is 150 ms.
