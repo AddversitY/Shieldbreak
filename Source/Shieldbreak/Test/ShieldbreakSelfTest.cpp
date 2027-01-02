@@ -25,13 +25,16 @@
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/GameSession.h"
 #include "UI/SShieldbreakMainMenu.h"
+#include "CoreGlobals.h"
 #include "HAL/FileManager.h"
 #include "HAL/IConsoleManager.h"
+#include "HAL/PlatformTime.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Misc/App.h"
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
+#include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Player/ShieldbreakCharacter.h"
@@ -75,6 +78,25 @@ namespace ShieldbreakSelfTestPrivate
 	const FVector RangeB(1600.f, 1450.f, 100.f);
 	// Long clear runway on the -Y side, heading +X.
 	const FVector RunwayStart(-2400.f, -1450.f, 100.f);
+
+	// Keep the absolute platform clock and frame counter out of the float scratch fields.
+	// Rounding either endpoint before subtraction can skew a short A/B comparison.
+	struct FFpsWindow
+	{
+		uint64 FirstFrame = 0;
+		double StartSeconds = 0.0;
+
+		void Start()
+		{
+			FirstFrame = GFrameCounter;
+			StartSeconds = FPlatformTime::Seconds();
+		}
+
+		double Average(double Seconds) const
+		{
+			return static_cast<double>(GFrameCounter - FirstFrame) / Seconds;
+		}
+	};
 
 	FString Num(float Value)
 	{
@@ -2861,19 +2883,19 @@ void AShieldbreakSelfTest::BuildSteps()
 	} // end of Slayer-only steps
 
 	// ---- Bots ----
+	const auto BotWindow = MakeShared<FFpsWindow>();
 	Steps.Add({ TEXT("Bot match sanity (75 s)"),
-		[this]()
+		[this, BotWindow]()
 		{
 			ClearDummies();
 			Phase = 0;
-			Value0 = static_cast<float>(GFrameCounter);
-			Value1 = static_cast<float>(FPlatformTime::Seconds());
+			BotWindow->Start();
 			if (AShieldbreakGameMode* GameMode = GetWorld()->GetAuthGameMode<AShieldbreakGameMode>())
 			{
 				GameMode->SetBotCount(4);
 			}
 		},
-		[this](float Elapsed)
+		[this, BotWindow](float Elapsed)
 		{
 			// Chase-camera screenshots of a bot at 25 s, 45 s and 65 s (third-person art, animation, team colors).
 			if (Phase < 3 && Elapsed > 25.f + Phase * 20.f)
@@ -3010,8 +3032,8 @@ void AShieldbreakSelfTest::BuildSteps()
 			}
 			Check(TEXT("No bot stays stuck in one spot for 20 s"), StuckReports.Num() == 0,
 				FString::Printf(TEXT("%d stuck: %s"), StuckReports.Num(), *FString::Join(StuckReports, TEXT("; "))));
-			const float RealSeconds = static_cast<float>(FPlatformTime::Seconds()) - Value1;
-			const float Fps = (static_cast<float>(GFrameCounter) - Value0) / FMath::Max(1.f, RealSeconds);
+			const double RealSeconds = FPlatformTime::Seconds() - BotWindow->StartSeconds;
+			const double Fps = BotWindow->Average(FMath::Max(1.0, RealSeconds));
 			Lines.Add(FString::Printf(TEXT("INFO  average %.1f FPS over %.0f real seconds with 4 bots"), Fps, RealSeconds));
 			Check(TEXT("4 bots joined"), Bots == 4, FString::Printf(TEXT("%d bots"), Bots));
 			Check(TEXT("Bots find and fight each other"), Kills > 0, FString::Printf(TEXT("%d kills+deaths in 75 s"), Kills));
@@ -4625,13 +4647,14 @@ void AShieldbreakSelfTest::BuildShotSteps()
 		};
 		auto LookFPS = [this](const FString& What)
 		{
+			const auto ScopeWindow = MakeShared<ShieldbreakSelfTestPrivate::FFpsWindow>();
 			Steps.Add({ FString::Printf(TEXT("GunLook FPS %s"), *What),
-				[this]() { Value0 = static_cast<float>(GFrameCounter); Value1 = static_cast<float>(FPlatformTime::Seconds()); },
-				[this, What](float Elapsed)
+				[ScopeWindow]() { ScopeWindow->Start(); },
+				[this, What, ScopeWindow](float Elapsed)
 				{
 					if (Elapsed < 10.f) { return false; }
-					const double Seconds = FPlatformTime::Seconds() - Value1;
-					Lines.Add(FString::Printf(TEXT("INFO  %s: %.1f FPS over %.1f s"), *What, (GFrameCounter - Value0) / Seconds, Seconds));
+					const double Seconds = FPlatformTime::Seconds() - ScopeWindow->StartSeconds;
+					Lines.Add(FString::Printf(TEXT("INFO  %s: %.1f FPS over %.1f s"), *What, ScopeWindow->Average(Seconds), Seconds));
 					return true;
 				}, 15.f });
 		};
@@ -4879,20 +4902,39 @@ void AShieldbreakSelfTest::BuildShotSteps()
 				}, 8.f });
 		}
 		// Frame rate from the last (spawn) view: no bots, no movement, so only the materials/post change between runs.
+		const auto FixedWindow = MakeShared<ShieldbreakSelfTestPrivate::FFpsWindow>();
+		const bool bProfileKeel = Arena && Arena->GetMapId() == FName(TEXT("Keel"))
+			&& !FParse::Param(FCommandLine::Get(), TEXT("SBNoCsvProfile"));
 		Steps.Add({ TEXT("Fixed-view FPS (20 s)"),
-			[this]()
+			[this, FixedWindow, bProfileKeel]()
 			{
-				Value0 = static_cast<float>(GFrameCounter);
-				Value1 = static_cast<float>(FPlatformTime::Seconds());
+				if (bProfileKeel)
+				{
+					if (APlayerController* PC = GetWorld()->GetFirstPlayerController())
+					{
+						PC->ConsoleCommand(TEXT("csvprofile start"));
+						Lines.Add(TEXT("INFO  csvprofile start requested"));
+					}
+				}
+				FixedWindow->Start();
 			},
-			[this](float Elapsed)
+			[this, FixedWindow, bProfileKeel](float Elapsed)
 			{
 				if (Elapsed < 20.f)
 				{
 					return false;
 				}
-				const double Seconds = FPlatformTime::Seconds() - Value1;
-				Lines.Add(FString::Printf(TEXT("INFO  fixed-view FPS %.1f over %.1f s"), (GFrameCounter - Value0) / Seconds, Seconds));
+				const double Seconds = FPlatformTime::Seconds() - FixedWindow->StartSeconds;
+				const double Fps = FixedWindow->Average(Seconds);
+				if (bProfileKeel)
+				{
+					if (APlayerController* PC = GetWorld()->GetFirstPlayerController())
+					{
+						PC->ConsoleCommand(TEXT("csvprofile stop"));
+						Lines.Add(TEXT("INFO  csvprofile stop requested"));
+					}
+				}
+				Lines.Add(FString::Printf(TEXT("INFO  fixed-view FPS %.1f over %.1f s"), Fps, Seconds));
 				// Which windows the figure is for, so a photo run that fell back is never read as a photo result.
 				const AShieldbreakArena* ViewArena = AShieldbreakArena::Find(GetWorld());
 				if (ViewArena && !ViewArena->GetKeelSpaceNote().IsEmpty())
@@ -4912,6 +4954,100 @@ void AShieldbreakSelfTest::BuildShotSteps()
 				}
 			},
 			[](float Elapsed) { return Elapsed > 2.f; }, 5.f });
+		// Optional Keel armour-visibility shots (-SBArmorShots / -SBArmourShots): white (Red team) and black (Blue team)
+		// soldiers side by side across lit, shaded and bright Keel zones. Placed after the fixed-view FPS & ProfileGPU
+		// steps so spawned soldiers never affect the 20 s benchmark or disturb existing shot names.
+		if (Arena && Arena->GetMapId() == FName(TEXT("Keel"))
+			&& (FParse::Param(FCommandLine::Get(), TEXT("SBArmorShots")) || FParse::Param(FCommandLine::Get(), TEXT("SBArmourShots"))))
+		{
+			struct FKeelArmorView
+			{
+				const TCHAR* Name;
+				FVector CameraLocation;
+				FVector PairCenter;
+			};
+			const FKeelArmorView ArmorViews[] =
+			{
+				{ TEXT("37_armor_deck"), FVector(-1800.f, 1400.f, 520.f), FVector(-1400.f, 1150.f, 445.f) },
+				// Both on the flat trench floor under the pod, clear of the ramp and overshield.
+				{ TEXT("38_armor_trench"), FVector(-360.f, -760.f, 170.f), FVector(-360.f, -280.f, 100.f) },
+				{ TEXT("39_armor_bridge"), FVector(-4050.f, 750.f, 520.f), FVector(-4420.f, 450.f, 445.f) },
+			};
+			for (const FKeelArmorView& ArmorView : ArmorViews)
+			{
+				const FString ViewName(ArmorView.Name);
+				const FVector CamLoc = ArmorView.CameraLocation;
+				const FVector PairHint = ArmorView.PairCenter;
+				Steps.Add({ FString::Printf(TEXT("Armor view %s"), *ViewName),
+					[this, ViewName, CamLoc, PairHint]()
+					{
+						ClearDummies();
+						C = nullptr;
+						const FVector Dir2D = (PairHint - CamLoc).GetSafeNormal2D();
+						const FVector Right2D = FVector::CrossProduct(FVector::UpVector, Dir2D).GetSafeNormal();
+						const float Facing = Dir2D.Rotation().Yaw + 90.f; // matches SBSoldierShots facing convention
+						const FVector WhiteHint = PairHint - Right2D * 75.f;
+						const FVector BlackHint = PairHint + Right2D * 75.f;
+						const FVector WhiteSpot(WhiteHint.X, WhiteHint.Y, FloorZ(WhiteHint) + 95.f);
+						const FVector BlackSpot(BlackHint.X, BlackHint.Y, FloorZ(BlackHint) + 95.f);
+						B = SpawnTeamDummy(WhiteSpot, Facing, ShieldbreakTeams::Red);
+						C = SpawnTeamDummy(BlackSpot, Facing, ShieldbreakTeams::Blue);
+						const FVector MidTarget = (WhiteSpot + BlackSpot) * 0.5f + FVector(0.f, 0.f, 15.f);
+						if (!ChaseCamera)
+						{
+							FActorSpawnParameters CameraParams;
+							CameraParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+							ChaseCamera = GetWorld()->SpawnActor<ACameraActor>(ACameraActor::StaticClass(), FTransform::Identity, CameraParams);
+						}
+						if (ChaseCamera)
+						{
+							ChaseCamera->SetActorLocationAndRotation(CamLoc, (MidTarget - CamLoc).Rotation());
+						}
+						if (APlayerController* Viewer = GetWorld()->GetFirstPlayerController())
+						{
+							if (ChaseCamera) { Viewer->SetViewTarget(ChaseCamera); }
+							if (FParse::Param(FCommandLine::Get(), TEXT("SBCleanShots")))
+							{
+								if (AHUD* Overlay = Viewer->GetHUD()) { Overlay->bShowHUD = false; }
+							}
+						}
+						if (AShieldbreakArena* ViewArena = AShieldbreakArena::Find(GetWorld()))
+						{
+							ViewArena->SetCeilingHidden(false);
+						}
+						Lines.Add(FString::Printf(TEXT("INFO  armor view %s: white=(%.0f,%.0f,%.0f) black=(%.0f,%.0f,%.0f)"),
+							*ViewName, WhiteSpot.X, WhiteSpot.Y, WhiteSpot.Z, BlackSpot.X, BlackSpot.Y, BlackSpot.Z));
+						Phase = 0;
+					},
+					[this, ViewName](float Elapsed)
+					{
+						if (Phase == 0 && Elapsed > 2.5f)
+						{
+							const APlayerController* Viewer = GetWorld()->GetFirstPlayerController();
+							auto HasSuit = [](const AShieldbreakCharacter* Soldier, uint8 Team)
+							{
+								const UShieldbreakBodyAnimator* Body = Soldier ? Soldier->GetBodyAnimator() : nullptr;
+								return Body && Body->HasFullBodySuit() && Body->GetArmorTeamMaterialCount() > 0
+									&& ShieldbreakTeams::GetTeam(Soldier) == Team
+									&& Soldier->GetPlayerColor().Equals(ShieldbreakTeams::GetTeamColor(Team), 0.001f);
+							};
+							Check(FString::Printf(TEXT("%s has both team suits and the shot camera"), *ViewName),
+								Viewer && ChaseCamera && Viewer->GetViewTarget() == ChaseCamera
+								&& HasSuit(B.Get(), ShieldbreakTeams::Red) && HasSuit(C.Get(), ShieldbreakTeams::Blue));
+							TakeShot(ViewName, false);
+							Phase = 1;
+						}
+						return Elapsed > 3.5f;
+					}, 8.f });
+			}
+			Steps.Add({ TEXT("Clear armor-view dummies"),
+				[this]()
+				{
+					ClearDummies();
+					C = nullptr;
+				},
+				[](float Elapsed) { return Elapsed > 0.5f; }, 3.f });
+		}
 	}
 	else if (FParse::Param(FCommandLine::Get(), TEXT("SBSoldierShots")))
 	{
@@ -5176,19 +5312,19 @@ void AShieldbreakSelfTest::BuildShotSteps()
 			}, { 0.03f, 0.12f, 0.3f, 0.7f, 1.5f, 3.f }, 3.5f);
 		// FP captures also need a repeatable performance observation. Keep the
 		// possessed pawn and camera stationary after all action clips have ended.
+		const auto FirstPersonWindow = MakeShared<ShieldbreakSelfTestPrivate::FFpsWindow>();
 		Steps.Add({ TEXT("First-person fixed-view FPS (20 s)"),
-			[this]()
+			[this, FirstPersonWindow]()
 			{
 				if (B) { B->Destroy(); B = nullptr; }
-				Value0 = static_cast<float>(GFrameCounter);
-				Value1 = static_cast<float>(FPlatformTime::Seconds());
+				FirstPersonWindow->Start();
 			},
-			[this](float Elapsed)
+			[this, FirstPersonWindow](float Elapsed)
 			{
 				if (Elapsed < 20.f) { return false; }
-				const double Seconds = FPlatformTime::Seconds() - Value1;
+				const double Seconds = FPlatformTime::Seconds() - FirstPersonWindow->StartSeconds;
 				Lines.Add(FString::Printf(TEXT("INFO  fixed-view FPS %.1f over %.1f s (first person, no bots)"),
-					(GFrameCounter - Value0) / Seconds, Seconds));
+					FirstPersonWindow->Average(Seconds), Seconds));
 				return true;
 			}, 25.f });
 		// After the FPS figure (so it stays comparable): the sidearm and the Sniper idle and mid reload.
