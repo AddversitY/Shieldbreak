@@ -3791,22 +3791,25 @@ void AShieldbreakArena::BuildKeelDepth()
 			const double U = FMath::Clamp(Y / 1700.0, -1.0, 1.0);
 			return -110.0 + (-270.0 + 110.0) * (1.0 - U * U);
 		};
-		// Four trusses now share the output of six. Only extend the end tubes: from y = +/-11 m
-		// the 8 m cutoff missed the band walls at +/-19.7 m even directly under a truss.
+		// The band walls are 8.7 m from the end tubes even directly under a truss. Give those
+		// tubes extra output at the existing 14 m cutoff. Keep the centre of each arch warm.
+		const FLinearColor FillWhite(0.90f, 0.94f, 1.f);
 		const float TrussCd = bRestoreFill ? PodCd * 1.5f : PodCd;
 		for (const double X : TrussX)
 		{
 			for (const double Y : { -1100.0, 0.0, 1100.0 })
 			{
-				const float Reach = bRestoreFill && Y != 0.0 ? 1400.f : 800.f;
-				AddLamp(FVector(X, Y, CeilingZ + ArchZ(Y) - 40.0), LampWarm, TrussCd, Reach, 1000.f);
+				const bool bWallTube = bRestoreFill && Y != 0.0;
+				AddLamp(FVector(X, Y, CeilingZ + ArchZ(Y) - 40.0), bWallTube ? FillWhite : LampWarm,
+					bWallTube ? PodCd * 2.1f : TrussCd, bWallTube ? 1400.f : 800.f, 1000.f);
 			}
 		}
-		// The downlights cannot light the vault in the 32 m central gap. Let the two unshadowed
-		// belly strips reach the ceiling (11.5 m up) and both walls at the same candela setting.
+		// Neither end tube reaches the middle of the 32 m bay. The pod's two belly strips
+		// light both walls from nearly 20 m away and the underside of the vault 11.5 m up.
 		for (const double X : { -350.0, 350.0 })
 		{
-			AddLamp(FVector(X, 0.0, Layout.FloorZ + 350.0), LampWarm, PodCd * 1.3f, bRestoreFill ? 2900.f : 900.f, 400.f);
+			AddLamp(FVector(X, 0.0, Layout.FloorZ + 350.0), bRestoreFill ? FillWhite : LampWarm,
+				PodCd * (bRestoreFill ? 2.25f : 1.3f), bRestoreFill ? 2900.f : 900.f, 400.f);
 		}
 		// Bridges: warm downlights aligned to each canopy's downlight discs plus upward coffer uplights tucked above the
 		// lens rim so the 6 diagonal ribs, chamfered frame and ceiling vault read with metallic depth while the lens
@@ -4801,6 +4804,7 @@ void AShieldbreakArena::SpawnLighting()
 	{
 		Grade->bUnbound = true;
 		FPostProcessSettings& Settings = Grade->Settings;
+		const bool bKeelFill = bLumen && bKeelShell && ShieldbreakKeelLoop5Declutter::IsOn(MapId) && ShieldbreakKeelLoop5Visuals::BrightnessOn();
 		if (bLumen)
 		{
 			Settings.bOverride_DynamicGlobalIlluminationMethod = true;
@@ -4828,7 +4832,6 @@ void AShieldbreakArena::SpawnLighting()
 			}
 			// Boost bounce under overhangs on scanned maps and replace lost emissive area in Keel's
 			// open vault. Keep the locked exposure and direct downlight pools. -SBIndirect=<scale> to tune.
-			const bool bKeelFill = bKeelShell && ShieldbreakKeelLoop5Declutter::IsOn(MapId) && ShieldbreakKeelLoop5Visuals::BrightnessOn();
 			if (bKeelFill || (ShieldbreakMapArt::GetLook(MapId).bScan && !FParse::Param(FCommandLine::Get(), TEXT("SBNoScan")))
 				|| ShieldbreakMapArt::TerrainScanReady(MapId))
 			{
@@ -4865,6 +4868,12 @@ void AShieldbreakArena::SpawnLighting()
 				Settings.BloomIntensity = 1.4f;
 				Settings.BloomThreshold = 0.8f;
 				Settings.VignetteIntensity = 0.45f;
+			}
+			else if (bKeelFill)
+			{
+				// Lift detail between the pools without raising exposure on the lit deck or the trim.
+				Settings.bOverride_ColorGammaShadows = true;
+				Settings.ColorGammaShadows = FVector4(1.18f, 1.18f, 1.18f, 1.f);
 			}
 			// The first shots read washed out (pale walls and floors in full sun): pull exposure down a little.
 			// -SBExposure=<stops> overrides it for comparisons.
