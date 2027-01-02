@@ -192,6 +192,24 @@ void AShieldbreakSelfTest::BuildKeelTraversalSteps(const AShieldbreakArena* Aren
 			}
 			Report(TEXT("Keel traversal: flat turning space before the overwatch stairs"), FlatTurns == 4,
 				FString::Printf(TEXT("%d/4 approaches level at 235 cm"), FlatTurns));
+
+			// The flank landings bridge the lower route along the band wall. A solid plinth would pass the floor traces.
+			int32 ClearBelow = 0;
+			for (const double X : { -2550.0, 2550.0 })
+			{
+				for (const double Y : { -2165.0, 2165.0 })
+				{
+					FHitResult Hit;
+					const FVector Middle(X, Y, CapsuleHalfHeight + 5.0), Across(320.0, 0.0, 0.0);
+					if (!GetWorld()->SweepSingleByObjectType(Hit, ToWorld.TransformPosition(Middle - Across), ToWorld.TransformPosition(Middle + Across),
+						FQuat::Identity, Solid, FCollisionShape::MakeCapsule(CapsuleRadius, CapsuleHalfHeight), Params))
+					{
+						++ClearBelow;
+					}
+				}
+			}
+			Report(TEXT("Keel traversal: a standing soldier fits under each flank landing"), ClearBelow == 4,
+				FString::Printf(TEXT("%d/4 lower routes clear"), ClearBelow));
 			return true;
 		}, 5.f });
 
@@ -312,9 +330,10 @@ void AShieldbreakSelfTest::BuildKeelTraversalSteps(const AShieldbreakArena* Aren
 				const UStaticMesh* Mesh = Set ? Set->GetStaticMesh() : nullptr;
 				const FString Name = Mesh ? Mesh->GetName() : FString();
 				const bool bEdge = Name.Contains(TEXT("KeelShell_EdgeStrip"));
+				const bool bCurb = Name.Contains(TEXT("AlienRampEdge"));
 				const bool bPortal = Name.Contains(TEXT("KeelShell_Portal"));
 				// Trim, window bars and lights also use Cube, even on machines without the local pack.
-				if (!Mesh || !(bPortal || bEdge || IsWallDressing(Name))
+				if (!Mesh || !(bPortal || bEdge || bCurb || IsWallDressing(Name))
 					|| (Name == TEXT("Cube") && !Set->GetName().StartsWith(TEXT("KeelPackKit_"))))
 				{
 					continue;
@@ -357,11 +376,19 @@ void AShieldbreakSelfTest::BuildKeelTraversalSteps(const AShieldbreakArena* Aren
 						}
 						continue;
 					}
-					if (bEdge)
+					if (bEdge || bCurb)
 					{
-						for (double Y = Local.Min.Y + 5.0; Y < Local.Max.Y; Y += 10.0)
+						// Without the shell, flat ledges use the same mesh as the sloped stair sides.
+						// Both meshes pivot on the lip, along local X for curbs and Y for shell strips.
+						const FVector First = Where.TransformPosition(bCurb ? FVector(Local.Min.X, 0.0, 0.0) : FVector(0.0, Local.Min.Y, 0.0));
+						const FVector Last = Where.TransformPosition(bCurb ? FVector(Local.Max.X, 0.0, 0.0) : FVector(0.0, Local.Max.Y, 0.0));
+						if (FMath::IsNearlyEqual(First.Z, Last.Z, 1.0))
 						{
-							Edges.Add(Where.TransformPosition(FVector(0.0, Y, 0.0)));
+							const int32 Samples = FMath::Max(1, FMath::CeilToInt(FVector::Dist2D(First, Last) / 10.0));
+							for (int32 Sample = 0; Sample < Samples; ++Sample)
+							{
+								Edges.Add(FMath::Lerp(First, Last, (Sample + 0.5) / Samples));
+							}
 						}
 						continue;
 					}
@@ -458,7 +485,7 @@ void AShieldbreakSelfTest::BuildKeelTraversalSteps(const AShieldbreakArena* Aren
 			}
 			else
 			{
-				Lines.Add(TEXT("INFO  Keel traversal: no shell edge strips to check"));
+				Lines.Add(TEXT("INFO  Keel traversal: no flat edge strips or curbs to check"));
 			}
 			return true;
 		}, 5.f });

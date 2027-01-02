@@ -2518,37 +2518,10 @@ bool AShieldbreakArena::BuildKeelPackKit()
 							if (Row == Rows - 1 && Block.Max.Z < CeilingZ - 100.0 && Block.Max.Z - Block.Min.Z >= 100.0
 								&& !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelLedges")))
 							{
-								// Keel shell: its edge strip (steel lip, hull fascia, guide line) instead. The strip's
-								// outer face is its local -X, so it turns to face out of the block.
-								if (ShellEdges)
-								{
-									// Keel door landings: no drop edge in the flank doorways, the floor carries on there.
-									const bool bFloorGoesOn = bDoorLandings && ShieldbreakArenaPrivate::OnFlankLanding(Layout,
-										FVector(OnFace.X, OnFace.Y, Block.Max.Z - 5.0) + Face.Normal * 15.0);
-									if (!bFloorGoesOn && !Inside(FVector(OnFace.X, OnFace.Y, Block.Max.Z + 20.0) + Face.Normal * 40.0))
-									{
-										const float Out = FMath::RadiansToDegrees(FMath::Atan2(Face.Normal.Y, Face.Normal.X)) + 180.f;
-										// Keel traversal fix begin
-										// Not across the end of a ramp: the strip's 4.5 cm lip lay over the stairs there.
-										TArray<FVector2D, TInlineAllocator<4>> Parts;
-										if (bTraversalFix)
-										{
-											Parts = ShieldbreakArenaPrivate::RampFreeEdge(Layout, Face.bAlongX, Face.Plane, Block.Max.Z, Along - Width * 0.5, Along + Width * 0.5);
-										}
-										else
-										{
-											Parts.Add(FVector2D(Along - Width * 0.5, Along + Width * 0.5));
-										}
-										for (const FVector2D& Part : Parts)
-										{
-											const double At = (Part.X + Part.Y) * 0.5;
-											ShellEdges->AddInstance(FTransform(FRotator(0.f, Out, 0.f), Face.bAlongX ? FVector(At, Face.Plane, Block.Max.Z)
-												: FVector(Face.Plane, At, Block.Max.Z), FVector(1.0, (Part.Y - Part.X) / 400.0, 1.0)));
-										}
-										// Keel traversal fix end
-									}
-								}
-								else if (!LedgeEdges)
+								// Both the shell strip and the fallback 9 cm curb must stop at landings and ramp ends.
+								const bool bFloorGoesOn = bDoorLandings && ShieldbreakArenaPrivate::OnFlankLanding(Layout,
+									FVector(OnFace.X, OnFace.Y, Block.Max.Z - 5.0) + Face.Normal * 15.0);
+								if (!ShellEdges && !LedgeEdges)
 								{
 									if (UStaticMesh* EdgeMesh = ShieldbreakArt::Load<UStaticMesh>(TEXT("/Game/Shieldbreak/Art/MapKit/SM_SB_Kit_AlienRampEdge.SM_SB_Kit_AlienRampEdge")))
 									{
@@ -2556,10 +2529,32 @@ bool AShieldbreakArena::BuildKeelPackKit()
 										ApplyKitSurfaces(LedgeEdges, ShieldbreakMapArt::GetLook(MapId), 0.f);
 									}
 								}
-								if (LedgeEdges && !Inside(FVector(OnFace.X, OnFace.Y, Block.Max.Z + 20.0) + Face.Normal * 40.0))
+								if (!bFloorGoesOn && !Inside(FVector(OnFace.X, OnFace.Y, Block.Max.Z + 20.0) + Face.Normal * 40.0))
 								{
-									LedgeEdges->AddInstance(FTransform(Skin, FVector(OnFace.X, OnFace.Y, Block.Max.Z) + Face.Normal * 1.0,
-										FVector(Width / 100.0, 1.0, 1.0)));
+									TArray<FVector2D, TInlineAllocator<4>> Parts;
+									if (bTraversalFix)
+									{
+										Parts = ShieldbreakArenaPrivate::RampFreeEdge(Layout, Face.bAlongX, Face.Plane, Block.Max.Z, Along - Width * 0.5, Along + Width * 0.5);
+									}
+									else
+									{
+										Parts.Add(FVector2D(Along - Width * 0.5, Along + Width * 0.5));
+									}
+									for (const FVector2D& Part : Parts)
+									{
+										const double At = (Part.X + Part.Y) * 0.5;
+										const FVector Edge = Face.bAlongX ? FVector(At, Face.Plane, Block.Max.Z) : FVector(Face.Plane, At, Block.Max.Z);
+										if (ShellEdges)
+										{
+											// The shell strip faces out along local -X, the fallback curb along +Y.
+											const float Out = FMath::RadiansToDegrees(FMath::Atan2(Face.Normal.Y, Face.Normal.X)) + 180.f;
+											ShellEdges->AddInstance(FTransform(FRotator(0.f, Out, 0.f), Edge, FVector(1.0, (Part.Y - Part.X) / 400.0, 1.0)));
+										}
+										else if (LedgeEdges)
+										{
+											LedgeEdges->AddInstance(FTransform(Skin, Edge + Face.Normal, FVector((Part.Y - Part.X) / 100.0, 1.0, 1.0)));
+										}
+									}
 								}
 							}
 							// The vault (option B, Midship's trapezoid hull section): on every long full-height wall, the top 5 m
