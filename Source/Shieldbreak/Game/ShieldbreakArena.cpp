@@ -140,6 +140,10 @@ namespace ShieldbreakArenaPrivate
 				&& FMath::IsNearlyEqual(FMath::Abs(Ramp.Start.Y), 1250.0, 1.0))
 			{
 				Ramp.Start.X += Ramp.Start.X > 0.0 ? 70.0 : -70.0;
+			}
+		}
+	}
+
 	bool KeelPass3On(FName MapId)
 	{
 		return MapId == FName(TEXT("Keel")) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelPass3"));
