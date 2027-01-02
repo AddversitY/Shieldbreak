@@ -1,6 +1,6 @@
 // Builds the match's map (see Game/ShieldbreakMaps.h) from engine cubes at construction time: geometry, gravity
 // lifts, spawn points, weapon/power-up placements, objective spots, the bot waypoint graph and the sky/sun.
-// Not replicated: every machine builds the same deterministic copy of the map id the GameState carries.
+// Every machine builds its own copy using the map id and Keel collision flags that GameState replicates.
 // The arena and its pieces get the same names on every machine and are net addressable, so a piece can be a
 // character's replicated movement base.
 
@@ -18,18 +18,6 @@ class UMaterialInstanceDynamic;
 class UStaticMesh;
 class UStaticMeshComponent;
 
-/** Wire values for the collision-changing Keel options. Keep bit assignments stable. */
-enum EShieldbreakKeelLayoutBits : uint32
-{
-	SBKeelBit_TraversalFix = 1u << 0,
-	SBKeelBit_DoorLandings = 1u << 1,
-	SBKeelBit_B1_Overwatch = 1u << 2,
-	SBKeelBit_B2_FlankBalcony = 1u << 3,
-	SBKeelBit_B3_DockStairs = 1u << 4,
-	SBKeelBit_B4_CoverFlag = 1u << 5,
-	SBKeelBit_B5_SkillJumps = 1u << 6,
-};
-
 UCLASS(NotPlaceable)
 class SHIELDBREAK_API AShieldbreakArena : public AActor
 {
@@ -45,14 +33,14 @@ public:
 	/** Spawns the arena for MapId at the origin on this machine if none exists (or replaces one built for another map). */
 	static AShieldbreakArena* EnsureLocal(UWorld* World, FName MapId);
 
-	/** Override the local default on the deferred arena before FinishSpawning. A different live layout
-	 *  needs a replacement arena so movement-base names and the waypoint graph stay in sync. */
-	static uint32 GetLocalKeelLayoutFlags();
-	void ApplyKeelLayoutFlags(uint32 NewFlags);
-	uint32 GetActiveKeelLayoutFlags() const { return ActiveKeelLayoutFlags; }
-
 	FName GetMapId() const { return MapId; }
 	const FShieldbreakMapLayout& GetLayout() const { return Layout; }
+	/** The collision options this copy was built with (EShieldbreakKeelLayoutBits, 0 off Keel), without GameState's validity bit. */
+	uint32 GetKeelLayoutFlags() const { return KeelLayoutFlags; }
+	/** Client: takes the server's options, once GameState has them, and rebuilds Keel if this copy used others. */
+	void SyncKeelLayoutFlags(uint32 AuthoritativeFlags);
+	/** Rebuilds Keel in place with these options: pieces (and their names), dressing, lights and waypoint graph. */
+	void ApplyKeelLayoutFlags(uint32 Flags);
 
 	/** Feet-height spawn points, yaw facing the center. */
 	const TArray<FTransform>& GetSpawnTransforms() const { return SpawnTransforms; }
@@ -87,6 +75,8 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
+	void BuildLayout();
+	void ClearKeelLayoutComponents();
 	void BuildGeometry();
 	void BuildSpawnPoints();
 	void SpawnLifts();
@@ -165,8 +155,8 @@ private:
 	UPROPERTY()
 	FName MapId;
 
-	uint32 ActiveKeelLayoutFlags = 0;
 	FShieldbreakMapLayout Layout;
+	uint32 KeelLayoutFlags = 0;
 
 	TArray<FTransform> SpawnTransforms;
 	TArray<FVector> Waypoints;

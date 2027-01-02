@@ -21,6 +21,7 @@
 #include "Game/ShieldbreakGameInstance.h"
 #include "Game/ShieldbreakGameMode.h"
 #include "Game/ShieldbreakGameState.h"
+#include "Game/ShieldbreakKeelLayout.h"
 #include "Game/ShieldbreakObjectives.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/GameSession.h"
@@ -6546,7 +6547,7 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 					// Keel's ramps (ShieldbreakMapsData.cpp): 800 run x 350 rise (23.6 deg) and 700 x 350 (26.6 deg).
 					W->Segs.Add({ TEXT("ramp A up (23.6 deg)"), FVector(-150.f, 1250.f, 120.f), 180.f, 2.6f, 0 });
 					W->Segs.Add({ TEXT("ramp A down"), FVector(-1550.f, 1250.f, 470.f), 0.f, 2.6f, 0 });
-					const float DockY = (Arena->GetActiveKeelLayoutFlags() & SBKeelBit_B3_DockStairs) ? 2280.f : 2500.f;
+					const float DockY = (Arena->GetKeelLayoutFlags() & SBKeelBit_B3_DockStairs) ? 2280.f : 2500.f;
 					W->Segs.Add({ TEXT("ramp B up (26.6 deg)"), FVector(-2900.f, DockY, 120.f), 180.f, 2.3f, 0 });
 					W->Segs.Add({ TEXT("ramp B down"), FVector(-4100.f, DockY, 470.f), 0.f, 2.3f, 0 });
 				}

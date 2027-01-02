@@ -17,6 +17,7 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Game/ShieldbreakArena.h"
+#include "Game/ShieldbreakKeelLayout.h"
 #include "GameFramework/HUD.h"
 #include "GameFramework/PlayerController.h"
 #include "Misc/CommandLine.h"
@@ -52,7 +53,7 @@ namespace ShieldbreakKeelTraversalPrivate
 			{
 				AddDoor(FVector(X, Side * 2000.0, 350.0), FVector(0.0, 1.0, 0.0));
 			}
-			const double BridgeY = (Arena->GetActiveKeelLayoutFlags() & SBKeelBit_B3_DockStairs) ? 1500.0 : 1650.0;
+			const double BridgeY = (Arena->GetKeelLayoutFlags() & SBKeelBit_B3_DockStairs) ? 1500.0 : 1650.0;
 			for (const double X : { -3900.0, 3900.0 })
 			{
 				AddDoor(FVector(X, Side * BridgeY, 350.0), FVector(1.0, 0.0, 0.0));
@@ -96,7 +97,7 @@ void AShieldbreakSelfTest::BuildKeelTraversalSteps(const AShieldbreakArena* Aren
 	{
 		return;
 	}
-	const uint32 Flags = Arena->GetActiveKeelLayoutFlags();
+	const uint32 Flags = Arena->GetKeelLayoutFlags();
 	const bool bFixOn = (Flags & SBKeelBit_TraversalFix) != 0;
 	// A check with the fix on, a measurement with it off.
 	auto Report = [this, bFixOn](const FString& What, bool bGood, const FString& Detail)

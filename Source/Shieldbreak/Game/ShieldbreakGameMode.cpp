@@ -193,6 +193,13 @@ void AShieldbreakGameMode::InitGameState()
 		SBGameState->SetTeamGame(bTeamGame);
 		SBGameState->SetGameType(GameType);
 		SBGameState->SetMapId(MapId);
+		if (MapId == FName(TEXT("Keel")))
+		{
+			if (const AShieldbreakArena* Arena = EnsureArena())
+			{
+				SBGameState->SetKeelLayoutFlags(Arena->GetKeelLayoutFlags());
+			}
+		}
 		SBGameState->SetScoreLimit(GetModeScoreLimit());
 	}
 }
