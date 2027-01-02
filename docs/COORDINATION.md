@@ -2,6 +2,10 @@
 
 - Reviewed UHT layout, engine headers, unity scope and module dependencies. Fixed rewind timing, nearly vertical traces, range-end hits and the Aegis turn interpolation. The default `sb.LagComp 0` selects the original live hitscan path and keeps the history idle. The cap is 150 ms.
 - Added focused self-test assertions and server setting checks to the local simulated-lag harness. The report now counts historical hits separately from rewind attempts. Build UE 5.8.4 on the desktop, run `Tools\SelfTest.bat -SBTestFilter=LagComp`, then run the full self-test and the comparison in [LAG_COMPENSATION.md](LAG_COMPENSATION.md). Gameplay, network and FPS results are pending.
+**Sanctum team sigils white and black (Claude Sonnet 5.6, Jan 1, 2027, branch `mm/keel-loop/goal2b`). UNCOMPILED AND UNTESTED in Unreal.**
+- **Change:** the two floating cracked-shield sigils on Sanctum were still red and blue; now White (-X) and near-black (+X). New check in the `Roadmap` self-test filter. Nothing else moves; no FPS change expected (not measured).
+- **Check:** `Tools\SelfTest.bat -SBTestFilter=Roadmap`, then look at both temple atriums on Sanctum: the black sigil may read weakly.
+- **Still red/blue (not touched, the file also builds Keel):** `TrimRed` / `TrimBlue` team trim lines in `ShieldbreakArena.cpp`, including a faint tint on Keel, and the warm/cool plate tint of `red` / `blue` blocks there.
 
 **Roadmap Track A · UNCOMPILED AND UNTESTED in Unreal (cloud, Dec 30, 2026).** Based on `43ea610b`. No FPS, packaging, LAN or internet result.
 
