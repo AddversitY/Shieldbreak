@@ -2,17 +2,21 @@
 
 The kit's moulded edges come from real geometry (bevel + subdivision), 4k-44k triangles a piece, so it is built for
 Nanite rather than LODs. Writes the result to Saved/Logs/KeelShellNanite.txt. Run from Tools/ImportKeelShell.bat.
+-SBNanitePrefix=<mesh name prefix> does the same for another set (Tools/ImportKeelArtifacts.bat).
 """
 import os
+import re
 
 import unreal
 
 DEST = "/Game/Shieldbreak/Art/MapKit"
 eal = unreal.EditorAssetLibrary
 lines = []
+asked = re.search(r"-SBNanitePrefix=([A-Za-z0-9_]+)", unreal.SystemLibrary.get_command_line())
+PREFIX = asked.group(1) if asked else "SM_SB_Kit_KeelShell_"
 for path in eal.list_assets(DEST, recursive=False):
     name = path.split("/")[-1].split(".")[0]
-    if not name.startswith("SM_SB_Kit_KeelShell_"):
+    if not name.startswith(PREFIX):
         continue
     mesh = unreal.load_asset(path)
     if not isinstance(mesh, unreal.StaticMesh):

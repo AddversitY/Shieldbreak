@@ -1,7 +1,7 @@
 # Keel Finish Loop — Status & Desktop Test Plan
 
 **Loop base:** `mm/keel-loop/base` at `02382331` (`#44` `26df4868` merged with `#41` desktop fixes `36a480d8`; upstream `main` at `43ea610b`).
-**Integrated loop branch:** `mm/keel-loop/keel` at `7071763b`. `5a2840c0` was built and tested on the desktop (section 2a). The two code changes after it (`8498724e`, `789109da`) have **no build result yet**.
+**Integrated loop branch:** `mm/keel-loop/keel` at `7071763b`. `5a2840c0` and then `7071763b`, which adds the last two code changes (`8498724e`, `789109da`), were built and tested on the desktop (section 2a).
 **Updated:** 2027-01-01, late evening (docs only; desktop results as reported by the loop coordinator).
 **Target:** Finish Keel visually and fix the awkward doors/stairs minimally, with **no FPS regression** against the **78.1 FPS** pre-beauty 1080p fixed-view target.
 
@@ -53,7 +53,7 @@ All changes below sit on top of `mm/keel-loop/base` (`02382331`). They were writ
 
 ### Traversal fixes (Claude Opus 5.6, `8b055fd0`)
 
-- **Toggle:** `-SBNoKeelTraversalFix` restores the old geometry and dressing. **Use the same setting on server and clients** because the fix moves collision by a few centimetres.
+- **Toggle:** `-SBNoKeelTraversalFix` restores the old geometry and dressing. It changes collision. Since Keel loop 2 the server's setting wins: a client started with another one rebuilds its map to match.
 - **Code:** `Source/Shieldbreak/Game/ShieldbreakArena.cpp` (blocks marked `Keel traversal fix begin/end`; overwatch stair foot adjustment applied at runtime in `WidenOverwatchStairFoot` so the toggle works — `Design/maps/shieldbreak_maps.py` and `ShieldbreakMapsData.cpp` still say `4100` until approved).
 - **Two worst offenders fixed:**
   1. Leaning `78 cm` parapet/slab with a glow line crossed the full width of the top step of the Breach catwalk stairs and Galleries walkway stairs (plus a hull bay and two ribs standing on the catwalk steps).
@@ -92,7 +92,7 @@ All changes below sit on top of `mm/keel-loop/base` (`02382331`). They were writ
   - `r.Lumen.TranslucencyVolume.GridPixelSize`: `32 → 64` (High quality value; coarser bounce light on glass/smoke).
   - `r.Lumen.TranslucencyVolume.TraceFromVolume`: `1 → 0`.
   - `r.TranslucencyLightingVolume.Dim`: `64 → 48` (coarser lamp light on smoke puffs).
-    - Renamed from `r.TranslucencyLightingVolumeDim` (deprecated in UE 5.7) after the desktop log `keel_keel1.log` showed the old name raising an engine error and a 3.9 s stall at Keel load (Claude Opus 5.6, A7, uncompiled).
+    - Renamed from `r.TranslucencyLightingVolumeDim` (deprecated in UE 5.7) after the desktop log `keel_keel1.log` showed the old name raising an engine error and a 3.9 s stall at Keel load (Claude Opus 5.6, A7; desktop-tested in `7071763b`).
   - Fan rotors, weapon pickups, and power-ups removed from Lumen's distance field (`bAffectDistanceFieldLighting = false`).
   - Galleries vent fan rotors stop updating when unrendered (`bUpdateOnlyIfRendered = true`).
 - **Tooling:** Adds `FpsPass3` and `FpsPass3Parts` modes to `Tools/MeasureKeelWindows.ps1`. `FpsPass3Parts` also tests two **unshipped** candidates (`tsr`: `r.TSR.History.ScreenPercentage 100`; `sky`: `r.SkyLight.RealTimeReflectionCapture=0`).
@@ -102,7 +102,7 @@ All changes below sit on top of `mm/keel-loop/base` (`02382331`). They were writ
 
 - A flat landing `270 cm` deep outside each of the four flank doors (approach deck to Breach and Galleries). The stairs move out, and their slope goes to `26.6°`.
 - Nearest stairs to any of the 14 checked openings is now `240 cm` or more.
-- `-SBNoKeelDoorLandings` removes only the landings. It changes collision, so the server and clients must match.
+- `-SBNoKeelDoorLandings` removes only the landings. It changes collision; the server's setting wins (see above).
 - The change is applied when the map is built. `shieldbreak_maps.py` and `ShieldbreakMapsData.cpp` do not include it yet.
 
 ### Map fixes (GPT-6.2 Sol, `ec7e80b4`)
@@ -111,7 +111,7 @@ All changes below sit on top of `mm/keel-loop/base` (`02382331`). They were writ
 - Keel bot grid is centred so both crane arms are sampled (`-SBNoKeelCenteredNav`).
 - Keel King of the Hill picks which home-deck hill comes first once per match (`-SBNoKeelHillShuffle`).
 
-### Late fixes, no build result yet (Claude Opus 5.6)
+### Late fixes, desktop-tested in `7071763b` (Claude Opus 5.6)
 
 - `8498724e`: the "camera never sits inside a character" check now reports the time, view and positions. Pass/fail is unchanged.
 - `789109da`: FPS pass 3 uses the current translucency volume setting name.
@@ -129,7 +129,9 @@ All changes below sit on top of `mm/keel-loop/base` (`02382331`). They were writ
 
 Reported by the loop coordinator. No human has played these builds, and no online or eight-player test was run.
 
-**Builds:** integrated Keel `5a2840c0`, Goal 2 `afc8d77e` and Goal 2 base `14e5e5c5` all built. Goal 2 tests have not been run. Builds of `7071763b` and Goal 2 review `9ec95815` were queued, with no result yet.
+**Builds:** integrated Keel `5a2840c0` and `7071763b`, Goal 2 `afc8d77e`, Goal 2 base `14e5e5c5` and Goal 2 review `9ec95815` all built. Goal 2 test results are in [COORDINATION.md](COORDINATION.md).
+
+**Final Keel build `7071763b`:** full suite `229/229` (`111.3 FPS`, 4 bots); Keel tour `67/67` (`95.5 FPS`); traversal `16/16`; 1080p fixed view `83.5` and `83.5 FPS` (two runs). The log shows `r.TranslucencyLightingVolume.Dim` and no deprecated-setting error. The tables below are the earlier `5a2840c0` runs.
 
 ### Self-tests
 
@@ -160,7 +162,7 @@ Reported by the loop coordinator. No human has played these builds, and no onlin
 
 - Keel with `-SBNoKeelTraversalFix -SBNoKeelPass3 -SBNoKeelFpsPass3` measured `79.0` in the 1080p fixed view.
 - Four-bot figures moved widely between sessions (the base full suite read `70.8` in the first run and `112.3` later), so compare only runs from the same session.
-- `5a2840c0` still used the deprecated `r.TranslucencyLightingVolumeDim`, which raised an engine error and a stall of about `3.9 s` at Keel load. The rename in `789109da` has not been measured.
+- `5a2840c0` still used the deprecated `r.TranslucencyLightingVolumeDim`, which raised an engine error and a stall of about `3.9 s` at Keel load. `7071763b` includes the rename (`789109da`): no deprecated-setting error, `83.5 FPS` fixed view. The load time with the rename is not reported.
 
 ---
 
@@ -213,8 +215,8 @@ Reported by the loop coordinator. No human has played these builds, and no onlin
 
 | # | Criterion | Status | Evidence / Gap |
 |---|---|---|---|
-| 1 | **Performance:** 1080p fixed view 3-run median ≥ `78.1 FPS` with shipping windows; 4-bot Keel ≥ `124.0–127.6 FPS` (1280×720); ProfileGPU shows no new regression vs `12.93–13.05 ms` | **PARTIAL** | Fixed view median `83.4 FPS` on `5a2840c0` (base `79.4`): above target. 4-bot Keel `97.3–113.3 FPS` this loop is below `124.0`, but base also read lower this session (`93.5–112.3`). No ProfileGPU comparison reported. `7071763b` unmeasured. |
-| 2 | **Tests:** Editor build PASS via `Tools\BuildEditor.bat` on repaired VS 2022; full self-test ≥ `229/229` (or only documented §2.1-A9 flakes); no relaxed thresholds | **PARTIAL** | `5a2840c0` built; full `229/229`, Keel tour `67/67` twice. VS 2022 repair and use of `BuildEditor.bat` not confirmed. `7071763b` has no build result. |
+| 1 | **Performance:** 1080p fixed view 3-run median ≥ `78.1 FPS` with shipping windows; 4-bot Keel ≥ `124.0–127.6 FPS` (1280×720); ProfileGPU shows no new regression vs `12.93–13.05 ms` | **PARTIAL** | Fixed view median `83.4 FPS` on `5a2840c0` (base `79.4`): above target. 4-bot Keel `97.3–113.3 FPS` this loop is below `124.0`, but base also read lower this session (`93.5–112.3`). No ProfileGPU comparison reported. `7071763b`: fixed view `83.5 / 83.5 FPS`; 4-bot Keel tour `95.5 FPS`. |
+| 2 | **Tests:** Editor build PASS via `Tools\BuildEditor.bat` on repaired VS 2022; full self-test ≥ `229/229` (or only documented §2.1-A9 flakes); no relaxed thresholds | **PARTIAL** | `5a2840c0` built; full `229/229`, Keel tour `67/67` twice. `7071763b` built; full `229/229`, Keel tour `67/67`. VS 2022 repair and use of `BuildEditor.bat` not confirmed. |
 | 3 | **Visual sign-off:** Rough spots (views 23, 13, 18, 7 + under-bridge walls) approved by Vincent from matched engine stills (plus Pass 2 + door/stair fixes in this loop) | **OPEN** | Astra reviewed landing before/after stills and recommends keeping the landings. Vincent has not signed off. |
 | 4 | **Windows sign-off:** One space approach chosen from engine stills + parallax walk as default with no flag; D1 (empty sky/nebula), D2 (Jupiter/Moon vs art-directed), D3 (planet size) recorded in `COORDINATION.md` | **OPEN** | Photo assets imported and fallback verified `3/3` on Dec 30; painted remains default. Vincent's D1/D2/D3 decisions are not yet recorded. |
 | 5 | **Toolchain & repo state:** VS 2022 repaired; desktop checkout on `main`; desktop claimed/released in `COORDINATION.md`; all Keel work merged to `main` via PRs; real final numbers logged | **OPEN** | `#41` and `#44` are still draft PRs (not merged to `main`). Loop base `02382331` is local. VS 2022 repair not confirmed. |
@@ -322,11 +324,17 @@ Gathered directly from `Source/Shieldbreak/Game/ShieldbreakArena.cpp`, `Source/S
 
 | Flag | Default | Meaning |
 |---|---|---|
-| `-SBNoKeelTraversalFix` | off (fix **on**) | Restores Keel's old doors and stairs: raised ramp tops, dressing in doorways, 170 cm overwatch stair foot, and no door landings. Changes collision: same setting on server and clients. |
-| `-SBNoKeelDoorLandings` | off (landings **on**) | Removes only the 270 cm landings outside the four flank doors. Changes collision: same setting on server and clients. |
+| `-SBNoKeelTraversalFix` | off (fix **on**) | Restores Keel's old doors and stairs: raised ramp tops, dressing in doorways, 170 cm overwatch stair foot, and no door landings. Also turns off B1 and B2. Changes collision: the server's setting wins. |
+| `-SBNoKeelDoorLandings` | off (landings **on**) | Removes the landings outside the four flank doors, and B2 with them. Changes collision: the server's setting wins. |
+| `-SBNoKeelB1` | off (B1 **on**) | Old Overwatch: stairs toward the window wall, deck to \|y\| 1700. Also leaves the bridge side doors at \|y\| 1650. Changes collision: the server's setting wins. |
+| `-SBNoKeelB2` | off (B2 **on**) | 270 cm flank landings with straight stairs in place of the balconies. Changes collision: the server's setting wins. |
+| `-SBNoKeelB3` | off (B3 **on**) | Dock stairs back at \|y\| 2500 and bridge side doors at \|y\| 1650. Changes collision: the server's setting wins. |
+| `-SBNoKeelB4` | off (B4 **on**) | Low deck crates, no flag table or screen. Changes collision: the server's setting wins. |
+| `-SBNoKeelB5` | off (B5 **on**) | No pod lips, catwalk baffle or crane-foot steps. Changes collision: the server's setting wins. |
 | `-SBNoSpawnFix` | off (fix **on**) | Restores the old spawn sightline selection (all maps). |
 | `-SBNoKeelCenteredNav` | off (on) | Restores the old Keel bot waypoint grid. |
 | `-SBNoKeelHillShuffle` | off (on) | Restores the fixed Keel hill order. |
+| `-SBNoKeelArtifacts` | off (artifacts **on**) | Removes the six hanging artifacts ([KEEL_ARTIFACTS.md](KEEL_ARTIFACTS.md)). Visual only, no collision. |
 | `-SBNoKeelPass3` | off (Pass 3 **on**) | Disables Visual Pass 3 (amber door/trench cues, lighter jambs, neutral edge/overhead guides, neutral bridge canopy lights, warm grey 01/02 decals), restoring Pass 2 look. |
 | `-SBNoKeelFpsPass3` | off (FPS Pass 3 **on**) | Disables FPS Pass 3 (translucency lighting CVars, fan rotor/pickup Lumen distance-field opt-out, unrendered fan pause). |
 | `-SBNoKeelPass2` | off (Pass 2 **on**) | Disables Visual Pass 2 (graphite plate tint/roughness, calmer steel, neutral silver bridge trim, pearl wall/column seams), restoring `#41` look. |

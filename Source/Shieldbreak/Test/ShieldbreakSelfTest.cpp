@@ -21,6 +21,7 @@
 #include "Game/ShieldbreakGameInstance.h"
 #include "Game/ShieldbreakGameMode.h"
 #include "Game/ShieldbreakGameState.h"
+#include "Game/ShieldbreakKeelLayout.h"
 #include "Game/ShieldbreakObjectives.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/GameSession.h"
@@ -1290,6 +1291,7 @@ void AShieldbreakSelfTest::BuildSteps()
 		ModeTag = Arena->GetMapId().ToString() + (Mode != EShieldbreakGameType::Slayer ? TEXT("-") + ModeTag : FString());
 		BuildMapSteps(Arena);
 		BuildKeelTraversalSteps(Arena);
+		BuildKeelArtifactSteps(Arena);
 		if (FParse::Param(FCommandLine::Get(), TEXT("SBPhys7Watch")))
 		{
 			BuildFeelSteps(); // the physics pass 7 desktop walk on this map's ramps (use with -SBTestFilter=Phys7)
@@ -4839,9 +4841,9 @@ void AShieldbreakSelfTest::BuildShotSteps()
 			AddView(TEXT("12_hero_galleries"), FVector(-1500.f, -2300.f, 170.f), FVector(0.f, -2800.f, 600.f));
 			AddView(TEXT("13_hero_bridge"), FVector(-4000.f, 900.f, 520.f), FVector(-5200.f, 0.f, 1000.f));
 			AddView(TEXT("14_hero_fans"), FVector(-1800.f, -2800.f, 560.f), FVector(-2700.f, -3600.f, 850.f));
-			AddView(TEXT("15_hero_console"), FVector(-4500.f, 700.f, 520.f), FVector(-4300.f, 1950.f, 560.f));
+			AddView(TEXT("15_hero_console"), FVector(-4275.f, 700.f, 520.f), FVector(-4300.f, 1950.f, 560.f));
 			AddView(TEXT("16_hero_door"), FVector(-2900.f, 1150.f, 540.f), FVector(-2550.f, 2000.f, 560.f));
-			AddView(TEXT("17_hero_mouth"), FVector(-900.f, 700.f, 260.f), FVector(-100.f, 2000.f, 260.f));
+			AddView(TEXT("17_hero_mouth"), FVector(-550.f, 700.f, 260.f), FVector(-100.f, 2000.f, 260.f));
 			AddView(TEXT("18_hero_overwatch"), FVector(-4000.f, -1000.f, 540.f), FVector(-5000.f, 200.f, 760.f));
 			// Depth batch 2: up at the louvre layer over red's approach deck, and at one machine-alcove bay (found at run
 			// time, since the bays are picked procedurally; absent with -SBNoKeelDepth).
@@ -4854,16 +4856,14 @@ void AShieldbreakSelfTest::BuildShotSteps()
 			// Unobstructed floor-level Breach rib bay hero view (2026-12-11; matched to Art/blender/keel_breach_rib_bay.blend
 			// Cam_View22_Floor_Matched). Legacy (-2000, 2300, 250) sat 25 cm inside TallColumn_400x300x1500 (-2025..-1575, 2275..2625).
 			AddView(TEXT("22_hero_ribs"), FVector(-580.f, 2400.f, 180.f), FVector(1250.f, 2920.f, 880.f));
-			// Depth batch 4: up a tall column from the floor, in the Breach (-20..-16 m, 23..26 m) and the Galleries
-			// (-22..-19 m, -26.5..-23.5 m).
-			AddView(TEXT("23_hero_column_breach"), FVector(-1300.f, 2150.f, 160.f), FVector(-1800.f, 2450.f, 1150.f));
-			AddView(TEXT("24_hero_column_galleries"), FVector(-1550.f, -2150.f, 160.f), FVector(-2050.f, -2500.f, 1150.f));
+			// Depth batch 4: low angles on both columns, clear of the B2 stairs.
+			AddView(TEXT("23_hero_column_breach"), FVector(-1200.f, 2450.f, 160.f), FVector(-1800.f, 2710.f, 1150.f));
+			AddView(TEXT("24_hero_column_galleries"), FVector(-1200.f, -2450.f, 160.f), FVector(-2150.f, -2710.f, 1150.f));
 			// Depth batch 5: inside the ring of six reactor cells (radius 5 m round the Camo at 0, -28 m), up at the crown.
 			AddView(TEXT("25_hero_reactor"), FVector(120.f, -2560.f, 170.f), FVector(-80.f, -2950.f, 1250.f));
-			// Red bridge's +y side door (window wall x -39 m, door y 14..19 m, deck 3.5 m; the overwatch stairs run beside it at
-			// y 11..14 m): from the doorway into the bridge, then from inside the bridge out through the door.
-			AddView(TEXT("26_hero_door_in"), FVector(-3850.f, 1650.f, 520.f), FVector(-4600.f, 1650.f, 480.f));
-			AddView(TEXT("27_hero_door_out"), FVector(-4550.f, 1650.f, 520.f), FVector(-3600.f, 1650.f, 480.f));
+			// White bridge's +Y side door, looking both ways through the opening.
+			AddView(TEXT("26_hero_door_in"), FVector(-3850.f, 1500.f, 520.f), FVector(-4600.f, 1500.f, 480.f));
+			AddView(TEXT("27_hero_door_out"), FVector(-4550.f, 1500.f, 520.f), FVector(-3600.f, 1500.f, 480.f));
 			// Photo windows: parallax pair. Same look direction at the Breach's outer window wall (y 36 m) from the catwalk
 			// (deck 6.5 m), 10 m apart along x, so the close planet and moon visibly shift against the stars.
 			AddView(TEXT("28_hero_parallax_a"), FVector(-500.f, 3150.f, 820.f), FVector(-100.f, 4150.f, 1120.f));
@@ -4891,8 +4891,8 @@ void AShieldbreakSelfTest::BuildShotSteps()
 			// cast of the map's blocks and the space scene; the dressing meshes were not in it.
 			// Planet and moon together, from the red overwatch.
 			AddView(TEXT("31_space_hero"), FVector(-4830.f, 350.f, 870.f), FVector(-5170.f, 400.f, 982.f));
-			// Neither body in frame: from the red bridge deck the overwatch hides both, leaving only sky.
-			AddView(TEXT("32_space_empty"), FVector(-4480.f, 350.f, 520.f), FVector(-5170.f, 250.f, 1090.f));
+			// Neither body in frame: from the bridge deck beside the B1 stairs the overwatch hides both, leaving only sky.
+			AddView(TEXT("32_space_empty"), FVector(-4640.f, 1500.f, 520.f), FVector(-5170.f, 1423.f, 958.f));
 			// Both places the star map can show a line: where the longitude wraps, and where the image's own edges meet.
 			AddView(TEXT("33_space_seam"), FVector(300.f, 3250.f, 820.f), FVector(140.f, 3570.f, 1012.f));
 			// Three stops 16 m apart along the Breach catwalk, two window bays each, so the mullions line up between shots
@@ -5966,9 +5966,13 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 	// Bodies pile up: a soldier killed above another dead soldier lands on it instead of sinking through it. Its own parts
 	// still never touch each other (the step above), because the body swaps to a copy of its physics asset with every
 	// pair of its own bodies switched off (sb.RagdollPileUp).
+	// Known flake: a pelvis that lands on the body and rolls off beside it is still counted out to 45 cm, where resting on
+	// the floor is correct. The INFO line tells that apart from sinking through (docs/RAGDOLL_PILEUP_INVESTIGATION.md).
+	struct FPileInfo { float LowestAcross = -1.f; float LowestTime = -1.f; float TorsoClosest = 1.0e6f; };
+	const TSharedRef<FPileInfo> PileInfo = MakeShared<FPileInfo>();
 	Steps.Add({ TEXT("A body killed over another dead body lands on it"),
-		[this]() { ClearDummies(); B = SpawnDummy(RangeA, 0.f, false); C = nullptr; Value0 = 1.0e6f; },
-		[this](float Elapsed)
+		[this, PileInfo]() { ClearDummies(); *PileInfo = FPileInfo(); B = SpawnDummy(RangeA, 0.f, false); C = nullptr; Value0 = 1.0e6f; },
+		[this, PileInfo](float Elapsed)
 		{
 			if (!B) { Check(TEXT("Pile test has a soldier"), false); return true; }
 			auto Pelvis = [](const AShieldbreakCharacter* Who) { return Who->GetMesh()->GetBoneLocation(TEXT("pelvis")); };
@@ -5997,10 +6001,30 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 				const FVector Upper = Pelvis(C);
 				if (FVector::Dist2D(Upper, LastHand) < 45.f)
 				{
-					Value0 = FMath::Min(Value0, static_cast<float>(Upper.Z - LastHand.Z));
+					const float Gap = static_cast<float>(Upper.Z - LastHand.Z);
+					if (Gap < Value0)
+					{
+						Value0 = Gap;
+						PileInfo->LowestAcross = static_cast<float>(FVector::Dist2D(Upper, LastHand));
+						PileInfo->LowestTime = Now() - Mark;
+					}
+				}
+				// Reported only, never judged: how close the two torsos get, wherever the upper body ends up.
+				static const FName TorsoBones[] = { TEXT("pelvis"), TEXT("spine_03"), TEXT("spine_05") };
+				for (const FName& UpperBone : TorsoBones)
+				{
+					for (const FName& LowerBone : TorsoBones)
+					{
+						PileInfo->TorsoClosest = FMath::Min(PileInfo->TorsoClosest, static_cast<float>(FVector::Dist(
+							C->GetMesh()->GetBoneLocation(UpperBone), B->GetMesh()->GetBoneLocation(LowerBone))));
+					}
 				}
 				if (Now() - Mark > 2.5f)
 				{
+					const FVector Lower = Pelvis(B);
+					Lines.Add(FString::Printf(TEXT("INFO  pile-up: lowest gap was %s cm across, %s s after the death; torso bones came within %s cm; lower pelvis moved %s cm; ended %s cm above and %s cm across from it"),
+						*Num(PileInfo->LowestAcross), *Num(PileInfo->LowestTime), *Num(PileInfo->TorsoClosest), *Num(static_cast<float>(FVector::Dist(Lower, LastHand))),
+						*Num(static_cast<float>(Upper.Z - Lower.Z)), *Num(static_cast<float>(FVector::Dist2D(Upper, Lower)))));
 					const UShieldbreakBodyAnimator* Animator = C->FindComponentByClass<UShieldbreakBodyAnimator>();
 					Check(TEXT("A body killed over another dead body lands on it (no sinking through)"),
 						Value0 < 1.0e5f && Value0 > 12.f && Animator && Animator->DoesRagdollPileUp(),
@@ -6548,8 +6572,9 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 					// Keel's ramps (ShieldbreakMapsData.cpp): 800 run x 350 rise (23.6 deg) and 700 x 350 (26.6 deg).
 					W->Segs.Add({ TEXT("ramp A up (23.6 deg)"), FVector(-150.f, 1250.f, 120.f), 180.f, 2.6f, 0 });
 					W->Segs.Add({ TEXT("ramp A down"), FVector(-1550.f, 1250.f, 470.f), 0.f, 2.6f, 0 });
-					W->Segs.Add({ TEXT("ramp B up (26.6 deg)"), FVector(-2900.f, 2500.f, 120.f), 180.f, 2.3f, 0 });
-					W->Segs.Add({ TEXT("ramp B down"), FVector(-4100.f, 2500.f, 470.f), 0.f, 2.3f, 0 });
+					const float DockY = (Arena->GetKeelLayoutFlags() & SBKeelBit_B3_DockStairs) ? 2280.f : 2500.f;
+					W->Segs.Add({ TEXT("ramp B up (26.6 deg)"), FVector(-2900.f, DockY, 120.f), 180.f, 2.3f, 0 });
+					W->Segs.Add({ TEXT("ramp B down"), FVector(-4100.f, DockY, 470.f), 0.f, 2.3f, 0 });
 				}
 				else
 				{

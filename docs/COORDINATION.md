@@ -1,3 +1,75 @@
+## Keel loop 2 desktop results (DESKTOP-888HMR5, 2027-01-02, about 01:35-02:46 ET)
+
+Built and run in Unreal Engine 5.8.4. Nothing pushed, nothing merged to main.
+
+**Commits.** First desktop build was `d86aec8b`. Review fixes landed after that: `7775da3e` (Claude Opus 5.6, Neon R1b findings) and `ade54176` (GPT-6.3 Astra, visual tweaks from Astra R2). Final desktop runs below are on `ade54176`. Later local merges added docs and a ragdoll investigation only: HANDOFF refresh (Gemini Helium `73e926ae`), drills compatibility note (Claude Sonnet 5.6 `6b1ef421`), ragdoll logging (Claude Opus 5.6 `aba93eff`, after Gemini Carbon hit its quota). Those later commits were not rebuilt.
+
+**Build.** `Tools\\BuildEditor.bat` failed because it could not see the Visual C++ toolchain. The same build succeeded with the previous loop's AutoSDK path (`UE_SDKS_ROOT`) and `-Compiler=VisualStudio2022`. Artifact import `Tools\\ImportKeelArtifacts.bat` succeeded; six `.uasset` files are on the desktop and are not in git yet (Git LFS is not installed on the box).
+
+**On `d86aec8b`**
+- Traversal 24/24. Nearest stairs to any of 14 openings: 280 cm.
+- Artifacts on 4/4; artifacts off 3/3.
+- Keel tour 77/77, 164.1 FPS average with 4 bots.
+- Full suite 229/229, 158.4 FPS average with 4 bots.
+- 1080p fixed view, three alternating runs. Artifacts on: 97.9, 98.0, 97.5 (median 97.9). Artifacts off: 97.4, 97.9, 97.1 (median 97.4).
+- Network: default join PASS. `-TestKeelFlagMismatch` PASS: mismatched client rebuilt Keel and matched server collision, movement-base names and floor traces.
+
+**On `ade54176`**
+- Traversal 24/24, nearest 280 cm.
+- `-SBNoKeelB1` traversal 23/23, nearest 240 cm at the bridge side doors.
+- `-SBNoKeelTraversalFix` traversal 8 passed, 3 failed, as intended (flank doors 0 cm, bridge side doors 170 cm).
+- Artifacts 4/4.
+- Keel tour 77/77, 163.5 FPS average with 4 bots.
+- Full suite 229/229, 135.3 FPS average with 4 bots.
+- 1080p fixed view, three alternating runs. Artifacts on: 98.3, 97.9, 98.4 (median 98.3). Artifacts off: 98.1, 98.1, 97.6 (median 98.1). Both medians are above the 78.1 target. Artifact cost is within noise (on median is 0.2 FPS higher than off).
+- `-TestKeelFlagMismatch` PASS again.
+
+These 1080p numbers are higher than the 83.4 median recorded for PR #47. They were measured the same way (`-SBShots -SBCleanShots`, 20 s fixed view) but not side by side with that earlier build in this session, so treat the comparison with PR #47 as indicative, not a controlled before/after.
+
+**Screenshots.** Copied to `/workspace/shieldbreak-tests/keel-loop2/` (earlier set) and `/workspace/shieldbreak-tests/keel-loop2/final/` (includes `keel_art_final_*` and `keel_layout_after_final_*` from `ade54176`, plus before sets). The artifact cameras `a01` and `a03` have the controls overlay open, which hides part of the Keelstone and Tourniquet.
+
+**Reviews.** Gemini 4 Neon reviewed layout and artifacts (Carbon timed out): 0 high, 3 medium, fixed in `7775da3e`. GPT-6.3 Astra reviewed the desktop screenshots: keep all six artifacts (4 keep, 2 tweak, 0 drop). Astra then applied the tweaks in `ade54176`.
+
+**Deferred follow-up, separate branch.** GPT-6.2 Sol added a simulated-lag A/B harness on `mm/keel-loop2/lagharness-sol` (`d32157a2`). Not compiled or run in Unreal. Lag compensation stays off by default.
+
+## Keel loop 2: layout B1 to B5, flag replication and artifacts, merged. NOT COMPILED, NOTHING RUN IN UNREAL (2027-01-02)
+
+Local branch `mm/keel-loop2/merged`, not pushed, on PR #47's `4ac1259c`. It joins layout (L1, GPT-6.3 Astra, `bcc6486a`), replication (L2, GPT-6.2 Sol, `6c19630e`), artifacts (A1, Claude Opus 5.6, `286987e9`) and docs and desktop runner (D1, Claude Sonnet 5.6, `6235d1d3`). Merged by Claude Opus 5.6 (I1). No desktop claim was made.
+
+**Layout (L1).** Applied in `BuildKeelLayout` before geometry, dressing, spawns and navigation; the generated map data is unchanged.
+- **B1** turns the Overwatch stairs inward along the rear wall and extends the deck to |Y| 2000, with a bot path along |X| 5050. **B2** adds 500 x 300 cm flank balconies with a turning square; their stairs run toward mid, and both tall column pairs move back.
+- **B3** puts the Dock stairs flush at |Y| 2280 and moves the four bridge side openings from |Y| 1650 to 1500, or they would be 130 cm from those stairs. **B4** replaces four low crates with 210 cm bulkheads and screens each flag with a table and raised back.
+- **B5** adds pod corner lips, inner catwalk cover and stepped crane feet. Bots skip cover tops. No new lights, materials or spawn changes.
+- L1's offline harness passed all 128 switch combinations. Smallest door floors: 280 cm bridge, 300 cm flank, 300 cm dock. Galleries stair foot to walkway 770 cm (was 100). Steepest flight 26.57 degrees. Its approximate link model reached all 33 bot targets; that says nothing about bots in the game.
+
+**One seven-bit mask (L2 + I1).** `EShieldbreakKeelLayoutBits` in `ShieldbreakKeelLayout.h` is the only list: traversal fix, door landings, B1 to B5 (default `0x7F`). The server publishes the mask it built with in `AShieldbreakGameState::KeelLayoutFlags`. A client that built another one rebuilds in place: collision, dressing, lights and the `Piece_NNN_KeelXX` movement-base names.
+- `-SBNoKeelDoorLandings` also turns off B2 (mask `0x75`); `-SBNoKeelTraversalFix` turns off the landings, B1 and B2 (`0x70`). Use `-SBNoKeelB1` to `-SBNoKeelB5` together to compare with PR #47.
+- `-SBNoKeelPass3`, `-SBNoKeelFpsPass3` and `-SBNoKeelArtifacts` are visual only and stay local to each machine.
+- `Tools\TestArenaNetwork.ps1 -TestKeelFlagMismatch` now starts the client with all seven off (`0x00`), so every bit has to change. The client must log the sync and match the host's geometry, names and floor heights.
+
+**Artifacts (A1 + I1).** Six original hanging pieces, 11 placed, 17,124 triangles, visual only ([KEEL_ARTIFACTS.md](KEEL_ARTIFACTS.md)). `Tools/check_keel_artifacts.py` now reads the real B1 to B5 numbers from the C++ and passes. Before that it passed on the brief's numbers and missed two clashes:
+- B1's top landing ran under the Astrolabe, 374 cm below its rim. The Astrolabe is rebuilt at three quarters size and ends 59 cm short of the landing.
+- Camera `a07` stood inside the B1 stairs; it has moved, and so has `a02`, which looked into a ramp. `32_space_empty` (`-SBSpaceShots`) faced the new landing and has moved too.
+- The Keelstone went up 28 cm, its rails hidden in the ceiling: 34 cm over a lift rider's head instead of 6.
+
+**Checked offline (I1).** The merged mask, layout and artifact table code compiled and ran against small stand-ins for the UE types: the masks above are its output, all 56 reachable masks give different layouts, and the checker's map equals the C++ one. The repo's map validator finds no problems in any authored map or in Keel with B1 to B5. `VerifyKeelLoop2.ps1` ran to the end on PowerShell 7.4 with a fake editor and sorted all 12 artifact views. The replication, rebuild, dressing and self-test code has only been read.
+
+**Review fixes (F1, Claude Opus 5.6, from Gemini 4 Neon's R1b review). Also not compiled or run in Unreal.**
+- With B1, the four helm consoles stand 30 cm nearer mid (|X| 4370 to 4570). Their mesh moves 12 cm more: its lip would still have sat 10.5 cm inside the stair curb.
+- B3 moves the bridge side doors only when B1 is on. With `-SBNoKeelB1` or `-SBNoKeelTraversalFix` they stay at |Y| 1650, clear of the old Overwatch stairs; the Dock stairs are flush either way. For that layout the door distance check ignores the Dock stairs behind the band wall.
+- The edge strip and wall panel stop at |Y| 450, where B1's top landing meets the rear deck. A new traversal check covers that join and the consoles.
+- Views 23, 24, 26, 27, `t08` and `t25` aim at the moved columns and doors.
+- Seen, not changed: the Dock edge strip (4.5 cm) also crosses the Galleries walkway's entry (|X| 3900, Y -3600 to -3100). It is older than this loop.
+
+**F2 visual polish from Astra R2 (local only, 2027-01-02).** Keelstone amber emission drops from 1.5 to 1.1. The iris shares that slot with the blade shoes and rib tips. The Breach ceiling lamp and housing move together to X -240, Y 2400. Both B2 Breach flights reuse the pearl seam on the exposed curb. Both B5 catwalk blocks share a separate instance group so their recessed panels can use roughness 0.58 without changing the trim or other cover. No collision changes or added lights.
+- `git diff --check` and `python3 Tools/check_keel_artifacts.py` passed. No Unreal build, captures or FPS measurement for F2. Recheck a01, a03–a04, 11, 22 and 30 on desktop and compare FPS.
+
+**Desktop, one at a time:**
+1. `Tools\ImportKeelArtifacts.bat`, then `powershell -ExecutionPolicy Bypass -File Tools\VerifyKeelLoop2.ps1 -Build`: build, full suite, Keel tour, traversal, artifact checks with the 12 `a01` to `a12` views on and off, three 1080p fixed-view runs with and without the artifacts (target 78.1 FPS or more), and "before" views for each of B1 to B5.
+2. `Tools\TestArenaNetwork.ps1`, then again with `-TestKeelFlagMismatch`.
+3. The Phys7 walk and a four-bot match. Look at the balcony turns, portal and column dressing, lifts, skill jumps, flag pickup and both teams' routes.
+4. Commit the six imported `.uasset` files through Git LFS.
+
 ## Keel finish loop: door landings, traversal, visual pass 3, FPS pass 3, map fixes (multi-model, 2027-01-01 evening)
 
 Local branch `mm/keel-loop/keel` at `bbc6d293` (code identical to desktop-tested `7071763b`; later commits are docs only). Not pushed; exported as `/workspace/shieldbreak-roadmap/keel-loop-keel.patch.txt` against base `02382331` (draft #44 merged with #41 desktop fixes). Desktop: DESKTOP-888HMR5, UE 5.8.4.

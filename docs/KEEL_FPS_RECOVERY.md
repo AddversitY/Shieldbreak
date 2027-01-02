@@ -1,6 +1,7 @@
 # Keel fixed-view FPS recovery (2026-12-28)
 
-**Not built or run yet.** Written in the cloud; no FPS gain is claimed until the desktop A/B below is done.
+Written in the cloud on 2026-12-28. The trim was built and measured on the desktop on 2026-12-30 (draft #41, `69ef2bef`): 1080p
+fixed-view three-run medians 74.5 FPS by default and 71.9 with the trim off ([COORDINATION.md](COORDINATION.md)).
 
 ## Why the beauty pass got slower
 
@@ -42,7 +43,7 @@ Numbers from `playtests/2026-12-23_keel_beauty/README.md`, turned into frame tim
 
 Both settings exist in 5.8 under the names used, so no code changed. Source: Epic's 5.8 C++ reference for
 [FPostProcessSettings](https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/Engine/FPostProcessSettings?application_version=5.8)
-(`Engine/Scene.h`). Not compiled yet.
+(`Engine/Scene.h`). Since compiled with the rest of #41 (2026-12-30).
 
 | Property | Type | Allowed range | Switch |
 |---|---|---|---|
@@ -83,7 +84,9 @@ its own, so no separate gain is claimed. On by default; `-SBNoKeelFpsPass3` turn
   quality setting mid-match replaces them until Keel next loads. The log prints `Keel FPS pass 3: <name> was X, now Y.`
 - `r.TranslucencyLightingVolume.Dim` was called `r.TranslucencyLightingVolumeDim` before UE 5.7. The first desktop run read the
   old name, which raised an engine error and held up loading Keel for 3.9 s. The code now uses the new name and tries the old
-  one only if the new one does not exist. Same values. This fix has not been compiled or run.
+  one only if the new one does not exist. Same values. Desktop-tested in `7071763b`: the build passed, and the log shows the new
+  name and no deprecated-setting error. The 1080p fixed view read 83.5 and 83.5 FPS on that build (the 83.4 median is from
+  `5a2840c0`, before the rename).
 - Code: the `Keel FPS pass 3` block at the top of `ShieldbreakArena.cpp`, `AShieldbreakArena::TrimKeelPickup`, and the fans
   in `BuildMapArt`.
 
