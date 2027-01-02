@@ -11,9 +11,11 @@ class UObject;
 namespace ShieldbreakTeams
 {
 	inline constexpr uint8 NoTeam = 255;
+	// Legacy IDs: White is team 0, Black is team 1.
 	inline constexpr uint8 Red = 0;
 	inline constexpr uint8 Blue = 1;
 	inline constexpr int32 NumTeams = 2;
+	inline const FLinearColor AmberTrim(1.f, 0.55f, 0.18f);
 
 	/** Team of a pawn, controller, player state, or anything owned/instigated by one. NoTeam in free-for-all. */
 	SHIELDBREAK_API uint8 GetTeam(const AActor* Actor);
@@ -24,5 +26,6 @@ namespace ShieldbreakTeams
 	SHIELDBREAK_API bool IsTeamGame(const UObject* WorldContext);
 
 	SHIELDBREAK_API FLinearColor GetTeamColor(uint8 Team);
+	SHIELDBREAK_API bool IsTeamColor(const FLinearColor& Color);
 	SHIELDBREAK_API FString GetTeamName(uint8 Team);
 }

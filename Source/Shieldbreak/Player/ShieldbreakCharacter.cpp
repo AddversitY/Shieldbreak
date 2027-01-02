@@ -636,6 +636,7 @@ void AShieldbreakCharacter::ApplyPlayerColor()
 		}
 	}
 	static const FName GlowParameters[] = { TEXT("EmissiveColor"), TEXT("EmissiveColor2"), TEXT("EmissiveColor3") };
+	const FLinearColor GlowColor = ShieldbreakTeams::IsTeamColor(Color) ? ShieldbreakTeams::AmberTrim : Color;
 	for (int32 Slot = 0; Slot < Body->GetNumMaterials(); ++Slot)
 	{
 		if (UMaterialInstanceDynamic* MID = Body->CreateDynamicMaterialInstance(Slot))
@@ -643,7 +644,7 @@ void AShieldbreakCharacter::ApplyPlayerColor()
 			MID->SetVectorParameterValue(TEXT("TeamColor"), bArmored ? ShieldbreakCharacterPrivate::UndersuitColor : Color);
 			for (const FName& Parameter : GlowParameters)
 			{
-				MID->SetVectorParameterValue(Parameter, Color * 4.f);
+				MID->SetVectorParameterValue(Parameter, GlowColor * 4.f);
 			}
 		}
 	}

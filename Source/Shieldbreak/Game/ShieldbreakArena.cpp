@@ -47,6 +47,7 @@
 #include "Game/ShieldbreakGravLift.h"
 #include "Game/ShieldbreakKeelArtifacts.h"
 #include "Game/ShieldbreakMapArt.h"
+#include "Game/ShieldbreakTeams.h"
 #include "Visuals/ShieldbreakArt.h"
 
 uint32 ShieldbreakKeelLayout::FromCommandLine()
@@ -112,8 +113,23 @@ namespace ShieldbreakArenaPrivate
 		return SurfaceKind(Style) == FName(TEXT("Panel")) && Style != FName(TEXT("ramp")) && Style != FName(TEXT("slide"));
 	}
 
-	const FLinearColor TrimRed(1.f, 0.22f, 0.12f);
-	const FLinearColor TrimBlue(0.2f, 0.45f, 1.f);
+	const FName RedStyle(TEXT("red")), BlueStyle(TEXT("blue"));
+	const FLinearColor TeamPlateColors[] = { FLinearColor(0.48f, 0.45f, 0.40f), FLinearColor(0.075f, 0.073f, 0.070f) };
+	const FLinearColor TeamStoneTints[] = { FLinearColor(1.02f, 1.0f, 0.94f), FLinearColor(0.34f, 0.33f, 0.32f) };
+
+	// The generated layouts often use "red" for both halves. Their team sides are ordered by X.
+	uint8 TeamForBlockStyle(FName Style, double CenterX)
+	{
+		if (Style == BlueStyle)
+		{
+			return ShieldbreakTeams::Blue;
+		}
+		if (Style == RedStyle)
+		{
+			return CenterX > 0.0 ? ShieldbreakTeams::Blue : ShieldbreakTeams::Red;
+		}
+		return ShieldbreakTeams::NoTeam;
+	}
 
 	/** Lumen bounce light and reflections are on unless -SBNoLumen (see SpawnLighting). */
 	bool UsesLumen()
@@ -997,16 +1013,17 @@ UMaterialInstanceDynamic* AShieldbreakArena::ApplySurface(UMeshComponent* Mesh, 
 	}
 
 	// Keel: the bare block faces (team pillars, walls, ramps) take the same scanned hull materials as its kit, so no flat
-	// panel-pattern block shows between the plating. Team blocks keep a muted hue of their colour over the scanned
+	// panel-pattern block shows between the plating. Team blocks use ivory or graphite over the scanned
 	// steel; ramps get the hazard paint. -SBLegacyKeelHull keeps the world materials.
 	if (MapId == FName(TEXT("Keel")) && !FParse::Param(FCommandLine::Get(), TEXT("SBLegacyKeelHull")))
 	{
 		const FString Name = Style.ToString();
+		const bool bTeamPlate = Style == ShieldbreakArenaPrivate::RedStyle || Style == ShieldbreakArenaPrivate::BlueStyle;
 		// With the Fab pack grid on (pack tiles on the ramp tops), the ramp slabs' sides and undersides go dark steel.
 		const bool bPackRamps = !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelPacks")) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelPackKit"))
 			&& FPackageName::DoesPackageExist(TEXT("/Game/Modular_Scifi_Mechanic_Base/Mesh/SM/SRTUCTURE/FLOOR/SM_FLOOR_08"));
 		const TCHAR* Kind = Name == TEXT("floor") ? TEXT("Deck") : (Name == TEXT("ramp") || Name == TEXT("slide")) ? (!FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelAlienSlice")) ? TEXT("MauveDark") : bPackRamps ? TEXT("Frame") : TEXT("Hazard"))
-			: (Name == TEXT("red") || Name == TEXT("blue") || Name == TEXT("wall") || Name == TEXT("metal") || Name == TEXT("bridge")
+			: (bTeamPlate || Name == TEXT("wall") || Name == TEXT("metal") || Name == TEXT("bridge")
 				|| Name == TEXT("dark") || Name == TEXT("cover")) ? TEXT("Plate") : nullptr;
 		if (Kind && FCString::Strcmp(Kind, TEXT("Plate")) == 0 && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelAlienSlice")))
 		{
@@ -1016,14 +1033,11 @@ UMaterialInstanceDynamic* AShieldbreakArena::ApplySurface(UMeshComponent* Mesh, 
 			TEXT("/Game/Shieldbreak/Art/Keel/MI_SB_Keel%s.MI_SB_Keel%s"), Kind, Kind)) : nullptr)
 		{
 			Mesh->SetMaterial(0, Hull);
-			if (FCString::Strcmp(Kind, TEXT("Plate")) == 0 && (Name == TEXT("red") || Name == TEXT("blue") || Name == TEXT("dark") || Name == TEXT("wall")))
+			if (bTeamPlate || (FCString::Strcmp(Kind, TEXT("Plate")) == 0 && (Name == TEXT("dark") || Name == TEXT("wall"))))
 			{
 				if (UMaterialInstanceDynamic* MID = Mesh->CreateDynamicMaterialInstance(0))
 				{
-					// Team blocks: only a hint of the team colour over the gunmetal. At full strength the red side's pillars
-					// read as terracotta brick (k10 shots); the team colour belongs to the lights and accents.
-					const FLinearColor Hue = Name == TEXT("red") ? FLinearColor(0.165f, 0.13f, 0.125f)
-						: Name == TEXT("blue") ? FLinearColor(0.12f, 0.135f, 0.165f) : FLinearColor(0.08f, 0.085f, 0.095f);
+					const FLinearColor Hue = bTeamPlate ? Color : FLinearColor(0.08f, 0.085f, 0.095f);
 					MID->SetVectorParameterValue(TEXT("BaseColor"), Hue);
 					return MID;
 				}
@@ -1151,7 +1165,9 @@ void AShieldbreakArena::BuildGeometry()
 {
 	for (const FShieldbreakMapBlock& Block : Layout.Blocks)
 	{
-		UStaticMeshComponent* Piece = AddBlock(Block.Min, Block.Max, Block.Color, Block.Style);
+		const uint8 Team = ShieldbreakArenaPrivate::TeamForBlockStyle(Block.Style, (Block.Min.X + Block.Max.X) * 0.5);
+		const FLinearColor& Color = Team < ShieldbreakTeams::NumTeams ? ShieldbreakArenaPrivate::TeamPlateColors[Team] : Block.Color;
+		UStaticMeshComponent* Piece = AddBlock(Block.Min, Block.Max, Color, Block.Style);
 		// An enclosed map's ceiling: the block that spans the whole map well above the floor.
 		if (Layout.bIndoor && Block.Min.Z > Layout.FloorZ + 300.0 && Block.Min.X <= -Layout.HalfExtent.X && Block.Max.X >= Layout.HalfExtent.X
 			&& Block.Min.Y <= -Layout.HalfExtent.Y && Block.Max.Y >= Layout.HalfExtent.Y)
@@ -1179,22 +1195,20 @@ void AShieldbreakArena::BuildTrim()
 		return;
 	}
 
-	// One instanced mesh per colour: three draw calls for every trim line on the map.
-	const FName RedStyle(TEXT("red")), BlueStyle(TEXT("blue"));
+	// Keep the neutral and two legacy style batches in their existing component order.
 	UInstancedStaticMeshComponent* Strips[3] = { nullptr, nullptr, nullptr };
-	FLinearColor Colors[3] = { ShieldbreakMapArt::GetLook(MapId).Trim, TrimRed, TrimBlue };
 	const bool bPass2 = KeelPass2On(MapId);
-	// Both bridges use the same legacy block style. Keep the bounce neutral on either side.
+	FLinearColor TeamTrim = ShieldbreakTeams::AmberTrim;
 	if (bPass2)
 	{
-		Colors[1] = Colors[2] = FLinearColor(0.44f, 0.44f, 0.44f);
+		TeamTrim *= 0.44f;
 	}
 	else if (MapId == FName(TEXT("Keel")) && !FParse::Param(FCommandLine::Get(), TEXT("SBKeelTeamTrim")))
 	{
-		// Original bridge tint. -SBKeelTeamTrim with -SBNoKeelPass2 keeps the full legacy colours.
-		Colors[1] = FMath::Lerp(TrimRed, Colors[0], 0.7f);
-		Colors[2] = FMath::Lerp(TrimBlue, Colors[0], 0.7f);
+		// Keep legacy bridge trim subdued. -SBKeelTeamTrim with -SBNoKeelPass2 uses full amber.
+		TeamTrim *= 0.55f;
 	}
+	const FLinearColor Colors[3] = { ShieldbreakMapArt::GetLook(MapId).Trim, TeamTrim, TeamTrim };
 	// Enclosed maps: half as bright, or the strips bloom the dim halls out to a wash. -SBTrimGlow=<strength> to compare.
 	float TrimGlow = Layout.bIndoor ? 7.f : 14.f;
 	const bool bSpireStructure = MapId == FName(TEXT("Spire"))
@@ -5394,7 +5408,7 @@ void AShieldbreakArena::BuildScanArt()
 
 	// 1. The blocks and ramps: scanned stone with moss on top, earth and grass underfoot, worn paving on walkways.
 	static const FName Floor(TEXT("floor")), Sand(TEXT("sand")), Grass(TEXT("grass")), Bridge(TEXT("bridge")), Ramp(TEXT("ramp"));
-	static const FName RockStyle(TEXT("rock")), DarkStyle(TEXT("dark")), Red(TEXT("red")), Blue(TEXT("blue"));
+	static const FName RockStyle(TEXT("rock")), DarkStyle(TEXT("dark"));
 	const int32 NumBlocks = Layout.Blocks.Num();
 	TArray<int32> RockBlocks;
 	TArray<int32> AltarBlocks;
@@ -5440,6 +5454,8 @@ void AShieldbreakArena::BuildScanArt()
 			: (Style == Bridge || Style == Ramp || Index >= NumBlocks) ? Path
 			: Style == DarkStyle ? Dark : Stone;
 		UMeshComponent* Shown = Piece;
+		const uint8 Team = Index < NumBlocks ? ShieldbreakArenaPrivate::TeamForBlockStyle(Style,
+			(Layout.Blocks[Index].Min.X + Layout.Blocks[Index].Max.X) * 0.5) : ShieldbreakTeams::NoTeam;
 		if (Index < NumBlocks && Surface != Ground && Surface != Path && bCarve)
 		{
 			const FShieldbreakMapBlock& Block = Layout.Blocks[Index];
@@ -5451,7 +5467,7 @@ void AShieldbreakArena::BuildScanArt()
 				// Also split into 40 m cells, so each part still culls and gets its own Lumen cards.
 				const FVector Center = (Block.Min + Block.Max) * 0.5;
 				const int32 Cell = (FMath::FloorToInt32(Center.X / 4000.0) + 64) * 128 + FMath::FloorToInt32(Center.Y / 4000.0) + 64;
-				const int32 Tint = Style == Red ? 1 : Style == Blue ? 2 : 0;
+				const int32 Tint = Team < ShieldbreakTeams::NumTeams ? Team + 1 : 0;
 				AppendCarvedBlock(CarvedMeshes.FindOrAdd(Cell).FindOrAdd(TPair<UMaterialInterface*, int32>(Surface, Tint)), Size, Center);
 				Piece->bAffectIndirectLightingWhileHidden = true;
 				Piece->SetVisibility(false);
@@ -5460,12 +5476,11 @@ void AShieldbreakArena::BuildScanArt()
 			}
 		}
 		Shown->SetMaterial(0, Surface);
-		if (Style == Red || Style == Blue)
+		if (Team < ShieldbreakTeams::NumTeams)
 		{
-			// The temples keep a hint of their team: warm or cool stone (the trim lines carry the colour).
 			if (UMaterialInstanceDynamic* MID = Shown->CreateDynamicMaterialInstance(0))
 			{
-				MID->SetVectorParameterValue(TEXT("Tint"), Style == Red ? FLinearColor(1.02f, 0.86f, 0.8f) : FLinearColor(0.82f, 0.9f, 1.0f));
+				MID->SetVectorParameterValue(TEXT("Tint"), ShieldbreakArenaPrivate::TeamStoneTints[Team]);
 			}
 		}
 	}
@@ -5487,10 +5502,9 @@ void AShieldbreakArena::BuildScanArt()
 			Carved->SetMaterial(Section, Entry.Key.Key);
 			if (Entry.Key.Value != 0)
 			{
-				// The temples keep a hint of their team: warm or cool stone (the trim lines carry the colour).
 				if (UMaterialInstanceDynamic* MID = Carved->CreateDynamicMaterialInstance(Section))
 				{
-					MID->SetVectorParameterValue(TEXT("Tint"), Entry.Key.Value == 1 ? FLinearColor(1.02f, 0.86f, 0.8f) : FLinearColor(0.82f, 0.9f, 1.0f));
+					MID->SetVectorParameterValue(TEXT("Tint"), ShieldbreakArenaPrivate::TeamStoneTints[Entry.Key.Value - 1]);
 				}
 			}
 			++Section;
