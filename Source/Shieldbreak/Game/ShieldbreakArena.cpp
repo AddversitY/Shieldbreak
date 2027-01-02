@@ -121,6 +121,7 @@ namespace ShieldbreakArenaPrivate
 		return MapId == FName(TEXT("Keel")) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelPass2"));
 	}
 
+<<<<<<< HEAD
 	// Keel traversal fix begin
 	/** Keel's doors and stairs: flush ramp tops, a little more floor at the overwatch stairs' foot, and no dressing standing
 	 *  in a doorway or across a flight. -SBNoKeelTraversalFix restores the old geometry and dressing exactly. It changes
@@ -140,10 +141,45 @@ namespace ShieldbreakArenaPrivate
 				&& FMath::IsNearlyEqual(FMath::Abs(Ramp.Start.Y), 1250.0, 1.0))
 			{
 				Ramp.Start.X += Ramp.Start.X > 0.0 ? 70.0 : -70.0;
+=======
+	bool KeelPass3On(FName MapId)
+	{
+		return MapId == FName(TEXT("Keel")) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelPass3"));
+	}
+
+	/** One opaque M_SB_Surface instance per group of fixtures. */
+	UMaterialInstanceDynamic* MakeKeelLine(UMaterialInterface* Surface, UObject* Outer, const FLinearColor& Emission)
+	{
+		UMaterialInstanceDynamic* Line = Surface ? UMaterialInstanceDynamic::Create(Surface, Outer) : nullptr;
+		if (Line)
+		{
+			Line->SetVectorParameterValue(TEXT("BaseColor"), Emission * 0.2f);
+			Line->SetVectorParameterValue(TEXT("EmissiveColor"), Emission);
+			Line->SetScalarParameterValue(TEXT("EmissiveStrength"), 1.f);
+			Line->SetScalarParameterValue(TEXT("Metallic"), 0.f);
+			Line->SetScalarParameterValue(TEXT("Roughness"), 0.45f);
+		}
+		return Line;
+	}
+
+	void ApplyKeelSeams(UInstancedStaticMeshComponent* Set, UMaterialInterface* Line)
+	{
+		if (!Line)
+		{
+			return;
+		}
+		for (const TCHAR* Name : { TEXT("M_ShellGlowBlue"), TEXT("M_ShellGlowCyan") })
+		{
+			const int32 Slot = Set->GetMaterialIndex(FName(Name));
+			if (Slot != INDEX_NONE)
+			{
+				Set->SetMaterial(Slot, Line);
+>>>>>>> mm/keel-loop/visual
 			}
 		}
 	}
 
+<<<<<<< HEAD
 	/** The parts (from, to) of a block's top edge From..To that no ramp's end meets. The edge lies on the face at Plane, at
 	 *  height Z, and runs along X or Y. Slivers under 20 cm are dropped. */
 	TArray<FVector2D, TInlineAllocator<4>> RampFreeEdge(const FShieldbreakMapLayout& Layout, bool bAlongX, double Plane, double Z, double From, double To)
@@ -199,6 +235,8 @@ namespace ShieldbreakArenaPrivate
 	}
 	// Keel traversal fix end
 
+=======
+>>>>>>> mm/keel-loop/visual
 	/** The view in Keel's space windows. */
 	enum class EKeelSpace : uint8 { Painted, Photo, Off, Flat };
 
@@ -1166,10 +1204,12 @@ void AShieldbreakArena::BuildMapArt()
 		Placed += Group.Instances.Num();
 	}
 	// Keel's landmark paint (Tools/create_keel_decals.py): a big stencilled bridge number over each team's window, read
-	// from the Cradle ("01" red at -X, "02" blue at +X), and hazard chevrons along the trench walls under the approach
+	// from the Cradle ("01" at -X, "02" at +X), and hazard chevrons along the trench walls under the approach
 	// decks. Decals only, no geometry. -SBNoKeelDecals leaves them off.
 	if (MapId == FName(TEXT("Keel")) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelDecals")))
 	{
+		const bool bPass3 = ShieldbreakArenaPrivate::KeelPass3On(MapId);
+		UE_LOG(LogShieldbreak, Log, TEXT("Keel visual pass 3: %s"), bPass3 ? TEXT("on") : TEXT("off"));
 		struct FKeelDecal { const TCHAR* Material; FVector At; float Yaw; FVector HalfSize; };
 		const FKeelDecal Decals[] = {
 			{ TEXT("Stencil01"), FVector(-3870.0, 0.0, 1160.0), 180.f, FVector(45.0, 320.0, 320.0) },
@@ -1180,7 +1220,8 @@ void AShieldbreakArena::BuildMapArt()
 		int32 DecalCount = 0;
 		for (const FKeelDecal& Decal : Decals)
 		{
-			if (FCString::Strcmp(Decal.Material, TEXT("Chevrons")) == 0 && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelAlienSlice")))
+			const bool bChevrons = FCString::Strcmp(Decal.Material, TEXT("Chevrons")) == 0;
+			if (bChevrons && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelAlienSlice")))
 			{
 				continue;   // hazard chevrons are human paint; the alien look leaves them off
 			}
@@ -1189,6 +1230,15 @@ void AShieldbreakArena::BuildMapArt()
 			if (!Paint)
 			{
 				continue;
+			}
+			// Both digit textures are grey with wear in alpha. Keep their distinct masks and use one paint colour.
+			if (bPass3 && !bChevrons)
+			{
+				if (UMaterialInstanceDynamic* Number = UMaterialInstanceDynamic::Create(Paint, this))
+				{
+					Number->SetVectorParameterValue(TEXT("Tint"), FLinearColor(0.48f, 0.47f, 0.44f));
+					Paint = Number;
+				}
 			}
 			UDecalComponent* Component = NewObject<UDecalComponent>(this);
 			Component->SetupAttachment(Root);
@@ -1268,13 +1318,23 @@ void AShieldbreakArena::BuildMapArt()
 				&& ShieldbreakArenaPrivate::LoadKeelShell(TEXT("CommandCanopy")) != nullptr;
 			// The alien ship's reactor (sculpted obelisks, no light columns): a dimmer violet glow over the ring.
 			AddZoneLight(FVector(0.0, -2800.0, bDepthFixtures ? 1200.0 : 900.0), bAlienLights ? FLinearColor(0.55f, 0.45f, 1.f) : ReactorGlow, bAlienLights ? 80.f : 170.f, 1700.f);
-			// Spawn rooms: a faint team hint in each bridge (warm on red, cool on blue). The trench: low amber work lamps
-			// on its walls, against the cold under-glow of the pod above.
-
+			// Also keep the two bridge backgrounds equal when the canopy kit is unavailable.
 			if (!bDepthFixtures)
-			AddZoneLight(FVector(-4500.0, 0.0, 1100.0), bAlienLights ? FLinearColor(1.f, 0.6f, 0.8f) : FLinearColor(1.f, 0.72f, 0.55f), bAlienLights ? 35.f : 90.f, 1600.f);
-			if (!bDepthFixtures)
-			AddZoneLight(FVector(4500.0, 0.0, 1100.0), FLinearColor(0.62f, 0.75f, 1.f), 90.f, 1600.f);
+			{
+				if (bPass3)
+				{
+					for (const double X : { -4500.0, 4500.0 })
+					{
+						AddZoneLight(FVector(X, 0.0, 1100.0), FLinearColor(0.85f, 0.85f, 0.85f), 60.f, 1600.f);
+					}
+				}
+				else
+				{
+					AddZoneLight(FVector(-4500.0, 0.0, 1100.0), bAlienLights ? FLinearColor(1.f, 0.6f, 0.8f) : FLinearColor(1.f, 0.72f, 0.55f), bAlienLights ? 35.f : 90.f, 1600.f);
+					AddZoneLight(FVector(4500.0, 0.0, 1100.0), FLinearColor(0.62f, 0.75f, 1.f), 90.f, 1600.f);
+				}
+			}
+			// Low amber work lamps on the trench walls.
 			for (const double X : { -1150.0, 1150.0 })
 			{
 				for (const double Y : { -700.0, 700.0 })
@@ -1390,12 +1450,31 @@ void AShieldbreakArena::BuildMapArt()
 				// Keel shell (docs/KEEL_SHELL_KIT.md): the kit's round-arched cowl on both faces of each deck door instead
 				// (its pivot is the opening's bottom centre on the wall face, room side +Y; the walls are 60 cm thick).
 				UStaticMesh* ShellPortal = ShieldbreakArenaPrivate::KeelShellOn(MapId) ? ShieldbreakArenaPrivate::LoadKeelShell(TEXT("Portal")) : nullptr;
+				// A warm guide follows the actual opening on both faces. The wide trench mouths and the older
+				// angular kit have no luminous inlay, but each has a separate keystone above the lintel.
+				UMaterialInterface* ExitLine = bPass3 ? ShieldbreakArenaPrivate::MakeKeelLine(
+					GlowMaterial, this, FLinearColor(1.f, 0.56f, 0.2f)) : nullptr;
 				if (ShellPortal)
 				{
 					auto* Arches = AddDecoration<UInstancedStaticMeshComponent>(TEXT("KeelShellPortal"), ShellPortal);
 					Arches->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 					Arches->SetCastShadow(false);
 					Arches->bAffectDistanceFieldLighting = FParse::Param(FCommandLine::Get(), TEXT("SBKeelShellDF"));
+					if (ExitLine)
+					{
+						Arches->SetMaterialByName(TEXT("M_ShellGlowCyan"), ExitLine);
+						// The steel jamb and sill share a slot. Lift the dark reveal and break up the sharp floor glint.
+						const int32 Steel = Arches->GetMaterialIndex(TEXT("M_ShellSteel"));
+						if (Steel != INDEX_NONE)
+						{
+							if (UMaterialInstanceDynamic* Reveal = Arches->CreateDynamicMaterialInstance(Steel))
+							{
+								Reveal->SetVectorParameterValue(TEXT("BaseColor"), FLinearColor(0.16f, 0.16f, 0.17f));
+								Reveal->SetScalarParameterValue(TEXT("Metallic"), 0.72f);
+								Reveal->SetScalarParameterValue(TEXT("Roughness"), 0.46f);
+							}
+						}
+					}
 					for (const FTransform& At : DoorFrames)
 					{
 						const FVector Across = At.GetRotation().RotateVector(FVector(0.0, 1.0, 0.0));
@@ -1435,6 +1514,10 @@ void AShieldbreakArena::BuildMapArt()
 					Portals->SetCastShadow(false);
 					Portals->bAffectDistanceFieldLighting = false;
 					ApplyKitSurfaces(Portals, ShieldbreakMapArt::GetLook(MapId), 0.f);
+					if (ExitLine)
+					{
+						Portals->SetMaterialByName(TEXT("M_AlienRose"), ExitLine);
+					}
 					if (PortalMesh == DeckPortal)
 					{
 						for (const FTransform& At : DoorFrames)
@@ -1891,17 +1974,21 @@ bool AShieldbreakArena::BuildKeelPackKit()
 	TArray<FBox> ShellReach;   // the room-side space each bay fills under the ceiling (keeps ceiling ribs out of it)
 	if (bShell)
 	{
-		auto MakeShellSet = [&MakeSet](const TCHAR* Piece) -> UInstancedStaticMeshComponent*
+		// Keep the rib veins, bay guides and drop edges below the amber door lines.
+		UMaterialInterface* ShellLine = ShieldbreakArenaPrivate::KeelPass3On(MapId)
+			? ShieldbreakArenaPrivate::MakeKeelLine(GlowMaterial, this, FLinearColor(0.44f, 0.44f, 0.44f)) : nullptr;
+		auto MakeShellSet = [&MakeSet, ShellLine](const TCHAR* Piece) -> UInstancedStaticMeshComponent*
 		{
 			UStaticMesh* Mesh = ShieldbreakArenaPrivate::LoadKeelShell(Piece);
 			if (!Mesh)
 			{
 				return nullptr;
 			}
-			// The kit keeps its own glossy palette instances (no ApplyKitSurfaces). It stays out of Lumen's distance-field
+			// Keep the kit's own metals (no ApplyKitSurfaces). It stays out of Lumen's distance-field
 			// scene by default: on the desktop (2026-11-25) it cost 105.6 -> 136.5 fixed-view FPS for no visible change in the shots.
 			// -SBKeelShellDF puts it back in.
 			UInstancedStaticMeshComponent* Set = MakeSet(Mesh);
+			ShieldbreakArenaPrivate::ApplyKeelSeams(Set, ShellLine);
 			Set->bAffectDistanceFieldLighting = FParse::Param(FCommandLine::Get(), TEXT("SBKeelShellDF"));
 			return Set;
 		};
@@ -2256,7 +2343,7 @@ bool AShieldbreakArena::BuildKeelPackKit()
 							if (Row == Rows - 1 && Block.Max.Z < CeilingZ - 100.0 && Block.Max.Z - Block.Min.Z >= 100.0
 								&& !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelLedges")))
 							{
-								// Keel shell: its edge strip (steel lip, hull fascia, cyan guide line) instead. The strip's
+								// Keel shell: its edge strip (steel lip, hull fascia, guide line) instead. The strip's
 								// outer face is its local -X, so it turns to face out of the block.
 								if (ShellEdges)
 								{
@@ -2834,6 +2921,10 @@ void AShieldbreakArena::BuildKeelDepth()
 	int32 Placed = 0;
 	// Retain a tighter highlight on brushed steel than on the graphite wall panels.
 	const bool bPass2 = ShieldbreakArenaPrivate::KeelPass2On(MapId);
+	const bool bPass3 = ShieldbreakArenaPrivate::KeelPass3On(MapId);
+	// Repeated accent seams sit below the deck guides. Keep the actual lamp strips and amber cores intact.
+	UMaterialInterface* DepthLine = bPass3 ? ShieldbreakArenaPrivate::MakeKeelLine(
+		GlowMaterial, this, FLinearColor(0.30f, 0.30f, 0.30f)) : nullptr;
 	auto Place = [&](const TCHAR* Piece, TArrayView<const FTransform> Transforms) -> UInstancedStaticMeshComponent*
 	{
 		UStaticMesh* Mesh = ShieldbreakArenaPrivate::LoadKeelShell(Piece);
@@ -2842,6 +2933,7 @@ void AShieldbreakArena::BuildKeelDepth()
 			return nullptr;
 		}
 		auto* Set = AddDecoration<UInstancedStaticMeshComponent>(TEXT("KeelDepth"), Mesh);
+		ShieldbreakArenaPrivate::ApplyKeelSeams(Set, DepthLine);
 		Set->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Set->SetCastShadow(false);
 		// Out of the distance-field scene like the rest of the shell (it cost ~30 FPS for no visible change there).
@@ -3101,7 +3193,8 @@ void AShieldbreakArena::BuildKeelDepth()
 		// underside stays strictly behind the upward cone (no pink blow-out). -SBNoKeelCanopyDepth keeps the old 2 spots.
 		float CanopyUpCd = PodCd * 1.6f;
 		FParse::Value(FCommandLine::Get(), TEXT("SBKeelCanopyUpCd="), CanopyUpCd);
-		const FLinearColor CanopyCofferCool(0.45f, 0.66f, 1.f);
+		// Neutral reflected light above the lens, close to the old uplight's linear luminance.
+		const FLinearColor CanopyCoffer = bPass3 ? FLinearColor(0.64f, 0.64f, 0.64f) : FLinearColor(0.45f, 0.66f, 1.f);
 		for (const double Side : { -1.0, 1.0 })
 		{
 			if (bCanopyDepth)
@@ -3138,7 +3231,7 @@ void AShieldbreakArena::BuildKeelDepth()
 					Uplight->SetInnerConeAngle(50.f);
 					Uplight->SetOuterConeAngle(86.f);
 					Uplight->SetSourceRadius(24.f);
-					Uplight->SetLightColor(CanopyCofferCool);
+					Uplight->SetLightColor(CanopyCoffer);
 					Uplight->SetCastShadows(false);
 					Uplight->RegisterComponent();
 					++Lights;
