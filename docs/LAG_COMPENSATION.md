@@ -15,7 +15,7 @@ server accepts the shot, checks it against where the target is now, and it misse
 With `sb.LagComp 1` on the server:
 
 1. The server samples every living character's three weapon hitboxes (body capsule, head sphere, Aegis barrier) each
-   frame, at most once every 10 ms. It keeps the last 24 samples, so at least 230 ms at any host frame rate.
+   frame, at most once every 10 ms of real time. A full ring of 24 samples covers at least 230 ms.
 2. When a remote player's hitscan shot passes the usual checks (rate, ammo, reload, origin, direction), the server
    rewinds by that player's whole ping, up to the cap.
 3. One ordinary weapon trace finds cover, with the rewound characters ignored. The shot is then tested against their old
@@ -70,9 +70,9 @@ play, NAT or eight people. Run the steps one at a time.
    ```
 
    Use `-Command`, not `-File`: `-File` passes `0,60,75,120` as one piece of text instead of a list. `-LagCompMs 0,120,150`
-   does steps 3 and 4 together. The lag values are each way, so 60 is about 120 ms of ping. The script stops with an
-   error if a shot is rewound while the setting is off, if none is while it is on (at 60 ms and up), or if one goes
-   past the cap.
+   does steps 3 and 4 together. The lag values are each way, so 60 is about 120 ms of ping. The script verifies the
+   server's settings for every run. It also checks that off runs have zero rewind attempts, enabled runs with
+   simulated lag have a positive rewind, and every logged rewind respects the cap.
 5. **Regressions:** `Tools\Test4v4Network.ps1`, `Tools\TestArenaNetwork.ps1`, `Tools\TestConnectionRecovery.ps1`.
 6. **FPS:** Keel's fixed view and a four-bot match, before and after, as in `docs/KEEL_MEASURING.md` on the Keel branch.
    Single-player never records, so the fixed view should not change. Also compare a listen server with `sb.LagComp` 0
@@ -80,8 +80,9 @@ play, NAT or eight people. Run the steps one at a time.
 
 ### Reading the results
 
-`Saw minus damage` is the number to watch: hits the client saw, less the rounds that did damage. `Avg rewind` shows how
-far shots were really rewound.
+`Saw minus damage` is the difference between hits the client saw and rounds that did damage. `Avg rewind` shows the
+average requested rewind in the shot traces. `Rewound hits` counts shots whose nearest hit was historical character
+collision, including Aegis blocks.
 
 | Lag each way | What should happen | If it doesn't |
 |---:|---|---|

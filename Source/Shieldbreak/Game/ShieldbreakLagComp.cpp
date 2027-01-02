@@ -1,6 +1,7 @@
 #include "Game/ShieldbreakLagComp.h"
 
 #include "Shieldbreak.h"
+#include "CollisionQueryParams.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/HitResult.h"
@@ -9,6 +10,7 @@
 #include "GameFramework/PlayerState.h"
 #include "HAL/IConsoleManager.h"
 #include "Player/ShieldbreakCharacter.h"
+#include "Stats/Stats.h"
 
 namespace ShieldbreakLagCompPrivate
 {
@@ -68,7 +70,7 @@ namespace ShieldbreakLagCompPrivate
 
 		// The straight side first: an endless upright cylinder, kept only where the ray enters between the two caps.
 		const double A = FMath::Square(Direction.X) + FMath::Square(Direction.Y);
-		if (A > UE_DOUBLE_SMALL_NUMBER)
+		if (A > 0.0)
 		{
 			const double B = Offset.X * Direction.X + Offset.Y * Direction.Y;
 			const double C = FMath::Square(Offset.X) + FMath::Square(Offset.Y) - FMath::Square(Radius);
@@ -187,8 +189,14 @@ FShieldbreakHitboxes FShieldbreakHitboxes::Blend(const FShieldbreakHitboxes& Old
 	Out.Body = FMath::Lerp(Older.Body, Newer.Body, Alpha);
 	Out.BodyHalfHeight = FMath::Lerp(Older.BodyHalfHeight, Newer.BodyHalfHeight, Alpha);
 	Out.Head = FMath::Lerp(Older.Head, Newer.Head, Alpha);
-	Out.Aegis = FMath::Lerp(Older.Aegis, Newer.Aegis, Alpha);
-	Out.AegisRotation = FQuat::Slerp(Older.AegisRotation, Newer.AegisRotation, Alpha);
+	if (Out.bAegisRaised)
+	{
+		// Keep the barrier attached to the interpolated facing even when the owner turns in place.
+		Out.AegisRotation = FQuat::Slerp(Older.AegisRotation, Newer.AegisRotation, Alpha);
+		const FVector OlderOffset = Older.AegisRotation.UnrotateVector(Older.Aegis - Older.Body);
+		const FVector NewerOffset = Newer.AegisRotation.UnrotateVector(Newer.Aegis - Newer.Body);
+		Out.Aegis = Out.Body + Out.AegisRotation.RotateVector(FMath::Lerp(OlderOffset, NewerOffset, Alpha));
+	}
 	return Out;
 }
 
@@ -220,7 +228,7 @@ bool FShieldbreakHitboxHistory::Sample(double Time, const FShieldbreakHitboxes& 
 double ShieldbreakLagComp::RewindSecondsForPing(float PingMs)
 {
 	using namespace ShieldbreakLagCompPrivate;
-	if (PingMs <= 0.f)
+	if (!FMath::IsFinite(PingMs) || PingMs <= 0.f)
 	{
 		return 0.0;
 	}
@@ -235,9 +243,11 @@ bool ShieldbreakLagComp::TraceHitboxes(const FShieldbreakHitboxes& Boxes, const 
 	using namespace ShieldbreakLagCompPrivate;
 	double BodyDistance = 0.0, HeadDistance = 0.0, AegisDistance = 0.0;
 	FVector BodyNormal = FVector::ZeroVector, HeadNormal = FVector::ZeroVector, AegisNormal = FVector::ZeroVector;
-	const bool bBody = RayUprightCapsule(Origin, Direction, Range, Boxes.Body, Boxes.BodyRadius, Boxes.BodyHalfHeight, BodyDistance, BodyNormal);
+	const bool bBody = Boxes.BodyRadius > 0.0
+		&& RayUprightCapsule(Origin, Direction, Range, Boxes.Body, Boxes.BodyRadius, Boxes.BodyHalfHeight, BodyDistance, BodyNormal);
 	// The head may lie a little past a wall or the range, as long as the body was reached first.
-	const bool bHead = RaySphere(Origin, Direction, Range + HeadReach, Boxes.Head, Boxes.HeadRadius, HeadDistance, HeadNormal);
+	const bool bHead = Boxes.HeadRadius > 0.0
+		&& RaySphere(Origin, Direction, Range + HeadReach, Boxes.Head, Boxes.HeadRadius, HeadDistance, HeadNormal);
 	const bool bHeadFirst = bHead && HeadDistance <= Range && (!bBody || HeadDistance < BodyDistance);
 	const bool bAegis = Boxes.bAegisRaised
 		&& RayBox(Origin, Direction, Range, Boxes.Aegis, Boxes.AegisRotation, Boxes.AegisExtent, AegisDistance, AegisNormal);
@@ -273,8 +283,15 @@ TStatId UShieldbreakLagCompSubsystem::GetStatId() const
 	RETURN_QUICK_DECLARE_CYCLE_STAT(UShieldbreakLagCompSubsystem, STATGROUP_Tickables);
 }
 
+bool UShieldbreakLagCompSubsystem::IsTickable() const
+{
+	// Tick once to clear existing history after disabling. Stay idle while disabled and empty.
+	return Histories.Num() > 0 || ShieldbreakLagCompPrivate::CVarLagComp.GetValueOnGameThread() != 0;
+}
+
 void UShieldbreakLagCompSubsystem::Tick(float DeltaTime)
 {
+	Super::Tick(DeltaTime);
 	UWorld* World = GetWorld();
 	const ENetMode NetMode = World ? World->GetNetMode() : NM_Client;
 	if (ShieldbreakLagCompPrivate::CVarLagComp.GetValueOnGameThread() == 0 || (NetMode != NM_ListenServer && NetMode != NM_DedicatedServer))
@@ -295,7 +312,7 @@ void UShieldbreakLagCompSubsystem::Tick(float DeltaTime)
 			It.RemoveCurrent();
 		}
 	}
-	const double Now = World->GetTimeSeconds();
+	const double Now = World->GetRealTimeSeconds();
 	for (TActorIterator<AShieldbreakCharacter> It(World); It; ++It)
 	{
 		if (!It->IsAlive())
@@ -318,7 +335,7 @@ void UShieldbreakLagCompSubsystem::Record(const AShieldbreakCharacter* Character
 	}
 }
 
-double UShieldbreakLagCompSubsystem::GetRewindSeconds(const AShieldbreakCharacter* Shooter) const
+double UShieldbreakLagCompSubsystem::GetRewindSeconds(const AShieldbreakCharacter* Shooter)
 {
 	// The host and the bots see the live world.
 	if (ShieldbreakLagCompPrivate::CVarLagComp.GetValueOnGameThread() == 0
@@ -350,7 +367,7 @@ bool UShieldbreakLagCompSubsystem::TraceShot(const AShieldbreakCharacter* Shoote
 	TArray<FTarget, TInlineAllocator<8>> Targets;
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(ShieldbreakRewoundShot), true, Shooter);
 	Params.AddIgnoredActor(Weapon);
-	const double Now = World->GetTimeSeconds();
+	const double Now = World->GetRealTimeSeconds();
 	for (TActorIterator<AShieldbreakCharacter> It(World); It; ++It)
 	{
 		AShieldbreakCharacter* Character = *It;
@@ -379,7 +396,8 @@ bool UShieldbreakLagCompSubsystem::TraceShot(const AShieldbreakCharacter* Shoote
 	for (const FTarget& Target : Targets)
 	{
 		FShieldbreakHitboxHit Hit;
-		if (ShieldbreakLagComp::TraceHitboxes(Target.Boxes, Origin, Direction, Nearest, Hit) && Hit.Distance < Nearest)
+		if (ShieldbreakLagComp::TraceHitboxes(Target.Boxes, Origin, Direction, Nearest, Hit)
+			&& (Hit.Distance < Nearest || (!bWorldHit && !Victim)))
 		{
 			Nearest = Hit.Distance;
 			Victim = Target.Character;

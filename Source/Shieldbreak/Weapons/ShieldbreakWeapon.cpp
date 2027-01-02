@@ -906,9 +906,9 @@ void AShieldbreakWeapon::ServerFireShot_Implementation(FVector_NetQuantize Origi
 	// Lag compensation (sb.LagComp): a remote player's shot meets the others where that player saw them.
 	bool bHitRewound = false;
 	bool bRewoundHead = false;
-	const UShieldbreakLagCompSubsystem* LagComp = World->GetSubsystem<UShieldbreakLagCompSubsystem>();
-	const double RewindSeconds = LagComp ? LagComp->GetRewindSeconds(OwnerCharacter) : 0.0;
-	if (RewindSeconds > 0.0)
+	const double RewindSeconds = UShieldbreakLagCompSubsystem::GetRewindSeconds(OwnerCharacter);
+	const UShieldbreakLagCompSubsystem* LagComp = RewindSeconds > 0.0 ? World->GetSubsystem<UShieldbreakLagCompSubsystem>() : nullptr;
+	if (LagComp)
 	{
 		bHit = LagComp->TraceShot(OwnerCharacter, this, FVector(Origin), ShotDir, Stats.Range, RewindSeconds, Hit, bHitRewound, bRewoundHead);
 		if (ShouldLogNetShots())

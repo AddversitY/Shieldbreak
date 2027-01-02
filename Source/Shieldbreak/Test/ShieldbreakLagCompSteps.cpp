@@ -5,6 +5,7 @@
 #include "Test/ShieldbreakSelfTest.h"
 
 #include "Shieldbreak.h"
+#include "CollisionQueryParams.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/HitResult.h"
@@ -39,7 +40,7 @@ namespace ShieldbreakLagCompStepsPrivate
 	{
 		OutHits = OutHeads = OutBarrier = 0;
 		const UWorld* World = Shooter->GetWorld();
-		const FShieldbreakHitboxes Boxes = FShieldbreakHitboxes::Capture(*Target, World->GetTimeSeconds());
+		const FShieldbreakHitboxes Boxes = FShieldbreakHitboxes::Capture(*Target, World->GetRealTimeSeconds());
 		const FVector Origin = Shooter->GetAimOrigin();
 		constexpr float Range = 5000.f;
 		FString Wrong;
@@ -94,19 +95,21 @@ void AShieldbreakSelfTest::BuildLagCompSteps()
 		}
 		const float OldMax = MaxMs->GetFloat();
 		const float OldBias = BiasMs->GetFloat();
-		auto RewindMs = [MaxMs](float Cap, float Ping)
+		const auto MaxSource = static_cast<EConsoleVariableFlags>(MaxMs->GetFlags() & ECVF_SetByMask);
+		const auto BiasSource = static_cast<EConsoleVariableFlags>(BiasMs->GetFlags() & ECVF_SetByMask);
+		auto RewindMs = [MaxMs, MaxSource](float Cap, float Ping)
 		{
-			MaxMs->Set(Cap, ECVF_SetByConsole);
+			MaxMs->Set(Cap, MaxSource);
 			return static_cast<float>(ShieldbreakLagComp::RewindSecondsForPing(Ping) * 1000.0);
 		};
-		BiasMs->Set(0.f, ECVF_SetByConsole);
+		BiasMs->Set(0.f, BiasSource);
 		const float Whole = RewindMs(150.f, 80.f);
 		const float Capped = RewindMs(120.f, 240.f);
 		const float Huge = RewindMs(10000.f, 240.f);
 		const float Negative = RewindMs(-50.f, 80.f);
 		const float Unknown = RewindMs(150.f, 0.f);
-		MaxMs->Set(OldMax, ECVF_SetByConsole);
-		BiasMs->Set(OldBias, ECVF_SetByConsole);
+		MaxMs->Set(OldMax, MaxSource);
+		BiasMs->Set(OldBias, BiasSource);
 		Check(TEXT("A shot is rewound by the whole ping"), FMath::IsNearlyEqual(Whole, 80.f, 0.01f), FString::Printf(TEXT("%.1f ms for 80"), Whole));
 		Check(TEXT("...up to sb.LagCompMaxMs, and never past 150 ms"), FMath::IsNearlyEqual(Capped, 120.f, 0.01f) && FMath::IsNearlyEqual(Huge, 150.f, 0.01f),
 			FString::Printf(TEXT("%.1f and %.1f ms"), Capped, Huge));
@@ -135,6 +138,24 @@ void AShieldbreakSelfTest::BuildLagCompSteps()
 		const double BeforeX = Out.Body.X;
 		const bool bAfter = Jump.Sample(1.06, Live, Out);
 		Check(TEXT("Nobody is ever halfway along a teleport"), bBefore && bAfter && BeforeX == 0.0 && Out.Body.X == 1000.0, FString::Printf(TEXT("x %.0f then %.0f"), BeforeX, Out.Body.X));
+
+		FShieldbreakHitboxes BeforeTurn = MakeBoxes(1.0, 0.0);
+		BeforeTurn.bAegisRaised = true;
+		const FVector BarrierOffset(55.0, 0.0, 15.0);
+		BeforeTurn.Aegis = BarrierOffset;
+		FShieldbreakHitboxes AfterTurn = BeforeTurn;
+		AfterTurn.Time = 1.1;
+		AfterTurn.AegisRotation = FRotator(0.0, 180.0, 0.0).Quaternion();
+		AfterTurn.Aegis = AfterTurn.AegisRotation.RotateVector(BarrierOffset);
+		const FShieldbreakHitboxes Turning = FShieldbreakHitboxes::Blend(BeforeTurn, AfterTurn, 1.05);
+		Check(TEXT("A turning Aegis stays attached in front of the body"),
+			Turning.AegisRotation.UnrotateVector(Turning.Aegis - Turning.Body).Equals(BarrierOffset, 0.01));
+
+		FShieldbreakHitboxHit GrazingHit;
+		const FVector GrazingDirection = FVector(-0.00005, 0.0, 1.0).GetSafeNormal();
+		Check(TEXT("A nearly vertical ray hits the capsule side before the cap"),
+			ShieldbreakLagComp::TraceHitboxes(MakeBoxes(1.0, 0.0), FVector(40.001, 0.0, -40.0), GrazingDirection, 50.0, GrazingHit)
+			&& GrazingHit.Part == EShieldbreakHitbox::Body && FMath::IsNearlyEqual(GrazingHit.Distance, 20.0, 0.01));
 
 		FShieldbreakHitboxHistory Long;
 		double Time = 0.0;
@@ -210,12 +231,13 @@ void AShieldbreakSelfTest::BuildLagCompSteps()
 			if (!A || !B || !LagComp || !Enabled) { Check(TEXT("The two fighters and the lag compensation exist"), false); return true; }
 
 			const int32 OldEnabled = Enabled->GetInt();
-			Enabled->Set(1, ECVF_SetByConsole);
-			Check(TEXT("The host's own shots are never rewound"), LagComp->GetRewindSeconds(A) == 0.0);
-			Enabled->Set(OldEnabled, ECVF_SetByConsole);
+			const auto EnabledSource = static_cast<EConsoleVariableFlags>(Enabled->GetFlags() & ECVF_SetByMask);
+			Enabled->Set(1, EnabledSource);
+			Check(TEXT("The host's own shots are never rewound"), UShieldbreakLagCompSubsystem::GetRewindSeconds(A) == 0.0);
+			Enabled->Set(OldEnabled, EnabledSource);
 
 			// The target stood still, then stepped 2 m aside between 100 and 20 ms ago.
-			const double Time = World->GetTimeSeconds();
+			const double Time = World->GetRealTimeSeconds();
 			const FVector Old = B->GetActorLocation();
 			const FVector New = Old + SideStep;
 			LagComp->Record(B, Time - 0.2);
@@ -242,6 +264,12 @@ void AShieldbreakSelfTest::BuildLagCompSteps()
 			Check(TEXT("Rewound 60 ms, the target is halfway"), Shoot((Old + New) * 0.5, 0.06) && bRewound && !Shoot(Old, 0.06));
 			Check(TEXT("Further back than the history goes, the live target counts"), Shoot(New, 0.5) && !bRewound);
 
+			const float EdgeRange = 360.f;
+			const FVector EdgeOrigin = Old - FVector(EdgeRange + B->GetCapsuleComponent()->GetScaledCapsuleRadius(), 0.0, 0.0);
+			const bool bEdge = LagComp->TraceShot(A, nullptr, EdgeOrigin, FVector::ForwardVector, EdgeRange, 0.12, Hit, bRewound, bHead);
+			Check(TEXT("A rewound body at the exact range limit is hit"), bEdge && bRewound && Hit.GetActor() == B.Get()
+				&& Hit.GetComponent() == B->GetCapsuleComponent() && Hit.Distance == EdgeRange);
+
 			Damage(B, 1000.f, UDamageType_Ballistic::StaticClass());
 			const bool bDead = !B->IsAlive();
 			Shoot(Old, 0.12);
@@ -264,7 +292,7 @@ void AShieldbreakSelfTest::BuildLagCompSteps()
 			if (Elapsed < 0.5f) { return false; }
 			UShieldbreakLagCompSubsystem* LagComp = GetWorld()->GetSubsystem<UShieldbreakLagCompSubsystem>();
 			if (!A || !B || !LagComp || !Probe.IsValid()) { Check(TEXT("The two fighters and the wall exist"), false); return true; }
-			const double Time = GetWorld()->GetTimeSeconds();
+			const double Time = GetWorld()->GetRealTimeSeconds();
 			LagComp->Record(B, Time - 0.2);
 			LagComp->Record(B, Time - 0.1);
 			const FVector Eye = A->GetAimOrigin();

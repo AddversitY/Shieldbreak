@@ -1,3 +1,8 @@
+**2027-01-01 · G8 lag compensation review (GPT-6.2 Sol, `mm/keel-loop/lagfix`) · UNCOMPILED in Unreal.**
+
+- Reviewed UHT layout, engine headers, unity scope and module dependencies. Fixed rewind timing, nearly vertical traces, range-end hits and the Aegis turn interpolation. The default `sb.LagComp 0` selects the original live hitscan path and keeps the history idle. The cap is 150 ms.
+- Added focused self-test assertions and server setting checks to the local simulated-lag harness. The report now counts historical hits separately from rewind attempts. Build UE 5.8.4 on the desktop, run `Tools\SelfTest.bat -SBTestFilter=LagComp`, then run the full self-test and the comparison in [LAG_COMPENSATION.md](LAG_COMPENSATION.md). Gameplay, network and FPS results are pending.
+
 **Roadmap Track A · UNCOMPILED AND UNTESTED in Unreal (cloud, Dec 30, 2026).** Based on `43ea610b`. No FPS, packaging, LAN or internet result.
 
 - **Claude Opus 5.6** built T1 shot validation, aim/zoom, hit confirmations, Break Pulse and melee trades (`sb.MeleeTradeMs` defaults to 60, caps at 75, zero disables), T4 LAN address and disabled [EOS scaffold](EOS_SETUP.md), T7 names, host travel and reset-only human balancing (`?Balance=0` disables), and T10 Roadmap tests and simulated lag.

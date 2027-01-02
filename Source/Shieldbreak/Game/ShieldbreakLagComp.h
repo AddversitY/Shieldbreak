@@ -18,7 +18,7 @@ struct FHitResult;
 /** The three things a weapon trace can hit on a character, at one moment. */
 struct FShieldbreakHitboxes
 {
-	/** World time in seconds. */
+	/** Real time in seconds since the world started. */
 	double Time = 0.0;
 	/** The upright body capsule. */
 	FVector Body = FVector::ZeroVector;
@@ -98,7 +98,7 @@ class SHIELDBREAK_API UShieldbreakLagCompSubsystem : public UTickableWorldSubsys
 
 public:
 	/** How far to rewind this player's shot, in seconds. 0 (use the live trace) for the host, bots, and when turned off. */
-	double GetRewindSeconds(const AShieldbreakCharacter* Shooter) const;
+	static double GetRewindSeconds(const AShieldbreakCharacter* Shooter);
 
 	/** Server: the hitscan trace, with the other characters where they were RewindSeconds ago. The world stays live, so
 	 *  cover always stops the shot. OutHit is filled in like a live trace's. bOutRewound: it hit a rewound character, and
@@ -111,6 +111,7 @@ public:
 
 	// UTickableWorldSubsystem
 	virtual bool ShouldCreateSubsystem(UObject* Outer) const override;
+	virtual bool IsTickable() const override;
 	virtual void Tick(float DeltaTime) override;
 	virtual TStatId GetStatId() const override;
 
