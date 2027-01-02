@@ -1280,6 +1280,7 @@ void AShieldbreakSelfTest::BuildSteps()
 	// (Slayer-only steps below are not re-indented, to keep diffs readable.)
 	BuildPresentationSteps();
 	BuildRoadmapSteps();
+	BuildLagCompSteps();
 
 	// ---- Front end ----
 	Steps.Add({ TEXT("Menu map and mode descriptions"), nullptr,

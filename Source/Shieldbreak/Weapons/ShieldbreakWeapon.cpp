@@ -33,6 +33,7 @@
 #include "Visuals/ShieldbreakImpactFX.h"
 #include "NiagaraComponent.h"
 #include "EngineUtils.h"
+#include "Game/ShieldbreakLagComp.h"
 #include "Game/ShieldbreakTeams.h"
 
 namespace ShieldbreakWeaponPrivate
@@ -900,10 +901,28 @@ void AShieldbreakWeapon::ServerFireShot_Implementation(FVector_NetQuantize Origi
 	}
 
 	FHitResult Hit;
-	FCollisionQueryParams Params(SCENE_QUERY_STAT(ShieldbreakServerShot), true, OwnerCharacter);
-	Params.AddIgnoredActor(this);
 	const FVector End = FVector(Origin) + ShotDir * Stats.Range;
-	const bool bHit = World->LineTraceSingleByChannel(Hit, Origin, End, ECC_Weapon, Params);
+	bool bHit = false;
+	// Lag compensation (sb.LagComp): a remote player's shot meets the others where that player saw them.
+	bool bHitRewound = false;
+	bool bRewoundHead = false;
+	const UShieldbreakLagCompSubsystem* LagComp = World->GetSubsystem<UShieldbreakLagCompSubsystem>();
+	const double RewindSeconds = LagComp ? LagComp->GetRewindSeconds(OwnerCharacter) : 0.0;
+	if (RewindSeconds > 0.0)
+	{
+		bHit = LagComp->TraceShot(OwnerCharacter, this, FVector(Origin), ShotDir, Stats.Range, RewindSeconds, Hit, bHitRewound, bRewoundHead);
+		if (ShouldLogNetShots())
+		{
+			UE_LOG(LogShieldbreak, Log, TEXT("NetShot rewind ms=%.0f weapon=%s shot=%d hit=%d head=%d"),
+				RewindSeconds * 1000.0, *GetClass()->GetName(), ServerShotNumber, bHitRewound ? 1 : 0, bRewoundHead ? 1 : 0);
+		}
+	}
+	else
+	{
+		FCollisionQueryParams Params(SCENE_QUERY_STAT(ShieldbreakServerShot), true, OwnerCharacter);
+		Params.AddIgnoredActor(this);
+		bHit = World->LineTraceSingleByChannel(Hit, Origin, End, ECC_Weapon, Params);
+	}
 	const FVector ImpactPoint = bHit ? FVector(Hit.ImpactPoint) : End;
 	// Effects go out before the damage, so this machine still sees the shield (or the living body) the round met.
 	MulticastShotFX(ImpactPoint);
@@ -923,9 +942,10 @@ void AShieldbreakWeapon::ServerFireShot_Implementation(FVector_NetQuantize Origi
 		float DamageAmount = Stats.Damage * ChargeDamageScale;
 		bool bHeadshot = false;
 		// The head sphere sits mostly inside the body capsule, so a level shot usually hits the
-		// capsule first. Test the same ray against the head on its own.
-		bool bHitHead = Victim && Hit.GetComponent() == Victim->GetHeadMesh();
-		if (Victim && !bHitHead && Victim->GetHeadMesh())
+		// capsule first. Test the same ray against the head on its own. (A rewound hit has already done that, against
+		// where the head was.)
+		bool bHitHead = bHitRewound ? bRewoundHead : Victim && Hit.GetComponent() == Victim->GetHeadMesh();
+		if (Victim && !bHitRewound && !bHitHead && Victim->GetHeadMesh())
 		{
 			FHitResult HeadHit;
 			FCollisionQueryParams HeadParams(SCENE_QUERY_STAT(ShieldbreakHeadCheck), true);

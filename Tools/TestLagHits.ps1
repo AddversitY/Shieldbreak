@@ -10,9 +10,13 @@
 #   1. the game reports whether NetEmulation.PktLag is registered in this engine build;
 #   2. each log must contain the engine's own "PktLag set to <ms>" line;
 #   3. the measured ping, when the engine reports one, must be at least the one-way lag.
+#
+# -LagCompMs repeats every lag value with server-side lag compensation (docs/LAG_COMPENSATION.md): 0 is off, anything
+# else is the cap in ms. The default is off only. For the full comparison: -LagMs 0,60,75,120 -LagCompMs 0,120,150
 param(
     [string]$EngineRoot = "$env:USERPROFILE\Epic Games\UE_5.8",
     [ValidateRange(0,500)][int[]]$LagMs = @(0, 60, 120),
+    [ValidateRange(0,150)][int[]]$LagCompMs = @(0),
     [ValidateRange(1024,65533)][int]$Port = 17978
 )
 $ErrorActionPreference = 'Stop'
@@ -47,15 +51,17 @@ function Wait-PortFree {
     }
 }
 
-function Invoke-LagRun([int]$lag) {
-    $serverLog = Join-Path $logs "LagHits-$lag-Server.log"
-    $clientLog = Join-Path $logs "LagHits-$lag-Client.log"
+function Invoke-LagRun([int]$lag, [int]$comp) {
+    $run = if ($comp -gt 0) { "$lag-Comp$comp" } else { "$lag" }
+    $compCommands = if ($comp -gt 0) { "sb.LagComp 1,sb.LagCompMaxMs $comp" } else { 'sb.LagComp 0' }
+    $serverLog = Join-Path $logs "LagHits-$run-Server.log"
+    $clientLog = Join-Path $logs "LagHits-$run-Client.log"
     foreach ($path in @($serverLog, $clientLog)) { if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path } }
     Wait-PortFree
     $server = $null
     $client = $null
     try {
-        $common = "-game -nullrhi -nosound -unattended -SBLagHitsTest -ExecCmds=`"NetEmulation.PktLag $lag,t.MaxFPS 60`""
+        $common = "-game -nullrhi -nosound -unattended -SBLagHitsTest -ExecCmds=`"NetEmulation.PktLag $lag,t.MaxFPS 60,$compCommands`""
         $serverArgs = "`"$project`" /Engine/Maps/Entry?listen?Map=Crucible?Mode=Slayer?Teams=1?Bots=0 -port=$Port $common -abslog=`"$serverLog`""
         $server = Start-Process $editor -ArgumentList $serverArgs -WindowStyle Hidden -PassThru
         Wait-Marker $server $serverLog 'LagHits server ready' 5
@@ -92,6 +98,14 @@ function Invoke-LagRun([int]$lag) {
     $ping = [int]$done.Groups[1].Value
     if ($ping -gt 0 -and $ping -lt $lag) { throw "Measured ping $ping ms is below the $lag ms one-way lag, so the lag was not applied." }
 
+    # One line per accepted shot that was rewound. Their absence or presence proves which mode really ran.
+    $rewinds = @([regex]::Matches($serverText, 'NetShot rewind ms=(\d+) ') | ForEach-Object { [int]$_.Groups[1].Value })
+    if ($comp -eq 0 -and $rewinds.Count -gt 0) { throw "Lag compensation is off, but shots were rewound. See $serverLog" }
+    if ($comp -gt 0 -and $lag -gt 0 -and $rewinds.Count -eq 0) { throw "Lag compensation is on, but no shot was rewound. See $serverLog" }
+    $rewindStats = $rewinds | Measure-Object -Average -Maximum
+    if ($rewinds.Count -gt 0 -and $rewindStats.Maximum -gt $comp) { throw "A shot was rewound $($rewindStats.Maximum) ms, past the $comp ms cap. See $serverLog" }
+    $compLabel = if ($comp -gt 0) { "$comp" } else { 'off' }
+
     # Shots are matched by gun and shot number, which both sides count the same way.
     $refused = @{}
     foreach ($match in [regex]::Matches($serverText, 'NetShot reject reason=(\w+) weapon=(\w+) shot=(\d+)')) {
@@ -106,7 +120,7 @@ function Invoke-LagRun([int]$lag) {
     $phase = $null
     foreach ($match in [regex]::Matches($clientText, 'LagHits client phase=(\w+)|NetShot client hit weapon=(\w+) shot=(\d+)')) {
         if ($match.Groups[1].Success) {
-            $phase = [pscustomobject]@{ 'Lag each way (ms)' = $lag; Phase = $match.Groups[1].Value; 'Client saw hit' = 0; 'Server refused' = 0 }
+            $phase = [pscustomobject]@{ 'Lag each way (ms)' = $lag; 'Lag comp (ms)' = $compLabel; Phase = $match.Groups[1].Value; 'Client saw hit' = 0; 'Server refused' = 0 }
             $phaseRows += $phase
             continue
         }
@@ -125,6 +139,8 @@ function Invoke-LagRun([int]$lag) {
     $landed = [regex]::Matches($serverText, 'LagHits server landed ').Count
     $row = [ordered]@{
         'Lag each way (ms)' = $lag
+        'Lag comp (ms)' = $compLabel
+        'Avg rewind (ms)' = $(if ($rewinds.Count -gt 0) { [math]::Round($rewindStats.Average) } else { 0 })
         'Ping (ms)' = $(if ($ping -gt 0) { "$ping" } else { 'n/a' })
         'Client saw hit' = $seen.Count
         'Server refused' = $seenRefused.Count
@@ -139,13 +155,15 @@ function Invoke-LagRun([int]$lag) {
 
 $results = @()
 foreach ($lag in $LagMs) {
-    Write-Host "Running $lag ms each way (local, simulated)..."
-    $results += Invoke-LagRun $lag
+    foreach ($comp in $LagCompMs) {
+        Write-Host "Running $lag ms each way, lag compensation $(if ($comp -gt 0) { "capped at $comp ms" } else { 'off' }) (local, simulated)..."
+        $results += Invoke-LagRun $lag $comp
+    }
 }
 
 # Automatic table selection can omit all properties after the tenth.
-$totals = @('Lag each way (ms)', 'Ping (ms)', 'Client saw hit', 'Server refused', 'Refused %', 'Did damage', 'Saw minus damage', 'All refusals')
-$breakdown = @('Lag each way (ms)') + $reasons
+$totals = @('Lag each way (ms)', 'Lag comp (ms)', 'Avg rewind (ms)', 'Ping (ms)', 'Client saw hit', 'Server refused', 'Refused %', 'Did damage', 'Saw minus damage', 'All refusals')
+$breakdown = @('Lag each way (ms)', 'Lag comp (ms)') + $reasons
 $summary = @(
     "==== $label ===="
     ($results | ForEach-Object { $_.Row } | Format-Table -Property $totals -AutoSize | Out-String -Width 240).Trim()
@@ -164,4 +182,4 @@ $summary = @(
 $summaryPath = Join-Path $logs 'LagHits-Summary.txt'
 $summary | Set-Content -LiteralPath $summaryPath -Encoding UTF8
 $summary | Write-Output
-Write-Output "Reports: $summaryPath ; $(Join-Path $logs 'LagHits-<lag>-Server.log') ; $(Join-Path $logs 'LagHits-<lag>-Client.log')"
+Write-Output "Reports: $summaryPath ; $(Join-Path $logs 'LagHits-<run>-Server.log') ; $(Join-Path $logs 'LagHits-<run>-Client.log')"
