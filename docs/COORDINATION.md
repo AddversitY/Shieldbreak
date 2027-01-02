@@ -1,3 +1,15 @@
+## Keel loop 5 brightness fix (DESKTOP-888HMR5, 2027-01-02, 09:37–10:17 ET)
+
+Vincent found `keel_l5_after_l5_vincent_view.png` far too dark in the upper vault, ceiling and far-left wall. GPT-6.3 Astra restored fill with no extra dynamic lights, in `4bee3ff5` and `ecd2b599`, on `mm/loop5/merged`. Not pushed, not merged. Toggle `-SBNoKeelLoop5Brightness` restores the darker Loop 5 lighting.
+
+- Cause: declutter removed two vault trusses and their lamps, removed torn-rib lights with the ribs, and dimmed ceiling lamp panels (emissive 9 to 3.5) and trim.
+- Fix: remaining truss end tubes raised and aimed farther toward the band walls, pod belly strips reach the vault, ceiling panel emission restored to 9, recessed trim strengthened, indirect lighting 1.8 on Keel, then wall-facing tubes at 2.1x and pod strips at 2.25x with shadow gamma 1.18. Clean ceiling kept.
+- Build `ecd2b599`: `BUILD_EXIT=0` (29s).
+- Loop 5 fail-closed artifact checks: **10 passed, 0 failed**.
+- Traversal: **24 passed, 0 failed**.
+- 1080p fixed-view FPS, 3 runs on `ecd2b599`: **99.7 FPS** median (`99.3 / 99.7 / 99.7`). Same session on `4bee3ff5`, alternating: brightness on median **99.4** (`99.9 / 99.4 / 99.0`), `-SBNoKeelLoop5Brightness` median **100.4** (`100.6 / 100.4 / 100.0`). The earlier Loop 5 median of 110.7 was measured in a faster session; this session is about 10 FPS slower even with the brightness fix off, and the fix itself costs about 1 FPS.
+- Luminance, Vincent view: left wall band before 46.8, dark Loop 5 3.3, after2 38.9. Upper vault before 74.5, dark 7.7, after2 72.6. Ceiling overview left wall before 47.7, after2 55.0.
+
 ## Keel loop 5 desktop results (DESKTOP-888HMR5, 2027-01-02, 08:59–09:28 ET)
 
 Built and tested in Unreal Engine 5.8.4 on Vincent's desktop (`DESKTOP-888HMR5`, AutoSDK `UE_SDKS_ROOT` + `-Compiler=VisualStudio2022`). Local branch `mm/loop5/merged` stacked on Loop 4 `mm/loop4/merged` (`ad612536`, draft PR #55 `cursor/keel-loop4-polish`), not pushed and not merged. Joins L5-T1 (Claude Opus 5.6, `6a6f80f4`), L5-T2 (GPT-6.3 Astra, `43c4bb4f`), L5-T3b (Gemini 4 Neon backup after Gemini 4 Carbon timed out, `c5323376`), L5-T4 (GPT-6.2 Sol, `fdac22b2`), L5-T5 (Gemini 4 Neon, `9c08a103`), and L5-T6 (Claude Opus 5.6 integration + ceiling declutter + combined review, `4f60c41f`). Desktop lock claimed at 08:59 ET and released at 09:30 ET.
