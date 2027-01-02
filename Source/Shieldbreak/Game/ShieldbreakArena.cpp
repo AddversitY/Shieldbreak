@@ -4582,9 +4582,13 @@ void AShieldbreakArena::BuildWaypointGraph()
 
 	const float HalfX = static_cast<float>(Layout.HalfExtent.X) - 120.f;
 	const float HalfY = static_cast<float>(Layout.HalfExtent.Y) - 120.f;
-	for (float X = -HalfX; X <= HalfX; X += NavGridStep)
+	// Center Keel's grid to sample the middle of both narrow crane arms at Y = 0.
+	const bool bCenterGrid = MapId == FName(TEXT("Keel")) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelCenteredNav"));
+	const float GridHalfX = bCenterGrid ? FMath::FloorToInt(HalfX / NavGridStep) * NavGridStep : HalfX;
+	const float GridHalfY = bCenterGrid ? FMath::FloorToInt(HalfY / NavGridStep) * NavGridStep : HalfY;
+	for (float X = -GridHalfX; X <= GridHalfX; X += NavGridStep)
 	{
-		for (float Y = -HalfY; Y <= HalfY; Y += NavGridStep)
+		for (float Y = -GridHalfY; Y <= GridHalfY; Y += NavGridStep)
 		{
 			float TopZ = Layout.MaxZ;
 			for (int32 Guard = 0; Guard < 200 && TopZ > Layout.FloorZ - 50.f; ++Guard)

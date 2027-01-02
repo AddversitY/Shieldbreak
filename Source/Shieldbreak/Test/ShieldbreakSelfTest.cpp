@@ -4042,6 +4042,43 @@ void AShieldbreakSelfTest::BuildMapSteps(const AShieldbreakArena* Arena)
 	const FShieldbreakMapLayout& Layout = Arena->GetLayout();
 	const FString MapName = Arena->GetMapId().ToString();
 
+	if (Arena->GetMapId() == FName(TEXT("Keel")))
+	{
+		Steps.Add({ TEXT("Keel crane-arm navigation"),
+			nullptr,
+			[this, Arena, ToWorld](float Elapsed)
+			{
+				if (FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelCenteredNav")))
+				{
+					return true;
+				}
+
+				const TArray<FVector>& Nodes = Arena->GetWaypoints();
+				for (const float Side : { -1.f, 1.f })
+				{
+					int32 Previous = INDEX_NONE;
+					bool bConnected = true;
+					// Approach deck, two crane-arm samples, then pod. Node Z is floor height plus 50 cm.
+					for (const FVector& Point : { FVector(1500, 0, 400), FVector(1200, 0, 450),
+						FVector(900, 0, 600), FVector(600, 0, 700) })
+					{
+						const FVector Expected = ToWorld.TransformPosition(FVector(Side * Point.X, Point.Y, Point.Z));
+						const int32 Node = Arena->FindNearestWaypoint(Expected, false);
+						bConnected &= Nodes.IsValidIndex(Node) && Nodes[Node].Equals(Expected, 2.f);
+						if (Previous != INDEX_NONE)
+						{
+							bConnected &= Arena->GetWaypointNeighbors(Previous).Contains(Node)
+								&& Arena->GetWaypointNeighbors(Node).Contains(Previous);
+						}
+						Previous = Node;
+					}
+					Check(TEXT("Keel crane-arm navigation links the approach deck to the pod in both directions"), bConnected,
+						Side < 0.f ? TEXT("-X arm") : TEXT("+X arm"));
+				}
+				return true;
+			}, 3.f });
+	}
+
 	Steps.Add({ FString::Printf(TEXT("%s: spawns and pickups"), *MapName),
 		nullptr,
 		[this, Arena, Layout, MapName](float Elapsed)
