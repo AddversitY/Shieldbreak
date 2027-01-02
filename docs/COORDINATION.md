@@ -1,3 +1,24 @@
+## Keel loop 5 desktop results (DESKTOP-888HMR5, 2027-01-02, 08:59–09:28 ET)
+
+Built and tested in Unreal Engine 5.8.4 on Vincent's desktop (`DESKTOP-888HMR5`, AutoSDK `UE_SDKS_ROOT` + `-Compiler=VisualStudio2022`). Local branch `mm/loop5/merged` stacked on Loop 4 `mm/loop4/merged` (`ad612536`, draft PR #55 `cursor/keel-loop4-polish`), not pushed and not merged. Joins L5-T1 (Claude Opus 5.6, `6a6f80f4`), L5-T2 (GPT-6.3 Astra, `43c4bb4f`), L5-T3b (Gemini 4 Neon backup after Gemini 4 Carbon timed out, `c5323376`), L5-T4 (GPT-6.2 Sol, `fdac22b2`), L5-T5 (Gemini 4 Neon, `9c08a103`), and L5-T6 (Claude Opus 5.6 integration + ceiling declutter + combined review, `4f60c41f`). Desktop lock claimed at 08:59 ET and released at 09:30 ET.
+
+- **UE Import + Build:**
+  - `Tools\ImportKeelLoop5StructKit.bat`: `IMPORT_STRUCT_KIT_EXIT=0` (47s), imported 5 Nanite structural kit meshes (`SM_SB_Kit_KeelLoop5_{CornerCap,CoverArmor,PlatformFascia,RampStringer,WallButtress}.uasset`).
+  - `Tools\create_keel_surfaces.py` (from regenerated 2048px `T_SB_KeelLoop5*Masks.png`): `IMPORT_SURFACES_EXIT=0` (12s), `RESULT OK: M_SB_KeelHull and MI_SB_KeelLoop5Trim/Plate/Deck/Frame/Mauve/MauveDark`.
+  - Incremental C++ Build (`4f60c41f`): `BUILD_EXIT=0` (39s).
+- **Automated Tests (`4f60c41f`):**
+  - Fail-closed artifacts / struct-kit / materials / declutter checks: **10 passed, 0 failed** ALL ON and **10 passed, 0 failed** ALL OFF (`-SBNoKeelLoop5StructKit -SBNoKeelLoop5Materials -SBNoKeelLoop5Declutter`).
+  - Traversal: **24 passed, 0 failed** (collision and gameplay geometry unchanged).
+  - Keel tour: **82 passed, 1 failed** (avg **159.8 FPS** over 75s with 4 bots; all Keel gameplay, lift, traversal, artifact, and Loop 5 checks passed; 1 failure was a bot walking through the static overview camera at `(1400, 750, 360)` for 8 frames at 7.3s).
+  - Full self-test suite: **228 passed, 1 failed** (avg **154.8 FPS** over 75s with 4 bots; the 1 failure is the known intermittent ragdoll pile-up flake: `upper pelvis stayed 2.28 cm above the lower one's`).
+- **1080p Fixed-View FPS Medians (3 alternating runs each):**
+  - **Loop 5 ALL ON** (StructKit + Materials + Declutter): **110.7 FPS** (`111.0 / 110.7 / 110.5`, **+1.0 FPS** vs side-by-side ALL OFF `109.7 FPS`, **+0.8 FPS** vs Loop 4 `109.9 FPS`).
+  - **Loop 5 ALL OFF** (`-SBNoKeelLoop5StructKit -SBNoKeelLoop5Materials -SBNoKeelLoop5Declutter`): **109.7 FPS** (`109.5 / 109.7 / 109.7`).
+- **Visual Verification (`/workspace/shieldbreak-tests/loop5/`):**
+  - Exact camera match on `keel_l5_{before,after}_l5_vincent_view.png` and wide ceiling view on `keel_l5_{before,after}_l5_ceiling_overview.png`.
+  - Confirmed chamfered ramp stringers + kick plates, bevelled cover-block armor cladding, platform fascias, tall wall pilasters/buttresses, layered non-tiling `M_SB_KeelHull` surfaces, recessed warm amber trim replacing blown-out white neon bars, and decluttered 16 m even truss ceiling (teardrop pendants and redundant louvres/trusses removed).
+  - Visual note for Vincent: removing the two trusses nearest the pod also removed 6 overhead lights, making the upper vault and far-left wall darker in `l5_vincent_view`. Easy follow-up tweak if he wants more ambient brightness (raise intensity on the remaining 4 even trusses, zero extra lights).
+
 ## Keel loop 4 desktop results (DESKTOP-888HMR5, 2027-01-02, 06:48–07:37 ET)
 
 Built and tested in Unreal Engine 5.8.4 on Vincent's desktop (`DESKTOP-888HMR5`, AutoSDK `UE_SDKS_ROOT` + `-Compiler=VisualStudio2022`). Local branch `mm/loop4/merged` stacked on Loop 3 `mm/loop3/merged` (`b07d9bb5`, draft PR #54 `cursor/keel-loop3-polish`), not pushed and not merged. Joins L4-T1 (Claude Opus 5.6, `935591fe`), L4-T2 (GPT-6.3 Astra, `f797c0b5`), L4-T3 (Gemini 4 Neon, `7e03487f`), L4-T4 (GPT-6.2 Sol, `405b0929`), L4-T5 (Claude Opus 5.6 integration + review, `ef11b33c`), and L4-T7 (GPT-6.2 Sol PR #54 Black-team readability fixes, `e652995e`). Desktop lock claimed at 06:36 ET and released at 07:37 ET.
