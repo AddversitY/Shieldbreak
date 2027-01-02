@@ -196,10 +196,19 @@ Cloud sessions that only need the code should clone with `GIT_LFS_SKIP_SMUDGE=1`
 `M_SB_Scorch`, built by `Tools/create_grenade_fx_materials.py`) are ours; they sample two Lyra Starter Game textures,
 `/Game/Effects/Textures/Flipbooks/T_Explosion_Areal_E64` and `/Game/Effects/Textures/General/Good64x64TilingNoiseHighFreq`.
 
-## Keel window views (2026-12-07)
+## Keel window views (2026-12-30)
 
-Public-domain NASA imagery (NASA media is not copyrighted; credit given as NASA asks), in `Art/Export/Textures/Space/`:
-- Star map: NASA/Goddard Space Flight Center Scientific Visualization Studio, "Deep Star Maps 2020" (SVS 4851),
-  built from ESA Gaia DR2, Hipparcos-2 and Tycho-2.
-- Jupiter map: NASA/JPL/Space Science Institute, Cassini, PIA07782.
-- Moon map: NASA's Scientific Visualization Studio, "CGI Moon Kit" (SVS 4720), LRO LROC colour.
+The opt-in `M_SB_KeelPhotoSpace` material and textures are in Git LFS. For re-import,
+`Tools/DownloadSpacePhotos.ps1` fetches the originals into `Art/Export/Textures/Space/`.
+
+- `T_SB_SpaceStars` uses the 8K celestial map from [Deep Star Maps 2020, SVS 4851](https://science.nasa.gov/svs/deep-star-maps-2020/).
+  NASA Goddard Scientific Visualization Studio, Ernie Wright (USRA). Catalogue data include
+  Gaia DR2 (Gaia team/ESA), Hipparcos-2 and Tycho-2. The texture is the NASA rendering.
+- `T_SB_SpacePlanet` uses [Cassini's cylindrical map of Jupiter, PIA07782](https://www.jpl.nasa.gov/images/pia07782-cassinis-best-maps-of-jupiter-cylindrical-map/).
+  Credit NASA/JPL/Space Science Institute. Resized to 4096 by 2048 for mipmaps.
+- `T_SB_SpaceMoon` uses the 4K LRO wide-angle colour mosaic from [CGI Moon Kit, SVS 4720](https://science.nasa.gov/svs/cgi-moon-kit/).
+  NASA Goddard Scientific Visualization Studio, Ernie Wright (USRA), with LROC data from NASA/GSFC/Arizona State University.
+
+The [SVS FAQ](https://science.nasa.gov/svs/svs-faq/) permits redistribution of its public-domain renderings.
+Jupiter is used under the [JPL image policy](https://www.jpl.nasa.gov/jpl-image-use-policy/).
+No endorsement is implied.

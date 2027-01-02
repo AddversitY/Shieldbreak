@@ -54,6 +54,9 @@ public:
 	const TArray<FVector>& GetPickupLocations() const { return PickupLocations; }
 	/** The floor, wall and ramp pieces (net addressable; see EnsureLocal). */
 	const TArray<TObjectPtr<UStaticMeshComponent>>& GetPieces() const { return Pieces; }
+	/** Keel: the material its space windows show, with the reason when the requested one was unusable. Empty on other maps. */
+	const FString& GetKeelSpaceNote() const { return KeelSpaceNote; }
+	bool DidKeelSpaceFallBack() const { return bKeelSpaceFellBack; }
 	/** Enclosed maps (FShieldbreakMapLayout::bIndoor) have a ceiling over the whole map. */
 	bool IsIndoor() const { return Layout.bIndoor; }
 	/** Hide or show the ceiling of an enclosed map (overhead screenshots look in through it). No-op outdoors. */
@@ -150,6 +153,9 @@ private:
 	FVector BallLocation = FVector::ZeroVector;
 	FVector FlagLocations[2] = { FVector::ZeroVector, FVector::ZeroVector };
 	TArray<FVector> PickupLocations;
+
+	FString KeelSpaceNote;
+	bool bKeelSpaceFellBack = false;
 
 	bool bGeometryBuilt = false;
 	bool bGraphBuilt = false;
