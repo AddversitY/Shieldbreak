@@ -15,6 +15,7 @@
 #include "PhysicsEngine/SkeletalBodySetup.h"
 #include "UObject/Package.h"
 #include "Engine/World.h"
+#include "Game/ShieldbreakTeams.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
@@ -751,11 +752,12 @@ void UShieldbreakBodyAnimator::SetArmorColor(const FLinearColor& TeamColor)
 	using namespace ShieldbreakBodyAnimatorPrivate;
 	if (bFullBodySuit)
 	{
-		// The HUD keeps the team colours; the soldier's plates are white (red team) or black (blue team). Free-for-all
-		// palette colours are neither, and tint the plates as before.
+		// Team plates use the Soldier2 white/black presets. Preserve the existing free-for-all palette treatment.
 		const int32 Look = CVarSoldier2Look.GetValueOnGameThread();
-		const bool bBlack = Look >= 0 ? Look == 1 : TeamColor.B > TeamColor.R + 0.1f && TeamColor.B > TeamColor.G;
-		const bool bWhite = Look >= 0 ? Look == 0 : TeamColor.R > TeamColor.B + 0.1f && TeamColor.R > TeamColor.G + 0.1f;
+		const bool bBlack = Look >= 0 ? Look == 1 : TeamColor.Equals(ShieldbreakTeams::GetTeamColor(ShieldbreakTeams::Blue))
+			|| (TeamColor.B > TeamColor.R + 0.1f && TeamColor.B > TeamColor.G);
+		const bool bWhite = Look >= 0 ? Look == 0 : TeamColor.Equals(ShieldbreakTeams::GetTeamColor(ShieldbreakTeams::Red))
+			|| (TeamColor.R > TeamColor.B + 0.1f && TeamColor.R > TeamColor.G + 0.1f);
 		const float Grey = bBlack ? CVarSoldier2Black.GetValueOnGameThread() : CVarSoldier2White.GetValueOnGameThread();
 		SuitPlate = bBlack || bWhite ? FLinearColor(Grey, Grey, Grey * 0.97f) : TeamColor * PlateBrightness;
 		// The white soldier's dark under-suit is lifted toward grey: from the side the plates alone left it mostly dark
@@ -773,10 +775,11 @@ void UShieldbreakBodyAnimator::SetArmorColor(const FLinearColor& TeamColor)
 	{
 		MID->SetVectorParameterValue(TEXT("BaseColor"), TeamColor * PlateBrightness);
 	}
+	const FLinearColor GlowColor = ShieldbreakTeams::IsTeamColor(TeamColor) ? ShieldbreakTeams::AmberTrim : TeamColor;
 	for (UMaterialInstanceDynamic* MID : ArmorGlowMIDs)
 	{
-		MID->SetVectorParameterValue(TEXT("BaseColor"), TeamColor);
-		MID->SetVectorParameterValue(TEXT("EmissiveColor"), TeamColor * GlowBrightness);
+		MID->SetVectorParameterValue(TEXT("BaseColor"), GlowColor);
+		MID->SetVectorParameterValue(TEXT("EmissiveColor"), GlowColor * GlowBrightness);
 	}
 }
 

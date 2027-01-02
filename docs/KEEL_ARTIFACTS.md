@@ -3,8 +3,8 @@
 Six original hanging pieces, one silhouette per zone, so a player can name where they are from the ceiling line alone.
 Made by Claude Opus 5.6 on `mm/keel-loop2/artifacts-opus`, 2027-01-02; fitted to the finished B1 to B5 layout on `mm/keel-loop2/merged`.
 
-**Status: meshes built and checked in Blender 5.3.1. The C++ is uncompiled. Nothing has been imported or run in Unreal, and
-the frame cost is not measured.** See [what was checked](#what-was-checked).
+PR #50 and all six imported meshes are in `main` at `6ae68555`. The final loop 2 desktop run used `ade54176` in UE 5.8.4.
+See [what was checked](#what-was-checked) for the recorded results and the review fixes awaiting desktop verification.
 
 They are visual only: no collision, shadows, lights, navigation, tick or gameplay. `-SBNoKeelArtifacts` removes them.
 
@@ -36,7 +36,7 @@ Eleven placed pieces, 17,124 triangles before Nanite. Each kind is one instanced
   from the bridge to the middle.
 - **Mooring Winch.** Drum, cable and hanging grapple over each corner dock. The grapple hangs on the far side of each dock.
 
-Both halves get the same pieces in the same finish, so an artifact names a zone and not a team.
+The mirrored east and west placements use the same meshes and finishes.
 
 ## Materials
 
@@ -49,7 +49,7 @@ No new materials or textures. Every surface is opaque.
 | `M_HullAmber` | Imported `MI_SB_HullAmber`; on the Choir, one tinted copy of `MI_SB_KeelPulse` | Accent trim |
 | `M_ShellLamp` | Imported `MI_SB_ShellLamp` | Warm white lamp faces (Astrolabe, Semaphore) |
 
-They are bound in `ShieldbreakKeelArtifacts.cpp` and not through `ApplyKitSurfaces`, which turns `M_HullAmber` violet on Keel.
+`ShieldbreakKeelArtifacts.cpp` binds these materials directly. The Keelstone's shared amber slot uses emissive strength `1.1`.
 With `-SBNoKeelPulse` the Choir keeps the plain amber.
 
 UVs are box projected, one tile per 4 m. Each pivot is at the mount: the top for hanging pieces, the wall for the Choir.
@@ -81,7 +81,11 @@ layout with B1 to B5 on and with them off, and that no screenshot camera stands 
 
 ## Frame cost
 
-Not measured. The budget is under 1.5 FPS, with Keel at 78.1 or above in the 1080p fixed view. To keep the cost low:
+The final loop 2 desktop run alternated three 1080p fixed-view samples per variant. The median was **98.3 FPS with artifacts**
+and **98.1 FPS without**. The 0.2 FPS difference was within run-to-run variation and both medians met the 78.1 FPS target.
+See the loop 2 results in [COORDINATION.md](COORDINATION.md).
+
+The artifact budget is 1.5 FPS. The implementation uses the following settings.
 
 - no lights, shadow casting, collision, navigation, overlap events or tick,
 - left out of Lumen's distance field,
@@ -95,12 +99,15 @@ If the cost is too high, remove the Mooring Winch first: it is four of the eleve
 
 | Flag | Effect |
 |---|---|
-| `-SBNoKeelArtifacts` | No artifacts |
+| `-SBNoKeelArtifacts` | No artifacts, and none of the [loop 3 set](KEEL_LOOP3_ARTIFACTS.md) (`-SBNoKeelLoop3Artifacts` removes only that) |
 | `-SBNoMapArt`, `-SBNoKeelDepth`, `-SBNoKeelShell`, `-SBNoKeelAlienSlice` | Also leave them out, because the parts they hang from are gone |
-| `-SBTestFilter=artifacts` | Runs only the artifact checks |
-| `-SBArtifactShots` | Adds the twelve screenshots below |
+| `-SBTestFilter=artifacts` | Selects the artifact steps in a Keel self-test |
+| `-SBArtifactShots` | Adds the twelve cameras below and suppresses the controls panel |
+| `-SBCleanShots` | Hides the HUD at capture setup and suppresses the controls panel from startup |
 
-If a mesh is not imported, it is skipped and the log warns once. The self-test writes an INFO line for it, not a failure.
+Normal map construction skips missing meshes and logs a warning. The Keel self-test requires each exact mesh asset to load,
+have LOD 0 triangles and nonzero bounds, and be assigned to its registered instance set with the expected instance count.
+Use the default art flags for this check. With `-SBNoKeelArtifacts`, the test requires zero artifact components.
 
 ## Cameras
 
@@ -126,30 +133,26 @@ The blocks are plain, the lights are stand-ins, and the wall shell bays are not 
 
 ## Desktop steps
 
-From the checkout, one after another:
+Build from the checkout after pulling the six Git LFS meshes.
 
 ```bat
-powershell -ExecutionPolicy Bypass -File Tools\BuildKeelArtifacts.ps1
-Tools\ImportKeelArtifacts.bat
 set "UE=%USERPROFILE%\Epic Games\UE_5.8\Engine"
 call "%UE%\Build\BatchFiles\Build.bat" ShieldbreakEditor Win64 Development -Project="%CD%\Shieldbreak.uproject" -WaitMutex -NoHotReload -MaxParallelActions=2
 ```
 
-1. The FBX files are committed, so the first line is only needed after changing the Blender script.
-2. Check that `Saved\Logs\MapArtImport.txt` says RESULT OK with six meshes, and `KeelShellNanite.txt` lists six with Nanite on.
-   The importer also re-saves some `MI_SB_Hull*` materials with the same values. Leave those out of the commit.
-3. Checks and "after" shots, then the "before" set:
+For a reimport, check `Saved/Logs/MapArtImport.txt` for `RESULT OK, 6 meshes` and `Saved/Logs/KeelShellNanite.txt`
+for six meshes with Nanite enabled. See [the desktop checklist](KEEL_LOOP2_CHECKLIST.md#2-ue-58-import-optional) for the import command.
+
+Run checks and the "after" shots, then the "before" set.
 
 ```bat
 start "" /wait "%UE%\Binaries\Win64\UnrealEditor.exe" "%CD%\Shieldbreak.uproject" "/Engine/Maps/Entry?Map=Keel?Mode=Slayer" -game -log -SBSelfTest -SBTestFilter=artifacts -SBArtifactShots -SBCleanShots -windowed -ResX=1920 -ResY=1080 -ForceRes -SBShotTag=artafter
 start "" /wait "%UE%\Binaries\Win64\UnrealEditor.exe" "%CD%\Shieldbreak.uproject" "/Engine/Maps/Entry?Map=Keel?Mode=Slayer" -game -log -SBSelfTest -SBTestFilter=artifacts -SBArtifactShots -SBCleanShots -windowed -ResX=1920 -ResY=1080 -ForceRes -SBNoKeelArtifacts -SBShotTag=artbefore
 ```
 
-4. Run the full self-test, the Keel tour and `-SBTestFilter=traversal`.
-5. Fixed view at 1080p, three alternating runs with and without `-SBNoKeelArtifacts`, as in [Keel measuring](KEEL_MEASURING.md).
-   `MeasureKeelWindows.ps1` has no mode for this pair yet. Compare medians. That view may not show every piece, so also read the
-   four-bot average.
-6. Commit the six imported `.uasset` files through Git LFS. Until then the map shows no artifacts.
+Use [the desktop checklist](KEEL_LOOP2_CHECKLIST.md) for the full suite, Keel tour, traversal and alternating 1080p runs.
+`Tools/VerifyKeelLoop2.ps1` runs the artifact FPS comparison and reports both medians. Also record the Keel tour's four-bot FPS,
+since the fixed camera may see only some of the pieces.
 
 Look for: glare from the Keelstone eye, the clamp sitting on the rib, lamp spill on the winches, and both armour colours still
 reading clearly against the pieces.
@@ -162,13 +165,17 @@ reading clearly against the pieces.
 | FBX read back: one mesh, same triangles, bounds and slots as the report, no zero-area UVs | Passed, all six |
 | `Tools/check_keel_artifacts.py` | RESULT OK |
 | Preview images looked at by eye | All six silhouettes read |
-| `BuildKeelArtifacts.ps1`, `ImportKeelArtifacts.bat` | Not run (no PowerShell or Unreal here) |
-| C++ build, self-tests, in-game look, frame rate | Not done |
+| UE 5.8.4 desktop import and build | Succeeded in loop 2 with the VS 2022 AutoSDK workaround for the build |
+| Final loop 2 desktop tests (`ade54176`) | Full suite 229/229, Keel tour 77/77, traversal 24/24, artifacts 4/4. The earlier `d86aec8b` run also passed the artifacts-off check at 3/3. |
+| Final 1080p fixed view (`ade54176`) | 98.3 FPS with artifacts, 98.1 FPS without (three-run medians) |
+| Final loop 2 screenshots | Captured in game. The controls panel obscured parts of `a01_keelstone_deck` and `a03_tourniquet_floor`. |
+| Review fixes | Desktop build, strict artifact test in both modes and fresh captures pending |
 
 ## Files
 
-- `Art/blender/build_keel_artifacts.py`, `render_keel_artifacts.py`
+- `Art/blender/build_keel_artifacts.py`, `Art/blender/render_keel_artifacts.py`
 - `Art/Export/MapKit/SM_SB_Kit_KeelArtifact_*.fbx`, `keel_artifacts_report.txt`
+- `Content/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelArtifact_*.uasset` (six Git LFS assets, under `/Game/Shieldbreak/Art/MapKit` in Unreal)
 - `Tools/BuildKeelArtifacts.ps1` (`-Render` also draws the previews), `ImportKeelArtifacts.bat`, `check_keel_artifacts.py`
 - `Source/Shieldbreak/Game/ShieldbreakKeelArtifacts.h/.cpp`, `Source/Shieldbreak/Test/ShieldbreakKeelArtifactSteps.cpp`
 

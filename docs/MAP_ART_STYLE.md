@@ -109,7 +109,7 @@ from Epic's free **Electric Dreams Env** sample (Fab; Epic content, licensed for
 - **Emissive strips light the room.** Under Lumen, the glow trim along block edges (`BuildTrim`) bounces as much light as
   the lamps do. In amber it turned Keel's whole gunmetal hull orange. A map's dominant tone comes from its trim colour,
   so keep the trim neutral or cool on maps whose surfaces should read as metal, and put warm colours on thin kit accents.
-  Bastion's red team strips tint the snow at the red spawn the same way. That is left in as team identity.
+  Team structures on every map now use amber strips (2027-01-02); the two teams are told apart by white and black plates.
 - **Enclosed maps' lamps.** `BuildInteriorLights` hangs unshadowed downward spots 40 cm under each ceiling:
   - 24 m apart, 250 cd, 18 m reach. The old grid (17 m, 150 cd, 26 m) looked the same and cost about 12 FPS on Keel.
   - `-SBLampSpacing=`, `-SBLampCd=`, `-SBLampRadius=` and `-SBLampVol=` for comparisons.

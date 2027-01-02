@@ -1,6 +1,7 @@
 #include "Game/ShieldbreakMapArt.h"
 
 #include "Game/ShieldbreakMaps.h"
+#include "Game/ShieldbreakTeams.h"
 #include "Math/RandomStream.h"
 #include "Misc/CommandLine.h"
 #include "Misc/PackageName.h"
@@ -932,7 +933,7 @@ TArray<FShieldbreakArtGroup> ShieldbreakMapArt::Plan(FName MapId, const FShieldb
 		Group(Groups, TEXT("Beacon")).Add(FTransform(FRotator(0.f, 45.f, 0.f), FVector(0.0, 0.0, Floor + 1700.0), FVector(1.6)));
 		for (const float Side : { -1.f, 1.f })
 		{
-			const FLinearColor Tint = Side < 0.f ? FLinearColor(1.f, 0.22f, 0.12f) : FLinearColor(0.2f, 0.45f, 1.f);
+			const FLinearColor Tint = ShieldbreakTeams::GetTeamColor(Side < 0.f ? ShieldbreakTeams::Red : ShieldbreakTeams::Blue);
 			Group(Groups, TEXT("Sigil"), Tint).Add(FTransform(FRotator::ZeroRotator, FVector(Side * 6000.0, 0.0, Floor + 1250.0), FVector(1.5)));
 		}
 	}

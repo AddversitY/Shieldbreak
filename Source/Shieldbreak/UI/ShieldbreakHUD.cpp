@@ -24,6 +24,7 @@
 #include "Audio/ShieldbreakMusic.h"
 #include "Game/ShieldbreakMedals.h"
 #include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Player/ShieldbreakMovementComponent.h"
 #include "Player/ShieldbreakPlayerController.h"
 #include "Player/ShieldbreakPlayerState.h"
@@ -205,8 +206,10 @@ void AShieldbreakHUD::DrawHUD()
 	{
 		DrawScoreboard(GameState);
 	}
-	// The controls panel would sit over the reticle while scoped (task 15 shots), so it waits until zoom ends.
-	if (PC && PC->IsHelpVisible() && !(Character && Character->GetScopeBlend() > 0.f))
+	// Gate the startup help at draw time so it stays hidden across HUD creation and recreation during captures.
+	static const bool bSuppressHelpForShots = FParse::Param(FCommandLine::Get(), TEXT("SBArtifactShots"))
+		|| FParse::Param(FCommandLine::Get(), TEXT("SBCleanShots"));
+	if (!bSuppressHelpForShots && PC && PC->IsHelpVisible() && !(Character && Character->GetScopeBlend() > 0.f))
 	{
 		DrawHelp();
 	}
@@ -874,7 +877,7 @@ void AShieldbreakHUD::DrawObjectives(AShieldbreakCharacter* Character)
 		}
 
 		const bool bOurFlag = Objective->GetTeam() == MyTeam;
-		const FLinearColor FlagColor = ShieldbreakTeams::GetTeamColor(Objective->GetTeam()) * 1.5f;
+		const FLinearColor FlagColor = ShieldbreakTeams::GetHudColor(ShieldbreakTeams::GetTeamColor(Objective->GetTeam()));
 		FString Label;
 		if (bOurFlag)
 		{
@@ -896,7 +899,7 @@ void AShieldbreakHUD::DrawObjectives(AShieldbreakCharacter* Character)
 	for (TActorIterator<AShieldbreakHill> It(GetWorld()); It; ++It)
 	{
 		const uint8 Control = It->GetControllingTeam();
-		FLinearColor HillColor(0.95f, 0.95f, 0.95f);
+		FLinearColor HillColor = ShieldbreakTeams::AmberTrim; // nobody's: white would read as the White team's
 		FString Label = TEXT("HILL");
 		if (Control == AShieldbreakHill::ContestedTeam)
 		{
@@ -905,7 +908,7 @@ void AShieldbreakHUD::DrawObjectives(AShieldbreakCharacter* Character)
 		}
 		else if (Control < ShieldbreakTeams::NumTeams)
 		{
-			HillColor = ShieldbreakTeams::GetTeamColor(Control) * 1.5f;
+			HillColor = ShieldbreakTeams::GetHudColor(ShieldbreakTeams::GetTeamColor(Control));
 			Label = Control == MyTeam ? TEXT("HOLD") : TEXT("TAKE HILL");
 		}
 		DrawObjectiveMarker(It->GetActorLocation(), Label, HillColor);
@@ -976,7 +979,7 @@ void AShieldbreakHUD::DrawTeammateNames(AShieldbreakCharacter* Character)
 		const APlayerState* OtherState = Other->GetPlayerState();
 		const FString Name = OtherState ? OtherState->GetPlayerName() : FString();
 		const float Alpha = FMath::GetMappedRangeValueClamped(FVector2f(3000.f, 6000.f), FVector2f(1.f, 0.35f), Distance);
-		const FLinearColor TeamColor = ShieldbreakTeams::GetTeamColor(ShieldbreakTeams::GetTeam(Other)) * 1.5f;
+		const FLinearColor TeamColor = ShieldbreakTeams::GetHudColor(ShieldbreakTeams::GetTeamColor(ShieldbreakTeams::GetTeam(Other)));
 		Text(Name, static_cast<float>(Screen.X), static_cast<float>(Screen.Y), FLinearColor(TeamColor.R, TeamColor.G, TeamColor.B, Alpha), Font, S * 0.9f, true);
 	}
 }
@@ -1081,24 +1084,24 @@ void AShieldbreakHUD::DrawKillFeed(AShieldbreakGameState* GameState)
 			if (!Entry.KillerName.IsEmpty())
 			{
 				Canvas->TextSize(Font, Entry.KillerName + TEXT(" "), W, H, S, S);
-				Text(Entry.KillerName, X, Y, Entry.KillerColor * 1.4f, Font, S);
+				Text(Entry.KillerName, X, Y, ShieldbreakTeams::GetHudColor(Entry.KillerColor, 1.4f), Font, S);
 			}
-			Text(Entry.VictimName, X + W, Y, Entry.KillerName.IsEmpty() ? Entry.KillerColor * 1.4f : ShieldbreakHUDPrivate::White, Font, S);
+			Text(Entry.VictimName, X + W, Y, Entry.KillerName.IsEmpty() ? ShieldbreakTeams::GetHudColor(Entry.KillerColor, 1.4f) : ShieldbreakHUDPrivate::White, Font, S);
 		}
 		else if (bSuicide)
 		{
-			Text(FString::Printf(TEXT("%s  died"), *Entry.VictimName), X, Y, Entry.VictimColor * 1.4f, Font, S);
+			Text(FString::Printf(TEXT("%s  died"), *Entry.VictimName), X, Y, ShieldbreakTeams::GetHudColor(Entry.VictimColor, 1.4f), Font, S);
 		}
 		else
 		{
 			float W = 0.f;
 			float H = 0.f;
 			Canvas->TextSize(Font, Entry.KillerName, W, H, S, S);
-			Text(Entry.KillerName, X, Y, Entry.KillerColor * 1.4f, Font, S);
+			Text(Entry.KillerName, X, Y, ShieldbreakTeams::GetHudColor(Entry.KillerColor, 1.4f), Font, S);
 			Text(TEXT("  >  "), X + W, Y, ShieldbreakHUDPrivate::Dim, Font, S);
 			float ArrowW = 0.f;
 			Canvas->TextSize(Font, TEXT("  >  "), ArrowW, H, S, S);
-			Text(Entry.VictimName, X + W + ArrowW, Y, Entry.VictimColor * 1.4f, Font, S);
+			Text(Entry.VictimName, X + W + ArrowW, Y, ShieldbreakTeams::GetHudColor(Entry.VictimColor, 1.4f), Font, S);
 		}
 		Y += 22.f * S;
 	}

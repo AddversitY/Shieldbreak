@@ -1,6 +1,6 @@
-// Keel's artifacts (-SBTestFilter=artifacts on ?Map=Keel): every imported one is placed as listed, has no collision, shadow,
-// navigation or light, and hangs over the head of a player jumping off whatever stands below it in the map as built.
-// With -SBNoKeelArtifacts the check is that none was built. Art that is not imported yet is an INFO line, not a failure.
+// Keel's artifacts (-SBTestFilter=artifacts on ?Map=Keel): require each mesh and its visual-only instance set,
+// then check clearance over a jumping player. The same again for the loop 3 set. With -SBNoKeelArtifacts require zero
+// components of either set, with -SBNoKeelLoop3Artifacts zero of the loop 3 set.
 // -SBArtifactShots adds one screenshot per camera in ShieldbreakKeelArtifacts::Cameras. The same cameras run with
 // -SBNoKeelArtifacts for the "before" set (-SBShotTag=<name> names the files, -SBCleanShots hides the HUD).
 
@@ -14,101 +14,190 @@
 #include "Engine/World.h"
 #include "Game/ShieldbreakArena.h"
 #include "Game/ShieldbreakKeelArtifacts.h"
+#include "Game/ShieldbreakKeelLoop3Artifacts.h"
 #include "GameFramework/HUD.h"
 #include "GameFramework/PlayerController.h"
+#include "Math/BoxSphereBounds.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+#include "Visuals/ShieldbreakArt.h"
+
+namespace ShieldbreakKeelArtifactStepsPrivate
+{
+	/** One instanced component the map should have built. */
+	struct FExpected
+	{
+		FString Component;
+		FString Mesh;
+		TArray<FTransform> At;
+		TArray<FBox> Volumes;
+	};
+
+	TArray<FExpected> Loop2()
+	{
+		TArray<FExpected> Out;
+		for (const ShieldbreakKeelArtifacts::FPiece& Piece : ShieldbreakKeelArtifacts::Pieces())
+		{
+			Out.Add({ FString::Printf(TEXT("KeelArtifact_%s"), Piece.Name), FString::Printf(TEXT("SM_SB_Kit_KeelArtifact_%s"), Piece.Name),
+				Piece.At, Piece.Volumes });
+		}
+		return Out;
+	}
+
+	/** The team pieces have one component per half of the map. */
+	TArray<FExpected> Loop3(uint32 LayoutFlags)
+	{
+		TArray<FExpected> Out;
+		for (const ShieldbreakKeelLoop3Artifacts::FPiece& Piece : ShieldbreakKeelLoop3Artifacts::Pieces())
+		{
+			for (int32 Team = 0; Team < (Piece.bTeam ? 2 : 1); ++Team)
+			{
+				const TCHAR* Half = !Piece.bTeam ? TEXT("") : Team == 0 ? TEXT("_White") : TEXT("_Black");
+				FExpected Set{ FString::Printf(TEXT("KeelLoop3_%s%s"), Piece.Name, Half), FString::Printf(TEXT("SM_SB_Kit_KeelLoop3_%s"), Piece.Name),
+					{}, Piece.Volumes };
+				for (const FTransform& Where : Piece.At)
+				{
+					if ((!Piece.bTeam || (Where.GetLocation().X < 0.0) == (Team == 0)) && ShieldbreakKeelLoop3Artifacts::IsPlaced(Where, LayoutFlags))
+					{
+						Set.At.Add(Where);
+					}
+				}
+				Out.Add(MoveTemp(Set));
+			}
+		}
+		return Out;
+	}
+
+	bool HasNonzeroBounds(const FBoxSphereBounds& Bounds)
+	{
+		return !Bounds.ContainsNaN() && Bounds.BoxExtent.GetMin() > 0.0 && Bounds.SphereRadius > 0.0;
+	}
+}
 
 void AShieldbreakSelfTest::BuildKeelArtifactSteps(const AShieldbreakArena* Arena)
 {
+	using namespace ShieldbreakKeelArtifactStepsPrivate;
 	if (!Arena || Arena->GetMapId() != FName(TEXT("Keel")))
 	{
 		return;
 	}
-	Steps.Add({ TEXT("Keel artifacts: visual only and out of reach"),
-		nullptr,
-		[this, Arena](float Elapsed)
-		{
-			if (Elapsed < 0.5f)
+	// Prefix also marks the meshes (SM_SB_Kit_<Prefix>), so a component that lost its mesh or its name still counts.
+	auto AddSetStep = [this, Arena](const FString& Label, const FString& Prefix, const TArray<FExpected>& Expected, bool bOff)
+	{
+		Steps.Add({ Label + TEXT(": visual only and out of reach"),
+			nullptr,
+			[this, Arena, Label, Prefix, Expected, bOff](float Elapsed)
 			{
-				return false;
-			}
-			// Jump height 258 cm (900 cm/s at 1.6 g) plus a 184 cm soldier. Tools/check_keel_artifacts.py holds floors to
-			// the higher Power Jump; here anything solid counts, low cover included.
-			constexpr double Reach = 442.0;
-			const FTransform ToWorld = Arena->GetActorTransform() * FTransform(FVector(0.0, 0.0, Arena->GetLayout().FloorZ));
-			const FCollisionObjectQueryParams Solid(ECC_WorldStatic);
-			const FCollisionQueryParams Params(SCENE_QUERY_STAT(ShieldbreakKeelArtifacts), false);
-			TArray<UInstancedStaticMeshComponent*> Sets;
-			Arena->GetComponents(Sets);
-			TArray<FString> Missing, Wrong, Low;
-			int32 Found = 0;
-			double Least = TNumericLimits<double>::Max();
-			for (const ShieldbreakKeelArtifacts::FPiece& Piece : ShieldbreakKeelArtifacts::Pieces())
-			{
-				const FString MeshName = FString::Printf(TEXT("SM_SB_Kit_KeelArtifact_%s"), Piece.Name);
-				UInstancedStaticMeshComponent* const* Match = Sets.FindByPredicate([&MeshName](const UInstancedStaticMeshComponent* Set)
+				if (Elapsed < 0.5f)
 				{
-					return Set && Set->GetStaticMesh() && Set->GetStaticMesh()->GetName() == MeshName;
+					return false;
+				}
+
+				TArray<UStaticMeshComponent*> Components;
+				Arena->GetComponents(Components);
+				Components.RemoveAll([&Prefix](const UStaticMeshComponent* Component)
+				{
+					const UStaticMesh* Mesh = Component->GetStaticMesh();
+					return !Component->GetName().StartsWith(Prefix) && !(Mesh && Mesh->GetName().StartsWith(TEXT("SM_SB_Kit_") + Prefix));
 				});
-				if (!Match)
+				if (bOff)
 				{
-					Missing.Add(Piece.Name);
-					continue;
+					Check(Label + TEXT(" are left out when turned off"), Components.IsEmpty(),
+						FString::Printf(TEXT("%d artifact components found"), Components.Num()));
+					return true;
 				}
-				++Found;
-				const UInstancedStaticMeshComponent* Set = *Match;
-				if (Set->GetInstanceCount() != Piece.At.Num() || Set->GetCollisionEnabled() != ECollisionEnabled::NoCollision
-					|| Set->CastShadow || Set->CanEverAffectNavigation() || Set->bAffectDistanceFieldLighting)
+
+				TArray<FString> Problems;
+				for (const FExpected& Item : Expected)
 				{
-					Wrong.Add(Piece.Name);
-				}
-				for (const FTransform& Where : Piece.At)
-				{
-					for (const FBox& Volume : Piece.Volumes)
+					const FString MeshPath = FString::Printf(TEXT("/Game/Shieldbreak/Art/MapKit/%s.%s"), *Item.Mesh, *Item.Mesh);
+					UStaticMesh* Mesh = ShieldbreakArt::Load<UStaticMesh>(*MeshPath);
+					if (!Mesh || Mesh->GetPathName() != MeshPath)
 					{
-						// Straight down from the underside, every 60 cm or less.
-						const FVector Size = Volume.GetSize();
-						const int32 CountX = FMath::CeilToInt32(Size.X / 60.0), CountY = FMath::CeilToInt32(Size.Y / 60.0);
-						for (int32 IX = 0; IX <= CountX; ++IX)
+						Problems.AddUnique(FString::Printf(TEXT("could not load %s"), *MeshPath));
+						continue;
+					}
+					if (Mesh->GetNumLODs() <= 0 || Mesh->GetNumTriangles(0) <= 0 || !HasNonzeroBounds(Mesh->GetBounds()))
+					{
+						Problems.AddUnique(FString::Printf(TEXT("%s has empty mesh geometry or bounds"), *Item.Mesh));
+						continue;
+					}
+
+					const FName ComponentName(*Item.Component);
+					UStaticMeshComponent* const* Match = Components.FindByPredicate([ComponentName](const UStaticMeshComponent* Component)
+					{
+						return Component->GetFName() == ComponentName;
+					});
+					const UInstancedStaticMeshComponent* Set = Match ? Cast<UInstancedStaticMeshComponent>(*Match) : nullptr;
+					if (!Set || !Set->IsRegistered() || Set->GetStaticMesh() != Mesh)
+					{
+						Problems.Add(FString::Printf(TEXT("%s has no registered instance set using its mesh"), *Item.Component));
+						continue;
+					}
+					if (Set->GetInstanceCount() != Item.At.Num() || !HasNonzeroBounds(Set->Bounds)
+						|| Set->GetCollisionEnabled() != ECollisionEnabled::NoCollision || Set->CastShadow
+						|| Set->CanEverAffectNavigation() || Set->bAffectDistanceFieldLighting)
+					{
+						Problems.Add(FString::Printf(TEXT("%s has wrong instance count, bounds or visual-only settings"), *Item.Component));
+					}
+				}
+				Check(Label + TEXT(" have their expected meshes and visual-only instance sets"),
+					Problems.IsEmpty() && Components.Num() == Expected.Num(),
+					FString::Printf(TEXT("%d/%d artifact components%s%s"), Components.Num(), Expected.Num(),
+						Problems.IsEmpty() ? TEXT("") : TEXT("; "), *FString::Join(Problems, TEXT("; "))));
+
+				// Jump height 258 cm (900 cm/s at 1.6 g) plus a 184 cm soldier. Tools/check_keel_artifacts.py and
+				// check_keel_loop3_artifacts.py hold floors to the higher Power Jump; here anything solid counts, low cover included.
+				constexpr double Reach = 442.0;
+				// Just inside the volume: a wall piece's back lies exactly on its wall, and a trace down that plane could go either way.
+				constexpr double Inset = 2.0;
+				const FTransform ToWorld = Arena->GetActorTransform() * FTransform(FVector(0.0, 0.0, Arena->GetLayout().FloorZ));
+				const FCollisionObjectQueryParams Solid(ECC_WorldStatic);
+				const FCollisionQueryParams Params(SCENE_QUERY_STAT(ShieldbreakKeelArtifacts), false);
+				TArray<FString> Low;
+				double Least = TNumericLimits<double>::Max();
+				for (const FExpected& Item : Expected)
+				{
+					for (const FTransform& Where : Item.At)
+					{
+						for (const FBox& Volume : Item.Volumes)
 						{
-							for (int32 IY = 0; IY <= CountY; ++IY)
+							// Straight down from the underside, every 60 cm or less.
+							const FVector Size = Volume.GetSize() - FVector(2.0 * Inset, 2.0 * Inset, 0.0);
+							const int32 CountX = FMath::CeilToInt32(Size.X / 60.0), CountY = FMath::CeilToInt32(Size.Y / 60.0);
+							for (int32 IX = 0; IX <= CountX; ++IX)
 							{
-								const FVector Local(Volume.Min.X + Size.X * IX / CountX, Volume.Min.Y + Size.Y * IY / CountY, Volume.Min.Z);
-								const FVector From = (Where * ToWorld).TransformPosition(Local);
-								FHitResult Hit;
-								if (!GetWorld()->LineTraceSingleByObjectType(Hit, From, From - FVector(0.0, 0.0, 2000.0), Solid, Params) || Hit.bStartPenetrating)
+								for (int32 IY = 0; IY <= CountY; ++IY)
 								{
-									continue;   // over nothing, or a corner sunk into the pillar or wall it is mounted on
-								}
-								Least = FMath::Min(Least, From.Z - Hit.ImpactPoint.Z);
-								if (From.Z - Hit.ImpactPoint.Z < Reach)
-								{
-									Low.AddUnique(FString::Printf(TEXT("%s at (%.0f, %.0f): %.0f cm"), Piece.Name, From.X, From.Y, From.Z - Hit.ImpactPoint.Z));
+									const FVector Local(Volume.Min.X + Inset + Size.X * IX / CountX, Volume.Min.Y + Inset + Size.Y * IY / CountY, Volume.Min.Z);
+									const FVector From = (Where * ToWorld).TransformPosition(Local);
+									FHitResult Hit;
+									if (!GetWorld()->LineTraceSingleByObjectType(Hit, From, From - FVector(0.0, 0.0, 2000.0), Solid, Params) || Hit.bStartPenetrating)
+									{
+										continue;   // over nothing, or a corner sunk into the pillar or wall it is mounted on
+									}
+									const double Drop = From.Z - Hit.ImpactPoint.Z;
+									Least = FMath::Min(Least, Drop);
+									if (Drop < Reach)
+									{
+										Low.AddUnique(FString::Printf(TEXT("%s at (%.0f, %.0f): %.0f cm"), *Item.Component, From.X, From.Y, Drop));
+									}
 								}
 							}
 						}
 					}
 				}
-			}
-			if (!ShieldbreakKeelArtifacts::IsOn(Arena->GetMapId()))
-			{
-				Check(TEXT("Keel artifacts are left out when turned off"), Found == 0, FString::Printf(TEXT("%d kinds found"), Found));
+				Check(Label + TEXT(" clear a jumping player's head"), Low.IsEmpty() && Least < 2000.0,
+					FString::Printf(TEXT("least drop %.0f cm, needs %.0f%s%s"), Least, Reach,
+						Low.IsEmpty() ? TEXT("") : TEXT("; "), *FString::Join(Low, TEXT("; "))));
 				return true;
-			}
-			if (Missing.Num() > 0)
-			{
-				Lines.Add(FString::Printf(TEXT("INFO  Keel artifacts not imported: %s (run Tools\\ImportKeelArtifacts.bat)"), *FString::Join(Missing, TEXT(", "))));
-			}
-			if (Found > 0)
-			{
-				Check(TEXT("Keel artifacts are placed as listed, with no collision, shadow or navigation"), Wrong.Num() == 0,
-					FString::Printf(TEXT("%d kinds; wrong: %s"), Found, Wrong.Num() > 0 ? *FString::Join(Wrong, TEXT(", ")) : TEXT("none")));
-				Check(TEXT("Keel artifacts hang over a jumping player's head"), Low.Num() == 0,
-					FString::Printf(TEXT("least drop %.0f cm, needs %.0f%s%s"), Least, Reach, Low.Num() > 0 ? TEXT("; ") : TEXT(""), *FString::Join(Low, TEXT("; "))));
-			}
-			return true;
-		}, 10.f });
+			}, 10.f });
+	};
+	// The loop 3 set is built with the loop 2 set, so turning that off removes both.
+	const bool bAllOff = FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelArtifacts"));
+	AddSetStep(TEXT("Keel artifacts"), TEXT("KeelArtifact_"), Loop2(), bAllOff);
+	AddSetStep(TEXT("Keel loop 3 artifacts"), TEXT("KeelLoop3_"), Loop3(Arena->GetKeelLayoutFlags()),
+		bAllOff || FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelLoop3Artifacts")));
 
 	if (!FParse::Param(FCommandLine::Get(), TEXT("SBArtifactShots")))
 	{

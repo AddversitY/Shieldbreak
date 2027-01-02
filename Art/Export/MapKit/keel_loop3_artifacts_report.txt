@@ -1,0 +1,5 @@
+SM_SB_Kit_KeelLoop3_Figurehead: 1048 tris, 592 verts, X -861.2..861.2 Y 0.0..230.0 Z 0.0..530.0, slots M_Ivory, M_HullAmber, M_HullFrame, M_HullPlate
+SM_SB_Kit_KeelLoop3_Fairlead: 396 tris, 220 verts, X -223.9..223.9 Y 0.0..125.0 Z 2.0..462.0, slots M_Ivory, M_HullAmber, M_HullFrame, M_HullPlate, M_ShellLamp
+SM_SB_Kit_KeelLoop3_SoundingLine: 1644 tris, 956 verts, X -796.0..796.0 Y -65.0..65.0 Z -702.0..-0.0, slots M_HullPlate, M_HullFrame, M_HullAmber
+SM_SB_Kit_KeelLoop3_Floodgate: 1172 tris, 680 verts, X -934.0..934.0 Y 0.0..149.0 Z 6.0..398.0, slots M_HullFrame, M_HullPlate, M_HullAmber, M_ShellLamp
+SM_SB_Kit_KeelLoop3_Loom: 1360 tris, 772 verts, X -652.0..652.0 Y -415.0..415.0 Z -500.0..0.0, slots M_HullFrame, M_HullPlate, M_HullAmber, M_Ivory, M_ShellLamp

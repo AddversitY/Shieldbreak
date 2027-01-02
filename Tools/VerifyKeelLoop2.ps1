@@ -3,7 +3,7 @@
 #
 #   powershell -ExecutionPolicy Bypass -File Tools\VerifyKeelLoop2.ps1 -Build
 #
-# Claim the desktop in docs\COORDINATION.md first. Import the artifacts first (Tools\ImportKeelArtifacts.bat).
+# Claim the desktop in docs\COORDINATION.md first. Import the artifacts first (Tools\ImportKeelArtifacts.bat, ImportKeelLoop3Artifacts.bat).
 #
 # Resumable: run the same command again and every step that already passed is reused, as long as the commit, the editor
 # module, the artifact assets and the step's arguments are unchanged. Failed or unfinished steps run again. -Force reruns
@@ -81,12 +81,13 @@ if ($missingB.Count -gt 0) { $problems.Add("Layout switches not in Source: " + (
 $assetDir = Join-Path $root "Content\Shieldbreak\Art\MapKit"
 $assets = @()
 if (Test-Path -LiteralPath $assetDir) {
-    $assets = @(Get-ChildItem -LiteralPath $assetDir -File -Filter "SM_SB_Kit_KeelArtifact_*.uasset")
+    # Loop 2's six and loop 3's five (Tools\ImportKeelLoop3Artifacts.bat). -SBNoKeelArtifacts turns both sets off.
+    $assets = @(Get-ChildItem -LiteralPath $assetDir -File -Filter "SM_SB_Kit_Keel*.uasset" | Where-Object { $_.Name -match '^SM_SB_Kit_Keel(Artifact|Loop3)_' })
 }
 # 1 KB or less is a Git LFS pointer, not a mesh.
 $realAssets = @($assets | Where-Object { $_.Length -gt 1024 })
-if ($haveArtifacts -and $realAssets.Count -lt 6) {
-    $problems.Add("Only $($realAssets.Count) of 6 artifact meshes are imported: the default runs do not show the full art pass.")
+if ($haveArtifacts -and $realAssets.Count -lt 11) {
+    $problems.Add("Only $($realAssets.Count) of 11 artifact meshes are imported: the default runs do not show the full art pass.")
 }
 foreach ($p in $problems) { Write-Warning $p }
 

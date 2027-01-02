@@ -168,7 +168,7 @@ void AShieldbreakGameMode::InitGame(const FString& MapName, const FString& Optio
 	{
 		GameType = EShieldbreakGameType::Slayer;
 	}
-	// Objective modes are always red vs blue.
+	// Objective modes always use White and Black teams.
 	if (GameType != EShieldbreakGameType::Slayer)
 	{
 		bTeamGame = true;
