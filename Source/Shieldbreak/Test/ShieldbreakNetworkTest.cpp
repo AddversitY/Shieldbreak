@@ -1,12 +1,17 @@
 #include "Test/ShieldbreakNetworkTest.h"
 
 #include "Shieldbreak.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/HitResult.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "Game/ShieldbreakArena.h"
 #include "Game/ShieldbreakGameMode.h"
 #include "Game/ShieldbreakGameState.h"
 #include "Game/ShieldbreakTeams.h"
 #include "GameFramework/GameSession.h"
 #include "Misc/CommandLine.h"
+#include "Misc/Crc.h"
 #include "Misc/Parse.h"
 #include "Player/ShieldbreakPlayerController.h"
 #include "Player/ShieldbreakPlayerState.h"
@@ -14,6 +19,66 @@
 #include "Shield/ShieldHealthComponent.h"
 #include "Weapons/ShieldbreakDamageTypes.h"
 #include "TimerManager.h"
+
+void FShieldbreakNetworkTest::CheckKeelLayout(const AShieldbreakArena& Arena)
+{
+	if (Arena.GetMapId() != FName(TEXT("Keel")) || !FParse::Param(FCommandLine::Get(), TEXT("SBKeelFlagParityTest")))
+	{
+		return;
+	}
+
+	const auto& Pieces = Arena.GetPieces();
+	bool bValid = !Pieces.IsEmpty() && Arena.IsFullNameStableForNetworking();
+	uint32 Geometry = 0, Bases = 0;
+	for (const UStaticMeshComponent* Piece : Pieces)
+	{
+		if (!IsValid(Piece) || !Piece->GetStaticMesh() || !Piece->IsRegistered() || !Piece->IsFullNameStableForNetworking()
+			|| Piece->GetCollisionEnabled() == ECollisionEnabled::NoCollision || Piece->GetCollisionObjectType() != ECC_WorldStatic
+			|| Piece->GetCollisionResponseToChannel(ECC_Pawn) != ECR_Block)
+		{
+			bValid = false;
+			continue;
+		}
+		// Hash geometry independently of the names, so changing only the name suffix cannot pass the A/B check.
+		const FString Shape = FString::Printf(TEXT("%s|%s|%s|%s|%d"), *Piece->GetStaticMesh()->GetPathName(),
+			*Piece->GetComponentLocation().ToString(), *Piece->GetComponentRotation().ToString(),
+			*Piece->GetComponentScale().ToString(), static_cast<int32>(Piece->GetCollisionEnabled()));
+		Geometry = FCrc::StrCrc32(*Shape, Geometry);
+		Bases = FCrc::StrCrc32(*Piece->GetName(), Bases);
+	}
+	int32 RegisteredColliders = 0;
+	TInlineComponentArray<UPrimitiveComponent*> Components(&Arena);
+	for (const UPrimitiveComponent* Component : Components)
+	{
+		if (Component->IsRegistered() && Component->GetCollisionEnabled() != ECollisionEnabled::NoCollision)
+		{
+			++RegisteredColliders;
+		}
+	}
+	bValid &= RegisteredColliders == Pieces.Num();
+
+	// Sample the world physics scene between the doors and the shifted stairs on all four flanks.
+	const FTransform& ToWorld = Arena.GetActorTransform();
+	const double DeckZ = Arena.GetLayout().FloorZ;
+	const FCollisionObjectQueryParams Solid(ECC_WorldStatic);
+	const FCollisionQueryParams Query(SCENE_QUERY_STAT(ShieldbreakKeelFlagParity), false);
+	FString FloorHeights;
+	for (const double X : { -2550.0, 2550.0 })
+	{
+		for (const double Y : { -2165.0, 2165.0 })
+		{
+			FHitResult Hit;
+			const bool bHitArena = Arena.GetWorld()->LineTraceSingleByObjectType(Hit,
+				ToWorld.TransformPosition(FVector(X, Y, DeckZ + 450.0)), ToWorld.TransformPosition(FVector(X, Y, DeckZ - 30.0)),
+				Solid, Query) && Hit.GetActor() == &Arena;
+			bValid &= bHitArena;
+			FloorHeights += FString::Printf(TEXT("%.2f,"), bHitArena ? ToWorld.InverseTransformPosition(Hit.ImpactPoint).Z : -9999.0);
+		}
+	}
+	FloorHeights.RemoveFromEnd(TEXT(","));
+	UE_LOG(LogShieldbreak, Log, TEXT("Keel flag parity: %s flags=0x%08X pieces=%d geometry=%08X bases=%08X floor=%s"),
+		bValid ? TEXT("PASS") : TEXT("FAIL"), Arena.GetKeelLayoutFlags(), Pieces.Num(), Geometry, Bases, *FloorHeights);
+}
 
 void FShieldbreakNetworkTest::Start(AShieldbreakPlayerController* TestController)
 {

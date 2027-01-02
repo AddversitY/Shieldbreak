@@ -2,6 +2,7 @@
 
 #include "Shieldbreak.h"
 #include "ComponentRecreateRenderStateContext.h"
+#include "Components/AudioComponent.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -28,6 +29,8 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Game/ShieldbreakGameMode.h"
+#include "Game/ShieldbreakGameState.h"
+#include "Game/ShieldbreakKeelLayout.h"
 #include "Materials/Material.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
@@ -36,6 +39,7 @@
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "ProceduralMeshComponent.h"
+#include "Test/ShieldbreakNetworkTest.h"
 #include "TimerManager.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Weapons/ShieldbreakWeaponPickup.h"
@@ -43,6 +47,18 @@
 #include "Game/ShieldbreakGravLift.h"
 #include "Game/ShieldbreakMapArt.h"
 #include "Visuals/ShieldbreakArt.h"
+
+uint32 ShieldbreakKeelLayout::FromCommandLine()
+{
+	const TCHAR* CommandLine = FCommandLine::Get();
+	return (!FParse::Param(CommandLine, TEXT("SBNoKeelTraversalFix")) ? TraversalFix : 0u)
+		| (!FParse::Param(CommandLine, TEXT("SBNoKeelDoorLandings")) ? DoorLandings : 0u)
+		| (!FParse::Param(CommandLine, TEXT("SBNoKeelB1")) ? B1 : 0u)
+		| (!FParse::Param(CommandLine, TEXT("SBNoKeelB2")) ? B2 : 0u)
+		| (!FParse::Param(CommandLine, TEXT("SBNoKeelB3")) ? B3 : 0u)
+		| (!FParse::Param(CommandLine, TEXT("SBNoKeelB4")) ? B4 : 0u)
+		| (!FParse::Param(CommandLine, TEXT("SBNoKeelB5")) ? B5 : 0u);
+}
 
 namespace ShieldbreakArenaPrivate
 {
@@ -123,14 +139,6 @@ namespace ShieldbreakArenaPrivate
 	}
 
 	// Keel traversal fix begin
-	/** Keel's doors and stairs: flush ramp tops, a little more floor at the overwatch stairs' foot, and no dressing standing
-	 *  in a doorway or across a flight. -SBNoKeelTraversalFix restores the old geometry and dressing exactly. It changes
-	 *  collision by a few centimetres, so a server and its clients must run with the same setting. */
-	bool KeelTraversalFixOn(FName MapId)
-	{
-		return MapId == FName(TEXT("Keel")) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelTraversalFix"));
-	}
-
 	/** The overwatch stairs' foot stood 170 cm from the window wall, beside the bridge's side doors: 70 cm more floor to
 	 *  turn on. Their top, width and the overwatch stay (26.6 to 29.1 degrees; the map rules allow 30). */
 	void WidenOverwatchStairFoot(FShieldbreakMapLayout& Layout)
@@ -146,14 +154,6 @@ namespace ShieldbreakArenaPrivate
 	}
 
 	// Keel door landings begin
-	/** A flat landing outside each of the four flank doors, which opened straight onto their stairs (Vincent, 2027-01-01).
-	 *  Part of the traversal fix: -SBNoKeelDoorLandings turns off only this, -SBNoKeelTraversalFix turns it off too. It changes
-	 *  collision, so a server and its clients must run with the same setting. */
-	bool KeelDoorLandingsOn(FName MapId)
-	{
-		return KeelTraversalFixOn(MapId) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelDoorLandings"));
-	}
-
 	/** The wall's outer face, the landing's outer edge and the stairs' new foot (distance from the map's long axis). */
 	constexpr double FlankWallY = 2030.0, FlankLandingY = 2300.0, FlankFootY = 3000.0;
 
@@ -568,35 +568,120 @@ void AShieldbreakArena::OnConstruction(const FTransform& Transform)
 	if (!bGeometryBuilt)
 	{
 		bGeometryBuilt = true;
-		MapId = ShieldbreakMaps::Build(MapId.IsNone() ? ShieldbreakMaps::GetDefaultMapId() : MapId, Layout);
-		// Keel traversal fix begin
-		if (ShieldbreakArenaPrivate::KeelTraversalFixOn(MapId))
+		if (MapId.IsNone() || MapId == FName(TEXT("Keel")))
 		{
-			ShieldbreakArenaPrivate::WidenOverwatchStairFoot(Layout);
+			KeelLayoutFlags = ShieldbreakKeelLayout::FromCommandLine();
 		}
-		if (ShieldbreakArenaPrivate::KeelDoorLandingsOn(MapId))
-		{
-			ShieldbreakArenaPrivate::AddFlankDoorLandings(Layout);
-		}
-		// Keel traversal fix end
-		LoadSurfaceMaterials();
-		BuildGeometry();
-		BuildTrim();
-		BuildSpireArt();
-		BuildMapArt();
-		BuildCreekbedOutposts();
-		BuildKeelDepth();
-		BuildCladding();
-		BuildScanArt();
-		BuildTerrainScan();
-		BuildSpawnPoints();
-		UE_LOG(LogShieldbreak, Log, TEXT("Built map %s (%s): %d blocks, %d ramps, %d lifts, %d spawns."), *Layout.DisplayName,
-			*Layout.InspiredBy, Layout.Blocks.Num(), Layout.Ramps.Num(), Layout.Lifts.Num(), Layout.Spawns.Num());
+		BuildLayout();
 	}
+}
+
+bool AShieldbreakArena::KeelTraversalFixOn() const
+{
+	return MapId == FName(TEXT("Keel")) && (KeelLayoutFlags & ShieldbreakKeelLayout::TraversalFix) != 0;
+}
+
+bool AShieldbreakArena::KeelDoorLandingsOn() const
+{
+	return KeelTraversalFixOn() && (KeelLayoutFlags & ShieldbreakKeelLayout::DoorLandings) != 0;
+}
+
+void AShieldbreakArena::BuildLayout()
+{
+	MapId = ShieldbreakMaps::Build(MapId.IsNone() ? ShieldbreakMaps::GetDefaultMapId() : MapId, Layout);
+	// Keel traversal fix begin
+	if (KeelTraversalFixOn())
+	{
+		ShieldbreakArenaPrivate::WidenOverwatchStairFoot(Layout);
+	}
+	if (KeelDoorLandingsOn())
+	{
+		ShieldbreakArenaPrivate::AddFlankDoorLandings(Layout);
+	}
+	// Keel traversal fix end
+	LoadSurfaceMaterials();
+	BuildGeometry();
+	BuildTrim();
+	BuildSpireArt();
+	BuildMapArt();
+	BuildCreekbedOutposts();
+	BuildKeelDepth();
+	BuildCladding();
+	BuildScanArt();
+	BuildTerrainScan();
+	BuildSpawnPoints();
+	UE_LOG(LogShieldbreak, Log, TEXT("Built map %s (%s): %d blocks, %d ramps, %d lifts, %d spawns."), *Layout.DisplayName,
+		*Layout.InspiredBy, Layout.Blocks.Num(), Layout.Ramps.Num(), Layout.Lifts.Num(), Layout.Spawns.Num());
+	FShieldbreakNetworkTest::CheckKeelLayout(*this);
+}
+
+void AShieldbreakArena::SyncKeelLayoutFlags(uint32 AuthoritativeFlags)
+{
+	using namespace ShieldbreakKeelLayout;
+	if (MapId != FName(TEXT("Keel")) || (AuthoritativeFlags & AuthoritativeValid) == 0
+		|| KeelLayoutFlags == (AuthoritativeFlags & ~AuthoritativeValid))
+	{
+		return;
+	}
+	const uint32 OldFlags = KeelLayoutFlags;
+	ApplyKeelLayoutFlags(AuthoritativeFlags);
+	UE_LOG(LogShieldbreak, Log, TEXT("KeelLayoutFlags synced from server: 0x%08X (was 0x%08X)"), AuthoritativeFlags, OldFlags);
+}
+
+void AShieldbreakArena::ApplyKeelLayoutFlags(uint32 Flags)
+{
+	Flags &= ~ShieldbreakKeelLayout::AuthoritativeValid;
+	if (MapId != FName(TEXT("Keel")) || KeelLayoutFlags == Flags)
+	{
+		return;
+	}
+	ClearKeelLayoutComponents();
+	KeelLayoutFlags = Flags;
+	BuildLayout();
+	if (HasActorBegunPlay() && GetNetMode() != NM_DedicatedServer)
+	{
+		BuildInteriorLights();
+	}
+	if (bGraphBuilt)
+	{
+		bGraphBuilt = false;
+		BuildWaypointGraph();
+	}
+}
+
+void AShieldbreakArena::ClearKeelLayoutComponents()
+{
+	// The room dressing includes lights and rotor motors outside Pieces and Decorations.
+	// Keep the root and ambient audio. Separate world lights and lifts do not depend on these toggles.
+	TInlineComponentArray<UActorComponent*> Components(this);
+	for (UActorComponent* Component : Components)
+	{
+		if (Component == Root.Get() || Component->IsA<UAudioComponent>())
+		{
+			continue;
+		}
+		// Release the name before DestroyComponent marks the old object for collection.
+		Component->Rename(*MakeUniqueObjectName(this, Component->GetClass()).ToString(), nullptr,
+			REN_DontCreateRedirectors | REN_DoNotDirty | REN_NonTransactional);
+		Component->DestroyComponent();
+	}
+	Pieces.Reset();
+	Decorations.Reset();
+	Ceiling = nullptr;
+	KeelSpaceNote.Reset();
+	bKeelSpaceFellBack = false;
 }
 
 void AShieldbreakArena::BeginPlay()
 {
+	if (GetNetMode() == NM_Client)
+	{
+		const AShieldbreakGameState* State = GetWorld()->GetGameState<AShieldbreakGameState>();
+		if (State && State->GetMapId() == MapId)
+		{
+			SyncKeelLayoutFlags(State->GetKeelLayoutFlags());
+		}
+	}
 	Super::BeginPlay();
 
 	// Lifts exist on every machine so the owning client can predict its launch.
@@ -807,7 +892,10 @@ UStaticMeshComponent* AShieldbreakArena::AddBox(const FVector& Center, const FVe
 {
 	// Blocks, then ramps, are built in layout order on every machine. Never rely on the
 	// process-wide auto-name counter: it differs between listen server and joining clients.
-	const FName PieceName(*FString::Printf(TEXT("Piece_%03d"), Pieces.Num()));
+	// A provisional Keel piece must not resolve as the server's movement base for a different layout.
+	const FName PieceName(MapId == FName(TEXT("Keel"))
+		? *FString::Printf(TEXT("Piece_%03d_Keel%02X"), Pieces.Num(), KeelLayoutFlags)
+		: *FString::Printf(TEXT("Piece_%03d"), Pieces.Num()));
 	UStaticMeshComponent* Piece = NewObject<UStaticMeshComponent>(this, PieceName, RF_Transient);
 	if (!Piece)
 	{
@@ -851,7 +939,7 @@ UStaticMeshComponent* AShieldbreakArena::AddRamp(const FVector& Start, const FVe
 	// Keel traversal fix begin
 	// The overlap at the high end carries on up the slope, so it stood 6 to 7 cm over the landing (in the flank doors, right in
 	// the doorway). Keep only the low one, which sinks under the floor. Keel only: other maps' collision is unchanged.
-	if (ShieldbreakArenaPrivate::KeelTraversalFixOn(MapId) && !FMath::IsNearlyEqual(Start.Z, End.Z, 1.0))
+	if (KeelTraversalFixOn() && !FMath::IsNearlyEqual(Start.Z, End.Z, 1.0))
 	{
 		Length -= 15.f;
 		Center += Delta.GetSafeNormal() * (End.Z > Start.Z ? -7.5 : 7.5);
@@ -1665,7 +1753,7 @@ void AShieldbreakArena::BuildMapArt()
 							// Where stairs fall away right at the wall (the four flank doors without their landings), the cowl and its floor sill stuck out 60 cm
 							// over the flight. Keep the sill on the top tread (800 cm / 24 steps): 60 cm at 55% is 33 cm.
 							const FVector Face = At.GetLocation() + Out * 30.0 + FVector(0.0, 0.0, Layout.FloorZ);
-							const bool bOverStairs = ShieldbreakArenaPrivate::KeelTraversalFixOn(MapId)
+							const bool bOverStairs = KeelTraversalFixOn()
 								&& Layout.Ramps.ContainsByPredicate([&Face](const FShieldbreakMapRamp& Ramp)
 								{
 									const FVector& High = Ramp.Start.Z > Ramp.End.Z ? Ramp.Start : Ramp.End;
@@ -2201,8 +2289,8 @@ bool AShieldbreakArena::BuildKeelPackKit()
 		});
 	};
 	const FVector Half(Layout.HalfExtent.X, Layout.HalfExtent.Y, 0.0);
-	const bool bTraversalFix = bAlienSlice && ShieldbreakArenaPrivate::KeelTraversalFixOn(MapId);   // Keel traversal fix
-	const bool bDoorLandings = bAlienSlice && ShieldbreakArenaPrivate::KeelDoorLandingsOn(MapId);   // Keel door landings
+	const bool bTraversalFix = bAlienSlice && KeelTraversalFixOn();   // Keel traversal fix
+	const bool bDoorLandings = bAlienSlice && KeelDoorLandingsOn();   // Keel door landings
 	int32 WallCount = 0, FloorCount = 0;
 	uint32 Hash = 17;
 	struct FFace { FVector Normal; double Plane; double A0, A1; double Thickness; bool bAlongX; };

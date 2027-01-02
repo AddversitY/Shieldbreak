@@ -1,8 +1,10 @@
 # Build the editor target first. Runs a real listen server and joining client without rendering.
 # Headless execution keeps this regression usable on low-memory development PCs.
+# Use -TestKeelFlagMismatch to compare Keel collision before and after the client syncs to the host.
 param(
     [string]$Map = 'Keel',
-    [string]$EngineRoot = "$env:USERPROFILE\Epic Games\UE_5.8"
+    [string]$EngineRoot = "$env:USERPROFILE\Epic Games\UE_5.8",
+    [switch]$TestKeelFlagMismatch
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path $PSScriptRoot -Parent
@@ -12,9 +14,14 @@ $logRoot = Join-Path $projectRoot 'Saved\Logs'
 if ($Map -notin @('Keel', 'Bastion', 'Sanctum', 'Creekbed', 'Spire', 'Crucible')) {
     throw "Unknown map: $Map"
 }
+$logName = "ArenaNetwork-$Map"
+if ($TestKeelFlagMismatch) {
+    if ($Map -ne 'Keel') { throw '-TestKeelFlagMismatch requires Keel.' }
+    $logName += '-FlagMismatch'
+}
 New-Item -ItemType Directory -Force -Path $logRoot | Out-Null
-$serverLog = Join-Path $logRoot "ArenaNetwork-$Map-Server.log"
-$clientLog = Join-Path $logRoot "ArenaNetwork-$Map-Client.log"
+$serverLog = Join-Path $logRoot "$logName-Server.log"
+$clientLog = Join-Path $logRoot "$logName-Client.log"
 foreach ($testLog in @($serverLog, $clientLog)) {
     if (Test-Path -LiteralPath $testLog) { Remove-Item -LiteralPath $testLog }
 }
@@ -22,6 +29,7 @@ $serverProcess = $null
 $clientProcess = $null
 try {
     $serverArgs = "`"$projectFile`" /Engine/Maps/Entry?listen?Map=${Map}?Bots=1 -game -nullrhi -nosound -unattended -SBAutoShot=180 -SBAutoShotCount=1 -SBAutoShotInterval=1 -SBAutoQuit -abslog=`"$serverLog`""
+    if ($TestKeelFlagMismatch) { $serverArgs += ' -SBKeelFlagParityTest' }
     $serverProcess = Start-Process $editorExe -ArgumentList $serverArgs -WindowStyle Hidden -PassThru
     $readyDeadline = (Get-Date).AddMinutes(4)
     do {
@@ -31,6 +39,7 @@ try {
         if ((Get-Date) -gt $readyDeadline) { throw 'Listen server startup timed out.' }
     } until ($ready)
     $clientArgs = "`"$projectFile`" 127.0.0.1 -game -nullrhi -nosound -unattended -SBAutoShot=30 -SBAutoShotCount=1 -SBAutoShotInterval=1 -SBAutoQuit -abslog=`"$clientLog`""
+    if ($TestKeelFlagMismatch) { $clientArgs += ' -SBKeelFlagParityTest -SBNoKeelDoorLandings' }
     $clientProcess = Start-Process $editorExe -ArgumentList $clientArgs -WindowStyle Hidden -PassThru
     Write-Output "Testing $Map (server $($serverProcess.Id), client $($clientProcess.Id))"
     if (!$clientProcess.WaitForExit(240000)) { throw 'Client test timed out.' }
@@ -50,6 +59,28 @@ try {
     }
     if (($serverText + $clientText) -match 'Fatal error:|Assertion failed:|Ensure condition failed:') {
         throw 'An Unreal assertion occurred. Inspect the server/client logs.'
+    }
+    if ($TestKeelFlagMismatch) {
+        if (($serverText + $clientText) -match 'Keel flag parity: FAIL') {
+            throw 'A Keel build failed its collision checks. Inspect the server/client logs.'
+        }
+        $pattern = 'Keel flag parity: PASS flags=(?<flags>0x[0-9A-F]{8}) (?<collision>pieces=\d+ geometry=(?<geometry>[0-9A-F]{8}) bases=[0-9A-F]{8} floor=[0-9.,-]+)'
+        $hostBuilds = [regex]::Matches($serverText, $pattern)
+        $clientBuilds = [regex]::Matches($clientText, $pattern)
+        if ($hostBuilds.Count -ne 1 -or $clientBuilds.Count -ne 2 -or
+            $hostBuilds[0].Groups['flags'].Value -ne '0x0000007F' -or
+            $clientBuilds[0].Groups['flags'].Value -ne '0x0000007D' -or
+            $clientBuilds[1].Groups['flags'].Value -ne '0x0000007F' -or
+            $clientText -notmatch 'KeelLayoutFlags synced from server: 0x8000007F \(was 0x0000007D\)') {
+            throw 'The client did not rebuild Keel from the server flags after launching with landings disabled.'
+        }
+        if ($clientBuilds[0].Groups['geometry'].Value -eq $hostBuilds[0].Groups['geometry'].Value) {
+            throw 'The mismatched flags did not change Keel collision geometry.'
+        }
+        if ($clientBuilds[1].Groups['collision'].Value -ne $hostBuilds[0].Groups['collision'].Value) {
+            throw 'Keel collision geometry, movement-base names or floor traces differ after sync.'
+        }
+        Write-Output 'PASS: the mismatched client rebuilt Keel and matched the server collision, movement-base names and floor traces.'
     }
     Write-Output "PASS: $Map client joined, built the same map, and ran for 30 game seconds without arena reference errors."
     Write-Output "Logs: $serverLog ; $clientLog"

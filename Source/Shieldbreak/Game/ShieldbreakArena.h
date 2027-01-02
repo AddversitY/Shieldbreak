@@ -1,6 +1,6 @@
 // Builds the match's map (see Game/ShieldbreakMaps.h) from engine cubes at construction time: geometry, gravity
 // lifts, spawn points, weapon/power-up placements, objective spots, the bot waypoint graph and the sky/sun.
-// Not replicated: every machine builds the same deterministic copy of the map id the GameState carries.
+// Every machine builds its own copy using the map id and Keel collision flags that GameState replicates.
 // The arena and its pieces get the same names on every machine and are net addressable, so a piece can be a
 // character's replicated movement base.
 
@@ -35,6 +35,10 @@ public:
 
 	FName GetMapId() const { return MapId; }
 	const FShieldbreakMapLayout& GetLayout() const { return Layout; }
+	/** The collision options used by the current build, without GameState's validity bit. */
+	uint32 GetKeelLayoutFlags() const { return KeelLayoutFlags; }
+	void SyncKeelLayoutFlags(uint32 AuthoritativeFlags);
+	void ApplyKeelLayoutFlags(uint32 Flags);
 
 	/** Feet-height spawn points, yaw facing the center. */
 	const TArray<FTransform>& GetSpawnTransforms() const { return SpawnTransforms; }
@@ -69,6 +73,10 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
+	bool KeelTraversalFixOn() const;
+	bool KeelDoorLandingsOn() const;
+	void BuildLayout();
+	void ClearKeelLayoutComponents();
 	void BuildGeometry();
 	void BuildSpawnPoints();
 	void SpawnLifts();
@@ -148,6 +156,7 @@ private:
 	FName MapId;
 
 	FShieldbreakMapLayout Layout;
+	uint32 KeelLayoutFlags = 0;
 
 	TArray<FTransform> SpawnTransforms;
 	TArray<FVector> Waypoints;

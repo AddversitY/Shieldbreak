@@ -1,3 +1,9 @@
+## Keel layout replication (L2, 2027-01-02)
+
+- PR #47 follow-up on `mm/keel-loop2/netparity-sol`. The server publishes the collision bits used by its arena through GameState. A client with different flags rebuilds Keel's local collision and dressing. Keel movement-base names include the collision mask so a provisional build cannot resolve a base from a different layout. B1–B5 use bits 2–6 for L1.
+- `Tools\TestArenaNetwork.ps1 -TestKeelFlagMismatch` starts a default listen host and a client with door landings disabled. It requires a collision change on the client, the authoritative sync log, and matching registered geometry, movement-base names and four flank floor traces after the rebuild.
+- Cloud checks passed for all six authored maps, the seven flag mappings and validity bit, and the parity log checks against synthetic results. UE 5.8.4 build and runtime tests are pending. On desktop, build with `-MaxParallelActions=2`, run the gameplay self-test and the normal and mismatched Keel network tests, then remeasure the 1080p fixed view against the 78.1 FPS floor.
+
 ## Keel finish loop: door landings, traversal, visual pass 3, FPS pass 3, map fixes (multi-model, 2027-01-01 evening)
 
 Local branch `mm/keel-loop/keel` at `bbc6d293` (code identical to desktop-tested `7071763b`; later commits are docs only). Not pushed; exported as `/workspace/shieldbreak-roadmap/keel-loop-keel.patch.txt` against base `02382331` (draft #44 merged with #41 desktop fixes). Desktop: DESKTOP-888HMR5, UE 5.8.4.
