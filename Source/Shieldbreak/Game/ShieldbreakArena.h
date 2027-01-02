@@ -18,6 +18,18 @@ class UMaterialInstanceDynamic;
 class UStaticMesh;
 class UStaticMeshComponent;
 
+/** Wire values for the collision-changing Keel options. Keep bit assignments stable. */
+enum EShieldbreakKeelLayoutBits : uint32
+{
+	SBKeelBit_TraversalFix = 1u << 0,
+	SBKeelBit_DoorLandings = 1u << 1,
+	SBKeelBit_B1_Overwatch = 1u << 2,
+	SBKeelBit_B2_FlankBalcony = 1u << 3,
+	SBKeelBit_B3_DockStairs = 1u << 4,
+	SBKeelBit_B4_CoverFlag = 1u << 5,
+	SBKeelBit_B5_SkillJumps = 1u << 6,
+};
+
 UCLASS(NotPlaceable)
 class SHIELDBREAK_API AShieldbreakArena : public AActor
 {
@@ -32,6 +44,12 @@ public:
 	static AShieldbreakArena* Find(const UWorld* World);
 	/** Spawns the arena for MapId at the origin on this machine if none exists (or replaces one built for another map). */
 	static AShieldbreakArena* EnsureLocal(UWorld* World, FName MapId);
+
+	/** Override the local default on the deferred arena before FinishSpawning. A different live layout
+	 *  needs a replacement arena so movement-base names and the waypoint graph stay in sync. */
+	static uint32 GetLocalKeelLayoutFlags();
+	void ApplyKeelLayoutFlags(uint32 NewFlags);
+	uint32 GetActiveKeelLayoutFlags() const { return ActiveKeelLayoutFlags; }
 
 	FName GetMapId() const { return MapId; }
 	const FShieldbreakMapLayout& GetLayout() const { return Layout; }
@@ -147,6 +165,7 @@ private:
 	UPROPERTY()
 	FName MapId;
 
+	uint32 ActiveKeelLayoutFlags = 0;
 	FShieldbreakMapLayout Layout;
 
 	TArray<FTransform> SpawnTransforms;

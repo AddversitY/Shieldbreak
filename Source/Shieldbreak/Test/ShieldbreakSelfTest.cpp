@@ -4839,9 +4839,9 @@ void AShieldbreakSelfTest::BuildShotSteps()
 			AddView(TEXT("12_hero_galleries"), FVector(-1500.f, -2300.f, 170.f), FVector(0.f, -2800.f, 600.f));
 			AddView(TEXT("13_hero_bridge"), FVector(-4000.f, 900.f, 520.f), FVector(-5200.f, 0.f, 1000.f));
 			AddView(TEXT("14_hero_fans"), FVector(-1800.f, -2800.f, 560.f), FVector(-2700.f, -3600.f, 850.f));
-			AddView(TEXT("15_hero_console"), FVector(-4500.f, 700.f, 520.f), FVector(-4300.f, 1950.f, 560.f));
+			AddView(TEXT("15_hero_console"), FVector(-4275.f, 700.f, 520.f), FVector(-4300.f, 1950.f, 560.f));
 			AddView(TEXT("16_hero_door"), FVector(-2900.f, 1150.f, 540.f), FVector(-2550.f, 2000.f, 560.f));
-			AddView(TEXT("17_hero_mouth"), FVector(-900.f, 700.f, 260.f), FVector(-100.f, 2000.f, 260.f));
+			AddView(TEXT("17_hero_mouth"), FVector(-550.f, 700.f, 260.f), FVector(-100.f, 2000.f, 260.f));
 			AddView(TEXT("18_hero_overwatch"), FVector(-4000.f, -1000.f, 540.f), FVector(-5000.f, 200.f, 760.f));
 			// Depth batch 2: up at the louvre layer over red's approach deck, and at one machine-alcove bay (found at run
 			// time, since the bays are picked procedurally; absent with -SBNoKeelDepth).
@@ -4854,14 +4854,12 @@ void AShieldbreakSelfTest::BuildShotSteps()
 			// Unobstructed floor-level Breach rib bay hero view (2026-12-11; matched to Art/blender/keel_breach_rib_bay.blend
 			// Cam_View22_Floor_Matched). Legacy (-2000, 2300, 250) sat 25 cm inside TallColumn_400x300x1500 (-2025..-1575, 2275..2625).
 			AddView(TEXT("22_hero_ribs"), FVector(-580.f, 2400.f, 180.f), FVector(1250.f, 2920.f, 880.f));
-			// Depth batch 4: up a tall column from the floor, in the Breach (-20..-16 m, 23..26 m) and the Galleries
-			// (-22..-19 m, -26.5..-23.5 m).
+			// Depth batch 4: low angles on both columns, clear of the B2 stairs.
 			AddView(TEXT("23_hero_column_breach"), FVector(-1300.f, 2150.f, 160.f), FVector(-1800.f, 2450.f, 1150.f));
-			AddView(TEXT("24_hero_column_galleries"), FVector(-1550.f, -2150.f, 160.f), FVector(-2050.f, -2500.f, 1150.f));
+			AddView(TEXT("24_hero_column_galleries"), FVector(-1200.f, -2450.f, 160.f), FVector(-2050.f, -2500.f, 1150.f));
 			// Depth batch 5: inside the ring of six reactor cells (radius 5 m round the Camo at 0, -28 m), up at the crown.
 			AddView(TEXT("25_hero_reactor"), FVector(120.f, -2560.f, 170.f), FVector(-80.f, -2950.f, 1250.f));
-			// Red bridge's +y side door (window wall x -39 m, door y 14..19 m, deck 3.5 m; the overwatch stairs run beside it at
-			// y 11..14 m): from the doorway into the bridge, then from inside the bridge out through the door.
+			// White bridge's +Y side door, looking both ways through the opening.
 			AddView(TEXT("26_hero_door_in"), FVector(-3850.f, 1650.f, 520.f), FVector(-4600.f, 1650.f, 480.f));
 			AddView(TEXT("27_hero_door_out"), FVector(-4550.f, 1650.f, 520.f), FVector(-3600.f, 1650.f, 480.f));
 			// Photo windows: parallax pair. Same look direction at the Breach's outer window wall (y 36 m) from the catwalk
@@ -6548,8 +6546,9 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 					// Keel's ramps (ShieldbreakMapsData.cpp): 800 run x 350 rise (23.6 deg) and 700 x 350 (26.6 deg).
 					W->Segs.Add({ TEXT("ramp A up (23.6 deg)"), FVector(-150.f, 1250.f, 120.f), 180.f, 2.6f, 0 });
 					W->Segs.Add({ TEXT("ramp A down"), FVector(-1550.f, 1250.f, 470.f), 0.f, 2.6f, 0 });
-					W->Segs.Add({ TEXT("ramp B up (26.6 deg)"), FVector(-2900.f, 2500.f, 120.f), 180.f, 2.3f, 0 });
-					W->Segs.Add({ TEXT("ramp B down"), FVector(-4100.f, 2500.f, 470.f), 0.f, 2.3f, 0 });
+					const float DockY = (Arena->GetActiveKeelLayoutFlags() & SBKeelBit_B3_DockStairs) ? 2280.f : 2500.f;
+					W->Segs.Add({ TEXT("ramp B up (26.6 deg)"), FVector(-2900.f, DockY, 120.f), 180.f, 2.3f, 0 });
+					W->Segs.Add({ TEXT("ramp B down"), FVector(-4100.f, DockY, 470.f), 0.f, 2.3f, 0 });
 				}
 				else
 				{
