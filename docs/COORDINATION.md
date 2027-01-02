@@ -1,3 +1,8 @@
+**Sanctum team sigils white and black (Claude Sonnet 5.6, Jan 1, 2027, branch `mm/keel-loop/goal2b`). UNCOMPILED AND UNTESTED in Unreal.**
+- **Change:** the two floating cracked-shield sigils on Sanctum were still red and blue; now White (-X) and near-black (+X). New check in the `Roadmap` self-test filter. Nothing else moves; no FPS change expected (not measured).
+- **Check:** `Tools\SelfTest.bat -SBTestFilter=Roadmap`, then look at both temple atriums on Sanctum: the black sigil may read weakly.
+- **Still red/blue (not touched, the file also builds Keel):** `TrimRed` / `TrimBlue` team trim lines in `ShieldbreakArena.cpp`, including a faint tint on Keel, and the warm/cool plate tint of `red` / `blue` blocks there.
+
 **Roadmap Track A · UNCOMPILED AND UNTESTED in Unreal (cloud, Dec 30, 2026).** Based on `43ea610b`. No FPS, packaging, LAN or internet result.
 
 - **Claude Opus 5.6** built T1 shot validation, aim/zoom, hit confirmations, Break Pulse and melee trades (`sb.MeleeTradeMs` defaults to 60, caps at 75, zero disables), T4 LAN address and disabled [EOS scaffold](EOS_SETUP.md), T7 names, host travel and reset-only human balancing (`?Balance=0` disables), and T10 Roadmap tests and simulated lag.

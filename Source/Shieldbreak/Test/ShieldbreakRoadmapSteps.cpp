@@ -6,6 +6,8 @@
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "Game/ShieldbreakBuildInfo.h"
+#include "Game/ShieldbreakMapArt.h"
+#include "Game/ShieldbreakMaps.h"
 #include "Game/ShieldbreakRejoin.h"
 #include "Game/ShieldbreakTeams.h"
 #include "GameFramework/GameUserSettings.h"
@@ -98,6 +100,32 @@ void AShieldbreakSelfTest::BuildRoadmapSteps()
 			FString::Printf(TEXT("armour %s / %s, HUD %s / %s"), *GetTeamColor(White).ToString(), *GetTeamColor(Black).ToString(),
 				*GetTeamUIColor(White).ToString(), *GetTeamUIColor(Black).ToString()));
 		Check(TEXT("...and White is the lighter of the two"), GetTeamColor(White).R > GetTeamColor(Black).R && GetTeamUIColor(White).R > GetTeamUIColor(Black).R);
+	}, nullptr, 5.f });
+
+	Steps.Add({ TEXT("Roadmap: Sanctum team sigils are white and black"), [this]()
+	{
+		// Planning the scenery is pure data, so Sanctum need not be the loaded map.
+		const FName Sanctum(TEXT("Sanctum"));
+		FShieldbreakMapLayout Layout;
+		ShieldbreakMaps::Build(Sanctum, Layout);
+		int32 WhiteEnd = 0, BlackEnd = 0;
+		bool bNeutral = true;
+		float WhiteTint = -1.f, BlackTint = -1.f;
+		for (const FShieldbreakArtGroup& Group : ShieldbreakMapArt::Plan(Sanctum, Layout))
+		{
+			if (Group.Piece != FName(TEXT("Sigil"))) { continue; }
+			bNeutral &= IsNeutral(Group.TeamTint) && Group.TeamTint.A > 0.f;
+			for (const FTransform& At : Group.Instances)
+			{
+				const bool bWhiteHalf = At.GetLocation().X < 0.0;
+				++(bWhiteHalf ? WhiteEnd : BlackEnd);
+				(bWhiteHalf ? WhiteTint : BlackTint) = Group.TeamTint.R;
+			}
+		}
+		Check(TEXT("Sanctum has one team sigil at each end, both tinted without hue"), WhiteEnd == 1 && BlackEnd == 1 && bNeutral,
+			FString::Printf(TEXT("%d at -X, %d at +X"), WhiteEnd, BlackEnd));
+		Check(TEXT("...and the White end's sigil is the lighter one"), WhiteTint > BlackTint,
+			FString::Printf(TEXT("%.3f against %.3f"), WhiteTint, BlackTint));
 	}, nullptr, 5.f });
 
 	Steps.Add({ TEXT("Roadmap: build label"), [this]()
