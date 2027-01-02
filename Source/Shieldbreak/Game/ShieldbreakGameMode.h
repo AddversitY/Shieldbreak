@@ -121,7 +121,7 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Config, BlueprintReadOnly, Category = "Shieldbreak|Match", meta = (ClampMin = "5"))
 	float HillMoveInterval = 60.f;
 
-	/** Team Slayer (red vs blue) instead of free-for-all. URL option ?Teams=0/1. */
+	/** White vs Black Team Slayer. URL option ?Teams=0/1. */
 	UPROPERTY(EditDefaultsOnly, Config, BlueprintReadOnly, Category = "Shieldbreak|Match")
 	bool bTeamGame = true;
 

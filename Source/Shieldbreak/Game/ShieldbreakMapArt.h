@@ -47,7 +47,7 @@ struct FShieldbreakMapLook
 	bool bRockSkin = false;
 	/** Dressed-stone (ashlar) skin over the stone blocks' faces (Art/blender/build_rock_skin.py StoneFace tiles). */
 	bool bStoneSkin = false;
-	/** Glowing trim lines along built structures (team-coloured structures keep red and blue). */
+	/** Glowing trim lines along built structures. Team structures use shared amber trim. */
 	FLinearColor Trim = FLinearColor(0.25f, 0.8f, 1.f);
 	/** Recolours the kit's M_Glow* slots (cyan or amber as modelled) to this colour; alpha 0 keeps them as modelled. */
 	FLinearColor KitGlow = FLinearColor::Transparent;

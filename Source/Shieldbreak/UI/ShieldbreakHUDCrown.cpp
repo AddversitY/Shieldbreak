@@ -74,14 +74,11 @@ namespace
 		/** The team a HUD plate shows: team 0 wears white armour, team 1 black. */
 		FLinearColor TeamTint(uint8 Team) { return Team == 0 ? Ivory : Graphite; }
 		FString TeamLabel(uint8 Team) { return Team == 0 ? TEXT("WHITE") : TEXT("BLACK"); }
-		/** Kill feed entries carry the old red/blue team colours: show them as white/black armour instead. */
+		/** Lift graphite to a readable grey for kill feed text. */
 		FLinearColor FeedTint(const FLinearColor& C)
 		{
-			const FLinearColor Red = ShieldbreakTeams::GetTeamColor(0);
-			const FLinearColor Blue = ShieldbreakTeams::GetTeamColor(1);
-			if (FLinearColor::Dist(C, Red) < 0.05f) { return Ivory; }
-			if (FLinearColor::Dist(C, Blue) < 0.05f) { return FLinearColor(0.55f, 0.58f, 0.62f, 1.f); }
-			return Ivory;
+			return C.Equals(ShieldbreakTeams::GetTeamColor(ShieldbreakTeams::Blue))
+				? FLinearColor(0.60f, 0.59f, 0.57f) : Ivory;
 		}
 	}
 }

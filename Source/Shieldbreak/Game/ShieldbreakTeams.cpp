@@ -51,18 +51,23 @@ namespace ShieldbreakTeams
 	{
 		switch (Team)
 		{
-		case Red: return FLinearColor(0.85f, 0.12f, 0.08f);
-		case Blue: return FLinearColor(0.1f, 0.35f, 0.95f);
+		case Red: return FLinearColor(0.88f, 0.84f, 0.75f);
+		case Blue: return FLinearColor(0.16f, 0.15f, 0.14f);
 		default: return FLinearColor(0.6f, 0.6f, 0.6f);
 		}
+	}
+
+	bool IsTeamColor(const FLinearColor& Color)
+	{
+		return Color.Equals(GetTeamColor(Red)) || Color.Equals(GetTeamColor(Blue));
 	}
 
 	FString GetTeamName(uint8 Team)
 	{
 		switch (Team)
 		{
-		case Red: return TEXT("Red Team");
-		case Blue: return TEXT("Blue Team");
+		case Red: return TEXT("White Team");
+		case Blue: return TEXT("Black Team");
 		default: return TEXT("No Team");
 		}
 	}
