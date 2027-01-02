@@ -61,6 +61,12 @@ namespace ShieldbreakGameModePrivate
 	/** Extra humans one team may have before the match reset evens them out. */
 	constexpr int32 MaxHumanLead = 1;
 
+	bool IsSpectatorOnly(const FString& Options)
+	{
+		// Match the spectator flag used by AGameModeBase::InitNewPlayer.
+		return UGameplayStatics::ParseOption(Options, TEXT("SpectatorOnly")) == TEXT("1");
+	}
+
 	struct FSpawnCandidate
 	{
 		int32 Index = 0;
@@ -225,12 +231,11 @@ void AShieldbreakGameMode::StartPlay()
 
 void AShieldbreakGameMode::PreLogin(const FString& Options, const FString& Address, const FUniqueNetIdRepl& UniqueId, FString& ErrorMessage)
 {
-	const bool bSpectator = UGameplayStatics::GetIntOption(Options, TEXT("SpectatorOnly"), 0) == 1;
 	// Before Super, whose capacity check would otherwise still count the dead connection.
 	const FString Key = GetRejoinKey(Options);
 	DropStaleConnection(Key);
 	Super::PreLogin(Options, Address, UniqueId, ErrorMessage);
-	if (ErrorMessage.IsEmpty() && !bSpectator && IsHeldForRejoin(Key))
+	if (ErrorMessage.IsEmpty() && !ShieldbreakGameModePrivate::IsSpectatorOnly(Options) && IsPlayerRosterFull(Key))
 	{
 		ErrorMessage = TEXT("Server full.");
 	}
@@ -242,7 +247,7 @@ APlayerController* AShieldbreakGameMode::Login(UPlayer* NewPlayer, ENetRole InRe
 	// Checked again: the client loads the map between PreLogin and here.
 	const FString Key = GetRejoinKey(Options);
 	DropStaleConnection(Key);
-	if (UGameplayStatics::GetIntOption(Options, TEXT("SpectatorOnly"), 0) != 1 && IsHeldForRejoin(Key))
+	if (!ShieldbreakGameModePrivate::IsSpectatorOnly(Options) && IsPlayerRosterFull(Key))
 	{
 		ErrorMessage = TEXT("Server full.");
 		return nullptr;
@@ -312,16 +317,21 @@ void AShieldbreakGameMode::Logout(AController* Exiting)
 FString AShieldbreakGameMode::GetRejoinKey(const FString& Options) const
 {
 	return bAllowRejoin && RejoinWindow > 0.f && !bFrontEnd
-		&& UGameplayStatics::GetIntOption(Options, TEXT("SpectatorOnly"), 0) != 1
+		&& !ShieldbreakGameModePrivate::IsSpectatorOnly(Options)
 		? ShieldbreakRejoin::SanitizeKey(UGameplayStatics::ParseOption(Options, ShieldbreakRejoin::UrlOption))
 		: FString();
 }
 
-bool AShieldbreakGameMode::IsHeldForRejoin(const FString& Key)
+bool AShieldbreakGameMode::IsPlayerRosterFull(const FString& Key)
 {
+	if (bFrontEnd)
+	{
+		return false;
+	}
+	const int32 Players = GetNumPlayers();
 	const double Now = FPlatformTime::Seconds();
-	const int32 Held = RejoinSlots.Num(Now);
-	return Held > 0 && !RejoinSlots.Has(Key, Now) && GetNumPlayers() + Held >= ShieldbreakMatchRules::MaxPlayers;
+	return Players >= ShieldbreakMatchRules::MaxPlayers
+		|| (Players + RejoinSlots.Num(Now) >= ShieldbreakMatchRules::MaxPlayers && !RejoinSlots.Has(Key, Now));
 }
 
 void AShieldbreakGameMode::DropStaleConnection(const FString& Key)
@@ -388,7 +398,7 @@ void AShieldbreakGameMode::ReserveRejoinSlot(AController* Exiting)
 
 void AShieldbreakGameMode::RestoreRejoinedPlayer(AShieldbreakPlayerState* ForState, const FShieldbreakRejoinRecord& Record)
 {
-	ForState->SetPlayerName(MakeHumanName(ForState, Record.Name));
+	ForState->SetPlayerName(MakeHumanName(ForState, Record.Name, true));
 	// Keeps their seniority for the team balance, which moves the newest human.
 	ForState->SetPlayerId(Record.PlayerId);
 	ForState->RestoreStats(Record.Kills, Record.Deaths, Record.Medals);
@@ -1025,7 +1035,7 @@ void AShieldbreakGameMode::ChangeName(AController* Other, const FString& NewName
 	Super::ChangeName(Other, MakeHumanName(OtherState, bNameChange ? NewName : FString()), bNameChange);
 }
 
-FString AShieldbreakGameMode::MakeHumanName(const APlayerState* ForState, const FString& Requested) const
+FString AShieldbreakGameMode::MakeHumanName(const APlayerState* ForState, const FString& Requested, bool bRestoreSavedName) const
 {
 	using namespace ShieldbreakGameModePrivate;
 
@@ -1042,6 +1052,11 @@ FString AShieldbreakGameMode::MakeHumanName(const APlayerState* ForState, const 
 	}
 
 	// FString compares ignore case, so "vince" and "Vince" count as the same name.
+	if (bRestoreSavedName && !Requested.IsEmpty() && !Taken.Contains(Requested))
+	{
+		// The server already assigned this name, including any duplicate-name suffix.
+		return Requested;
+	}
 	const FString Chosen = ShieldbreakSettings::SanitizePlayerName(Requested);
 	if (!Chosen.IsEmpty())
 	{

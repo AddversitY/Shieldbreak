@@ -175,7 +175,7 @@ private:
 
 	// ---- Players ----
 	/** Requested, cleaned and made unique ("Name (2)"), or the first free "Player N" if nothing usable is left. */
-	FString MakeHumanName(const APlayerState* ForState, const FString& Requested) const;
+	FString MakeHumanName(const APlayerState* ForState, const FString& Requested, bool bRestoreSavedName = false) const;
 	void EnsurePlayerColor(AController* ForController);
 	/** Team Slayer: puts the controller on the smaller team and tints it in the team color. */
 	void AssignTeam(AController* ForController);
@@ -188,8 +188,8 @@ private:
 	// ---- Rejoin ----
 	/** The token in these login options; empty with rejoin off. */
 	FString GetRejoinKey(const FString& Options) const;
-	/** Whether the slots this player could take are all held for other people. */
-	bool IsHeldForRejoin(const FString& Key);
+	/** Whether all player slots are occupied or held for other people. */
+	bool IsPlayerRosterFull(const FString& Key);
 	/** Removes a connected player with this token whose connection has gone silent, which holds their slot. */
 	void DropStaleConnection(const FString& Key);
 	/** Whether a connected player other than ForState already has this token. */

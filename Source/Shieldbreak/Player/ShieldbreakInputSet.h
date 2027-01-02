@@ -69,11 +69,11 @@ public:
 	FString GetKeyName(FName Id, bool bGamepad = false) const;
 	/** Keyboard and mouse buttons only; Escape stays the menu key. */
 	static bool CanBind(const FKey& Key);
-	/** Binds a control to Key. A control already on Key swaps to this control's old key. Saves and applies. */
-	void Rebind(int32 Index, const FKey& Key);
-	void ResetToDefaults();
+	/** Binds a control to Key. A control already on Key swaps to this control's old key. */
+	void Rebind(int32 Index, const FKey& Key, bool bSaveToConfig = true);
+	void ResetToDefaults(bool bSaveToConfig = true);
 	/** Sets every control's key at once (one per binding, in GetBindings order), e.g. to restore saved keys. */
-	void SetAllKeys(const TArray<FKey>& Keys);
+	void SetAllKeys(const TArray<FKey>& Keys, bool bSaveToConfig = true);
 
 private:
 	const FShieldbreakKeyBinding* FindBinding(FName Id) const;
@@ -82,7 +82,7 @@ private:
 	void LoadOverrides();
 	void SaveOverrides() const;
 	/** Rebuilds every mapping in Context from Bindings and asks local players to pick the change up. */
-	void ApplyMappings();
+	void ApplyMappings(bool bSaveToConfig = false);
 
 	TArray<FShieldbreakKeyBinding> Bindings;
 	UInputAction* MakeAction(const TCHAR* Name, bool bAxis2D);

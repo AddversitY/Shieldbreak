@@ -108,10 +108,14 @@ void UShieldbreakInputSet::AddBinding(FName Id, const FText& Label, UInputAction
 	Binding.Key = Binding.DefaultKey;
 }
 
-void UShieldbreakInputSet::ApplyMappings()
+void UShieldbreakInputSet::ApplyMappings(bool bSaveToConfig)
 {
 	using namespace ShieldbreakInputSetPrivate;
 
+	if (bSaveToConfig)
+	{
+		SaveOverrides();
+	}
 	Context->UnmapAll();
 
 	TSet<FKey> Taken;
@@ -233,7 +237,7 @@ bool UShieldbreakInputSet::CanBind(const FKey& Key)
 		&& !Key.IsAxis1D() && !Key.IsAxis2D() && !Key.IsAxis3D();
 }
 
-void UShieldbreakInputSet::Rebind(int32 Index, const FKey& Key)
+void UShieldbreakInputSet::Rebind(int32 Index, const FKey& Key, bool bSaveToConfig)
 {
 	if (!Bindings.IsValidIndex(Index) || !CanBind(Key))
 	{
@@ -248,21 +252,19 @@ void UShieldbreakInputSet::Rebind(int32 Index, const FKey& Key)
 		}
 	}
 	Bindings[Index].Key = Key;
-	SaveOverrides();
-	ApplyMappings();
+	ApplyMappings(bSaveToConfig);
 }
 
-void UShieldbreakInputSet::ResetToDefaults()
+void UShieldbreakInputSet::ResetToDefaults(bool bSaveToConfig)
 {
 	for (FShieldbreakKeyBinding& Binding : Bindings)
 	{
 		Binding.Key = Binding.DefaultKey;
 	}
-	SaveOverrides();
-	ApplyMappings();
+	ApplyMappings(bSaveToConfig);
 }
 
-void UShieldbreakInputSet::SetAllKeys(const TArray<FKey>& Keys)
+void UShieldbreakInputSet::SetAllKeys(const TArray<FKey>& Keys, bool bSaveToConfig)
 {
 	for (int32 Index = 0; Index < Bindings.Num() && Index < Keys.Num(); ++Index)
 	{
@@ -271,8 +273,7 @@ void UShieldbreakInputSet::SetAllKeys(const TArray<FKey>& Keys)
 			Bindings[Index].Key = Keys[Index];
 		}
 	}
-	SaveOverrides();
-	ApplyMappings();
+	ApplyMappings(bSaveToConfig);
 }
 
 void UShieldbreakInputSet::LoadOverrides()

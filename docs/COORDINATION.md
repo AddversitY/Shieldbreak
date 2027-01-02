@@ -1,3 +1,10 @@
+**2027-01-01 · G11 Goal 2 final review (GPT-6.2 Sol, `mm/keel-loop/goal2-final-review`) · Uncompiled in Unreal.**
+
+- Matched spectator admission to the engine's spectator flag and enforced the eight-player limit for active and held slots. Rejoin keeps an available server-assigned name, including its duplicate-name suffix.
+- Kept the temporary keybindings in the Roadmap and full self-tests in memory. Menu rebinding still saves player settings.
+- Static checks passed. Desktop results supplied for `afc8d77e` (before rewind and sigils) were build OK, full suite 269 passed and one known ragdoll pile-up failure, and Roadmap 40/40. The `14e5e5c5` baseline had 241 passes and three reload-pose sampling failures. The desktop was testing `9ec95815` at review time.
+- Build this revision and run the full, Roadmap and LagComp checks, `Test4v4Network.ps1`, and the rejoin and simulated-lag scenarios. Graphics, Sanctum visibility and paired Keel FPS remain to be verified on this revision.
+
 **2027-01-01 · G10 merged Goal 2 review (GPT-6.2 Sol, `mm/keel-loop/goal2-review`) · UNCOMPILED in Unreal.**
 
 - Static review confirmed that `sb.LagComp 0` keeps the pre-rewind validation, live trace, head check and damage path. Reviewed UHT header order, includes, unity scopes and test registration.

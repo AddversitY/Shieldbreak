@@ -1358,7 +1358,7 @@ void AShieldbreakSelfTest::BuildSteps()
 				FMath::IsNearlyEqual(ClampedSensitivity, ShieldbreakSettings::MaxSensitivity) && FMath::IsNearlyEqual(ClampedFov, ShieldbreakSettings::MinFieldOfView),
 				FString::Printf(TEXT("sensitivity %.2f, fov %.0f"), ClampedSensitivity, ClampedFov));
 
-			// Key rebinding: the mapping follows the new key, a taken key swaps, and the player's keys come back.
+			// Exercise a new key and a swap in memory without changing the saved bindings.
 			UShieldbreakInputSet* Inputs = UShieldbreakInputSet::Get();
 			TArray<FKey> SavedKeys;
 			for (const FShieldbreakKeyBinding& Binding : Inputs->GetBindings())
@@ -1370,13 +1370,13 @@ void AShieldbreakSelfTest::BuildSteps()
 			{
 				return Inputs->Context->GetMappings().ContainsByPredicate([Action, &Key](const FEnhancedActionKeyMapping& M) { return M.Action == Action && M.Key == Key; });
 			};
-			Inputs->ResetToDefaults();
-			Inputs->Rebind(MeleeIndex, EKeys::K);
+			Inputs->ResetToDefaults(false);
+			Inputs->Rebind(MeleeIndex, EKeys::K, false);
 			const bool bMoved = Inputs->GetKey(TEXT("Melee")) == EKeys::K && IsMapped(Inputs->Melee, EKeys::K) && !IsMapped(Inputs->Melee, EKeys::F)
 				&& IsMapped(Inputs->Melee, EKeys::Gamepad_RightShoulder);
-			Inputs->Rebind(MeleeIndex, EKeys::G);
+			Inputs->Rebind(MeleeIndex, EKeys::G, false);
 			const bool bSwapped = Inputs->GetKey(TEXT("Melee")) == EKeys::G && Inputs->GetKey(TEXT("Grenade")) == EKeys::K && IsMapped(Inputs->Grenade, EKeys::K);
-			Inputs->SetAllKeys(SavedKeys);
+			Inputs->SetAllKeys(SavedKeys, false);
 			Check(TEXT("Rebinding a key moves the control and swaps a taken key"), bMoved && bSwapped,
 				FString::Printf(TEXT("moved %d, swapped %d"), bMoved ? 1 : 0, bSwapped ? 1 : 0));
 

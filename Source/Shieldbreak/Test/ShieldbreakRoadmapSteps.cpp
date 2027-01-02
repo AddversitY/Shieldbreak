@@ -240,13 +240,13 @@ void AShieldbreakSelfTest::BuildRoadmapSteps()
 	Steps.Add({ TEXT("Roadmap: controller labels"), [this]()
 	{
 		UShieldbreakInputSet* Inputs = UShieldbreakInputSet::Get();
-		// Check against the default keys, then put the player's own back.
+		// Exercise temporary mappings without writing the player's key settings to disk.
 		TArray<FKey> SavedKeys;
 		for (const FShieldbreakKeyBinding& Binding : Inputs->GetBindings())
 		{
 			SavedKeys.Add(Binding.Key);
 		}
-		Inputs->ResetToDefaults();
+		Inputs->ResetToDefaults(false);
 
 		FString Unnamed;
 		for (const FShieldbreakKeyBinding& Binding : Inputs->GetBindings())
@@ -285,10 +285,10 @@ void AShieldbreakSelfTest::BuildRoadmapSteps()
 		Check(TEXT("There is no tip past the last one"), AShieldbreakHUD::MakeTip(AShieldbreakHUD::TipCount, false).IsEmpty());
 
 		const int32 MeleeIndex = Inputs->GetBindings().IndexOfByPredicate([](const FShieldbreakKeyBinding& Binding) { return Binding.Id == TEXT("Melee"); });
-		Inputs->Rebind(MeleeIndex, EKeys::K);
+		Inputs->Rebind(MeleeIndex, EKeys::K, false);
 		Check(TEXT("A rebound key shows on the card and in the tips, and the controller button stays"),
 			Card(false).Contains(TEXT("[K] melee")) && Tips(false).Contains(TEXT("melee [K]")) && Card(true).Contains(TEXT("[RB] melee")));
-		Inputs->SetAllKeys(SavedKeys);
+		Inputs->SetAllKeys(SavedKeys, false);
 	}, nullptr, 5.f });
 
 	Steps.Add({ TEXT("Roadmap: Break Pulse hit marker"),
