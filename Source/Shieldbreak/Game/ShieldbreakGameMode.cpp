@@ -11,6 +11,7 @@
 #include "UI/ShieldbreakMenu.h"
 #include "Weapons/ShieldbreakDamageTypes.h"
 #include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
@@ -48,17 +49,20 @@ namespace ShieldbreakGameModePrivate
 	constexpr float FloorTraceUp = 100.f;
 	constexpr float FloorTraceDown = 500.f;
 	constexpr float FallbackTraceRange = 5000.f;
-	/** Spawn line-of-sight check: eye height above the spawn's feet, how far an enemy counts as seeing it (beyond
-	 *  the Battle Rifle's 40 m precision range), and how much a seen spawn's rating drops. */
+	/** Check eye-level sightlines across Keel's long lanes, with a bounded range on larger maps. */
 	constexpr double SpawnEyeHeight = 160.0;
-	constexpr double SpawnSightRange = 6000.0;
+	constexpr double LegacySpawnSightRange = 6000.0;
+	constexpr double SpawnSightRange = 10500.0;
 	constexpr double SeenSpawnPenalty = 0.01;
+	constexpr int32 KeelFirstSideHill = 3;
+	constexpr int32 KeelLastSideHill = 4;
 
 	struct FSpawnCandidate
 	{
 		int32 Index = 0;
 		double Rating = 0.0;
 		bool bSeen = false;
+		bool bOwnHalf = false;
 	};
 }
 
@@ -343,8 +347,10 @@ FTransform AShieldbreakGameMode::ChooseSpawnTransform(AController* ForController
 	}
 
 	const TArray<FTransform>& Spawns = Arena->GetSpawnTransforms();
+	const bool bUseSpawnFix = !FParse::Param(FCommandLine::Get(), TEXT("SBNoSpawnFix"));
+	const double SightRangeSquared = FMath::Square(bUseSpawnFix ? SpawnSightRange : LegacySpawnSightRange);
 
-	// Every other living character is an enemy, except teammates in Team Slayer.
+	// Every other living character is an enemy, except teammates.
 	const uint8 SpawnTeam = ShieldbreakTeams::GetTeam(ForController);
 	TArray<FVector> EnemyLocations;
 	TArray<FVector> EnemyEyes;
@@ -364,8 +370,11 @@ FTransform AShieldbreakGameMode::ChooseSpawnTransform(AController* ForController
 
 	TArray<FSpawnCandidate> Candidates;
 	Candidates.Reserve(Spawns.Num());
+	bool bHasOwnHalf = false;
+	bool bHasHiddenOwnHalf = false;
 	for (int32 SpawnIndex = 0; SpawnIndex < Spawns.Num(); ++SpawnIndex)
 	{
+		const FVector SpawnLocation = Spawns[SpawnIndex].GetLocation();
 		FSpawnCandidate Candidate;
 		Candidate.Index = SpawnIndex;
 
@@ -375,18 +384,16 @@ FTransform AShieldbreakGameMode::ChooseSpawnTransform(AController* ForController
 		}
 		else
 		{
-			const FVector SpawnLocation = Spawns[SpawnIndex].GetLocation();
 			Candidate.Rating = TNumericLimits<double>::Max();
 			for (const FVector& EnemyLocation : EnemyLocations)
 			{
 				Candidate.Rating = FMath::Min(Candidate.Rating, FVector::DistSquared(SpawnLocation, EnemyLocation));
 			}
-			// A spawn an enemy can already see (within rifle range) is a spawn trap: rate it far below any hidden
-			// spawn, so it is used only when every spawn is seen. One trace per enemy, a few hundred per respawn at most.
+			// A visible spawn ranks below hidden ones in the eligible pool. Trace at most once per enemy and spawn.
 			const FVector SpawnEye = SpawnLocation + FVector(0.0, 0.0, SpawnEyeHeight);
 			for (const FVector& Eye : EnemyEyes)
 			{
-				if (FVector::DistSquared(SpawnEye, Eye) < FMath::Square(SpawnSightRange)
+				if (FVector::DistSquared(SpawnEye, Eye) < SightRangeSquared
 					&& !CurrentWorld->LineTraceTestByObjectType(Eye, SpawnEye, SightObjects, SightParams))
 				{
 					Candidate.Rating *= SeenSpawnPenalty;
@@ -396,17 +403,28 @@ FTransform AShieldbreakGameMode::ChooseSpawnTransform(AController* ForController
 			}
 		}
 
-		// Teams start from their own half of the (X-symmetric) arena: red at -X, blue at +X.
-		if (SpawnTeam != ShieldbreakTeams::NoTeam)
+		// The maps assign team halves by local X.
+		if (SpawnTeam < ShieldbreakTeams::NumTeams)
 		{
-			const bool bOwnHalf = (SpawnTeam == ShieldbreakTeams::Red) == (Spawns[SpawnIndex].GetLocation().X < 0.0);
-			if (bOwnHalf)
+			const double SideX = bUseSpawnFix ? Arena->GetActorTransform().InverseTransformPosition(SpawnLocation).X : SpawnLocation.X;
+			Candidate.bOwnHalf = SpawnTeam == ShieldbreakTeams::Red ? SideX < 0.0
+				: (bUseSpawnFix ? SideX > 0.0 : SideX >= 0.0);
+			if (Candidate.bOwnHalf)
 			{
 				Candidate.Rating *= 2.0;
+				bHasOwnHalf = true;
+				bHasHiddenOwnHalf |= !Candidate.bSeen;
 			}
 		}
 
 		Candidates.Add(Candidate);
+	}
+
+	// CTF defends fixed bases. Other team modes can flip only when every home spawn is exposed.
+	// Keep the all-spawn fallback for layouts without a spawn on this team's half.
+	if (bUseSpawnFix && bHasOwnHalf && (GameType == EShieldbreakGameType::CaptureTheFlag || bHasHiddenOwnHalf))
+	{
+		Candidates.RemoveAll([](const FSpawnCandidate& Candidate) { return !Candidate.bOwnHalf; });
 	}
 
 	Candidates.Sort([](const FSpawnCandidate& A, const FSpawnCandidate& B)
@@ -414,7 +432,7 @@ FTransform AShieldbreakGameMode::ChooseSpawnTransform(AController* ForController
 		return A.bSeen != B.bSeen ? !A.bSeen : A.Rating > B.Rating;
 	});
 
-	// Pick among the best few, but never a seen spawn while a hidden one is left.
+	// Pick among the best few eligible spawns, preferring hidden ones.
 	int32 Hidden = 0;
 	for (const FSpawnCandidate& Candidate : Candidates)
 	{
@@ -1158,10 +1176,21 @@ void AShieldbreakGameMode::SpawnObjectives()
 	}
 	else if (GameType == EShieldbreakGameType::KingOfTheHill && Arena->GetHillLocations().Num() > 0)
 	{
-		HillIndex = 0;
-		HillMoveTimer = HillMoveInterval;
+		ResetHillRotation(*Arena);
 		Hill = CurrentWorld->SpawnActor<AShieldbreakHill>(AShieldbreakHill::StaticClass(), Arena->GetHillLocations()[0], FRotator::ZeroRotator, Params);
 	}
+}
+
+void AShieldbreakGameMode::ResetHillRotation(const AShieldbreakArena& Arena)
+{
+	using namespace ShieldbreakGameModePrivate;
+	HillIndex = 0;
+	HillMoveTimer = HillMoveInterval;
+	// Keel visits three neutral hills before its two home-deck hills. Roll once for the whole match.
+	bReverseKeelSideHills = Arena.GetMapId() == FName(TEXT("Keel"))
+		&& Arena.GetHillLocations().Num() == KeelLastSideHill + 1
+		&& !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelHillShuffle"))
+		&& FMath::RandBool();
 }
 
 void AShieldbreakGameMode::ResetObjectives()
@@ -1176,8 +1205,7 @@ void AShieldbreakGameMode::ResetObjectives()
 	const AShieldbreakArena* Arena = EnsureArena();
 	if (Hill && Arena && Arena->GetHillLocations().Num() > 0)
 	{
-		HillIndex = 0;
-		HillMoveTimer = HillMoveInterval;
+		ResetHillRotation(*Arena);
 		Hill->MoveTo(Arena->GetHillLocations()[0]);
 	}
 	ObjectiveSecondAccumulator = 0.f;
@@ -1198,9 +1226,12 @@ void AShieldbreakGameMode::TickObjectives(float DeltaSeconds)
 		const AShieldbreakArena* Arena = EnsureArena();
 		if (HillMoveTimer <= 0.f && Arena && Arena->GetHillLocations().Num() > 1)
 		{
+			using namespace ShieldbreakGameModePrivate;
 			HillIndex = (HillIndex + 1) % Arena->GetHillLocations().Num();
 			HillMoveTimer = HillMoveInterval;
-			Hill->MoveTo(Arena->GetHillLocations()[HillIndex]);
+			const int32 LocationIndex = bReverseKeelSideHills && HillIndex >= KeelFirstSideHill
+				? KeelFirstSideHill + KeelLastSideHill - HillIndex : HillIndex;
+			Hill->MoveTo(Arena->GetHillLocations()[LocationIndex]);
 			AnnounceObjective(nullptr, TEXT("Hill moved"), ShieldbreakTeams::NoTeam);
 		}
 	}
