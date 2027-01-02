@@ -12,14 +12,20 @@
 #include "Engine/HitResult.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "Game/ShieldbreakArena.h"
+#include "Game/ShieldbreakGameMode.h"
 #include "Game/ShieldbreakKeelArtifacts.h"
 #include "Game/ShieldbreakKeelLoop3Artifacts.h"
+#include "Game/ShieldbreakObjectives.h"
+#include "Game/ShieldbreakTeams.h"
 #include "GameFramework/HUD.h"
 #include "GameFramework/PlayerController.h"
 #include "Math/BoxSphereBounds.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+#include "Player/ShieldbreakCharacter.h"
+#include "Player/ShieldbreakPlayerState.h"
 #include "Visuals/ShieldbreakArt.h"
 
 namespace ShieldbreakKeelArtifactStepsPrivate
@@ -198,6 +204,114 @@ void AShieldbreakSelfTest::BuildKeelArtifactSteps(const AShieldbreakArena* Arena
 	AddSetStep(TEXT("Keel artifacts"), TEXT("KeelArtifact_"), Loop2(), bAllOff);
 	AddSetStep(TEXT("Keel loop 3 artifacts"), TEXT("KeelLoop3_"), Loop3(Arena->GetKeelLayoutFlags()),
 		bAllOff || FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelLoop3Artifacts")));
+
+	// The generic -SBShots path bypasses the map steps. These cameras keep a living local pawn
+	// for DrawObjectives and use -SBNoHelp to keep the HUD visible without the controls overlay.
+	if (FParse::Param(FCommandLine::Get(), TEXT("SBKeelModeShots")))
+	{
+		using namespace ShieldbreakTeams;
+		const AShieldbreakGameMode* GameMode = GetWorld()->GetAuthGameMode<AShieldbreakGameMode>();
+		auto AddModeShot = [this, Arena](const TCHAR* ShotName, bool bHill, uint8 Team)
+		{
+			Steps.Add({ FString::Printf(TEXT("KeelModeShot: %s"), ShotName),
+				[this, Arena, bHill, Team]()
+				{
+					ClearDummies();
+					APlayerController* Viewer = GetWorld()->GetFirstPlayerController();
+					if (!Viewer || Arena->GetSpawnTransforms().IsEmpty())
+					{
+						return;
+					}
+					A = PossessLocalDummy(Arena->GetSpawnTransforms()[0]);
+					if (AShieldbreakPlayerState* State = Viewer->GetPlayerState<AShieldbreakPlayerState>())
+					{
+						State->SetTeamId(Red);
+						State->SetPlayerColor(GetTeamColor(Red));
+					}
+					if (!ChaseCamera)
+					{
+						FActorSpawnParameters Params;
+						Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+						ChaseCamera = GetWorld()->SpawnActor<ACameraActor>(ACameraActor::StaticClass(), FTransform::Identity, Params);
+					}
+					if (!A || !ChaseCamera)
+					{
+						return;
+					}
+
+					FVector Eye, Target;
+					if (bHill)
+					{
+						TActorIterator<AShieldbreakHill> Hill(GetWorld());
+						if (!Hill)
+						{
+							return;
+						}
+						const FVector Center = Hill->GetActorLocation();
+						Target = Center - FVector(0, 0, 140);
+						Eye = Center + FVector(0, -760, 420);
+						if (Team < NumTeams)
+						{
+							B = SpawnTeamDummy(Center + FVector(0, 0, 60), -90.f, Team);
+						}
+					}
+					else
+					{
+						TActorIterator<AShieldbreakCarriable> Flag(GetWorld());
+						for (; Flag; ++Flag)
+						{
+							if (Flag->GetKind() == EShieldbreakCarriableKind::Flag && Flag->GetTeam() == Team && Flag->IsAtHome())
+							{
+								break;
+							}
+						}
+						if (!Flag)
+						{
+							return;
+						}
+						const FVector Home = Flag->GetActorLocation();
+						Target = Home + FVector(0, 25, 45);
+						Eye = Home + FVector(Team == Red ? 380 : -380, -200, 200);
+					}
+					ChaseCamera->SetActorLocationAndRotation(Eye, (Target - Eye).Rotation());
+					Viewer->SetViewTarget(ChaseCamera);
+					Phase = 1;
+				},
+				[this, Name = FString(ShotName), bHill, Team](float Elapsed)
+				{
+					if (Phase < 2 && Elapsed > 3.f)
+					{
+						const APlayerController* Viewer = GetWorld()->GetFirstPlayerController();
+						const AHUD* HUD = Viewer ? Viewer->GetHUD() : nullptr;
+						bool bReady = Phase == 1 && A && A->IsAlive() && HUD && HUD->bShowHUD
+							&& Viewer->GetPawn() == A && Viewer->GetViewTarget() == ChaseCamera;
+						if (bHill)
+						{
+							TActorIterator<AShieldbreakHill> Hill(GetWorld());
+							bReady &= Hill && Hill->GetControllingTeam() == Team;
+						}
+						Check(TEXT("Keel mode shot has its expected objective state, camera and HUD: ") + Name, bReady);
+						if (bReady)
+						{
+							TakeShot(Name, true);
+						}
+						Phase = 2;
+					}
+					return Elapsed > 4.f;
+				}, 10.f });
+		};
+		if (GameMode && GameMode->GetGameType() == EShieldbreakGameType::KingOfTheHill)
+		{
+			AddModeShot(TEXT("hill_amber"), true, NoTeam);
+			AddModeShot(TEXT("hill_white"), true, Red);
+			AddModeShot(TEXT("hill_black"), true, Blue);
+		}
+		else if (GameMode && GameMode->GetGameType() == EShieldbreakGameType::CaptureTheFlag)
+		{
+			AddModeShot(TEXT("flag_white"), false, Red);
+			AddModeShot(TEXT("flag_black"), false, Blue);
+		}
+	}
 
 	if (!FParse::Param(FCommandLine::Get(), TEXT("SBArtifactShots")))
 	{
