@@ -1,9 +1,5 @@
-<<<<<<< HEAD
 // Self-test checks for the roadmap's Wave 1 features: white and black teams, the build label, player names and the
-// melee trade window, and the controller labels. Run only these with -SBSelfTest -SBTestFilter=Roadmap.
-=======
-// Roadmap self-tests. Run this group with -SBSelfTest -SBTestFilter=Roadmap.
->>>>>>> mm/keel-loop/goal2
+// melee trade window, the controller labels, graphics quality and rejoin. Run only these with -SBSelfTest -SBTestFilter=Roadmap.
 
 #include "Test/ShieldbreakSelfTest.h"
 
