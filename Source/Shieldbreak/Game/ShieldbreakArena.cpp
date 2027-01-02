@@ -70,6 +70,7 @@ uint32 ShieldbreakKeelLayout::FromCommandLine()
 	if (!FParse::Param(Cmd, TEXT("SBNoKeelB3"))) { Flags |= SBKeelBit_B3_DockStairs; }
 	if (!FParse::Param(Cmd, TEXT("SBNoKeelB4"))) { Flags |= SBKeelBit_B4_CoverFlag; }
 	if (!FParse::Param(Cmd, TEXT("SBNoKeelB5"))) { Flags |= SBKeelBit_B5_SkillJumps; }
+	if (FParse::Param(Cmd, TEXT("SBKeelLoop4Sightlines"))) { Flags |= SBKeelBit_Loop4Sightlines; }
 	return Flags;
 }
 
@@ -263,6 +264,49 @@ namespace ShieldbreakArenaPrivate
 		return FVector2D(From, To);
 	}
 
+	// Opt-in (-SBKeelLoop4Sightlines, default off): open a diagonal exit lane past the exterior bridge
+	// side-door cover (27_hero_door_out) while keeping cross-mid spawn-peek lines screened, and pull the
+	// interior bridge helm consoles clear of the overwatch stair cheek/toe.
+	// Kept above BuildOverwatch so Tools/check_keel_artifacts.py's B1-B5 default-layout scraper stays intact.
+	void ApplyLoop4Sightlines(FShieldbreakMapLayout& Layout, uint32 Flags)
+	{
+		for (FShieldbreakMapBlock& Block : Layout.Blocks)
+		{
+			const FVector Center = (Block.Min + Block.Max) * 0.5;
+			const double X = FMath::Sign(Center.X), Y = FMath::Sign(Center.Y);
+			if ((Flags & SBKeelBit_B4_CoverFlag) && Center.GetAbs().Equals(FVector(3290, 1560, 455), 1.0))
+			{
+				// Trim 220 cm off the inboard edge (|y| 1150 -> 1370, 600 cm span = two 300 cm wall panels).
+				// Joins the band wall at |y| 1970, keeps |y| 1500 spawn-peek screened, and opens ~35% of 27_hero_door_out.
+				const FBox Baffle = KeelBounds(X, Y, FVector(3190, 1370, 350), FVector(3390, 1970, 560));
+				Block.Min = Baffle.Min;
+				Block.Max = Baffle.Max;
+			}
+			else if (!(Flags & SBKeelBit_B4_CoverFlag) && Center.GetAbs().Equals(FVector(3250, 1450, 415), 1.0))
+			{
+				// Base crate (B4 off): shift 150 cm outboard (|y| 1300..1600 -> 1450..1750), keeping 300x300x130 plinth size.
+				const FBox Crate = KeelBounds(X, Y, FVector(3100, 1450, 350), FVector(3400, 1750, 480));
+				Block.Min = Crate.Min;
+				Block.Max = Crate.Max;
+			}
+			else if ((Flags & SBKeelBit_B1_Overwatch) && Center.GetAbs().Equals(FVector(4470, 750, 405), 1.0))
+			{
+				// Pull 80 cm further inboard in |x| (|x| 4370..4570 -> 4290..4490): 110 cm collision gap to B1 stair
+				// stringer (|x| 4600), 69.5 cm visual gap from console rear lip to stair curb, 360 cm to window wall.
+				const FBox Console = KeelBounds(X, Y, FVector(4290, 600, 350), FVector(4490, 900, 460));
+				Block.Min = Console.Min;
+				Block.Max = Console.Max;
+			}
+			else if (!(Flags & SBKeelBit_B1_Overwatch) && Center.GetAbs().Equals(FVector(4500, 750, 405), 1.0))
+			{
+				// Legacy bridge stairs (B1 off, |y| 1100..1400): pull 50 cm inboard in |y| (|y| 600..900 -> 550..850).
+				const FBox Console = KeelBounds(X, Y, FVector(4400, 550, 350), FVector(4600, 850, 460));
+				Block.Min = Console.Min;
+				Block.Max = Console.Max;
+			}
+		}
+	}
+
 	// B1a. Climb inward along the rear wall to one shared top landing per bridge. The helm consoles
 	// stand 30 cm off the inner stringers. From Dock there is 820 cm before the first step.
 	void BuildOverwatch(FShieldbreakMapLayout& Layout)
@@ -421,6 +465,10 @@ namespace ShieldbreakArenaPrivate
 					AddKeelBlock(Layout, KeelBounds(X, Y, FVector(700, 450, 0), FVector(900, 750, 430)), TEXT("cover"));
 				}
 			}
+		}
+		if (Flags & SBKeelBit_Loop4Sightlines)
+		{
+			ApplyLoop4Sightlines(Layout, Flags);
 		}
 	}
 
@@ -2547,7 +2595,9 @@ bool AShieldbreakArena::BuildKeelPackKit()
 				if (Console)
 				{
 					// B1's stair curb stands 21.5 cm proud of the flight. 12 cm more, for the mesh only, keeps the lip out of it.
-					const double Nudge = (KeelLayoutFlags & SBKeelBit_B1_Overwatch) ? FMath::Sign(BlockCenter.X) * -12.0 : 0.0;
+					// With Loop 4 sightlines on, the block itself already stands 110 cm off the stringer so mesh stays centered.
+					const bool bNeedCurbNudge = (KeelLayoutFlags & SBKeelBit_B1_Overwatch) && !(KeelLayoutFlags & SBKeelBit_Loop4Sightlines);
+					const double Nudge = bNeedCurbNudge ? FMath::Sign(BlockCenter.X) * -12.0 : 0.0;
 					Console->AddInstance(FTransform(FRotator(0.f, BlockCenter.X > 0.0 ? 180.f : 0.f, 0.f), FVector(BlockCenter.X + Nudge, BlockCenter.Y, Block.Min.Z)));
 					continue;
 				}
