@@ -1284,6 +1284,7 @@ void AShieldbreakSelfTest::BuildSteps()
 	{
 		ModeTag = Arena->GetMapId().ToString() + (Mode != EShieldbreakGameType::Slayer ? TEXT("-") + ModeTag : FString());
 		BuildMapSteps(Arena);
+		BuildKeelTraversalSteps(Arena);
 		if (FParse::Param(FCommandLine::Get(), TEXT("SBPhys7Watch")))
 		{
 			BuildFeelSteps(); // the physics pass 7 desktop walk on this map's ramps (use with -SBTestFilter=Phys7)
