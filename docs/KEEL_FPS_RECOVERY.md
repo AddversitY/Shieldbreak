@@ -62,3 +62,29 @@ the Lumen reflections and Lumen scene lighting passes.
 - If more speed is needed, try 0.37 (hull traced share about 4%).
 - If GPU time falls but FPS does not, the rest is CPU or background load: capture `stat unit` next.
 - Then run the 4-bot Keel match for FPS.
+
+## FPS pass 3 (2027-01-01)
+
+**Not built or run yet.** No gain is claimed. On by default; `-SBNoKeelFpsPass3` turns all of it off. It is separate from
+`-SBNoKeelFpsTrim`, `-SBNoKeelRoughFix` and `-SBNoKeelPass2`.
+
+| Change | Was | Now | What could look different |
+|---|---|---|---|
+| `r.Lumen.TranslucencyVolume.GridPixelSize` | 32 | 64 | Bounce light on glass and smoke is a little coarser |
+| `r.Lumen.TranslucencyVolume.TraceFromVolume` | 1 | 0 | Same |
+| `r.TranslucencyLightingVolumeDim` | 64 | 48 | Lamp light on smoke puffs is a little coarser |
+| Fan rotors, weapon pickups and power-ups in Lumen's distance field | in | out | They no longer block or bounce light; pickups may look slightly brighter |
+| Fan rotors turning while nobody can see them | yes | no | Nothing |
+
+- The first three are meant to match Unreal's own High quality values. The Epic values match the 5.8 reference; the High
+  ones come from a copy of an older 5.x `BaseScalability.ini`, so check them in the installed engine.
+- They apply only while Keel is loaded and only if they lower the cost, and are put back when Keel unloads. Changing the
+  quality setting mid-match replaces them until Keel next loads. The log prints `Keel FPS pass 3: <name> was X, now Y.`
+- Code: the `Keel FPS pass 3` block at the top of `ShieldbreakArena.cpp`, `AShieldbreakArena::TrimKeelPickup`, and the fans
+  in `BuildMapArt`.
+
+Measure with `MeasureKeelWindows.ps1 -Mode Pass3`, then `-Mode Pass3Parts`. The second also tries two candidates that are
+**not** in the build because they could change the look:
+
+- `tsr`: `r.TSR.History.ScreenPercentage` 200 to 100. Probably the largest single saving, but fine detail may be softer in motion.
+- `sky`: the sky light stops re-capturing the sky. Keel has no visible sky, but its wall brightness has depended on this capture before.

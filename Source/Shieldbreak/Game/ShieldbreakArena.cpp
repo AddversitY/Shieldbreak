@@ -12,6 +12,7 @@
 #include "Misc/Paths.h"
 #include "Misc/PackageName.h"
 #include "GameFramework/RotatingMovementComponent.h"
+#include "HAL/IConsoleManager.h"
 #include "Components/SkyLightComponent.h"
 #include "Components/VolumetricCloudComponent.h"
 #include "Audio/ShieldbreakAmbience.h"
@@ -119,6 +120,86 @@ namespace ShieldbreakArenaPrivate
 	bool KeelPass2On(FName MapId)
 	{
 		return MapId == FName(TEXT("Keel")) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelPass2"));
+	}
+
+	// ---- Keel FPS pass 3 (2027-01-01, docs/KEEL_FPS_RECOVERY.md) ----
+	// No layout, collision, material, light or exposure change. -SBNoKeelFpsPass3 turns all of it off.
+
+	bool KeelFpsPass3On(FName MapId)
+	{
+		return MapId == FName(TEXT("Keel")) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelFpsPass3"));
+	}
+
+	/** A renderer setting Keel turns down while it is loaded: Unreal's own High value, used in place of Epic's. */
+	struct FKeelFpsVar
+	{
+		const TCHAR* Name;
+		const TCHAR* Group;       // the quality setting that owns it
+		int32 Keel;
+		bool bHigherIsCheaper;
+		int32 Before = 0;
+		int32 GroupLevel = 0;
+		bool bApplied = false;
+	};
+	// All three only light see-through things (glass, smoke); solid surfaces never read them.
+	static FKeelFpsVar KeelFpsVars[] = {
+		{ TEXT("r.Lumen.TranslucencyVolume.GridPixelSize"), TEXT("sg.GlobalIlluminationQuality"), 64, true },    // Epic 32
+		{ TEXT("r.Lumen.TranslucencyVolume.TraceFromVolume"), TEXT("sg.GlobalIlluminationQuality"), 0, false },  // Epic 1
+		{ TEXT("r.TranslucencyLightingVolumeDim"), TEXT("sg.EffectsQuality"), 48, false } };                     // Epic 64
+	/** The Keel arenas using them (two in an editor session with a client), so the last one out puts them back. */
+	static TArray<const AActor*> KeelFpsUsers;
+
+	int32 ConsoleInt(const TCHAR* Name)
+	{
+		const IConsoleVariable* Var = IConsoleManager::Get().FindConsoleVariable(Name);
+		return Var ? Var->GetInt() : -1;
+	}
+
+	void StartKeelFpsPass3(const AActor* User)
+	{
+		KeelFpsUsers.Add(User);
+		if (KeelFpsUsers.Num() > 1)
+		{
+			return;
+		}
+		for (FKeelFpsVar& Entry : KeelFpsVars)
+		{
+			Entry.bApplied = false;
+			IConsoleVariable* Var = IConsoleManager::Get().FindConsoleVariable(Entry.Name);
+			if (!Var)
+			{
+				UE_LOG(LogShieldbreak, Warning, TEXT("Keel FPS pass 3: no setting called %s."), Entry.Name);
+				continue;
+			}
+			Entry.Before = Var->GetInt();
+			Entry.GroupLevel = ConsoleInt(Entry.Group);
+			// Only ever cheaper: a lower quality setting may already be past this value.
+			if (Entry.bHigherIsCheaper ? Entry.Before < Entry.Keel : Entry.Before > Entry.Keel)
+			{
+				// At the quality menu's own priority, so the menu, the console and -ExecCmds still win.
+				Var->Set(Entry.Keel, ECVF_SetByScalability);
+				Entry.bApplied = Var->GetInt() == Entry.Keel;
+			}
+			UE_LOG(LogShieldbreak, Log, TEXT("Keel FPS pass 3: %s was %d, now %d."), Entry.Name, Entry.Before, Var->GetInt());
+		}
+	}
+
+	void StopKeelFpsPass3(const AActor* User)
+	{
+		if (KeelFpsUsers.Remove(User) == 0 || KeelFpsUsers.Num() > 0)
+		{
+			return;
+		}
+		for (FKeelFpsVar& Entry : KeelFpsVars)
+		{
+			IConsoleVariable* Var = Entry.bApplied ? IConsoleManager::Get().FindConsoleVariable(Entry.Name) : nullptr;
+			// If the player changed the quality during the match, its values are already in place: keep those.
+			if (Var && Var->GetInt() == Entry.Keel && ConsoleInt(Entry.Group) == Entry.GroupLevel)
+			{
+				Var->Set(Entry.Before, ECVF_SetByScalability);
+			}
+			Entry.bApplied = false;
+		}
 	}
 
 	/** The view in Keel's space windows. */
@@ -351,6 +432,18 @@ void AShieldbreakArena::BeginPlay()
 		{
 			BuildBackdrop();
 		}
+		if (ShieldbreakArenaPrivate::KeelFpsPass3On(MapId))
+		{
+			ShieldbreakArenaPrivate::StartKeelFpsPass3(this);
+			// On a client, pickups can arrive before the arena does; later ones call TrimKeelPickup themselves.
+			for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+			{
+				if (It->IsA<AShieldbreakWeaponPickup>() || It->IsA<AShieldbreakPowerup>())
+				{
+					TrimKeelPickup(*It);
+				}
+			}
+		}
 	}
 
 	// Bots and pickups only in a match. The front end does not build an arena; this also covers a backdrop.
@@ -366,8 +459,27 @@ void AShieldbreakArena::BeginPlay()
 	}
 }
 
+void AShieldbreakArena::TrimKeelPickup(AActor* Pickup)
+{
+	const AShieldbreakArena* Arena = Pickup ? Find(Pickup->GetWorld()) : nullptr;
+	if (!Arena || !ShieldbreakArenaPrivate::KeelFpsPass3On(Arena->GetMapId()))
+	{
+		return;
+	}
+	TInlineComponentArray<UStaticMeshComponent*> Meshes(Pickup);
+	for (UStaticMeshComponent* Mesh : Meshes)
+	{
+		if (Mesh->bAffectDistanceFieldLighting)
+		{
+			Mesh->bAffectDistanceFieldLighting = false;
+			Mesh->MarkRenderStateDirty();
+		}
+	}
+}
+
 void AShieldbreakArena::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	ShieldbreakArenaPrivate::StopKeelFpsPass3(this);
 	if (EndPlayReason == EEndPlayReason::Destroyed && GetWorld())
 	{
 		for (TActorIterator<AActor> It(GetWorld()); It; ++It)
@@ -1119,6 +1231,7 @@ void AShieldbreakArena::BuildMapArt()
 			Housings->SetCastShadow(false);
 			ApplyKitSurfaces(Housings, KeelLook, 0.f);
 			int32 Fan = 0;
+			const bool bFpsPass3 = ShieldbreakArenaPrivate::KeelFpsPass3On(MapId);
 			for (const double X : { -3400.0, -2600.0, -1000.0, 1000.0, 2600.0, 3400.0 })
 			{
 				// South hull, facing +Y into the Galleries.
@@ -1129,12 +1242,18 @@ void AShieldbreakArena::BuildMapArt()
 				Rotor->SetCastShadow(false);
 				Rotor->SetMobility(EComponentMobility::Movable);
 				Rotor->SetRelativeTransform(At);
+				if (bFpsPass3)
+				{
+					// A turning rotor should not make Lumen update its distance field every frame. The still housing stays in.
+					Rotor->bAffectDistanceFieldLighting = false;
+				}
 				Rotor->RegisterComponent();
 				AddInstanceComponent(Rotor);
 				ApplyKitSurfaces(Rotor, KeelLook, 0.f);
 				URotatingMovementComponent* Spin = NewObject<URotatingMovementComponent>(this);
 				Spin->RotationRate = FRotator(Fan % 2 ? 150.f : 190.f, 0.f, 0.f);   // pitch: about the rotor's own Y, the wall normal
 				Spin->bRotationInLocalSpace = true;
+				Spin->bUpdateOnlyIfRendered = bFpsPass3;   // nobody looking: don't turn it
 				Spin->SetUpdatedComponent(Rotor);
 				Spin->RegisterComponent();
 				AddInstanceComponent(Spin);
