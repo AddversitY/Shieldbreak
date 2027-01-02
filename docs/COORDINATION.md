@@ -1,3 +1,37 @@
+## Keel loop 2 desktop results (DESKTOP-888HMR5, 2027-01-02, about 01:35-02:46 ET)
+
+Built and run in Unreal Engine 5.8.4. Nothing pushed, nothing merged to main.
+
+**Commits.** First desktop build was `d86aec8b`. Review fixes landed after that: `7775da3e` (Claude Opus 5.6, Neon R1b findings) and `ade54176` (GPT-6.3 Astra, visual tweaks from Astra R2). Final desktop runs below are on `ade54176`. Later local merges added docs and a ragdoll investigation only: HANDOFF refresh (Gemini Helium `73e926ae`), drills compatibility note (Claude Sonnet 5.6 `6b1ef421`), ragdoll logging (Claude Opus 5.6 `aba93eff`, after Gemini Carbon hit its quota). Those later commits were not rebuilt.
+
+**Build.** `Tools\\BuildEditor.bat` failed because it could not see the Visual C++ toolchain. The same build succeeded with the previous loop's AutoSDK path (`UE_SDKS_ROOT`) and `-Compiler=VisualStudio2022`. Artifact import `Tools\\ImportKeelArtifacts.bat` succeeded; six `.uasset` files are on the desktop and are not in git yet (Git LFS is not installed on the box).
+
+**On `d86aec8b`**
+- Traversal 24/24. Nearest stairs to any of 14 openings: 280 cm.
+- Artifacts on 4/4; artifacts off 3/3.
+- Keel tour 77/77, 164.1 FPS average with 4 bots.
+- Full suite 229/229, 158.4 FPS average with 4 bots.
+- 1080p fixed view, three alternating runs. Artifacts on: 97.9, 98.0, 97.5 (median 97.9). Artifacts off: 97.4, 97.9, 97.1 (median 97.4).
+- Network: default join PASS. `-TestKeelFlagMismatch` PASS: mismatched client rebuilt Keel and matched server collision, movement-base names and floor traces.
+
+**On `ade54176`**
+- Traversal 24/24, nearest 280 cm.
+- `-SBNoKeelB1` traversal 23/23, nearest 240 cm at the bridge side doors.
+- `-SBNoKeelTraversalFix` traversal 8 passed, 3 failed, as intended (flank doors 0 cm, bridge side doors 170 cm).
+- Artifacts 4/4.
+- Keel tour 77/77, 163.5 FPS average with 4 bots.
+- Full suite 229/229, 135.3 FPS average with 4 bots.
+- 1080p fixed view, three alternating runs. Artifacts on: 98.3, 97.9, 98.4 (median 98.3). Artifacts off: 98.1, 98.1, 97.6 (median 98.1). Both medians are above the 78.1 target. Artifact cost is within noise (on median is 0.2 FPS higher than off).
+- `-TestKeelFlagMismatch` PASS again.
+
+These 1080p numbers are higher than the 83.4 median recorded for PR #47. They were measured the same way (`-SBShots -SBCleanShots`, 20 s fixed view) but not side by side with that earlier build in this session, so treat the comparison with PR #47 as indicative, not a controlled before/after.
+
+**Screenshots.** Copied to `/workspace/shieldbreak-tests/keel-loop2/` (earlier set) and `/workspace/shieldbreak-tests/keel-loop2/final/` (includes `keel_art_final_*` and `keel_layout_after_final_*` from `ade54176`, plus before sets). The artifact cameras `a01` and `a03` have the controls overlay open, which hides part of the Keelstone and Tourniquet.
+
+**Reviews.** Gemini 4 Neon reviewed layout and artifacts (Carbon timed out): 0 high, 3 medium, fixed in `7775da3e`. GPT-6.3 Astra reviewed the desktop screenshots: keep all six artifacts (4 keep, 2 tweak, 0 drop). Astra then applied the tweaks in `ade54176`.
+
+**Deferred follow-up, separate branch.** GPT-6.2 Sol added a simulated-lag A/B harness on `mm/keel-loop2/lagharness-sol` (`d32157a2`). Not compiled or run in Unreal. Lag compensation stays off by default.
+
 ## Keel loop 2: layout B1 to B5, flag replication and artifacts, merged. NOT COMPILED, NOTHING RUN IN UNREAL (2027-01-02)
 
 Local branch `mm/keel-loop2/merged`, not pushed, on PR #47's `4ac1259c`. It joins layout (L1, GPT-6.3 Astra, `bcc6486a`), replication (L2, GPT-6.2 Sol, `6c19630e`), artifacts (A1, Claude Opus 5.6, `286987e9`) and docs and desktop runner (D1, Claude Sonnet 5.6, `6235d1d3`). Merged by Claude Opus 5.6 (I1). No desktop claim was made.
