@@ -1408,7 +1408,7 @@ TArray<FString> AShieldbreakHUD::MakeHelpLines(bool bGamepad)
 		TEXT(""),
 		TEXT("MASTERY"),
 		FString::Printf(TEXT("Aegis (pickup)   Hold [%s] to block frontal shots. Explosives and melee get through. Lower it to fire."), *K(TEXT("Equipment"))),
-		FString::Printf(TEXT("Rail Lance   Hold [%s] to charge. Release when the ring turns gold for a one-shot kill."), *K(TEXT("Fire"))),
+		FString::Printf(TEXT("Rail Lance   Hold [%s] to charge. Release when the ring turns gold for full damage."), *K(TEXT("Fire"))),
 		FString::Printf(TEXT("Overcharge Vent   Tap [%s] in the amber window for a full shield and overshield. A miss empties your shield."), *K(TEXT("ReloadVent"))),
 		FString::Printf(TEXT("Break Pulse   Press [%s] as your shield pops to knock enemies back and damage their shields."), *K(TEXT("Melee"))),
 		FString::Printf(TEXT("Momentum Carry   Hold [%s], crouch to slide, then jump to keep your speed. Slide downhill to go faster."), *K(TEXT("Sprint"))),

@@ -18,13 +18,14 @@ restored. Team scores belong to the match and were never lost.
 
 ## Rules
 
-- A bot fills the empty place in the meantime and is removed when the player returns.
+- A bot can fill the empty place if the host's bot count allows it. A returning player replaces a bot on
+  their team if that team is full.
 - A held slot counts toward the eight. A new player is refused ("host may be full") only when connected humans
   plus held slots reach eight. Bots never block anyone.
 - While a slot is held, a new player is not put in it if that would leave no room on that team.
-- A returning player goes to the other team only if four humans are already on theirs. The team balance at a
-  match reset can cause that, because it doesn't count held slots.
-- A new round zeroes held stats and keeps the slot. A map change starts a new match: nothing is held.
+- Reset balancing only moves humans into unreserved slots. A new round zeroes held stats and keeps the
+  slot. A map change starts a new match: nothing is held.
+- A spectator joins under the normal spectator limits and cannot claim or reserve a player slot.
 - The host can't rejoin: when a listen host leaves, the match ends.
 - Leaving on purpose holds the slot too. The host can't tell it from a dropout.
 - **Reconnecting before the host has noticed the drop:** a crashed or disconnected game stays "connected" on the
@@ -37,7 +38,7 @@ restored. Team scores belong to the match and were never lost.
 | Option | Default | Effect |
 |---|---|---|
 | `?Rejoin=0` | 1 | Turns all of this off |
-| `?RejoinWindow=N` | 90 | Seconds a slot is held, 0 to 300 |
+| `?RejoinWindow=N` | 90 | Seconds a slot is held, 1 to 300. Zero also disables rejoin. |
 
 They can also be set as `bAllowRejoin` and `RejoinWindow` under `[/Script/Shieldbreak.ShieldbreakGameMode]` in
 `Config/DefaultGame.ini`. A map change from the menu keeps the launch URL's options.
@@ -78,10 +79,11 @@ Check each of these and read the host log's `Rejoin:` lines:
 
 1. **Normal leave.** A gets some kills and deaths, then leaves from the Esc menu. A bot takes the place. Join
    again within 90 s: same team, same scoreboard numbers, still 4v4, no extra bot.
-2. **Crash.** End A's process in Task Manager and restart it at once. Expected: the host logs "dropping their
-   silent connection", then "is back". If the host had already timed A out, only "is back" appears.
+2. **Crash.** End A's process in Task Manager. Try once before five seconds of silence and again after five seconds.
+   Before five seconds, the stale connection remains. After five seconds, the host logs "dropping their silent
+   connection", then "is back". If the host already timed A out, only "is back" appears.
 3. **Expired.** Leave, wait more than 90 s, join. A starts at zero.
-4. **Off.** Host with `?Rejoin=0`. A starts at zero, and no `Rejoin:` lines appear.
+4. **Off.** Repeat with `?Rejoin=0` and with `?RejoinWindow=0`. A starts at zero, and no `Rejoin:` lines appear.
 5. **Other player.** While A is out, join B. B starts at zero and the teams stay at most four. A then returns.
 6. **Between rounds.** Leave just before a match ends and return after the reset: same team, zero stats.
 7. **Objective modes.** Repeat step 1 in CTF while carrying the flag. The flag drops and later returns.

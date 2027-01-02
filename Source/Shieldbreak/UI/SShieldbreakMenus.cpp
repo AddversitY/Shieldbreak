@@ -420,7 +420,10 @@ TSharedRef<SWidget> SShieldbreakControlsMenu::MakeRow(int32 Index)
 			.HoveredSoundOverride(MenuSound(false))
 			.OnClicked_Lambda([this, Index]()
 			{
-				Capturing = Index;
+				if (!ShowsGamepad())
+				{
+					Capturing = Index;
+				}
 				return FReply::Handled();
 			})
 			[

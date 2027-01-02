@@ -225,11 +225,12 @@ void AShieldbreakGameMode::StartPlay()
 
 void AShieldbreakGameMode::PreLogin(const FString& Options, const FString& Address, const FUniqueNetIdRepl& UniqueId, FString& ErrorMessage)
 {
+	const bool bSpectator = UGameplayStatics::GetIntOption(Options, TEXT("SpectatorOnly"), 0) == 1;
 	// Before Super, whose capacity check would otherwise still count the dead connection.
 	const FString Key = GetRejoinKey(Options);
 	DropStaleConnection(Key);
 	Super::PreLogin(Options, Address, UniqueId, ErrorMessage);
-	if (ErrorMessage.IsEmpty() && IsHeldForRejoin(Key))
+	if (ErrorMessage.IsEmpty() && !bSpectator && IsHeldForRejoin(Key))
 	{
 		ErrorMessage = TEXT("Server full.");
 	}
@@ -241,7 +242,7 @@ APlayerController* AShieldbreakGameMode::Login(UPlayer* NewPlayer, ENetRole InRe
 	// Checked again: the client loads the map between PreLogin and here.
 	const FString Key = GetRejoinKey(Options);
 	DropStaleConnection(Key);
-	if (IsHeldForRejoin(Key))
+	if (UGameplayStatics::GetIntOption(Options, TEXT("SpectatorOnly"), 0) != 1 && IsHeldForRejoin(Key))
 	{
 		ErrorMessage = TEXT("Server full.");
 		return nullptr;
@@ -249,7 +250,7 @@ APlayerController* AShieldbreakGameMode::Login(UPlayer* NewPlayer, ENetRole InRe
 	APlayerController* NewController = Super::Login(NewPlayer, InRemoteRole, Portal, Options, UniqueId, ErrorMessage);
 	AShieldbreakPlayerState* NewState = NewController ? NewController->GetPlayerState<AShieldbreakPlayerState>() : nullptr;
 	// Two players with one token (two games sharing a settings file): only the first can rejoin.
-	if (NewState && !IsRejoinKeyInUse(Key, NewState))
+	if (NewState && !NewState->IsOnlyASpectator() && !IsRejoinKeyInUse(Key, NewState))
 	{
 		NewState->SetRejoinKey(Key);
 	}
@@ -261,6 +262,12 @@ void AShieldbreakGameMode::PostLogin(APlayerController* NewPlayer)
 	if (bFrontEnd) { Super::PostLogin(NewPlayer); return; }
 
 	AShieldbreakPlayerState* NewState = NewPlayer ? NewPlayer->GetPlayerState<AShieldbreakPlayerState>() : nullptr;
+	if (NewState && NewState->IsOnlyASpectator())
+	{
+		ChangeName(NewPlayer, FString(), false);
+		Super::PostLogin(NewPlayer);
+		return;
+	}
 	FShieldbreakRejoinRecord Record;
 	const bool bRejoined = NewState && RejoinSlots.Claim(NewState->GetRejoinKey(), FPlatformTime::Seconds(), Record);
 	const uint8 Team = PickArrivalTeam(NewState, bRejoined ? &Record : nullptr);
@@ -304,7 +311,8 @@ void AShieldbreakGameMode::Logout(AController* Exiting)
 
 FString AShieldbreakGameMode::GetRejoinKey(const FString& Options) const
 {
-	return bAllowRejoin && !bFrontEnd
+	return bAllowRejoin && RejoinWindow > 0.f && !bFrontEnd
+		&& UGameplayStatics::GetIntOption(Options, TEXT("SpectatorOnly"), 0) != 1
 		? ShieldbreakRejoin::SanitizeKey(UGameplayStatics::ParseOption(Options, ShieldbreakRejoin::UrlOption))
 		: FString();
 }
@@ -415,7 +423,8 @@ uint8 AShieldbreakGameMode::PickArrivalTeam(const APlayerState* ForState, const 
 	for (const APlayerState* Other : GameState->PlayerArray)
 	{
 		const AShieldbreakPlayerState* OtherState = Cast<AShieldbreakPlayerState>(Other);
-		if (IsValid(OtherState) && OtherState != ForState && OtherState->GetTeamId() < ShieldbreakTeams::NumTeams)
+		if (IsValid(OtherState) && OtherState != ForState && !OtherState->IsOnlyASpectator()
+			&& OtherState->GetTeamId() < ShieldbreakTeams::NumTeams)
 		{
 			++(OtherState->IsABot() ? BotCounts : Humans)[OtherState->GetTeamId()];
 		}
@@ -435,7 +444,8 @@ void AShieldbreakGameMode::MakeRoomForArrival(const APlayerState* ForState, uint
 			for (const APlayerState* Other : GameState->PlayerArray)
 			{
 				const AShieldbreakPlayerState* OtherState = Cast<AShieldbreakPlayerState>(Other);
-				Count += IsValid(OtherState) && OtherState != ForState && OtherState->GetTeamId() == Team ? 1 : 0;
+				Count += IsValid(OtherState) && OtherState != ForState && !OtherState->IsOnlyASpectator()
+					&& OtherState->GetTeamId() == Team ? 1 : 0;
 			}
 			return Count;
 		};
@@ -1116,7 +1126,8 @@ void AShieldbreakGameMode::AssignTeam(AController* ForController)
 			for (const APlayerState* Other : GameState->PlayerArray)
 			{
 				const AShieldbreakPlayerState* OtherState = Cast<AShieldbreakPlayerState>(Other);
-				if (OtherState && OtherState != ForState && OtherState->GetTeamId() < ShieldbreakTeams::NumTeams)
+				if (OtherState && OtherState != ForState && !OtherState->IsOnlyASpectator()
+					&& OtherState->GetTeamId() < ShieldbreakTeams::NumTeams)
 				{
 					++Counts[OtherState->GetTeamId()];
 				}
@@ -1169,7 +1180,9 @@ void AShieldbreakGameMode::BalanceTeams()
 	const bool bWhiteHasMore = TeamHumans[ShieldbreakTeams::White].Num() > TeamHumans[ShieldbreakTeams::Black].Num();
 	const uint8 From = bWhiteHasMore ? ShieldbreakTeams::White : ShieldbreakTeams::Black;
 	const uint8 To = bWhiteHasMore ? ShieldbreakTeams::Black : ShieldbreakTeams::White;
-	while (TeamHumans[From].Num() - TeamHumans[To].Num() > ShieldbreakGameModePrivate::MaxHumanLead)
+	const int32 ToHeld = RejoinSlots.NumOnTeam(To, FPlatformTime::Seconds());
+	while (TeamHumans[From].Num() - TeamHumans[To].Num() > ShieldbreakGameModePrivate::MaxHumanLead
+		&& TeamHumans[To].Num() + ToHeld < ShieldbreakMatchRules::PlayersPerTeam)
 	{
 		// Player ids count up as humans join, so the highest is the newest.
 		int32 Newest = 0;

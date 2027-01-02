@@ -193,6 +193,11 @@ void AShieldbreakSelfTest::BuildRoadmapSteps()
 			&& ShieldbreakRejoin::PickTeam(0, Four, Empty, Empty, 4) == 1);
 		Check(TEXT("A newcomer doesn't take the last slot on a team that is holding it"),
 			ShieldbreakRejoin::PickTeam(255, Three, Empty, HeldWhite, 4) == 1);
+		const int32 MixedHumans[2] = { 4, 2 };
+		const int32 HeldBlack[2] = { 0, 1 };
+		const int32 BlackBots[2] = { 0, 2 };
+		Check(TEXT("A returning player can replace a bot even when another seat on the same team is held"),
+			ShieldbreakRejoin::PickTeam(1, MixedHumans, BlackBots, HeldBlack, 4) == 1);
 	}, nullptr, 5.f });
 
 	Steps.Add({ TEXT("Roadmap: controller labels"), [this]()
