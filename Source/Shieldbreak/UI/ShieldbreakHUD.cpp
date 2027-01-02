@@ -24,6 +24,7 @@
 #include "Audio/ShieldbreakMusic.h"
 #include "Game/ShieldbreakMedals.h"
 #include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Player/ShieldbreakMovementComponent.h"
 #include "Player/ShieldbreakPlayerController.h"
 #include "Player/ShieldbreakPlayerState.h"
@@ -205,8 +206,10 @@ void AShieldbreakHUD::DrawHUD()
 	{
 		DrawScoreboard(GameState);
 	}
-	// The controls panel would sit over the reticle while scoped (task 15 shots), so it waits until zoom ends.
-	if (PC && PC->IsHelpVisible() && !(Character && Character->GetScopeBlend() > 0.f))
+	// Gate the startup help at draw time so it stays hidden across HUD creation and recreation during captures.
+	static const bool bSuppressHelpForShots = FParse::Param(FCommandLine::Get(), TEXT("SBArtifactShots"))
+		|| FParse::Param(FCommandLine::Get(), TEXT("SBCleanShots"));
+	if (!bSuppressHelpForShots && PC && PC->IsHelpVisible() && !(Character && Character->GetScopeBlend() > 0.f))
 	{
 		DrawHelp();
 	}

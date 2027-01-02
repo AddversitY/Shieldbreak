@@ -1,6 +1,5 @@
-// Keel's artifacts (-SBTestFilter=artifacts on ?Map=Keel): every imported one is placed as listed, has no collision, shadow,
-// navigation or light, and hangs over the head of a player jumping off whatever stands below it in the map as built.
-// With -SBNoKeelArtifacts the check is that none was built. Art that is not imported yet is an INFO line, not a failure.
+// Keel's artifacts (-SBTestFilter=artifacts on ?Map=Keel): require each mesh and its visual-only instance set,
+// then check clearance over a jumping player. With -SBNoKeelArtifacts require zero artifact components.
 // -SBArtifactShots adds one screenshot per camera in ShieldbreakKeelArtifacts::Cameras. The same cameras run with
 // -SBNoKeelArtifacts for the "before" set (-SBShotTag=<name> names the files, -SBCleanShots hides the HUD).
 
@@ -16,8 +15,10 @@
 #include "Game/ShieldbreakKeelArtifacts.h"
 #include "GameFramework/HUD.h"
 #include "GameFramework/PlayerController.h"
+#include "Math/BoxSphereBounds.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+#include "Visuals/ShieldbreakArt.h"
 
 void AShieldbreakSelfTest::BuildKeelArtifactSteps(const AShieldbreakArena* Arena)
 {
@@ -33,36 +34,78 @@ void AShieldbreakSelfTest::BuildKeelArtifactSteps(const AShieldbreakArena* Arena
 			{
 				return false;
 			}
+
+			TArray<UStaticMeshComponent*> Components;
+			Arena->GetComponents(Components);
+			// The component name still identifies an artifact when it has a fallback mesh or no mesh.
+			Components.RemoveAll([](const UStaticMeshComponent* Component)
+			{
+				const UStaticMesh* Mesh = Component->GetStaticMesh();
+				return !Component->GetName().StartsWith(TEXT("KeelArtifact_"))
+					&& !(Mesh && Mesh->GetName().StartsWith(TEXT("SM_SB_Kit_KeelArtifact_")));
+			});
+			if (FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelArtifacts")))
+			{
+				Check(TEXT("Keel artifacts are left out when turned off"), Components.IsEmpty(),
+					FString::Printf(TEXT("%d artifact components found"), Components.Num()));
+				return true;
+			}
+
+			const TArray<ShieldbreakKeelArtifacts::FPiece>& Pieces = ShieldbreakKeelArtifacts::Pieces();
+			const auto HasNonzeroBounds = [](const FBoxSphereBounds& Bounds)
+			{
+				return !Bounds.ContainsNaN() && Bounds.BoxExtent.GetMin() > 0.0 && Bounds.SphereRadius > 0.0;
+			};
+			TArray<FString> Problems;
+			for (const ShieldbreakKeelArtifacts::FPiece& Piece : Pieces)
+			{
+				const FString MeshName = FString::Printf(TEXT("SM_SB_Kit_KeelArtifact_%s"), Piece.Name);
+				const FString MeshPath = FString::Printf(TEXT("/Game/Shieldbreak/Art/MapKit/%s.%s"), *MeshName, *MeshName);
+				UStaticMesh* Mesh = ShieldbreakArt::Load<UStaticMesh>(*MeshPath);
+				if (!Mesh || Mesh->GetPathName() != MeshPath)
+				{
+					Problems.Add(FString::Printf(TEXT("could not load %s"), *MeshPath));
+					continue;
+				}
+				if (Mesh->GetNumLODs() <= 0 || Mesh->GetNumTriangles(0) <= 0 || !HasNonzeroBounds(Mesh->GetBounds()))
+				{
+					Problems.Add(FString::Printf(TEXT("%s has empty mesh geometry or bounds"), Piece.Name));
+					continue;
+				}
+
+				const FName ComponentName(*FString::Printf(TEXT("KeelArtifact_%s"), Piece.Name));
+				UStaticMeshComponent* const* Match = Components.FindByPredicate([ComponentName](const UStaticMeshComponent* Component)
+				{
+					return Component->GetFName() == ComponentName;
+				});
+				const UInstancedStaticMeshComponent* Set = Match ? Cast<UInstancedStaticMeshComponent>(*Match) : nullptr;
+				if (!Set || !Set->IsRegistered() || Set->GetStaticMesh() != Mesh)
+				{
+					Problems.Add(FString::Printf(TEXT("%s has no registered instance set using its mesh"), Piece.Name));
+					continue;
+				}
+				if (Set->GetInstanceCount() != Piece.At.Num() || !HasNonzeroBounds(Set->Bounds)
+					|| Set->GetCollisionEnabled() != ECollisionEnabled::NoCollision || Set->CastShadow
+					|| Set->CanEverAffectNavigation() || Set->bAffectDistanceFieldLighting)
+				{
+					Problems.Add(FString::Printf(TEXT("%s has wrong instance count, bounds or visual-only settings"), Piece.Name));
+				}
+			}
+			Check(TEXT("Keel artifacts have their expected meshes and visual-only instance sets"),
+				Problems.IsEmpty() && Components.Num() == Pieces.Num(),
+				FString::Printf(TEXT("%d/%d artifact components%s%s"), Components.Num(), Pieces.Num(),
+					Problems.IsEmpty() ? TEXT("") : TEXT("; "), *FString::Join(Problems, TEXT("; "))));
+
 			// Jump height 258 cm (900 cm/s at 1.6 g) plus a 184 cm soldier. Tools/check_keel_artifacts.py holds floors to
 			// the higher Power Jump; here anything solid counts, low cover included.
 			constexpr double Reach = 442.0;
 			const FTransform ToWorld = Arena->GetActorTransform() * FTransform(FVector(0.0, 0.0, Arena->GetLayout().FloorZ));
 			const FCollisionObjectQueryParams Solid(ECC_WorldStatic);
 			const FCollisionQueryParams Params(SCENE_QUERY_STAT(ShieldbreakKeelArtifacts), false);
-			TArray<UInstancedStaticMeshComponent*> Sets;
-			Arena->GetComponents(Sets);
-			TArray<FString> Missing, Wrong, Low;
-			int32 Found = 0;
+			TArray<FString> Low;
 			double Least = TNumericLimits<double>::Max();
-			for (const ShieldbreakKeelArtifacts::FPiece& Piece : ShieldbreakKeelArtifacts::Pieces())
+			for (const ShieldbreakKeelArtifacts::FPiece& Piece : Pieces)
 			{
-				const FString MeshName = FString::Printf(TEXT("SM_SB_Kit_KeelArtifact_%s"), Piece.Name);
-				UInstancedStaticMeshComponent* const* Match = Sets.FindByPredicate([&MeshName](const UInstancedStaticMeshComponent* Set)
-				{
-					return Set && Set->GetStaticMesh() && Set->GetStaticMesh()->GetName() == MeshName;
-				});
-				if (!Match)
-				{
-					Missing.Add(Piece.Name);
-					continue;
-				}
-				++Found;
-				const UInstancedStaticMeshComponent* Set = *Match;
-				if (Set->GetInstanceCount() != Piece.At.Num() || Set->GetCollisionEnabled() != ECollisionEnabled::NoCollision
-					|| Set->CastShadow || Set->CanEverAffectNavigation() || Set->bAffectDistanceFieldLighting)
-				{
-					Wrong.Add(Piece.Name);
-				}
 				for (const FTransform& Where : Piece.At)
 				{
 					for (const FBox& Volume : Piece.Volumes)
@@ -91,22 +134,9 @@ void AShieldbreakSelfTest::BuildKeelArtifactSteps(const AShieldbreakArena* Arena
 					}
 				}
 			}
-			if (!ShieldbreakKeelArtifacts::IsOn(Arena->GetMapId()))
-			{
-				Check(TEXT("Keel artifacts are left out when turned off"), Found == 0, FString::Printf(TEXT("%d kinds found"), Found));
-				return true;
-			}
-			if (Missing.Num() > 0)
-			{
-				Lines.Add(FString::Printf(TEXT("INFO  Keel artifacts not imported: %s (run Tools\\ImportKeelArtifacts.bat)"), *FString::Join(Missing, TEXT(", "))));
-			}
-			if (Found > 0)
-			{
-				Check(TEXT("Keel artifacts are placed as listed, with no collision, shadow or navigation"), Wrong.Num() == 0,
-					FString::Printf(TEXT("%d kinds; wrong: %s"), Found, Wrong.Num() > 0 ? *FString::Join(Wrong, TEXT(", ")) : TEXT("none")));
-				Check(TEXT("Keel artifacts hang over a jumping player's head"), Low.Num() == 0,
-					FString::Printf(TEXT("least drop %.0f cm, needs %.0f%s%s"), Least, Reach, Low.Num() > 0 ? TEXT("; ") : TEXT(""), *FString::Join(Low, TEXT("; "))));
-			}
+			Check(TEXT("Keel artifact placements clear a jumping player's head"), Low.IsEmpty(),
+				FString::Printf(TEXT("least drop %.0f cm, needs %.0f%s%s"), Least, Reach,
+					Low.IsEmpty() ? TEXT("") : TEXT("; "), *FString::Join(Low, TEXT("; "))));
 			return true;
 		}, 10.f });
 

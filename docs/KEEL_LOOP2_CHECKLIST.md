@@ -1,8 +1,23 @@
 # Keel Loop 2 — Desktop Verification Checklist & Deferred Roadmap
 
-**Branch:** `mm/keel-loop2/merged` (integrates `artifacts-opus` A1, `layout-astra` L1, `netparity-sol` L2, `extra-sonnet` D1 on top of PR #47 `4ac1259c`).
-**Target machine:** DESKTOP-888HMR5 (`C:\Users\addve\Documents\ChatGPT\Shieldbreak`, UE 5.8.4 at `C:\Users\addve\Epic Games\UE_5.8`, Blender 5.3).
-**Status:** Cloud work is uncompiled and untested in Unreal. All builds, imports, tests, FPS runs, and screenshots below must run **sequentially** on the desktop after claiming the desktop in `docs/COORDINATION.md` and pushing the claim.
+Keel loop 2 merged in PR #50 and is included in `main` at `6ae68555`. All six imported meshes are committed through Git LFS.
+The historical desktop results below come from the January 2 loop 2 runs on `d86aec8b` and `ade54176`.
+See [COORDINATION.md](COORDINATION.md) for the run log.
+
+| Desktop check | Recorded loop 2 result |
+|---|---|
+| UE 5.8.4 import and build | Six meshes imported. Editor build passed with the VS 2022 AutoSDK workaround. |
+| Full self-test (Crucible) | 229/229 on `ade54176`, 135.3 FPS with four bots |
+| Keel tour | 77/77 on `ade54176`, 163.5 FPS with four bots |
+| Default traversal | 24/24 on `ade54176`, nearest stairs 280 cm across 14 openings |
+| Artifacts | 4/4 with artifacts on `ade54176`, 3/3 with artifacts off on the earlier `d86aec8b` build |
+| 1080p fixed view | 98.3 FPS median with artifacts and 98.1 FPS without on `ade54176` |
+| Keel local network | Default listen/client join passed on `d86aec8b`. Flag mismatch passed on both builds. |
+| Screenshots | Final game captures are under `/workspace/shieldbreak-tests/keel-loop2/final/`. The controls panel obscured parts of `a01` and `a03`. |
+
+The checklist below is for reruns. Desktop verification of the stricter artifact checks and clean artifact captures is pending.
+Run desktop builds and checks sequentially on DESKTOP-888HMR5 (`C:\Users\addve\Documents\ChatGPT\Shieldbreak`,
+UE 5.8.4 at `C:\Users\addve\Epic Games\UE_5.8`, Blender 5.3).
 
 ---
 
@@ -12,8 +27,8 @@
 
 - [ ] Close heavy background apps (browsers, capture tools, updaters, games).
 - [ ] Claim the desktop in `docs/COORDINATION.md` and push before launching Unreal or building.
-- [ ] Confirm checkout is on `mm/keel-loop2/merged` and `git status` is clean except the known local `Config/DefaultEngine.ini` edit and untracked `fx1run/`.
-- [ ] Confirm Git LFS assets are real binaries (not ~1 KB pointers).
+- [ ] Confirm the checkout is at the revision being verified and record its SHA. Preserve the known local `Config/DefaultEngine.ini` edit and untracked `fx1run/`.
+- [ ] Run `git lfs pull` and confirm the six artifact `.uasset` files are hydrated.
 - [ ] Confirm Visual Studio 2022 C++ toolchain is available (or apply the `UE_SDKS_ROOT` AutoSDK workaround if the instance list is still empty).
 
 ### 1. Blender 5.3 Artifact Build (optional if FBXs are already committed)
@@ -27,16 +42,18 @@ python Tools\check_keel_artifacts.py
 ```
 
 - [ ] Verify all six meshes pass outward faces, triangle budget (600–2,200 tris; 17,124 tris total across 11 placed pieces), and declared bounding boxes in `Art/Export/MapKit/keel_artifacts_report.txt`.
-- [ ] Re-run `Tools\check_keel_artifacts.py` after merging L1 (B1–B5) so clearances are checked against the final layout, not just the brief boxes.
-  - Expected Power Jump headroom from `docs/KEEL_ARTIFACTS.md`: Keelstone `6 cm` (centerline over lift rider), Tourniquet `463 cm`, Choir `129 cm`, Astrolabe `152 cm`, Semaphore `75 cm`, Mooring Winch `53 cm`.
+- [ ] Run `Tools\check_keel_artifacts.py` against the current layout.
+  - Expected Power Jump headroom with B1–B5 on is 34 cm for Keelstone (over the lift rider), 463 cm for Tourniquet, 129 cm for Choir, 92 cm for Astrolabe, 75 cm for Semaphore, and 53 cm for Mooring Winch.
 
-### 2. UE 5.8 Import (6 Blender Artifacts + Nanite)
+### 2. UE 5.8 Import (optional)
+
+Use the committed Git LFS imports for ordinary verification. Reimport after changing the FBXs.
 
 ```bat
 Tools\ImportKeelArtifacts.bat
 ```
 
-- [ ] Check `Saved\Logs\MapArtImport.txt` reports `RESULT OK` with all six meshes:
+- [ ] Check `Saved\Logs\MapArtImport.txt` for `RESULT OK, 6 meshes` and these assets:
   - `SM_SB_Kit_KeelArtifact_Keelstone`
   - `SM_SB_Kit_KeelArtifact_Tourniquet`
   - `SM_SB_Kit_KeelArtifact_Choir`
@@ -44,8 +61,8 @@ Tools\ImportKeelArtifacts.bat
   - `SM_SB_Kit_KeelArtifact_Semaphore`
   - `SM_SB_Kit_KeelArtifact_MooringWinch`
 - [ ] Check `Saved\Logs\KeelShellNanite.txt` lists all six with Nanite enabled.
-- [ ] Verify the six imported `.uasset` files under `Content\Shieldbreak\Art\MapKit\` are > 1 KB (real assets, not LFS pointers).
-- [ ] Revert unrelated import noise (`Config/DefaultEngine.ini` Android block or re-saved `MI_SB_Hull*` materials with unchanged values); commit only the six new `.uasset` files via Git LFS.
+- [ ] Verify the imported assets are under `Content/Shieldbreak/Art/MapKit/` (`/Game/Shieldbreak/Art/MapKit` in Unreal).
+- [ ] Include intentional `.uasset` updates through Git LFS. Exclude unrelated changes to `Config/DefaultEngine.ini` and unchanged material instances re-saved by the importer.
 
 ### 3. C++ Editor Build
 
@@ -54,7 +71,7 @@ set "UE=%USERPROFILE%\Epic Games\UE_5.8\Engine"
 call "%UE%\Build\BatchFiles\Build.bat" ShieldbreakEditor Win64 Development -Project="%CD%\Shieldbreak.uproject" -WaitMutex -NoHotReload -MaxParallelActions=2
 ```
 
-- [ ] Confirm exit code `0` with no errors in `ShieldbreakKeelArtifacts.cpp`, `ShieldbreakArena.cpp`, `ShieldbreakGameState.cpp`, `ShieldbreakKeelTraversalSteps.cpp`, `ShieldbreakKeelArtifactSteps.cpp`, or `ShieldbreakNetworkTest.cpp`.
+- [ ] Confirm exit code `0`, including compilation of `ShieldbreakKeelArtifactSteps.cpp` and `ShieldbreakHUD.cpp` for the review fixes.
 - [ ] Record any new warnings.
 
 ### 4. Automated Runner Option (`Tools\VerifyKeelLoop2.ps1`)
@@ -81,10 +98,11 @@ start "" /wait "%UE%\Binaries\Win64\UnrealEditor.exe" "%CD%\Shieldbreak.uproject
 start "" /wait "%UE%\Binaries\Win64\UnrealEditor.exe" "%CD%\Shieldbreak.uproject" "/Engine/Maps/Entry?Map=Keel?Mode=Slayer" -game -windowed -ResX=1280 -ResY=720 -log -SBSelfTest -SBTestFilter=artifacts
 ```
 
-- [ ] `Saved\Logs\SelfTest.txt`: target `229/229` (note if the known intermittent ragdoll pile-up flake fires; do not relax thresholds).
+- [ ] `Saved\Logs\SelfTest.txt`: compare the result to the 229/229 loop 2 baseline and note any failures, including the intermittent ragdoll pile-up check.
 - [ ] `Saved\Logs\SelfTest-Keel.txt`: confirm all checks pass (including zero stuck bots, Keel window material check, and no deprecated `r.TranslucencyLightingVolumeDim` error/stall at Keel load).
-- [ ] `Saved\Logs\SelfTest-Filtered.txt` (`-SBTestFilter=artifacts`): all artifact checks pass with no missing-mesh warning.
-- [ ] Note the 4-bot average FPS for comparison (prior Loop 1 session: `97.3–97.7` Keel tour, `113.3` full suite).
+- [ ] In `Saved\Logs\SelfTest-Filtered.txt`, confirm the default run passes the mesh and clearance checks, with six components and the expected instance count per kind (eleven instances total). With `-SBNoKeelArtifacts`, confirm zero artifact components.
+- [ ] In a disposable desktop checkout, launch the default artifact check with one mesh missing. Confirm `FAIL` names the missing asset and the report records a failure. Restore the mesh before further runs.
+- [ ] Record the four-bot average FPS from the full suite and Keel tour alongside the recorded loop 2 runs above.
 
 ### 6. Traversal Tests (Default B1–B5 On vs Toggles Off)
 
@@ -107,7 +125,7 @@ start "" /wait "%UE%\Binaries\Win64\UnrealEditor.exe" "%CD%\Shieldbreak.uproject
   - `B4 long lanes interrupted, flag stands screened from Pod`
   - `B5 crane steps, low rims, catwalk cover and open lift exits`
   - `B1 top landing join is bare and the helm consoles clear the stair curbs` (needs the local art packs)
-- [ ] Optional negative check: verify `-SBNoKeelDoorLandings` disables B2 and fails the landing check as expected; `-SBNoKeelTraversalFix` disables landings and B1.
+- [ ] Optional negative checks. `-SBNoKeelDoorLandings` also disables B2. `-SBNoKeelTraversalFix` also disables landings, B1 and B2. On `ade54176` the latter run gave 8 passes and 3 expected failures, including 0 cm at flank doors and 170 cm at bridge side doors.
 
 ### 7. Network Parity & Flag Mismatch Test (L2)
 
@@ -115,15 +133,15 @@ start "" /wait "%UE%\Binaries\Win64\UnrealEditor.exe" "%CD%\Shieldbreak.uproject
 # Normal Keel local listen/client join
 powershell -ExecutionPolicy Bypass -File Tools\TestArenaNetwork.ps1 -Map Keel
 
-# Forced mismatch: host runs default (0x0000007F), client launches with -SBNoKeelDoorLandings (0x0000007D)
+# Forced mismatch: host runs default (0x0000007F), client launches with all seven switches off (0x00000000)
 powershell -ExecutionPolicy Bypass -File Tools\TestArenaNetwork.ps1 -Map Keel -TestKeelFlagMismatch
 ```
 
 - [ ] Normal join prints `PASS: Keel client joined, built the same map, and ran for 30 game seconds without arena reference errors.`
 - [ ] Mismatch run prints `PASS: the mismatched client rebuilt Keel and matched the server collision, movement-base names and floor traces.`
 - [ ] Confirm in the client log:
-  - Initial `Keel flag parity: PASS flags=0x0000007D`
-  - `KeelLayoutFlags synced from server: 0x8000007F (was 0x0000007D)`
+  - Initial `Keel flag parity: PASS flags=0x00000000`
+  - `KeelLayoutFlags synced from server: 0x8000007F (was 0x00000000)`
   - Post-rebuild `Keel flag parity: PASS flags=0x0000007F` with `geometry`, `bases`, and `floor` matching the host build.
   - Zero `SupportsObject`, `GetObjectFromNetGUID`, `Unable to resolve`, or `Stably named sub-object not found` errors.
 
@@ -137,13 +155,13 @@ start "" /wait "%UE%\Binaries\Win64\UnrealEditor.exe" "%CD%\Shieldbreak.uproject
 start "" /wait "%UE%\Binaries\Win64\UnrealEditor.exe" "%CD%\Shieldbreak.uproject" "/Engine/Maps/Entry?Map=Keel?Mode=Slayer" -game -log -SBSelfTest -SBShots -SBHeroShots -SBCleanShots -windowed -ResX=1920 -ResY=1080 -ForceRes -SBNoKeelArtifacts -SBShotTag=noart1
 ```
 
-| Variant | Run 1 | Run 2 | Run 3 | Median | Spread |
-|---|---:|---:|---:|---:|---:|
-| Default (with artifacts + B1–B5) | | | | **≥ 78.1** | ≤ 5% |
-| `-SBNoKeelArtifacts` | | | | **≥ 78.1** | ≤ 5% |
-| Delta (default − noartifacts) | | | | **target ≥ -1.5 FPS** | |
+| Recorded on `ade54176` | Run 1 | Run 2 | Run 3 | Median |
+|---|---:|---:|---:|---:|
+| Default (with artifacts + B1–B5) | 98.3 | 97.9 | 98.4 | **98.3 FPS** |
+| `-SBNoKeelArtifacts` | 98.1 | 98.1 | 97.6 | **98.1 FPS** |
+| Delta (default minus artifacts off) | | | | **+0.2 FPS** |
 
-- [ ] Both medians are **≥ 78.1 FPS** (prior Loop 1 baseline median: `83.4 FPS`).
+- [ ] Both medians are **≥ 78.1 FPS**. Loop 1 recorded 83.4 FPS in a separate session.
 - [ ] Artifact cost is within the `1.5 FPS` budget (if over budget, **Mooring Winch** is 4 of 11 pieces / 36% of tris — candidate to cut first).
 - [ ] Run-to-run spread is ≤ 5%; if noisy, check background CPU / shader compilation and rerun.
 - [ ] Also note the 4-bot average FPS from the Keel tour since the fixed spawn camera may not see every hanging artifact.
@@ -151,6 +169,8 @@ start "" /wait "%UE%\Binaries\Win64\UnrealEditor.exe" "%CD%\Shieldbreak.uproject
 ### 9. Before / After Screenshot Checklist
 
 #### A. Six Blender Artifacts (`-SBArtifactShots`, default vs `-SBNoKeelArtifacts`)
+
+- [ ] Check all twelve `a01`–`a12` captures for the controls panel, especially `a01` and `a03`. Repeat the after command omitting only `-SBCleanShots` to verify that `-SBArtifactShots` also suppresses the panel on its own.
 
 ```bat
 :: After (artifacts ON)
@@ -214,7 +234,7 @@ These remaining open items from `docs/COORDINATION.md` and `docs/HANDOFF.md` do 
 | **P2** | **Body-contact reactions (`sb.BodyContact`) verification** | Uncompiled local branch `mm/shieldbreak-body-collision/merged` (`3b63be94`, 7 self-tests via `-SBTestFilter=BodyContact`). Map-independent cosmetic wall/railing reactions. | Independent of Keel layout/artifacts; needs desktop build & test. |
 | **P2** | **Weapon reload audio timing & sidearm polish** | `COORDINATION.md` Nov 11 / Nov 10: align reload audio bank/timing to sequence, sidearm smeared slide edge & cloudy rear sight insert, blurry sniper mag texture, BR idle/reload hand checks. | **Gated:** reload visuals themselves remain frozen pending Vincent's review (do not re-key without his approval). |
 | **P2** | **First-person lighting / exposure check for weapons & gloves** | `COORDINATION.md` Nov 4 (Task 7): unlit shot shows correct mid-grey gun and dark glove, so FP contrast is driven by FP fill/exposure. Check `sb.FPSheen` / `sb.FPLight` across weapons on a non-Keel fixture (Crucible). | Small, scoped lighting pass; measure FPS before/after. |
-| **P2** | **Update `docs/HANDOFF.md` top section** | Top summary is still dated `2026-12-09` (PR #37). Refresh to reflect PR #39/#40, Goal 2, and Keel Loop 1/2 once Loop 2 desktop results are in. | Docs-only; wait for Loop 2 numbers so it records verified state. |
+| **P2** | **Update `docs/HANDOFF.md` top section** | The January 2 handoff predates the final loop 2 measurements and the PR #50 merge. Record the desktop results and merged revision. | Docs-only; use the loop 2 entries in `COORDINATION.md`. |
 | **P3** | **Online / Epic Relay setup (`docs/EOS_SETUP.md`)** | Internet join codes via Epic's free relay; human playtest, online join, and 8-human 4v4 verification. | Requires Vincent's Epic developer portal setup; do not claim online/8-human results until verified. |
 | **P3** | **Tripo Battle Rifle pilot conversion prep** | Write conversion checklist mirroring `Art/blender/import_tripo_soldier.py` + `DumpGripData.bat` → `pose_grips.py` step so conversion is same-day when Vincent drops his GLB. | **Gated:** Vincent runs Tripo generation himself; never spend his credits. |
 | **P3** | **Other maps (Creekbed / Spire) deferred passes** | Creekbed outpost FPS before/after & Step 0 baseline (`docs/CREEKBED_SLICE_PLAN.md`); Spire lower silhouette / moving player-view review. | **Gated:** paused until Keel is officially signed off as done. |
