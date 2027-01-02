@@ -1342,7 +1342,6 @@ void AShieldbreakHUD::DrawTips(const AShieldbreakCharacter* Character)
 	}
 
 	constexpr float TipSeconds = 7.f;
-	constexpr int32 TipCount = 6;
 	const float Elapsed = World->GetTimeSeconds() - TipsStartTime;
 	const int32 Index = FMath::FloorToInt(Elapsed / TipSeconds);
 	if (Index < 0 || Index >= TipCount)
@@ -1351,30 +1350,7 @@ void AShieldbreakHUD::DrawTips(const AShieldbreakCharacter* Character)
 	}
 
 	// Only format the visible tip. Bindings can change during its seven seconds.
-	const UShieldbreakInputSet* Inputs = UShieldbreakInputSet::Get();
-	auto K = [this, Inputs](const TCHAR* Id) { return Inputs->GetKeyName(Id, bGamepadLabels); };
-	FString Tip;
-	switch (Index)
-	{
-	case 0:
-		Tip = FString::Printf(TEXT("Shields recharge when you stop taking damage. Break an enemy's shield, then finish with a headshot or melee [%s]."), *K(TEXT("Melee")));
-		break;
-	case 1:
-		Tip = FString::Printf(TEXT("Throw a grenade [%s] and bank it off a wall to reach around corners."), *K(TEXT("Grenade")));
-		break;
-	case 2:
-		Tip = FString::Printf(TEXT("While recharging, tap [%s] in the amber window to refill your shield. A miss restarts the recharge."), *K(TEXT("ReloadVent")));
-		break;
-	case 3:
-		Tip = FString::Printf(TEXT("Sprint [%s], then crouch [%s] to slide. Jump out of a slide to keep your speed."), *K(TEXT("Sprint")), *K(TEXT("CrouchSlide")));
-		break;
-	case 4:
-		Tip = FString::Printf(TEXT("Pick up weapons with [%s]. Swap between your two guns with [%s]."), *K(TEXT("Interact")), *K(TEXT("SwapWeapon")));
-		break;
-	case 5:
-		Tip = FString::Printf(TEXT("Power weapons respawn on a timer. Press [%s] for controls or open the menu [%s] to turn off tips."), *K(TEXT("ToggleHelp")), *K(TEXT("Pause")));
-		break;
-	}
+	const FString Tip = MakeTip(Index, bGamepadLabels);
 	const float Local = Elapsed - Index * TipSeconds;
 	const float Alpha = FMath::Clamp(FMath::Min(Local / 0.4f, (TipSeconds - Local) / 0.6f), 0.f, 1.f);
 
@@ -1388,21 +1364,42 @@ void AShieldbreakHUD::DrawTips(const AShieldbreakCharacter* Character)
 	Text(Tip, Canvas->ClipX * 0.5f, Y + 28.f * S, White.CopyWithNewOpacity(Alpha), Font, S, true, false, W - 40.f * S);
 }
 
-void AShieldbreakHUD::DrawHelp()
+FString AShieldbreakHUD::MakeTip(int32 Index, bool bGamepad)
 {
-	using namespace ShieldbreakHUDPrivate;
-
 	const UShieldbreakInputSet* Inputs = UShieldbreakInputSet::Get();
-	auto K = [this, Inputs](const TCHAR* Id) { return Inputs->GetKeyName(Id, bGamepadLabels); };
-	const FString Move = bGamepadLabels ? K(TEXT("MoveForward")) : FString::Printf(TEXT("%s %s %s %s"),
+	auto K = [Inputs, bGamepad](const TCHAR* Id) { return Inputs->GetKeyName(Id, bGamepad); };
+	switch (Index)
+	{
+	case 0:
+		return FString::Printf(TEXT("Shields recharge when you stop taking damage. Break an enemy's shield, then finish with a headshot or melee [%s]."), *K(TEXT("Melee")));
+	case 1:
+		return FString::Printf(TEXT("Throw a grenade [%s] and bank it off a wall to reach around corners."), *K(TEXT("Grenade")));
+	case 2:
+		return FString::Printf(TEXT("While recharging, tap [%s] in the amber window to refill your shield. A miss empties it and restarts the recharge."), *K(TEXT("ReloadVent")));
+	case 3:
+		return FString::Printf(TEXT("Hold sprint [%s], then crouch [%s] to slide. Jump out of a slide to keep your speed."), *K(TEXT("Sprint")), *K(TEXT("CrouchSlide")));
+	case 4:
+		return FString::Printf(TEXT("Pick up weapons with [%s]. Swap between your two guns with [%s]."), *K(TEXT("Interact")), *K(TEXT("SwapWeapon")));
+	case 5:
+		return FString::Printf(TEXT("Power weapons respawn on a timer. Press [%s] for controls. Turn tips off under Settings in the menu [%s]."), *K(TEXT("ToggleHelp")), *K(TEXT("Pause")));
+	default:
+		return FString();
+	}
+}
+
+TArray<FString> AShieldbreakHUD::MakeHelpLines(bool bGamepad)
+{
+	const UShieldbreakInputSet* Inputs = UShieldbreakInputSet::Get();
+	auto K = [Inputs, bGamepad](const TCHAR* Id) { return Inputs->GetKeyName(Id, bGamepad); };
+	const FString Move = bGamepad ? K(TEXT("MoveForward")) : FString::Printf(TEXT("%s %s %s %s"),
 		*K(TEXT("MoveForward")), *K(TEXT("MoveLeft")), *K(TEXT("MoveBack")), *K(TEXT("MoveRight")));
 
-	const TArray<FString> Lines =
+	TArray<FString> Lines =
 	{
 		FString::Printf(TEXT("SHIELDBREAK   /   %s      [%s] close      [%s] menu"),
-			bGamepadLabels ? TEXT("GAMEPAD") : TEXT("KEYBOARD + MOUSE"), *K(TEXT("ToggleHelp")), *K(TEXT("Pause"))),
+			bGamepad ? TEXT("GAMEPAD") : TEXT("KEYBOARD + MOUSE"), *K(TEXT("ToggleHelp")), *K(TEXT("Pause"))),
 		TEXT(""),
-		FString::Printf(TEXT("[%s] move    [%s] look    [%s] jump    [%s] sprint    [%s] crouch"),
+		FString::Printf(TEXT("[%s] move    [%s] look    [%s] jump    [%s] sprint (hold)    [%s] crouch"),
 			*Move, *K(TEXT("Look")), *K(TEXT("Jump")), *K(TEXT("Sprint")), *K(TEXT("CrouchSlide"))),
 		FString::Printf(TEXT("[%s] fire    [%s] zoom    [%s] reload / vent    [%s] swap    [%s] pick up"),
 			*K(TEXT("Fire")), *K(TEXT("Zoom")), *K(TEXT("ReloadVent")), *K(TEXT("SwapWeapon")), *K(TEXT("Interact"))),
@@ -1410,17 +1407,30 @@ void AShieldbreakHUD::DrawHelp()
 			*K(TEXT("Melee")), *K(TEXT("Grenade")), *K(TEXT("Equipment")), *K(TEXT("Scoreboard"))),
 		TEXT(""),
 		TEXT("MASTERY"),
-		FString::Printf(TEXT("Hold [%s] to raise Aegis against frontal shots. Explosives and melee get through. Lower it to fire."), *K(TEXT("Equipment"))),
-		TEXT("Hold fire to charge the Rail Lance. Release when the ring turns gold for a one-shot kill."),
-		FString::Printf(TEXT("Overcharge Vent   Tap [%s] in the amber window for a full shield and overshield. A miss restarts recharge."), *K(TEXT("ReloadVent"))),
-		FString::Printf(TEXT("Break Pulse   Press [%s] as your shield pops to knock enemies back and strip nearby shields."), *K(TEXT("Melee"))),
-		TEXT("Momentum Carry   Sprint, crouch to slide, then jump to keep your speed. Slide downhill to go faster."),
-		FString::Printf(TEXT("Power Jump   Crouch, hold [%s], then release for up to 1.5x height. Charging slows you down."), *K(TEXT("Jump"))),
+		FString::Printf(TEXT("Aegis (pickup)   Hold [%s] to block frontal shots. Explosives and melee get through. Lower it to fire."), *K(TEXT("Equipment"))),
+		FString::Printf(TEXT("Rail Lance   Hold [%s] to charge. Release when the ring turns gold for a one-shot kill."), *K(TEXT("Fire"))),
+		FString::Printf(TEXT("Overcharge Vent   Tap [%s] in the amber window for a full shield and overshield. A miss empties your shield."), *K(TEXT("ReloadVent"))),
+		FString::Printf(TEXT("Break Pulse   Press [%s] as your shield pops to knock enemies back and damage their shields."), *K(TEXT("Melee"))),
+		FString::Printf(TEXT("Momentum Carry   Hold [%s], crouch to slide, then jump to keep your speed. Slide downhill to go faster."), *K(TEXT("Sprint"))),
+		FString::Printf(TEXT("Power Jump   Crouch [%s], hold jump [%s], then release for up to 1.5x height. Charging slows you down."),
+			*K(TEXT("CrouchSlide")), *K(TEXT("Jump"))),
 		TEXT("Motion Tracker   Fast enemies show within 25 m. Crouch-walk to stay hidden."),
-		TEXT(""),
-		TEXT("Host console [~]    SB_Bots <n>    SB_Skill <0-3>"),
-		TEXT("SB_Map <Keel|Bastion|Sanctum|Creekbed|Spire> <Slayer|CTF|KOTH|Oddball>"),
 	};
+	// The console needs a keyboard.
+	if (!bGamepad)
+	{
+		Lines.Add(TEXT(""));
+		Lines.Add(TEXT("Host console [~]    SB_Bots <n>    SB_Skill <0-3>"));
+		Lines.Add(TEXT("SB_Map <Keel|Bastion|Sanctum|Creekbed|Spire> <Slayer|CTF|KOTH|Oddball>"));
+	}
+	return Lines;
+}
+
+void AShieldbreakHUD::DrawHelp()
+{
+	using namespace ShieldbreakHUDPrivate;
+
+	const TArray<FString> Lines = MakeHelpLines(bGamepadLabels);
 
 	UFont* Font = GEngine->GetSmallFont();
 	const float W = 900.f * S;

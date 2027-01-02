@@ -2,7 +2,9 @@
 
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
+#include "Engine/World.h"
 #include "Framework/Application/SlateApplication.h"
+#include "GameFramework/PlayerController.h"
 #include "InputCoreTypes.h"
 #include "Player/ShieldbreakInputSet.h"
 #include "Player/ShieldbreakSettings.h"
@@ -28,6 +30,14 @@ namespace ShieldbreakOverlayMenusPrivate
 	FSlateFontInfo Font(int32 Size, const ANSICHAR* Weight = "Regular")
 	{
 		return FCoreStyle::GetDefaultFontStyle(Weight, Size);
+	}
+
+	/** True while a controller was the last device used. Read every paint, so the labels switch as the player does. */
+	bool ShowsGamepad()
+	{
+		const UWorld* World = GEngine && GEngine->GameViewport ? GEngine->GameViewport->GetWorld() : nullptr;
+		const APlayerController* PC = World ? World->GetFirstPlayerController() : nullptr;
+		return UShieldbreakInputSet::UsesGamepad(PC ? PC->GetLocalPlayer() : nullptr);
 	}
 
 	/** Lyra's menu click and hover sounds, loaded once and rooted; silent if the assets are missing. */
@@ -342,14 +352,24 @@ void SShieldbreakControlsMenu::Construct(const FArguments& InArgs)
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 0.f, 0.f, 14.f)
 			[
 				SNew(STextBlock)
-				.Text(LOCTEXT("ControlsHint", "Click a control, then press a key or mouse button. Esc cancels. Gamepad buttons are fixed."))
+				.Text_Lambda([]()
+				{
+					return ShowsGamepad()
+						? LOCTEXT("ControlsPadFixed", "Gamepad buttons are fixed. To change keys, click a control with the mouse, then press a key or mouse button.")
+						: LOCTEXT("ControlsHint", "Click a control, then press a key or mouse button. Esc cancels.");
+				})
 				.Font(Font(12))
 				.ColorAndOpacity(Muted)
 			]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 0.f, 0.f, 8.f)
 			[
 				SNew(STextBlock)
-				.Text(LOCTEXT("ControlsPadHint", "GAMEPAD     Left stick moves     Right stick looks     Menu opens match options"))
+				.Text_Lambda([]()
+				{
+					return ShowsGamepad()
+						? LOCTEXT("ControlsPadDevice", "GAMEPAD     Left stick moves     Right stick looks     Menu opens match options")
+						: LOCTEXT("ControlsKeyDevice", "KEYBOARD + MOUSE     Mouse looks     Esc opens match options");
+				})
 				.Font(Font(12, "Bold")).ColorAndOpacity(Accent)
 			]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
@@ -388,46 +408,35 @@ TSharedRef<SWidget> SShieldbreakControlsMenu::MakeRow(int32 Index)
 		.WidthOverride(458.f)
 		.Padding(FMargin(0.f, 2.f))
 		[
-			SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().FillWidth(1.f)
+			SAssignNew(BindingButton, SButton).ButtonStyle(&ShieldbreakMenuStyle::Button())
+			.ContentPadding(FMargin(8.f, 5.f))
+			.PressedSoundOverride(MenuSound(true))
+			.HoveredSoundOverride(MenuSound(false))
+			.OnClicked_Lambda([this, Index]()
+			{
+				Capturing = Index;
+				return FReply::Handled();
+			})
 			[
-				SAssignNew(BindingButton, SButton).ButtonStyle(&ShieldbreakMenuStyle::Button())
-				.ContentPadding(FMargin(8.f, 5.f))
-				.PressedSoundOverride(MenuSound(true))
-				.HoveredSoundOverride(MenuSound(false))
-				.OnClicked_Lambda([this, Index]()
-				{
-					Capturing = Index;
-					return FReply::Handled();
-				})
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
 				[
-					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
-					[
-						SNew(STextBlock).Text(Binding.Label).Font(Font(14)).ColorAndOpacity(FLinearColor::White)
-					]
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
-					[
-						SNew(STextBlock)
-						.Font(Font(14, "Bold")).WrapTextAt(148.f)
-						.Text_Lambda([this, Index]()
-						{
-							if (Capturing == Index)
-							{
-								return LOCTEXT("PressKey", "Press a key...");
-							}
-							return FText::FromString(UShieldbreakInputSet::Get()->GetKeyName(UShieldbreakInputSet::Get()->GetBindings()[Index].Id));
-						})
-						.ColorAndOpacity_Lambda([this, Index]() { return FSlateColor(Capturing == Index ? Accent : FLinearColor::White); })
-					]
+					SNew(STextBlock).Text(Binding.Label).Font(Font(14)).ColorAndOpacity(FLinearColor::White)
 				]
-			]
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
-			[
-				SNew(SBox).WidthOverride(114.f).HAlign(HAlign_Right)
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 				[
-					SNew(STextBlock).Font(Font(12, "Bold")).ColorAndOpacity(Accent)
-					.Text(FText::FromString(UShieldbreakInputSet::Get()->GetKeyName(Binding.Id, true)))
+					SNew(STextBlock)
+					.Font(Font(14, "Bold")).WrapTextAt(200.f)
+					.Text_Lambda([this, Index]()
+					{
+						if (Capturing == Index)
+						{
+							return LOCTEXT("PressKey", "Press a key...");
+						}
+						const UShieldbreakInputSet* Inputs = UShieldbreakInputSet::Get();
+						return FText::FromString(Inputs->GetKeyName(Inputs->GetBindings()[Index].Id, ShowsGamepad()));
+					})
+					.ColorAndOpacity_Lambda([this, Index]() { return FSlateColor(Capturing == Index || ShowsGamepad() ? Accent : FLinearColor::White); })
 				]
 			]
 		];

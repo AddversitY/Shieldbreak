@@ -1,5 +1,5 @@
 // Self-test checks for the roadmap's Wave 1 features: white and black teams, the build label, player names and the
-// melee trade window. Run only these with -SBSelfTest -SBTestFilter=Roadmap.
+// melee trade window, and the controller labels. Run only these with -SBSelfTest -SBTestFilter=Roadmap.
 
 #include "Test/ShieldbreakSelfTest.h"
 
@@ -11,9 +11,11 @@
 #include "Kismet/GameplayStatics.h"
 #include "Misc/NetworkVersion.h"
 #include "Player/ShieldbreakCharacter.h"
+#include "Player/ShieldbreakInputSet.h"
 #include "Player/ShieldbreakPlayerController.h"
 #include "Player/ShieldbreakSettings.h"
 #include "Shield/ShieldHealthComponent.h"
+#include "UI/ShieldbreakHUD.h"
 #include "Weapons/ShieldbreakDamageTypes.h"
 
 namespace ShieldbreakRoadmapStepsPrivate
@@ -116,6 +118,60 @@ void AShieldbreakSelfTest::BuildRoadmapSteps()
 		Check(TEXT("...and the player's own name is unchanged and valid"),
 			ShieldbreakSettings::GetPlayerName().Equals(Original, ESearchCase::CaseSensitive)
 			&& ShieldbreakSettings::SanitizePlayerName(Original).Equals(Original, ESearchCase::CaseSensitive));
+	}, nullptr, 5.f });
+
+	Steps.Add({ TEXT("Roadmap: controller labels"), [this]()
+	{
+		UShieldbreakInputSet* Inputs = UShieldbreakInputSet::Get();
+		// Check against the default keys, then put the player's own back.
+		TArray<FKey> SavedKeys;
+		for (const FShieldbreakKeyBinding& Binding : Inputs->GetBindings())
+		{
+			SavedKeys.Add(Binding.Key);
+		}
+		Inputs->ResetToDefaults();
+
+		FString Unnamed;
+		for (const FShieldbreakKeyBinding& Binding : Inputs->GetBindings())
+		{
+			const FString Pad = Inputs->GetKeyName(Binding.Id, true);
+			if (Pad == TEXT("?") || Pad == TEXT("-"))
+			{
+				Unnamed += Binding.Id.ToString() + TEXT(" ");
+			}
+		}
+		Check(TEXT("Every control has a controller label"), Unnamed.IsEmpty(), Unnamed);
+
+		auto Card = [](bool bGamepad) { return FString::Join(AShieldbreakHUD::MakeHelpLines(bGamepad), TEXT(" | ")); };
+		auto Tips = [](bool bGamepad)
+		{
+			FString All;
+			for (int32 Index = 0; Index < AShieldbreakHUD::TipCount; ++Index)
+			{
+				All += AShieldbreakHUD::MakeTip(Index, bGamepad) + TEXT(" | ");
+			}
+			return All;
+		};
+		const FString PadCard = Card(true);
+		const FString KeyCard = Card(false);
+		Check(TEXT("The controller F1 card shows controller buttons and no keyboard ones"),
+			PadCard.Contains(TEXT("GAMEPAD")) && PadCard.Contains(TEXT("[Left stick] move")) && PadCard.Contains(TEXT("[RT] fire"))
+			&& PadCard.Contains(TEXT("[RB] melee")) && !PadCard.Contains(TEXT("[LMB]")) && !PadCard.Contains(TEXT("[F1]"))
+			&& !PadCard.Contains(TEXT("SB_Bots")) && !PadCard.Contains(TEXT("[?]")), PadCard);
+		Check(TEXT("The keyboard F1 card shows keys"),
+			KeyCard.Contains(TEXT("KEYBOARD + MOUSE")) && KeyCard.Contains(TEXT("[LMB] fire")) && KeyCard.Contains(TEXT("[F] melee"))
+			&& !KeyCard.Contains(TEXT("[RT]")) && !KeyCard.Contains(TEXT("[?]")), KeyCard);
+		const FString PadTips = Tips(true);
+		Check(TEXT("Controller tips name controller buttons"),
+			PadTips.Contains(TEXT("[RB]")) && PadTips.Contains(TEXT("[D-pad down]")) && PadTips.Contains(TEXT("[Menu]"))
+			&& !PadTips.Contains(TEXT("[F1]")) && !PadTips.Contains(TEXT("[Esc]")) && !PadTips.Contains(TEXT("[?]")), PadTips);
+		Check(TEXT("There is no tip past the last one"), AShieldbreakHUD::MakeTip(AShieldbreakHUD::TipCount, false).IsEmpty());
+
+		const int32 MeleeIndex = Inputs->GetBindings().IndexOfByPredicate([](const FShieldbreakKeyBinding& Binding) { return Binding.Id == TEXT("Melee"); });
+		Inputs->Rebind(MeleeIndex, EKeys::K);
+		Check(TEXT("A rebound key shows on the card and in the tips, and the controller button stays"),
+			Card(false).Contains(TEXT("[K] melee")) && Tips(false).Contains(TEXT("melee [K]")) && Card(true).Contains(TEXT("[RB] melee")));
+		Inputs->SetAllKeys(SavedKeys);
 	}, nullptr, 5.f });
 
 	Steps.Add({ TEXT("Roadmap: Break Pulse hit marker"),
