@@ -1282,6 +1282,41 @@ void AShieldbreakSelfTest::BuildSteps()
 	BuildRoadmapSteps();
 
 	// ---- Front end ----
+	Steps.Add({ TEXT("Menu map and mode descriptions"), nullptr,
+		[this](float Elapsed)
+		{
+			const TConstArrayView<ShieldbreakMenu::FChoice> Maps = ShieldbreakMenu::GetMapChoices();
+			const TConstArrayView<ShieldbreakMenu::FChoice> Modes = ShieldbreakMenu::GetModeChoices();
+
+			// The browser rows are the launch maps (first in the map list) in the same order.
+			const TArray<FName>& MapIds = ShieldbreakMaps::GetMapIds();
+			bool bMapsMatch = Maps.Num() == 5 && MapIds.Num() >= Maps.Num();
+			for (int32 Index = 0; bMapsMatch && Index < Maps.Num(); ++Index)
+			{
+				bMapsMatch = MapIds[Index] == FName(Maps[Index].Name);
+			}
+			Check(TEXT("The browser lists the five launch maps and one row per mode"),
+				bMapsMatch && Modes.Num() == ShieldbreakMenu::GetModes().Num(),
+				FString::Printf(TEXT("maps %d, modes %d"), Maps.Num(), Modes.Num()));
+
+			FString Bad;
+			for (const TConstArrayView<ShieldbreakMenu::FChoice>& Choices : { Maps, Modes })
+			{
+				for (const ShieldbreakMenu::FChoice& Choice : Choices)
+				{
+					const FString Line = Choice.Description;
+					if (Line.IsEmpty() || Line.Len() > ShieldbreakMenu::MaxDescriptionLength || Line.Contains(TEXT("\n"))
+						|| Line.Contains(TEXT("SMG")) || Line.Contains(TEXT("Plasma")) || Line.Contains(TEXT("Shaping")))
+					{
+						Bad += FString::Printf(TEXT("%s (%d chars) "), Choice.Name, Line.Len());
+					}
+				}
+			}
+			Check(TEXT("Every map and mode has a short one-line description naming nothing removed from the game"),
+				Bad.IsEmpty(), Bad);
+			return true;
+		}, 2.f });
+
 	Steps.Add({ TEXT("Main menu launch rules"), nullptr,
 		[this](float Elapsed)
 		{

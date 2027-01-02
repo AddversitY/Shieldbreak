@@ -52,6 +52,30 @@ void ShieldbreakMenu::ReturnToMainMenu(const UObject* WorldContext)
 	UGameplayStatics::OpenLevel(WorldContext, FName(TEXT("/Engine/Maps/Entry")), true, TEXT("Menu=1"));
 }
 
+TConstArrayView<ShieldbreakMenu::FChoice> ShieldbreakMenu::GetMapChoices()
+{
+	// Keep these true to the layouts in Design/maps/shieldbreak_maps.py.
+	static constexpr FChoice Maps[] = {
+		{ TEXT("Keel"), TEXT("Fight for rockets above the trench or flank through the galleries.") },
+		{ TEXT("Bastion"), TEXT("Hold the sniper tower or drop into the pit for rockets.") },
+		{ TEXT("Sanctum"), TEXT("Cover the courtyard crossing from twin temple perches.") },
+		{ TEXT("Creekbed"), TEXT("Fight over the creek, take the high arch or flank through the cave.") },
+		{ TEXT("Spire"), TEXT("Ride gravity lifts to the sniper crown above the rocket room.") }
+	};
+	return MakeArrayView(Maps);
+}
+
+TConstArrayView<ShieldbreakMenu::FChoice> ShieldbreakMenu::GetModeChoices()
+{
+	static constexpr FChoice Modes[] = {
+		{ TEXT("Slayer"), TEXT("Each enemy kill earns your team a point.") },
+		{ TEXT("Capture the Flag"), TEXT("Bring their flag to your base while yours is home.") },
+		{ TEXT("King of the Hill"), TEXT("Hold the moving hill uncontested to score each second.") },
+		{ TEXT("Oddball"), TEXT("Carry the ball to score each second. Protect your carrier.") }
+	};
+	return MakeArrayView(Modes);
+}
+
 const TArray<FString>& ShieldbreakMenu::GetModes()
 {
 	static const TArray<FString> Modes = { TEXT("Slayer"), TEXT("CTF"), TEXT("KOTH"), TEXT("Oddball") };
