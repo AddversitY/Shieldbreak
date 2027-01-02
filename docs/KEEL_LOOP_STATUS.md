@@ -262,14 +262,10 @@ Gathered directly from `Source/Shieldbreak/Game/ShieldbreakArena.cpp`, `Source/S
 
 | Flag | Default | Meaning |
 |---|---|---|
-<<<<<<< HEAD
 | `-SBNoKeelTraversalFix` | off (fix **on**) | Restores Keel's old doors and stairs: raised ramp tops, dressing in doorways, 170 cm overwatch stair foot, and no door landings. Changes collision: same setting on server and clients. |
 | `-SBNoKeelDoorLandings` | off (landings **on**) | Removes only the 270 cm landings outside the four flank doors. Changes collision: same setting on server and clients. |
-=======
-| `-SBNoKeelTraversalFix` | off (fix **on**) | Disables the Keel door/stair/ramp traversal fixes (restores old geometry and dressing; **match on server and clients**). |
 | `-SBNoKeelPass3` | off (Pass 3 **on**) | Disables Visual Pass 3 (amber door/trench cues, lighter jambs, neutral edge/overhead guides, neutral bridge canopy lights, warm grey 01/02 decals), restoring Pass 2 look. |
 | `-SBNoKeelFpsPass3` | off (FPS Pass 3 **on**) | Disables FPS Pass 3 (translucency lighting CVars, fan rotor/pickup Lumen distance-field opt-out, unrendered fan pause). |
->>>>>>> mm/keel-loop/docs
 | `-SBNoKeelPass2` | off (Pass 2 **on**) | Disables Visual Pass 2 (graphite plate tint/roughness, calmer steel, neutral silver bridge trim, pearl wall/column seams), restoring `#41` look. |
 | `-SBNoKeelFpsTrim` | off (trim **on**) | Disables Keel Lumen FPS trim (restores engine default `0.40` reflection roughness and `1.0` bounce update speed). |
 | `-SBKeelReflectRough=<x>` | `0.38` | Overrides `LumenMaxRoughnessToTraceReflections` when FPS trim is on. |
