@@ -93,6 +93,8 @@ private:
 
 	/** Map tour (any map but Crucible): every gravity lift lands where the layout says. */
 	void BuildMapSteps(const class AShieldbreakArena* Arena);
+	/** Keel's doors and stairs, and -SBTraversalShots (ShieldbreakKeelTraversalSteps.cpp). */
+	void BuildKeelTraversalSteps(const class AShieldbreakArena* Arena);
 	/** -SBShots: fixed-camera map views + FPS; -SBFPShots: first-person idle/throw/melee/reload. -SBShotTag=<name> names the files. */
 	void BuildShotSteps();
 	/** -SBImpactShots: bullet hits, shield flares and muzzle flashes captured mid-effect, then 20 s of firing FPS (ShieldbreakImpactFXShots.cpp). */

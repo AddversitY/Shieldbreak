@@ -1,0 +1,389 @@
+// Keel's doors and stairs (-SBTestFilter=traversal on ?Map=Keel): a standing capsule fits through every deck door and up
+// every ramp, no ramp end or threshold stands proud of its floor, no wall dressing fills a doorway or a flight, and a
+// soldier walks the awkward ones without a bump. With -SBNoKeelTraversalFix (the old geometry) the same measurements are
+// written as INFO lines instead of checks, so a "before" run shows what the fix removed.
+// -SBTraversalShots adds one screenshot per fixed spot (-SBShotTag=<name> names the files, -SBCleanShots hides the HUD).
+
+#include "Test/ShieldbreakSelfTest.h"
+
+#include "Shieldbreak.h"
+#include "Camera/CameraActor.h"
+#include "CollisionQueryParams.h"
+#include "CollisionShape.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "Game/ShieldbreakArena.h"
+#include "GameFramework/HUD.h"
+#include "GameFramework/PlayerController.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
+#include "Player/ShieldbreakCharacter.h"
+#include "Player/ShieldbreakMovementComponent.h"
+
+namespace ShieldbreakKeelTraversalPrivate
+{
+	constexpr float CapsuleRadius = 40.f, CapsuleHalfHeight = 92.f;   // AShieldbreakCharacter standing
+
+	/** A stretch a player moves along: the centreline of its walking surface, and how far to each side must stay clear. */
+	struct FLane
+	{
+		FString Name;
+		FVector From;
+		FVector To;
+		double HalfWidth;
+		bool bRamp;
+	};
+
+	/** The 12 deck doors (5 x 3.5 m, floor 350, walls 60 cm thick), then every ramp from its low to its high end. */
+	TArray<FLane> Lanes(const FShieldbreakMapLayout& Layout)
+	{
+		TArray<FLane> Out;
+		auto AddDoor = [&Out](const FVector& Middle, const FVector& Through)
+		{
+			Out.Add({ FString::Printf(TEXT("door (%.0f, %.0f)"), Middle.X, Middle.Y), Middle - Through * 130.0, Middle + Through * 130.0, 250.0, false });
+		};
+		for (const double Side : { -1.0, 1.0 })
+		{
+			for (const double X : { -4450.0, -2550.0, 2550.0, 4450.0 })
+			{
+				AddDoor(FVector(X, Side * 2000.0, 350.0), FVector(0.0, 1.0, 0.0));
+			}
+			for (const double X : { -3900.0, 3900.0 })
+			{
+				AddDoor(FVector(X, Side * 1650.0, 350.0), FVector(1.0, 0.0, 0.0));
+			}
+		}
+		for (const FShieldbreakMapRamp& Ramp : Layout.Ramps)
+		{
+			const bool bUp = Ramp.End.Z > Ramp.Start.Z;
+			const FVector Low = bUp ? Ramp.Start : Ramp.End, High = bUp ? Ramp.End : Ramp.Start;
+			Out.Add({ FString::Printf(TEXT("ramp (%.0f, %.0f, %.0f) up to %.0f"), Low.X, Low.Y, Low.Z, High.Z), Low, High, Ramp.Width * 0.5, true });
+		}
+		return Out;
+	}
+
+	FVector Flat(const FVector& V) { return FVector(V.X, V.Y, 0.0).GetSafeNormal(); }
+	FVector SideOf(const FLane& Lane) { const FVector D = Flat(Lane.To - Lane.From); return FVector(-D.Y, D.X, 0.0); }
+
+	/** Wall dressing that must never stand in a lane (arches, ramp curbs, treads and floors belong there). */
+	bool IsWallDressing(const FString& Mesh)
+	{
+		return Mesh == TEXT("Cube") || Mesh.Contains(TEXT("AlienPanel")) || Mesh.Contains(TEXT("KeelShell_WallBay"))
+			|| Mesh.Contains(TEXT("KeelShell_Rib")) || Mesh.Contains(TEXT("KeelBrainTank")) || Mesh.Contains(TEXT("AlienVaultPlate"));
+	}
+}
+
+void AShieldbreakSelfTest::BuildKeelTraversalSteps(const AShieldbreakArena* Arena)
+{
+	using namespace ShieldbreakKeelTraversalPrivate;
+	if (!Arena || Arena->GetMapId() != FName(TEXT("Keel")))
+	{
+		return;
+	}
+	const bool bFixOn = !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelTraversalFix"));
+	// A check with the fix on, a measurement with it off.
+	auto Report = [this, bFixOn](const FString& What, bool bGood, const FString& Detail)
+	{
+		if (bFixOn)
+		{
+			Check(What, bGood, Detail);
+			return;
+		}
+		Lines.Add(FString::Printf(TEXT("INFO  traversal fix off: %s: %s  -- %s"), *What, bGood ? TEXT("clear") : TEXT("NOT clear"), *Detail));
+	};
+
+	Steps.Add({ TEXT("Keel traversal: doors and ramps are clear and flush"),
+		nullptr,
+		[this, Arena, Report](float Elapsed)
+		{
+			if (Elapsed < 0.5f)
+			{
+				return false;
+			}
+			const FTransform ToWorld = Arena->GetActorTransform();
+			const FCollisionObjectQueryParams Solid(ECC_WorldStatic);
+			const FCollisionQueryParams Params(SCENE_QUERY_STAT(ShieldbreakKeelTraversal), false);
+			TArray<FString> Blocked, Lips;
+			double WorstLip = 0.0;
+			int32 Doors = 0, Ramps = 0;
+			for (const FLane& Lane : Lanes(Arena->GetLayout()))
+			{
+				(Lane.bRamp ? Ramps : Doors)++;
+				const FVector Side = SideOf(Lane), Ahead = Flat(Lane.To - Lane.From);
+				const double Run = FVector::Dist2D(Lane.From, Lane.To), Slope = (Lane.To.Z - Lane.From.Z) / Run;
+				// The floor is sampled 80 cm past both ends of a ramp, so its joints with both landings are in it.
+				const double Past = Lane.bRamp ? 80.0 : 0.0;
+				double Lip = 0.0;
+				for (const double Across : { -(Lane.HalfWidth - 45.0), 0.0, Lane.HalfWidth - 45.0 })
+				{
+					// 12 cm over the surface: on a 29 degree slope the round foot needs 6.
+					const FVector Lift = Side * Across + FVector(0.0, 0.0, CapsuleHalfHeight + 12.0);
+					FHitResult Hit;
+					if (GetWorld()->SweepSingleByObjectType(Hit, ToWorld.TransformPosition(Lane.From + Lift), ToWorld.TransformPosition(Lane.To + Lift),
+						FQuat::Identity, Solid, FCollisionShape::MakeCapsule(CapsuleRadius, CapsuleHalfHeight), Params))
+					{
+						Blocked.AddUnique(Lane.Name);
+					}
+					double Last = 0.0;
+					bool bHaveLast = false;
+					for (double Along = -Past + 2.5; Along < Run + Past; Along += 5.0)
+					{
+						const double Expected = Lane.From.Z + Slope * FMath::Clamp(Along, 0.0, Run);
+						const FVector At = FVector(Lane.From.X, Lane.From.Y, Expected) + Ahead * Along + Side * Across;
+						if (!GetWorld()->LineTraceSingleByObjectType(Hit, ToWorld.TransformPosition(At + FVector(0.0, 0.0, 150.0)),
+							ToWorld.TransformPosition(At - FVector(0.0, 0.0, 150.0)), Solid, Params))
+						{
+							Blocked.AddUnique(Lane.Name + TEXT(" (no floor)"));
+							bHaveLast = false;
+							continue;
+						}
+						const double Z = ToWorld.InverseTransformPosition(Hit.ImpactPoint).Z;
+						Lip = FMath::Max(Lip, Z - FMath::Max(Lane.From.Z, Lane.To.Z));
+						// Between two samples a ramp may climb its own slope, nothing more. (Down a door's stairs is not a lip.)
+						if (Lane.bRamp && bHaveLast)
+						{
+							Lip = FMath::Max(Lip, FMath::Abs(Z - Last) - 5.0 * Slope - 0.5);
+						}
+						Last = Z;
+						bHaveLast = true;
+					}
+				}
+				WorstLip = FMath::Max(WorstLip, Lip);
+				if (Lip > 1.0)
+				{
+					Lips.Add(FString::Printf(TEXT("%s %.1f cm"), *Lane.Name, Lip));
+				}
+			}
+			Report(TEXT("Keel traversal: a standing soldier fits through every deck door and along every ramp"), Blocked.Num() == 0 && Doors == 12 && Ramps == 22,
+				FString::Printf(TEXT("%d doors, %d ramps; %s"), Doors, Ramps, *FString::Join(Blocked, TEXT("; "))));
+			Report(TEXT("Keel traversal: no threshold or ramp end stands proud of its floor"), Lips.Num() == 0,
+				FString::Printf(TEXT("worst %.2f cm; %s"), WorstLip, *FString::Join(Lips, TEXT("; "))));
+			return true;
+		}, 5.f });
+
+	Steps.Add({ TEXT("Keel traversal: no wall dressing in doors or stairs"),
+		nullptr,
+		[this, Arena, Report](float Elapsed)
+		{
+			struct FPiece { FString Mesh; FTransform Where; FBox Local; FBox World; };
+			TArray<FPiece> Pieces;
+			TArray<FVector> Edges;   // points along every edge strip's lip
+			TArray<UInstancedStaticMeshComponent*> Sets;
+			Arena->GetComponents(Sets);
+			const FTransform ToWorld = Arena->GetActorTransform();
+			for (const UInstancedStaticMeshComponent* Set : Sets)
+			{
+				const UStaticMesh* Mesh = Set ? Set->GetStaticMesh() : nullptr;
+				const FString Name = Mesh ? Mesh->GetName() : FString();
+				const bool bEdge = Name.Contains(TEXT("KeelShell_EdgeStrip"));
+				if (!Mesh || !(bEdge || IsWallDressing(Name)))
+				{
+					continue;
+				}
+				FBox Local = Mesh->GetBoundingBox();
+				if (Name.Contains(TEXT("KeelShell_WallBay")) || Name.Contains(TEXT("KeelShell_Rib")))
+				{
+					// Their bounds reach 3.6 m out for the haunch under the ceiling; at a soldier's height they stay within 1.5 m.
+					Local.Max.X = FMath::Min<double>(Local.Max.X, 150.0);
+				}
+				for (int32 Index = 0; Index < Set->GetInstanceCount(); ++Index)
+				{
+					FTransform Where;
+					if (!Set->GetInstanceTransform(Index, Where, true))
+					{
+						continue;
+					}
+					Where = Where.GetRelativeTransform(ToWorld);
+					if (bEdge)
+					{
+						for (double Y = Local.Min.Y + 5.0; Y < Local.Max.Y; Y += 10.0)
+						{
+							Edges.Add(Where.TransformPosition(FVector(0.0, Y, 0.0)));
+						}
+						continue;
+					}
+					Pieces.Add({ Name, Where, Local, Local.TransformBy(Where) });
+				}
+			}
+			if (Pieces.Num() == 0)
+			{
+				Lines.Add(TEXT("INFO  Keel traversal: no wall dressing on this machine (local packs missing, or switched off); nothing to check"));
+				return true;
+			}
+			TArray<FString> Inside, Crossed;
+			for (const FLane& Lane : Lanes(Arena->GetLayout()))
+			{
+				const FVector Side = SideOf(Lane), Ahead = Flat(Lane.To - Lane.From);
+				const double Run = FVector::Dist2D(Lane.From, Lane.To);
+				// Flights along a hull wall keep its 40 cm of ordinary cladding; a doorway only its frame's 16 cm.
+				const double Half = Lane.HalfWidth - (Lane.bRamp ? 45.0 : 20.0);
+				FBox Space(ForceInit);
+				for (const double Across : { -Half, Half })
+				{
+					Space += Lane.From + Side * Across;
+					Space += Lane.To + Side * Across + FVector(0.0, 0.0, 180.0);
+				}
+				for (const FPiece& Piece : Pieces)
+				{
+					if (!Piece.World.Intersect(Space))
+					{
+						continue;
+					}
+					bool bHit = false;
+					for (double Along = 5.0; Along < Run && !bHit; Along += 10.0)
+					{
+						const FVector Floor = FMath::Lerp(Lane.From, Lane.To, Along / Run);
+						for (int32 Column = -5; Column <= 5 && !bHit; ++Column)
+						{
+							for (const double Up : { 25.0, 60.0, 100.0, 140.0, 180.0 })   // from above the treads to head height
+							{
+								const FVector Point = Floor + Side * (Half * Column / 5.0) + FVector(0.0, 0.0, Up);
+								bHit = bHit || Piece.Local.IsInsideOrOn(Piece.Where.InverseTransformPosition(Point));
+							}
+						}
+					}
+					if (bHit)
+					{
+						Inside.Add(FString::Printf(TEXT("%s: %s at (%.0f, %.0f, %.0f)"), *Lane.Name, *Piece.Mesh,
+							Piece.Where.GetLocation().X, Piece.Where.GetLocation().Y, Piece.Where.GetLocation().Z));
+					}
+				}
+				if (!Lane.bRamp)
+				{
+					continue;
+				}
+				for (const FVector& End : { Lane.From, Lane.To })
+				{
+					const bool bStrip = Edges.ContainsByPredicate([&](const FVector& Edge)
+					{
+						const FVector Off = Edge - End;
+						return FMath::Abs(Off.Z) < 10.0 && FMath::Abs(FVector::DotProduct(Off, Ahead)) < 30.0
+							&& FMath::Abs(FVector::DotProduct(Off, Side)) < Lane.HalfWidth - 5.0;
+					});
+					if (bStrip)
+					{
+						Crossed.Add(FString::Printf(TEXT("%s at z %.0f"), *Lane.Name, End.Z));
+					}
+				}
+			}
+			Report(TEXT("Keel traversal: no wall dressing stands in a doorway or on a flight"), Inside.Num() == 0,
+				FString::Printf(TEXT("%d pieces looked at, %d in the way; %s"), Pieces.Num(), Inside.Num(), *FString::Join(Inside, TEXT("; "))));
+			Report(TEXT("Keel traversal: no edge strip crosses a ramp's end"), Crossed.Num() == 0,
+				FString::Printf(TEXT("%d crossings; %s"), Crossed.Num(), *FString::Join(Crossed, TEXT("; "))));
+			return true;
+		}, 5.f });
+
+	// A real soldier over the flights that felt awkward. At the top the capsule must never rise over its standing height
+	// on the landing: the old ramp ends lifted it 6 to 7 cm there (docs/playtests/2026-12-08_physics_pass7/Phys7Walk-Keel.csv).
+	struct FWalk { const TCHAR* Name; FVector Feet; float Yaw; float Seconds; float TopZ; float EndZ; };
+	const TArray<FWalk> Walks = {
+		{ TEXT("out of a flank door and down its stairs"), FVector(-2550.0, 1500.0, 350.0), 90.f, 2.5f, 350.f, 0.f },
+		{ TEXT("up the flank stairs and in at the door"), FVector(-2550.0, 3000.0, 0.0), -90.f, 2.6f, 350.f, 350.f },
+		{ TEXT("up the Breach catwalk stairs"), FVector(-4150.0, 3350.0, 350.0), 0.f, 2.4f, 650.f, 650.f },
+		{ TEXT("up the overwatch stairs"), FVector(-4040.0, 1250.0, 350.0), 180.f, 1.7f, 700.f, 700.f },
+	};
+	struct FWalkState { int32 Index = 0; bool bWalking = false; float Highest = -1.0e6f; };
+	TSharedRef<FWalkState> State = MakeShared<FWalkState>();
+	Steps.Add({ TEXT("Keel traversal: a soldier walks the doors and stairs without a bump"),
+		[this, State]()
+		{
+			ClearDummies();
+			*State = FWalkState();
+		},
+		[this, Arena, Report, Walks, State](float Elapsed)
+		{
+			if (!Walks.IsValidIndex(State->Index))
+			{
+				ClearDummies();
+				return true;
+			}
+			const FWalk& Walk = Walks[State->Index];
+			if (!A)
+			{
+				A = SpawnDummy(Arena->GetActorTransform().TransformPosition(Walk.Feet + FVector(0.0, 0.0, CapsuleHalfHeight + 8.0)), Walk.Yaw, true);
+				Mark = Now();
+				State->bWalking = false;
+				State->Highest = -1.0e6f;
+				return false;
+			}
+			const float FeetZ = static_cast<float>(Arena->GetActorTransform().InverseTransformPosition(A->GetActorLocation()).Z) - A->GetSimpleCollisionHalfHeight();
+			if (!State->bWalking)
+			{
+				if (Now() - Mark > 0.8f)   // landed and settled
+				{
+					State->bWalking = true;
+					Mark = Now();
+				}
+				return false;
+			}
+			A->AddMovementInput(FRotator(0.f, Walk.Yaw, 0.f).Vector(), 1.f);
+			State->Highest = FMath::Max(State->Highest, FeetZ);
+			if (Now() - Mark > Walk.Seconds)
+			{
+				const UShieldbreakMovementComponent* Move = A->GetShieldbreakMovement();
+				// Standing feet float about 2.2 cm over flat ground.
+				Report(FString::Printf(TEXT("Keel traversal: %s"), Walk.Name),
+					State->Highest < Walk.TopZ + 3.5f && FMath::Abs(FeetZ - Walk.EndZ) < 5.f && Move && Move->IsMovingOnGround(),
+					FString::Printf(TEXT("feet highest %.1f cm over the landing, ended %.1f cm from the %.0f floor"), State->Highest - Walk.TopZ, FeetZ - Walk.EndZ, Walk.EndZ));
+				++State->Index;
+				ClearDummies();
+			}
+			return false;
+		}, 20.f });
+
+	if (!FParse::Param(FCommandLine::Get(), TEXT("SBTraversalShots")))
+	{
+		return;
+	}
+	// One view per fixed spot, from eye height (red side; blue mirrors it).
+	struct FView { const TCHAR* Name; FVector From; FVector LookAt; };
+	const FView Views[] = {
+		{ TEXT("t01_catwalk_stairs_up"), FVector(-4150.0, 3300.0, 506.0), FVector(-3200.0, 3450.0, 760.0) },
+		{ TEXT("t02_catwalk_stairs_top"), FVector(-3450.0, 3350.0, 700.0), FVector(-3000.0, 3350.0, 690.0) },
+		{ TEXT("t03_catwalk_stairs_down"), FVector(-3050.0, 3350.0, 806.0), FVector(-3900.0, 3350.0, 430.0) },
+		{ TEXT("t04_walkway_stairs_down"), FVector(-2050.0, -3350.0, 506.0), FVector(-1200.0, -3350.0, 60.0) },
+		{ TEXT("t05_walkway_stairs_up"), FVector(-950.0, -3250.0, 156.0), FVector(-1800.0, -3350.0, 420.0) },
+		{ TEXT("t06_flank_door_out"), FVector(-2550.0, 1650.0, 506.0), FVector(-2550.0, 2600.0, 200.0) },
+		{ TEXT("t07_flank_door_from_breach"), FVector(-2300.0, 3000.0, 156.0), FVector(-2550.0, 2030.0, 480.0) },
+		{ TEXT("t08_bridge_door_out"), FVector(-4250.0, 1650.0, 506.0), FVector(-3500.0, 1750.0, 440.0) },
+		{ TEXT("t09_bridge_door_in"), FVector(-3350.0, 1750.0, 506.0), FVector(-3900.0, 1700.0, 450.0) },
+		{ TEXT("t10_overwatch_stairs_foot"), FVector(-3850.0, 1750.0, 506.0), FVector(-4350.0, 1200.0, 430.0) },
+		{ TEXT("t11_overwatch_stairs_down"), FVector(-4950.0, 1250.0, 856.0), FVector(-4100.0, 1250.0, 380.0) },
+		{ TEXT("t12_bridge_window_sill"), FVector(-4250.0, 250.0, 506.0), FVector(-3900.0, -100.0, 455.0) },
+		{ TEXT("t13_dock_stairs_down"), FVector(-4150.0, 2500.0, 506.0), FVector(-3300.0, 2500.0, 60.0) },
+		{ TEXT("t14_trench_mouth_jamb"), FVector(-700.0, 1500.0, 156.0), FVector(-1000.0, 2050.0, 200.0) },
+		{ TEXT("t15_crane_arm_foot"), FVector(-1700.0, 150.0, 506.0), FVector(-1250.0, 0.0, 360.0) },
+	};
+	for (const FView& View : Views)
+	{
+		const FTransform Camera((View.LookAt - View.From).Rotation(), View.From);
+		Steps.Add({ FString::Printf(TEXT("Keel traversal view %s"), View.Name),
+			[this, Arena, Camera]()
+			{
+				ClearDummies();
+				if (!ChaseCamera)
+				{
+					FActorSpawnParameters CameraParams;
+					CameraParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+					ChaseCamera = GetWorld()->SpawnActor<ACameraActor>(ACameraActor::StaticClass(), FTransform::Identity, CameraParams);
+				}
+				APlayerController* Viewer = GetWorld()->GetFirstPlayerController();
+				if (ChaseCamera && Viewer)
+				{
+					ChaseCamera->SetActorTransform(Camera * Arena->GetActorTransform());
+					Viewer->SetViewTarget(ChaseCamera);
+					if (AHUD* Overlay = FParse::Param(FCommandLine::Get(), TEXT("SBCleanShots")) ? Viewer->GetHUD() : nullptr) { Overlay->bShowHUD = false; }
+				}
+			},
+			[this, Name = FString(View.Name)](float Elapsed)
+			{
+				if (Phase == 0 && Elapsed > 2.5f)   // let streaming and exposure settle
+				{
+					TakeShot(Name, false);
+					Phase = 1;
+				}
+				return Elapsed > 3.5f;
+			}, 8.f });
+	}
+}

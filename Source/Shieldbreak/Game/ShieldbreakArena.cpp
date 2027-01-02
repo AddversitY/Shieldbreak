@@ -121,6 +121,84 @@ namespace ShieldbreakArenaPrivate
 		return MapId == FName(TEXT("Keel")) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelPass2"));
 	}
 
+	// Keel traversal fix begin
+	/** Keel's doors and stairs: flush ramp tops, a little more floor at the overwatch stairs' foot, and no dressing standing
+	 *  in a doorway or across a flight. -SBNoKeelTraversalFix restores the old geometry and dressing exactly. It changes
+	 *  collision by a few centimetres, so a server and its clients must run with the same setting. */
+	bool KeelTraversalFixOn(FName MapId)
+	{
+		return MapId == FName(TEXT("Keel")) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelTraversalFix"));
+	}
+
+	/** The overwatch stairs' foot stood 170 cm from the window wall, beside the bridge's side doors: 70 cm more floor to
+	 *  turn on. Their top, width and the overwatch stay (26.6 to 29.1 degrees; the map rules allow 30). */
+	void WidenOverwatchStairFoot(FShieldbreakMapLayout& Layout)
+	{
+		for (FShieldbreakMapRamp& Ramp : Layout.Ramps)
+		{
+			if (FMath::IsNearlyEqual(FMath::Abs(Ramp.Start.X), 4100.0, 1.0) && FMath::IsNearlyEqual(FMath::Abs(Ramp.End.X), 4800.0, 1.0)
+				&& FMath::IsNearlyEqual(FMath::Abs(Ramp.Start.Y), 1250.0, 1.0))
+			{
+				Ramp.Start.X += Ramp.Start.X > 0.0 ? 70.0 : -70.0;
+			}
+		}
+	}
+
+	/** The parts (from, to) of a block's top edge From..To that no ramp's end meets. The edge lies on the face at Plane, at
+	 *  height Z, and runs along X or Y. Slivers under 20 cm are dropped. */
+	TArray<FVector2D, TInlineAllocator<4>> RampFreeEdge(const FShieldbreakMapLayout& Layout, bool bAlongX, double Plane, double Z, double From, double To)
+	{
+		TArray<FVector2D, TInlineAllocator<4>> Parts;
+		Parts.Add(FVector2D(From, To));
+		for (const FShieldbreakMapRamp& Ramp : Layout.Ramps)
+		{
+			const bool bRunsAlongX = FMath::Abs(Ramp.End.X - Ramp.Start.X) > FMath::Abs(Ramp.End.Y - Ramp.Start.Y);
+			if (bRunsAlongX == bAlongX)
+			{
+				continue;   // it passes along this edge, not through it
+			}
+			for (const FVector& End : { Ramp.Start, Ramp.End })
+			{
+				if (FMath::Abs((bAlongX ? End.Y : End.X) - Plane) > 40.0 || FMath::Abs(End.Z - Z) > 10.0)
+				{
+					continue;
+				}
+				const double Middle = bAlongX ? End.X : End.Y;
+				const double Low = Middle - Ramp.Width * 0.5, High = Middle + Ramp.Width * 0.5;
+				TArray<FVector2D, TInlineAllocator<4>> Left;
+				for (const FVector2D& Part : Parts)
+				{
+					if (High <= Part.X || Low >= Part.Y)
+					{
+						Left.Add(Part);
+						continue;
+					}
+					if (Low - Part.X >= 20.0) { Left.Add(FVector2D(Part.X, Low)); }
+					if (Part.Y - High >= 20.0) { Left.Add(FVector2D(High, Part.Y)); }
+				}
+				Parts = Left;
+			}
+		}
+		return Parts;
+	}
+
+	/** True when Space reaches into the room a player needs on any ramp: its whole run, up to 2.2 m over the surface. */
+	bool MeetsFlight(const FShieldbreakMapLayout& Layout, const FBox& Space)
+	{
+		return Layout.Ramps.ContainsByPredicate([&Space](const FShieldbreakMapRamp& Ramp)
+		{
+			const bool bRunsAlongX = FMath::Abs(Ramp.End.X - Ramp.Start.X) > FMath::Abs(Ramp.End.Y - Ramp.Start.Y);
+			const FVector Side = (bRunsAlongX ? FVector(0.0, 1.0, 0.0) : FVector(1.0, 0.0, 0.0)) * (Ramp.Width * 0.5);
+			FBox Flight(ForceInit);
+			Flight += Ramp.Start - Side;
+			Flight += Ramp.Start + Side + FVector(0.0, 0.0, 220.0);
+			Flight += Ramp.End - Side;
+			Flight += Ramp.End + Side + FVector(0.0, 0.0, 220.0);
+			return Space.Intersect(Flight);
+		});
+	}
+	// Keel traversal fix end
+
 	/** The view in Keel's space windows. */
 	enum class EKeelSpace : uint8 { Painted, Photo, Off, Flat };
 
@@ -316,6 +394,12 @@ void AShieldbreakArena::OnConstruction(const FTransform& Transform)
 	{
 		bGeometryBuilt = true;
 		MapId = ShieldbreakMaps::Build(MapId.IsNone() ? ShieldbreakMaps::GetDefaultMapId() : MapId, Layout);
+		// Keel traversal fix begin
+		if (ShieldbreakArenaPrivate::KeelTraversalFixOn(MapId))
+		{
+			ShieldbreakArenaPrivate::WidenOverwatchStairFoot(Layout);
+		}
+		// Keel traversal fix end
 		LoadSurfaceMaterials();
 		BuildGeometry();
 		BuildTrim();
@@ -550,10 +634,19 @@ UStaticMeshComponent* AShieldbreakArena::AddBlock(const FVector& Min, const FVec
 UStaticMeshComponent* AShieldbreakArena::AddRamp(const FVector& Start, const FVector& End, float Width, float Thickness, const FLinearColor& Color, FName Style)
 {
 	const FVector Delta = End - Start;
-	const float Length = static_cast<float>(Delta.Size()) + 30.f; // overlap both ends a little
+	float Length = static_cast<float>(Delta.Size()) + 30.f; // overlap both ends a little
 	const FRotator Rotation = Delta.Rotation();
 	const FVector Up = FRotationMatrix(Rotation).GetUnitAxis(EAxis::Z);
-	const FVector Center = (Start + End) * 0.5f - Up * (Thickness * 0.5f);
+	FVector Center = (Start + End) * 0.5f - Up * (Thickness * 0.5f);
+	// Keel traversal fix begin
+	// The overlap at the high end carries on up the slope, so it stood 6 to 7 cm over the landing (in the flank doors, right in
+	// the doorway). Keep only the low one, which sinks under the floor. Keel only: other maps' collision is unchanged.
+	if (ShieldbreakArenaPrivate::KeelTraversalFixOn(MapId) && !FMath::IsNearlyEqual(Start.Z, End.Z, 1.0))
+	{
+		Length -= 15.f;
+		Center += Delta.GetSafeNormal() * (End.Z > Start.Z ? -7.5 : 7.5);
+	}
+	// Keel traversal fix end
 	return AddBox(Center, FVector(Length, Width, Thickness), Color, Style, Rotation);
 }
 
@@ -1310,7 +1403,18 @@ void AShieldbreakArena::BuildMapArt()
 						{
 							const FVector Out = Across * Side;
 							const float Yaw = FMath::RadiansToDegrees(FMath::Atan2(Out.Y, Out.X)) - 90.f;
-							Arches->AddInstance(FTransform(FRotator(0.f, Yaw, 0.f), At.GetLocation() + Out * 30.0 + FVector(0.0, 0.0, Layout.FloorZ)));
+							// Keel traversal fix begin
+							// Where stairs fall away right at the wall (the four flank doors), the cowl and its floor sill stuck out 60 cm
+							// over the flight. At 65 % depth the sill lies on the top tread and the arch still stands just proud of the panels.
+							const FVector Face = At.GetLocation() + Out * 30.0 + FVector(0.0, 0.0, Layout.FloorZ);
+							const bool bOverStairs = ShieldbreakArenaPrivate::KeelTraversalFixOn(MapId)
+								&& Layout.Ramps.ContainsByPredicate([&Face](const FShieldbreakMapRamp& Ramp)
+								{
+									const FVector& High = Ramp.Start.Z > Ramp.End.Z ? Ramp.Start : Ramp.End;
+									return FVector::Dist(High, Face) < 50.0;
+								});
+							Arches->AddInstance(FTransform(FRotator(0.f, Yaw, 0.f), Face, FVector(1.0, bOverStairs ? 0.65 : 1.0, 1.0)));
+							// Keel traversal fix end
 						}
 					}
 					Arches->RegisterComponent();
@@ -1831,6 +1935,7 @@ bool AShieldbreakArena::BuildKeelPackKit()
 		});
 	};
 	const FVector Half(Layout.HalfExtent.X, Layout.HalfExtent.Y, 0.0);
+	const bool bTraversalFix = bAlienSlice && ShieldbreakArenaPrivate::KeelTraversalFixOn(MapId);   // Keel traversal fix
 	int32 WallCount = 0, FloorCount = 0;
 	uint32 Hash = 17;
 	struct FFace { FVector Normal; double Plane; double A0, A1; double Thickness; bool bAlongX; };
@@ -1934,6 +2039,22 @@ bool AShieldbreakArena::BuildKeelPackKit()
 				// The yaw that turns the module's +Y (detailed) face to the face normal.
 				const float Yaw = FMath::RadiansToDegrees(FMath::Atan2(Face.Normal.Y, Face.Normal.X)) - 90.f;
 				const FRotator Turn(0.f, Yaw, 0.f);
+				// Keel traversal fix begin
+				// The jambs of doors, windows and trench mouths (a wall's 60 cm end with a lintel over the gap beside it) stay bare:
+				// panels there stood 28 cm into the opening from each side, past the portal's own steel lining.
+				if (bTraversalFix && Span <= 80.0)
+				{
+					const double Mid = (Face.A0 + Face.A1) * 0.5;
+					const FVector Beside = (Face.bAlongX ? FVector(Mid, Face.Plane, Z1 - 10.0) : FVector(Face.Plane, Mid, Z1 - 10.0)) + Face.Normal * 15.0;
+					if (InSlice(Beside) && Inside(Beside))
+					{
+						continue;
+					}
+				}
+				// Columns whose shell bay is left out below. They keep the plain wall, with no brain tank in the freed space.
+				TArray<bool, TInlineAllocator<32>> ClearedColumn;
+				ClearedColumn.Init(false, Columns);
+				// Keel traversal fix end
 				// Keel shell: which columns of this face take a whole-height hull bay (their cells then skip the panel
 				// dressing below). A column qualifies when the wall stands solid from the floor in front up to the
 				// ceiling across the whole bay and a metre past both ends (so a door's surround never meets a bay), the
@@ -1997,6 +2118,33 @@ bool AShieldbreakArena::BuildKeelPackKit()
 								}
 							}
 						}
+						// Keel traversal fix begin
+						if (bTraversalFix && bOk)
+						{
+							// A flight along the wall: the bay's skirt and its ribs would stand on the treads (the Breach catwalk stairs).
+							FBox Foot(ForceInit);
+							Foot += FacePoint(L - 40.0, Base);
+							Foot += FacePoint(R + 40.0, CeilingZ) + N * 130.0;
+							bool bClear = !ShieldbreakArenaPrivate::MeetsFlight(Layout, Foot);
+							// A doorway in the wall that meets this one at the bay's end: the end rib would stand in its exit (the
+							// bridges' side doors). That wall shows as solid close in, open 120 cm out, and solid again over the door.
+							for (const double A : { L - 50.0, R + 50.0 })
+							{
+								bClear = bClear && !(Inside(FacePoint(A, Base + 100.0) + N * 30.0) && !Inside(FacePoint(A, Base + 100.0) + N * 120.0)
+									&& Inside(FacePoint(A, CeilingZ - 50.0) + N * 120.0));
+							}
+							if (!bClear)
+							{
+								bOk = false;
+								ClearedColumn[Column] = true;
+								// Keep the space reserved under the ceiling, so no ceiling rib or coffer is added there.
+								FBox Kept(ForceInit);
+								Kept += FacePoint(L, CeilingZ - 450.0);
+								Kept += FacePoint(R, CeilingZ + 10.0) + N * 380.0;
+								ShellReach.Add(Kept);
+							}
+						}
+						// Keel traversal fix end
 						ShellColumn[Column] = bOk;
 						Bases[Column] = Base;
 					}
@@ -2063,7 +2211,20 @@ bool AShieldbreakArena::BuildKeelPackKit()
 									+ AlongDir * (Width * 0.5) + Face.Normal * 9.0, FVector(0.04, 0.02, RowHeight * 0.86 / 100.0)));
 							}
 							// (Not over the 01 / 02 bridge stencils, which sit high on the window walls at x = +-3870, y = 0.)
-							if (Circuits && Row == 1 && Rows >= 2 && RowHeight > 250.0 && (Column % 5) == 2
+							// Keel traversal fix begin
+							// No tank in a cleared column, nor where it would stand in a flight (125 cm deep, up to 310 x 240 cm): one hung at
+							// head height over the +X Galleries walkway stairs, two were half buried in the overwatch stairs.
+							bool bTankRoom = !ClearedColumn[Column];
+							if (bTraversalFix && bTankRoom && Row == 1 && (Column % 5) == 2)
+							{
+								const FVector AlongWall = Face.bAlongX ? FVector(155.0, 0.0, 0.0) : FVector(0.0, 155.0, 0.0);
+								FBox Tank(ForceInit);
+								Tank += OnFace - AlongWall - FVector(0.0, 0.0, 120.0);
+								Tank += OnFace + AlongWall + FVector(0.0, 0.0, 120.0) + Face.Normal * 125.0;
+								bTankRoom = !ShieldbreakArenaPrivate::MeetsFlight(Layout, Tank);
+							}
+							// Keel traversal fix end
+							if (Circuits && bTankRoom && Row == 1 && Rows >= 2 && RowHeight > 250.0 && (Column % 5) == 2
 								&& !(FMath::Abs(FMath::Abs(OnFace.X) - 3870.0) < 150.0 && FMath::Abs(OnFace.Y) < 600.0))
 							{
 								const FVector PanelCenter = FVector(OnFace.X, OnFace.Y, Z0 + (Row + 0.5) * RowHeight);
@@ -2102,8 +2263,24 @@ bool AShieldbreakArena::BuildKeelPackKit()
 									if (!Inside(FVector(OnFace.X, OnFace.Y, Block.Max.Z + 20.0) + Face.Normal * 40.0))
 									{
 										const float Out = FMath::RadiansToDegrees(FMath::Atan2(Face.Normal.Y, Face.Normal.X)) + 180.f;
-										ShellEdges->AddInstance(FTransform(FRotator(0.f, Out, 0.f), FVector(OnFace.X, OnFace.Y, Block.Max.Z),
-											FVector(1.0, Width / 400.0, 1.0)));
+										// Keel traversal fix begin
+										// Not across the end of a ramp: the strip's 4.5 cm lip lay over the stairs there.
+										TArray<FVector2D, TInlineAllocator<4>> Parts;
+										if (bTraversalFix)
+										{
+											Parts = ShieldbreakArenaPrivate::RampFreeEdge(Layout, Face.bAlongX, Face.Plane, Block.Max.Z, Along - Width * 0.5, Along + Width * 0.5);
+										}
+										else
+										{
+											Parts.Add(FVector2D(Along - Width * 0.5, Along + Width * 0.5));
+										}
+										for (const FVector2D& Part : Parts)
+										{
+											const double At = (Part.X + Part.Y) * 0.5;
+											ShellEdges->AddInstance(FTransform(FRotator(0.f, Out, 0.f), Face.bAlongX ? FVector(At, Face.Plane, Block.Max.Z)
+												: FVector(Face.Plane, At, Block.Max.Z), FVector(1.0, (Part.Y - Part.X) / 400.0, 1.0)));
+										}
+										// Keel traversal fix end
 									}
 								}
 								else if (!LedgeEdges)
@@ -2184,6 +2361,16 @@ bool AShieldbreakArena::BuildKeelPackKit()
 								const FVector Out = Face.Normal;
 								const FRotator Lean = FRotator(0.f, Yaw, 0.f);
 								const FQuat Tilt = FQuat(Lean.RotateVector(FVector(1.0, 0.0, 0.0)), FMath::DegreesToRadians(22.0));
+								// Keel traversal fix begin
+								// The slab stands 118 cm whatever the face's height. On the thin walkway decks that makes it a 78 cm parapet,
+								// which also crossed the top of the stairs there; on the bridge windows' sill it floated 8 cm over the top.
+								if (bTraversalFix && Z0 + 118.0 > Block.Max.Z
+									&& (Block.Max.Z - Block.Min.Z >= 100.0 || ShieldbreakArenaPrivate::RampFreeEdge(Layout, Face.bAlongX, Face.Plane,
+										Block.Max.Z, Along - Width * 0.5, Along + Width * 0.5).Num() == 0))
+								{
+									continue;
+								}
+								// Keel traversal fix end
 								SkinDecks->AddInstance(FTransform(Tilt * Lean.Quaternion(), FVector(OnFace.X, OnFace.Y, Z0 + 60.0) + Out * 14.0,
 									FVector(Width / 100.0, 0.06, 1.25)));
 								Underglow->AddInstance(FTransform(Skin, FVector(OnFace.X, OnFace.Y, Z0 + 118.0) + Face.Normal * 4.0,
