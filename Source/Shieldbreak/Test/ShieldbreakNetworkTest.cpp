@@ -1,6 +1,7 @@
 #include "Test/ShieldbreakNetworkTest.h"
 
 #include "Shieldbreak.h"
+#include "CollisionQueryParams.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/HitResult.h"
 #include "Engine/StaticMesh.h"

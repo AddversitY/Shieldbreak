@@ -141,8 +141,9 @@ def signed_volume(obj):
 
 # ---- Pieces ---------------------------------------------------------------------------------------------------------
 def keelstone():
-    """Pivot at the rails' top, which the game sinks 28 cm into the ceiling over the pod's middle. Nothing within 480 cm of the long axis hangs lower than 270 cm (a lift
-    rider or a Power Jump off the pod tops out at 1224 of 1500); the rib tips drop further, but outside the pod."""
+    """Pivot at the rails' top, which the game sinks 28 cm into the ceiling over the pod's middle. Nothing within 480 cm of
+    the long axis hangs lower than 270 cm (a lift rider or a Power Jump off the pod tops out at 1224, this ends at 1258);
+    the rib tips drop further, but outside the pod."""
     parts = []
 
     def depth(x):   # the blade's drop under the ceiling: deep at the eye, shallow at the ends
