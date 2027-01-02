@@ -11,6 +11,7 @@
 #include "CollisionQueryParams.h"
 #include "CollisionShape.h"
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Engine/HitResult.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Game/ShieldbreakArena.h"
@@ -159,6 +160,24 @@ void AShieldbreakSelfTest::BuildKeelTraversalSteps(const AShieldbreakArena* Aren
 				FString::Printf(TEXT("%d doors, %d ramps; %s"), Doors, Ramps, *FString::Join(Blocked, TEXT("; "))));
 			Report(TEXT("Keel traversal: no threshold or ramp end stands proud of its floor"), Lips.Num() == 0,
 				FString::Printf(TEXT("worst %.2f cm; %s"), WorstLip, *FString::Join(Lips, TEXT("; "))));
+			// The lanes above follow the live ramps, so they cannot detect a return to the old 170 cm turning space.
+			// Probe 235 cm from the bridge wall (5 cm before the new stair foot) on all four approaches.
+			int32 FlatTurns = 0;
+			for (const double X : { -4165.0, 4165.0 })
+			{
+				for (const double Y : { -1250.0, 1250.0 })
+				{
+					FHitResult Hit;
+					if (GetWorld()->LineTraceSingleByObjectType(Hit, ToWorld.TransformPosition(FVector(X, Y, 500.0)),
+						ToWorld.TransformPosition(FVector(X, Y, 300.0)), Solid, Params)
+						&& FMath::IsNearlyEqual(ToWorld.InverseTransformPosition(Hit.ImpactPoint).Z, 350.0, 1.0))
+					{
+						++FlatTurns;
+					}
+				}
+			}
+			Report(TEXT("Keel traversal: flat turning space before the overwatch stairs"), FlatTurns == 4,
+				FString::Printf(TEXT("%d/4 approaches level at 235 cm"), FlatTurns));
 			return true;
 		}, 5.f });
 
@@ -169,6 +188,8 @@ void AShieldbreakSelfTest::BuildKeelTraversalSteps(const AShieldbreakArena* Aren
 			struct FPiece { FString Mesh; FTransform Where; FBox Local; FBox World; };
 			TArray<FPiece> Pieces;
 			TArray<FVector> Edges;   // points along every edge strip's lip
+			int32 SupportedSills = 0;
+			bool bHasPortals = false;
 			TArray<UInstancedStaticMeshComponent*> Sets;
 			Arena->GetComponents(Sets);
 			const FTransform ToWorld = Arena->GetActorTransform();
@@ -177,10 +198,14 @@ void AShieldbreakSelfTest::BuildKeelTraversalSteps(const AShieldbreakArena* Aren
 				const UStaticMesh* Mesh = Set ? Set->GetStaticMesh() : nullptr;
 				const FString Name = Mesh ? Mesh->GetName() : FString();
 				const bool bEdge = Name.Contains(TEXT("KeelShell_EdgeStrip"));
-				if (!Mesh || !(bEdge || IsWallDressing(Name)))
+				const bool bPortal = Name.Contains(TEXT("KeelShell_Portal"));
+				// Trim, window bars and lights also use Cube, even on machines without the local pack.
+				if (!Mesh || !(bPortal || bEdge || IsWallDressing(Name))
+					|| (Name == TEXT("Cube") && !Set->GetName().StartsWith(TEXT("KeelPackKit_"))))
 				{
 					continue;
 				}
+				bHasPortals |= bPortal;
 				FBox Local = Mesh->GetBoundingBox();
 				if (Name.Contains(TEXT("KeelShell_WallBay")) || Name.Contains(TEXT("KeelShell_Rib")))
 				{
@@ -195,6 +220,20 @@ void AShieldbreakSelfTest::BuildKeelTraversalSteps(const AShieldbreakArena* Aren
 						continue;
 					}
 					Where = Where.GetRelativeTransform(ToWorld);
+					if (bPortal)
+					{
+						// The shell sill ends at local +Y 60 (build_keel_shell_kit.py). Check only the downhill faces.
+						const FVector Face = Where.GetLocation();
+						if (FMath::IsNearlyEqual(FMath::Abs(Face.X), 2550.0, 1.0) && FMath::IsNearlyEqual(FMath::Abs(Face.Y), 2030.0, 1.0))
+						{
+							const double Tip = FMath::Abs(Where.TransformPosition(FVector(0.0, 60.0, 0.0)).Y);
+							if (Tip > 2030.0 && Tip <= 2030.0 + 800.0 / 24.0)
+							{
+								++SupportedSills;
+							}
+						}
+						continue;
+					}
 					if (bEdge)
 					{
 						for (double Y = Local.Min.Y + 5.0; Y < Local.Max.Y; Y += 10.0)
@@ -206,7 +245,12 @@ void AShieldbreakSelfTest::BuildKeelTraversalSteps(const AShieldbreakArena* Aren
 					Pieces.Add({ Name, Where, Local, Local.TransformBy(Where) });
 				}
 			}
-			if (Pieces.Num() == 0)
+			if (bHasPortals)
+			{
+				Report(TEXT("Keel traversal: flank door sills stay on the top tread"), SupportedSills == 4,
+					FString::Printf(TEXT("%d/4 supported"), SupportedSills));
+			}
+			if (Pieces.Num() == 0 && Edges.Num() == 0)
 			{
 				Lines.Add(TEXT("INFO  Keel traversal: no wall dressing on this machine (local packs missing, or switched off); nothing to check"));
 				return true;
@@ -267,10 +311,20 @@ void AShieldbreakSelfTest::BuildKeelTraversalSteps(const AShieldbreakArena* Aren
 					}
 				}
 			}
-			Report(TEXT("Keel traversal: no wall dressing stands in a doorway or on a flight"), Inside.Num() == 0,
-				FString::Printf(TEXT("%d pieces looked at, %d in the way; %s"), Pieces.Num(), Inside.Num(), *FString::Join(Inside, TEXT("; "))));
-			Report(TEXT("Keel traversal: no edge strip crosses a ramp's end"), Crossed.Num() == 0,
-				FString::Printf(TEXT("%d crossings; %s"), Crossed.Num(), *FString::Join(Crossed, TEXT("; "))));
+			if (Pieces.Num() > 0)
+			{
+				Report(TEXT("Keel traversal: no wall dressing stands in a doorway or on a flight"), Inside.Num() == 0,
+					FString::Printf(TEXT("%d pieces looked at, %d in the way; %s"), Pieces.Num(), Inside.Num(), *FString::Join(Inside, TEXT("; "))));
+			}
+			if (Edges.Num() > 0)
+			{
+				Report(TEXT("Keel traversal: no edge strip crosses a ramp's end"), Crossed.Num() == 0,
+					FString::Printf(TEXT("%d crossings; %s"), Crossed.Num(), *FString::Join(Crossed, TEXT("; "))));
+			}
+			else
+			{
+				Lines.Add(TEXT("INFO  Keel traversal: no shell edge strips to check"));
+			}
 			return true;
 		}, 5.f });
 

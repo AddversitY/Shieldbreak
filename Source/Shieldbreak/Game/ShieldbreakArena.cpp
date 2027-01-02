@@ -1600,7 +1600,7 @@ void AShieldbreakArena::BuildMapArt()
 							const float Yaw = FMath::RadiansToDegrees(FMath::Atan2(Out.Y, Out.X)) - 90.f;
 							// Keel traversal fix begin
 							// Where stairs fall away right at the wall (the four flank doors), the cowl and its floor sill stuck out 60 cm
-							// over the flight. At 65 % depth the sill lies on the top tread and the arch still stands just proud of the panels.
+							// over the flight. Keep the sill on the top tread (800 cm / 24 steps): 60 cm at 55% is 33 cm.
 							const FVector Face = At.GetLocation() + Out * 30.0 + FVector(0.0, 0.0, Layout.FloorZ);
 							const bool bOverStairs = ShieldbreakArenaPrivate::KeelTraversalFixOn(MapId)
 								&& Layout.Ramps.ContainsByPredicate([&Face](const FShieldbreakMapRamp& Ramp)
@@ -1608,7 +1608,7 @@ void AShieldbreakArena::BuildMapArt()
 									const FVector& High = Ramp.Start.Z > Ramp.End.Z ? Ramp.Start : Ramp.End;
 									return FVector::Dist(High, Face) < 50.0;
 								});
-							Arches->AddInstance(FTransform(FRotator(0.f, Yaw, 0.f), Face, FVector(1.0, bOverStairs ? 0.65 : 1.0, 1.0)));
+							Arches->AddInstance(FTransform(FRotator(0.f, Yaw, 0.f), Face, FVector(1.0, bOverStairs ? 0.55 : 1.0, 1.0)));
 							// Keel traversal fix end
 						}
 					}

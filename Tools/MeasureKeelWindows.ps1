@@ -345,11 +345,19 @@ foreach ($run in 1..$Runs) {
         }
         # The report names the windows it measured. A photo run that fell back is not a photo result.
         if ($body -match 'Keel windows: .*FALLBACK.*') { throw "$tag did not show the requested windows. $($Matches[0])" }
-        # Pass 3 logs each setting it changes. Stop if a run did not get the switch it was meant to have.
+        # Enabled runs log all three settings, even if a quality preset already made one cheaper.
+        # A partial set (e.g. an unknown CVar) cannot serve as the full FPS pass in this comparison.
         if ($Mode -like "FpsPass3*") {
-            $changed = @(Select-String -LiteralPath $log -Pattern "Keel FPS pass 3: .* was \d+, now \d+").Count -gt 0
             $wanted = $cases[$case] -notmatch "SBNoKeelFpsPass3"
-            if ($changed -ne $wanted) { throw "$tag has FPS pass 3 $(if ($changed) { 'on' } else { 'off' }), expected the opposite. See $log" }
+            $settings = Select-String -LiteralPath $log -SimpleMatch "Keel FPS pass 3:"
+            if (!$wanted -and $settings) { throw "$tag unexpectedly ran FPS pass 3. See $log" }
+            if ($wanted) {
+                foreach ($name in "r.Lumen.TranslucencyVolume.GridPixelSize", "r.Lumen.TranslucencyVolume.TraceFromVolume", "r.TranslucencyLightingVolumeDim") {
+                    if (!($settings -match "Keel FPS pass 3: $([regex]::Escape($name)) was -?\d+, now -?\d+\.")) {
+                        throw "$tag did not confirm FPS pass 3 setting $name. See $log"
+                    }
+                }
+            }
         }
         $fps = [double]$measurements[0].Groups[1].Value
         if (!$botsFixture -and $ArmorShots) {
