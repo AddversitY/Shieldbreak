@@ -121,7 +121,6 @@ namespace ShieldbreakArenaPrivate
 		return MapId == FName(TEXT("Keel")) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelPass2"));
 	}
 
-<<<<<<< HEAD
 	// Keel traversal fix begin
 	/** Keel's doors and stairs: flush ramp tops, a little more floor at the overwatch stairs' foot, and no dressing standing
 	 *  in a doorway or across a flight. -SBNoKeelTraversalFix restores the old geometry and dressing exactly. It changes
@@ -141,7 +140,6 @@ namespace ShieldbreakArenaPrivate
 				&& FMath::IsNearlyEqual(FMath::Abs(Ramp.Start.Y), 1250.0, 1.0))
 			{
 				Ramp.Start.X += Ramp.Start.X > 0.0 ? 70.0 : -70.0;
-=======
 	bool KeelPass3On(FName MapId)
 	{
 		return MapId == FName(TEXT("Keel")) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelPass3"));
@@ -174,12 +172,10 @@ namespace ShieldbreakArenaPrivate
 			if (Slot != INDEX_NONE)
 			{
 				Set->SetMaterial(Slot, Line);
->>>>>>> mm/keel-loop/visual
 			}
 		}
 	}
 
-<<<<<<< HEAD
 	/** The parts (from, to) of a block's top edge From..To that no ramp's end meets. The edge lies on the face at Plane, at
 	 *  height Z, and runs along X or Y. Slivers under 20 cm are dropped. */
 	TArray<FVector2D, TInlineAllocator<4>> RampFreeEdge(const FShieldbreakMapLayout& Layout, bool bAlongX, double Plane, double Z, double From, double To)
@@ -235,8 +231,6 @@ namespace ShieldbreakArenaPrivate
 	}
 	// Keel traversal fix end
 
-=======
->>>>>>> mm/keel-loop/visual
 	/** The view in Keel's space windows. */
 	enum class EKeelSpace : uint8 { Painted, Photo, Off, Flat };
 
