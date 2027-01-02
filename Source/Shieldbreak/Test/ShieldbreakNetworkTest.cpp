@@ -86,6 +86,13 @@ void FShieldbreakNetworkTest::Start(AShieldbreakPlayerController* TestController
 	if (!TestController || !TestController->IsLocalController()) { return; }
 	UWorld* TestWorld = TestController->GetWorld();
 	if (!TestWorld) { return; }
+#if !UE_BUILD_SHIPPING
+	if (FParse::Param(FCommandLine::Get(), TEXT("SBLagCompSimTest")))
+	{
+		StartLagCompProbe(TestController);
+		return;
+	}
+#endif
 	const TWeakObjectPtr<AShieldbreakPlayerController> WeakController(TestController);
 	if (FParse::Param(FCommandLine::Get(), TEXT("SBShieldFeedbackTest")))
 	{

@@ -9,8 +9,11 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
+#include "Misc/CommandLine.h"
 #include "Misc/PackageName.h"
+#include "Misc/Parse.h"
 #include "GameFramework/GameStateBase.h"
+#include "GameFramework/PlayerState.h"
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
@@ -31,6 +34,7 @@
 #include "Visuals/ShieldbreakImpactFX.h"
 #include "NiagaraComponent.h"
 #include "EngineUtils.h"
+#include "Game/ShieldbreakLagComp.h"
 #include "Game/ShieldbreakTeams.h"
 
 namespace ShieldbreakWeaponPrivate
@@ -50,6 +54,41 @@ namespace ShieldbreakWeaponPrivate
 	constexpr float MagnetismMaxMiss = 70.f;
 	/** How far from the body line a shot still hits anyway (the capsule's radius). */
 	constexpr float MagnetismBodyRadius = 38.f;
+
+	bool LogLagCompProbe()
+	{
+#if UE_BUILD_SHIPPING
+		return false;
+#else
+		static const bool bEnabled = FParse::Param(FCommandLine::Get(), TEXT("SBLagCompSimTest"));
+		return bEnabled;
+#endif
+	}
+
+	// One terminal result even when the normal RPC validation returns early.
+	struct FLagCompProbeResult
+	{
+		int32 Shot;
+		float PingMs = 0.f;
+		double RewindMs = 0.0;
+		bool bAccepted = false;
+		bool bHistoricalHit = false;
+		bool bDamage = false;
+
+		~FLagCompProbeResult()
+		{
+			if (Shot > 0)
+			{
+				UE_LOG(LogShieldbreak, Log, TEXT("LagCompSim server shot=%d accepted=%d damage=%d pingMs=%.2f rewindMs=%.2f historicalHit=%d"),
+					Shot, bAccepted, bDamage, PingMs, RewindMs, bHistoricalHit);
+			}
+		}
+	};
+
+	float GetProbeVitality(const UShieldHealthComponent* Shield)
+	{
+		return Shield->GetShield() + Shield->GetOvershield() + Shield->GetHealth();
+	}
 }
 
 AShieldbreakWeapon::AShieldbreakWeapon()
@@ -622,6 +661,11 @@ void AShieldbreakWeapon::FireShotLocal()
 	Params.AddIgnoredActor(this);
 	const FVector End = Origin + Direction * Stats.Range;
 	const bool bHit = World->LineTraceSingleByChannel(Hit, Origin, End, ECC_Weapon, Params);
+	if (ShieldbreakWeaponPrivate::LogLagCompProbe() && !HasAuthority())
+	{
+		const AShieldbreakCharacter* Seen = bHit ? Cast<AShieldbreakCharacter>(Hit.GetActor()) : nullptr;
+		UE_LOG(LogShieldbreak, Log, TEXT("LagCompSim client shot=%d seen=%d"), ++LagCompProbeShotNumber, Seen && Seen->IsAlive());
+	}
 	if (OwnerCharacter->IsPlayerControlled())
 	{
 		if (!Stats.ProjectileClass)
@@ -726,6 +770,13 @@ void AShieldbreakWeapon::ServerFireShot_Implementation(FVector_NetQuantize Origi
 
 	AShieldbreakCharacter* OwnerCharacter = GetOwningCharacter();
 	UWorld* World = GetWorld();
+	FLagCompProbeResult Probe{LogLagCompProbe() && OwnerCharacter && OwnerCharacter->IsPlayerControlled()
+		&& !OwnerCharacter->IsLocallyControlled() ? ++LagCompProbeShotNumber : 0};
+	if (Probe.Shot > 0)
+	{
+		const APlayerState* State = OwnerCharacter->GetPlayerState();
+		Probe.PingMs = State ? State->GetPingInMilliseconds() : 0.f;
+	}
 	if (!OwnerCharacter || !World || !OwnerCharacter->IsAlive() || OwnerCharacter->GetCurrentWeapon() != this
 		|| OwnerCharacter->IsAegisRaised() || !OwnerCharacter->CanFireWhileCarrying())
 	{
@@ -829,10 +880,29 @@ void AShieldbreakWeapon::ServerFireShot_Implementation(FVector_NetQuantize Origi
 	}
 
 	FHitResult Hit;
-	FCollisionQueryParams Params(SCENE_QUERY_STAT(ShieldbreakServerShot), true, OwnerCharacter);
-	Params.AddIgnoredActor(this);
 	const FVector End = FVector(Origin) + ShotDir * Stats.Range;
-	const bool bHit = World->LineTraceSingleByChannel(Hit, Origin, End, ECC_Weapon, Params);
+	bool bHit = false;
+	// Lag compensation (sb.LagComp): a remote player's shot meets the others where that player saw them.
+	bool bHitRewound = false;
+	bool bRewoundHead = false;
+	const double RewindSeconds = UShieldbreakLagCompSubsystem::GetRewindSeconds(OwnerCharacter);
+	const UShieldbreakLagCompSubsystem* LagComp = RewindSeconds > 0.0 ? World->GetSubsystem<UShieldbreakLagCompSubsystem>() : nullptr;
+	if (LagComp)
+	{
+		bHit = LagComp->TraceShot(OwnerCharacter, this, FVector(Origin), ShotDir, Stats.Range, RewindSeconds, Hit, bHitRewound, bRewoundHead);
+	}
+	else
+	{
+		FCollisionQueryParams Params(SCENE_QUERY_STAT(ShieldbreakServerShot), true, OwnerCharacter);
+		Params.AddIgnoredActor(this);
+		bHit = World->LineTraceSingleByChannel(Hit, Origin, End, ECC_Weapon, Params);
+	}
+	if (Probe.Shot > 0)
+	{
+		Probe.bAccepted = true;
+		Probe.RewindMs = LagComp ? RewindSeconds * 1000.0 : 0.0;
+		Probe.bHistoricalHit = bHitRewound;
+	}
 	const FVector ImpactPoint = bHit ? FVector(Hit.ImpactPoint) : End;
 	// Effects go out before the damage, so this machine still sees the shield (or the living body) the round met.
 	MulticastShotFX(ImpactPoint);
@@ -852,9 +922,10 @@ void AShieldbreakWeapon::ServerFireShot_Implementation(FVector_NetQuantize Origi
 		float DamageAmount = Stats.Damage * ChargeDamageScale;
 		bool bHeadshot = false;
 		// The head sphere sits mostly inside the body capsule, so a level shot usually hits the
-		// capsule first. Test the same ray against the head on its own.
-		bool bHitHead = Victim && Hit.GetComponent() == Victim->GetHeadMesh();
-		if (Victim && !bHitHead && Victim->GetHeadMesh())
+		// capsule first. Test the same ray against the head on its own. (A rewound hit has already done that, against
+		// where the head was.)
+		bool bHitHead = bHitRewound ? bRewoundHead : Victim && Hit.GetComponent() == Victim->GetHeadMesh();
+		if (Victim && !bHitRewound && !bHitHead && Victim->GetHeadMesh())
 		{
 			FHitResult HeadHit;
 			FCollisionQueryParams HeadParams(SCENE_QUERY_STAT(ShieldbreakHeadCheck), true);
@@ -876,7 +947,13 @@ void AShieldbreakWeapon::ServerFireShot_Implementation(FVector_NetQuantize Origi
 		{
 			Victim->GetShieldHealth()->NoteHeadshot(bHeadshot);
 		}
+		const UShieldHealthComponent* ProbeShield = Probe.Shot > 0 && Victim ? Victim->GetShieldHealth() : nullptr;
+		const float VitalityBefore = ProbeShield ? GetProbeVitality(ProbeShield) : 0.f;
 		UGameplayStatics::ApplyPointDamage(HitActor, DamageAmount, ShotDir, Hit, InstigatorController, this, DamageClass);
+		if (ProbeShield)
+		{
+			Probe.bDamage = GetProbeVitality(ProbeShield) < VitalityBefore;
+		}
 
 		if (bVictimWasAlive)
 		{

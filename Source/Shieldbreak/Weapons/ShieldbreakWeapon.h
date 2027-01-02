@@ -216,6 +216,8 @@ protected:
 	FShieldbreakWeaponSounds Sounds;
 
 private:
+	friend struct FShieldbreakNetworkTest;
+
 	void StopWeaponAudio(TWeakObjectPtr<UAudioComponent>& Audio);
 	void PlayReloadSound(bool bLocalView);
 
@@ -276,6 +278,7 @@ private:
 	void ApplyMagazineLayout(bool bFirstPerson);
 
 	// Local fire loop.
+	int32 LagCompProbeShotNumber = 0;
 	bool bWantsToFire = false;
 	bool bSemiAutoLatched = false;
 	int32 BurstShotsRemaining = 0;
