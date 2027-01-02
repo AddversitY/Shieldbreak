@@ -32,6 +32,13 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Motion Tracker")
 	float MotionTrackerSpeedThreshold = 300.f;
 
+	// The words on the F1 card and the new-player tips, with one device's current bindings. Static so the
+	// self-test can read them.
+	static constexpr int32 TipCount = 6;
+	static TArray<FString> MakeHelpLines(bool bGamepad);
+	/** Empty outside 0..TipCount-1. */
+	static FString MakeTip(int32 Index, bool bGamepad);
+
 private:
 	// Sections.
 	void DrawShieldAndHealth(AShieldbreakCharacter* Character);

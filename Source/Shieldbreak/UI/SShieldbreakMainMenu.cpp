@@ -31,25 +31,6 @@ namespace ShieldbreakMenuPrivate
 	const FLinearColor Ink(0.025f, 0.024f, 0.023f);
 	const FLinearColor Accent(1.f, 0.66f, 0.2f);
 	const FLinearColor Muted(0.66f, 0.66f, 0.66f);
-	struct FChoice
-	{
-		const TCHAR* Name;
-		const TCHAR* Description;
-	};
-	constexpr FChoice Maps[] = {
-		{ TEXT("Keel"), TEXT("Fight for rockets above the trench or flank through the galleries.") },
-		{ TEXT("Bastion"), TEXT("Control long sightlines from the tower above the pit.") },
-		{ TEXT("Sanctum"), TEXT("Cover the courtyard crossing from twin temple perches.") },
-		{ TEXT("Creekbed"), TEXT("Push along the creek or ambush from the cave.") },
-		{ TEXT("Spire"), TEXT("Ride the lifts to contest the crown and upper galleries.") }
-	};
-	// Same order as ShieldbreakMenu::GetModes() and EShieldbreakGameType.
-	constexpr FChoice Modes[] = {
-		{ TEXT("Slayer"), TEXT("Each enemy kill earns your team a point.") },
-		{ TEXT("Capture the Flag"), TEXT("Bring their flag to your base while yours is home.") },
-		{ TEXT("King of the Hill"), TEXT("Hold the moving hill uncontested to score each second.") },
-		{ TEXT("Oddball"), TEXT("Carry the ball to score each second. Protect your carrier.") }
-	};
 	constexpr const TCHAR* Skills[] = { TEXT("Easy"), TEXT("Normal"), TEXT("Heroic"), TEXT("Legendary") };
 	FText Label(const FString& Value) { return FText::FromString(Value); }
 
@@ -266,6 +247,8 @@ void SShieldbreakMainMenu::Play()
 void SShieldbreakMainMenu::Multiplayer(EPage Intent)
 {
 	using namespace ShieldbreakMenuPrivate;
+	const TConstArrayView<ShieldbreakMenu::FChoice> Maps = ShieldbreakMenu::GetMapChoices();
+	const TConstArrayView<ShieldbreakMenu::FChoice> Modes = ShieldbreakMenu::GetModeChoices();
 	const TCHAR* Title = TEXT("MULTIPLAYER");
 	const TCHAR* Primary = TEXT("DONE");
 	if (Intent == EPage::Host)
@@ -286,7 +269,7 @@ void SShieldbreakMainMenu::Multiplayer(EPage Intent)
 		const AShieldbreakGameMode* Rules = Controller->GetWorld()->GetAuthGameMode<AShieldbreakGameMode>();
 		if (Rules)
 		{
-			for (int32 Index = 0; Index < UE_ARRAY_COUNT(Maps); ++Index)
+			for (int32 Index = 0; Index < Maps.Num(); ++Index)
 			{
 				if (Rules->GetMapId() == FName(Maps[Index].Name)) { MapIndex = Index; }
 			}
@@ -310,7 +293,7 @@ void SShieldbreakMainMenu::Multiplayer(EPage Intent)
 		.Font(FCoreStyle::GetDefaultFontStyle(TEXT("Bold"), 10))];
 
 	// Keep the widgets alive across selection changes so the D-pad stays on the chosen row.
-	auto AddChoice = [this](SVerticalBox& Column, const FChoice& Choice, int32 Index, bool bMap)
+	auto AddChoice = [this](SVerticalBox& Column, const ShieldbreakMenu::FChoice& Choice, int32 Index, bool bMap)
 	{
 		const TSharedRef<SButton> Row = SNew(SButton).ButtonStyle(&ShieldbreakMenuStyle::Button())
 			.ContentPadding(FMargin(16, 4)).HAlign(HAlign_Left)
@@ -330,8 +313,8 @@ void SShieldbreakMainMenu::Multiplayer(EPage Intent)
 		Column.AddSlot().AutoHeight().Padding(0, 0, 0, 5)[SNew(SBox).HeightOverride(50)[Row]];
 		if (bMap && Index == MapIndex) { FocusFirst(Row); }
 	};
-	for (int32 Index = 0; Index < UE_ARRAY_COUNT(Maps); ++Index) { AddChoice(*MapList, Maps[Index], Index, true); }
-	for (int32 Index = 0; Index < UE_ARRAY_COUNT(Modes); ++Index) { AddChoice(*GameTypes, Modes[Index], Index, false); }
+	for (int32 Index = 0; Index < Maps.Num(); ++Index) { AddChoice(*MapList, Maps[Index], Index, true); }
+	for (int32 Index = 0; Index < Modes.Num(); ++Index) { AddChoice(*GameTypes, Modes[Index], Index, false); }
 
 	// The fifth map has no corresponding mode. Use that row for both host settings.
 	if (Intent == EPage::Host)
@@ -383,6 +366,7 @@ void SShieldbreakMainMenu::StartMatch(bool bWithCode)
 	using namespace ShieldbreakMenuPrivate;
 	if (!Controller.IsValid()) { return; }
 	if (Page == EPage::Browse) { Play(); return; }
+	const TConstArrayView<ShieldbreakMenu::FChoice> Maps = ShieldbreakMenu::GetMapChoices();
 	const FString& Mode = ShieldbreakMenu::GetModes()[ModeIndex];
 	if (Page == EPage::Change)
 	{

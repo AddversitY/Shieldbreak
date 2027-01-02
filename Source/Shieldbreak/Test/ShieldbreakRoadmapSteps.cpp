@@ -1,19 +1,26 @@
 // Self-test checks for the roadmap's Wave 1 features: white and black teams, the build label, player names and the
-// melee trade window. Run only these with -SBSelfTest -SBTestFilter=Roadmap.
+// melee trade window, the controller labels, graphics quality and rejoin. Run only these with -SBSelfTest -SBTestFilter=Roadmap.
 
 #include "Test/ShieldbreakSelfTest.h"
 
+#include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "Game/ShieldbreakBuildInfo.h"
+#include "Game/ShieldbreakMapArt.h"
+#include "Game/ShieldbreakMaps.h"
+#include "Game/ShieldbreakRejoin.h"
 #include "Game/ShieldbreakTeams.h"
+#include "GameFramework/GameUserSettings.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformProperties.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/NetworkVersion.h"
 #include "Player/ShieldbreakCharacter.h"
+#include "Player/ShieldbreakInputSet.h"
 #include "Player/ShieldbreakPlayerController.h"
 #include "Player/ShieldbreakSettings.h"
 #include "Shield/ShieldHealthComponent.h"
+#include "UI/ShieldbreakHUD.h"
 #include "Weapons/ShieldbreakDamageTypes.h"
 
 namespace ShieldbreakRoadmapStepsPrivate
@@ -49,6 +56,35 @@ void AShieldbreakSelfTest::BuildRoadmapSteps()
 {
 	using namespace ShieldbreakRoadmapStepsPrivate;
 
+	Steps.Add({ TEXT("Roadmap: graphics quality"), [this]()
+	{
+		UGameUserSettings* Settings = GEngine ? GEngine->GetGameUserSettings() : nullptr;
+		Check(TEXT("The game has engine graphics settings"), Settings != nullptr);
+		if (!Settings) { return; }
+
+		// Use the cached groups only. Applying them would change the renderer and write to the player's ini.
+		const Scalability::FQualityLevels Original = Settings->ScalabilityQuality;
+		for (int32 Level = 0; Level <= 3; ++Level)
+		{
+			Settings->SetOverallScalabilityLevel(Level);
+			Settings->ScalabilityQuality.ResolutionQuality = 70.f;
+			Check(TEXT("The graphics preset remains identifiable at 70% render scale"), ShieldbreakSettings::GetGraphicsQuality() == Level,
+				ShieldbreakSettings::GetGraphicsQualityName(Level).ToString());
+		}
+		Settings->ScalabilityQuality.LandscapeQuality = 0;
+		Check(TEXT("Mixed graphics groups report Custom"), ShieldbreakSettings::GetGraphicsQuality() == -1);
+		Settings->ScalabilityQuality = Original;
+
+		if (!GIsEditor && Original.ViewDistanceQuality <= 1)
+		{
+			IConsoleManager& Console = IConsoleManager::Get();
+			const IConsoleVariable* ViewDistance = Console.FindConsoleVariable(TEXT("r.ViewDistanceScale"));
+			const IConsoleVariable* SkeletalBias = Console.FindConsoleVariable(TEXT("r.SkeletalMeshLODBias"));
+			Check(TEXT("Low and Medium apply the view distance and skeletal LOD limits"),
+				ViewDistance && FMath::IsNearlyEqual(ViewDistance->GetFloat(), 0.8f) && SkeletalBias && SkeletalBias->GetInt() == 1);
+		}
+	}, nullptr, 5.f });
+
 	Steps.Add({ TEXT("Roadmap: teams are white and black"), [this]()
 	{
 		using namespace ShieldbreakTeams;
@@ -64,6 +100,41 @@ void AShieldbreakSelfTest::BuildRoadmapSteps()
 			FString::Printf(TEXT("armour %s / %s, HUD %s / %s"), *GetTeamColor(White).ToString(), *GetTeamColor(Black).ToString(),
 				*GetTeamUIColor(White).ToString(), *GetTeamUIColor(Black).ToString()));
 		Check(TEXT("...and White is the lighter of the two"), GetTeamColor(White).R > GetTeamColor(Black).R && GetTeamUIColor(White).R > GetTeamUIColor(Black).R);
+	}, nullptr, 5.f });
+
+	Steps.Add({ TEXT("Roadmap: Sanctum team sigils are white and black"), [this]()
+	{
+		// Planning the scenery is pure data, so Sanctum need not be the loaded map.
+		FShieldbreakMapLayout Layout;
+		const FName MapId = ShieldbreakMaps::Build(FName(TEXT("Sanctum")), Layout);
+		int32 WhiteEnd = 0, BlackEnd = 0;
+		int32 Total = 0;
+		FLinearColor WhiteTint = FLinearColor::Transparent;
+		FLinearColor BlackTint = FLinearColor::Transparent;
+		for (const FShieldbreakArtGroup& Group : ShieldbreakMapArt::Plan(MapId, Layout))
+		{
+			if (Group.Piece != FName(TEXT("Sigil"))) { continue; }
+			for (const FTransform& At : Group.Instances)
+			{
+				++Total;
+				if (At.GetLocation().X < 0.0)
+				{
+					++WhiteEnd;
+					WhiteTint = Group.TeamTint;
+				}
+				else if (At.GetLocation().X > 0.0)
+				{
+					++BlackEnd;
+					BlackTint = Group.TeamTint;
+				}
+			}
+		}
+		Check(TEXT("Sanctum has one team sigil at each end"), WhiteEnd == 1 && BlackEnd == 1 && Total == 2,
+			FString::Printf(TEXT("%d at -X, %d at +X, %d total"), WhiteEnd, BlackEnd, Total));
+		Check(TEXT("Sanctum team sigils are white and black"),
+			WhiteTint.Equals(FLinearColor(0.6f, 0.6f, 0.6f), 0.01f)
+			&& BlackTint.Equals(ShieldbreakTeams::GetTeamColor(ShieldbreakTeams::Black), 0.01f),
+			FString::Printf(TEXT("%s at -X, %s at +X"), *WhiteTint.ToString(), *BlackTint.ToString()));
 	}, nullptr, 5.f });
 
 	Steps.Add({ TEXT("Roadmap: build label"), [this]()
@@ -116,6 +187,108 @@ void AShieldbreakSelfTest::BuildRoadmapSteps()
 		Check(TEXT("...and the player's own name is unchanged and valid"),
 			ShieldbreakSettings::GetPlayerName().Equals(Original, ESearchCase::CaseSensitive)
 			&& ShieldbreakSettings::SanitizePlayerName(Original).Equals(Original, ESearchCase::CaseSensitive));
+	}, nullptr, 5.f });
+
+	Steps.Add({ TEXT("Roadmap: rejoin reservations"), [this]()
+	{
+		FShieldbreakRejoinSlots Slots;
+		FShieldbreakRejoinRecord Record;
+		Record.Key = TEXT("player-one-token");
+		Record.Team = 1;
+		Record.Kills = 7;
+		Record.Deaths = 3;
+		Slots.Reserve(Record, 100.0, 90.0);
+		Check(TEXT("A dropped player's slot is held on their team"),
+			Slots.Num(101.0) == 1 && Slots.NumOnTeam(1, 101.0) == 1 && Slots.NumOnTeam(0, 101.0) == 0 && Slots.Has(Record.Key, 189.0));
+		Check(TEXT("...and let go when the window ends"), Slots.Num(190.0) == 0 && !Slots.Has(Record.Key, 190.0));
+		FShieldbreakRejoinRecord Out;
+		Check(TEXT("Only the same token can claim it"), !Slots.Claim(TEXT("player-two-token"), 101.0, Out)
+			&& !Slots.Claim(TEXT("PLAYER-ONE-TOKEN"), 101.0, Out) && !Slots.Claim(FString(), 101.0, Out) && Slots.Num(101.0) == 1);
+		Check(TEXT("A claim returns the stats, once"), Slots.Claim(Record.Key, 101.0, Out) && Out.Team == 1 && Out.Kills == 7
+			&& Out.Deaths == 3 && !Slots.Claim(Record.Key, 101.0, Out) && Slots.Num(101.0) == 0);
+		Slots.Reserve(Record, 100.0, 90.0);
+		Slots.Reserve(Record, 150.0, 90.0);
+		Slots.ResetStats();
+		Check(TEXT("Leaving twice holds one slot, and a new round clears its stats but keeps it"),
+			Slots.Num(200.0) == 1 && Slots.Claim(Record.Key, 200.0, Out) && Out.Kills == 0 && Out.Deaths == 0 && Out.Team == 1);
+		Slots.Reserve(Record, 100.0, 0.0);
+		Check(TEXT("A zero window holds nothing"), Slots.Num(100.0) == 0);
+
+		Check(TEXT("Tokens are 8 to 64 plain characters"),
+			ShieldbreakRejoin::SanitizeKey(TEXT("abcDEF12-_")) == TEXT("abcDEF12-_")
+			&& ShieldbreakRejoin::SanitizeKey(TEXT("short")).IsEmpty() && ShieldbreakRejoin::SanitizeKey(TEXT("has space 123")).IsEmpty()
+			&& ShieldbreakRejoin::SanitizeKey(TEXT("token?listen=1")).IsEmpty()
+			&& ShieldbreakRejoin::SanitizeKey(FString::ChrN(65, TEXT('a'))).IsEmpty());
+
+		// Counts are { White, Black }.
+		const int32 Empty[2] = { 0, 0 };
+		const int32 Four[2] = { 4, 3 };
+		const int32 Three[2] = { 3, 3 };
+		const int32 HeldWhite[2] = { 1, 0 };
+		Check(TEXT("A returning player goes back to their team, unless four people are on it"),
+			ShieldbreakRejoin::PickTeam(1, Three, Empty, Empty, 4) == 1 && ShieldbreakRejoin::PickTeam(0, Three, Empty, Empty, 4) == 0
+			&& ShieldbreakRejoin::PickTeam(0, Four, Empty, Empty, 4) == 1);
+		Check(TEXT("A newcomer doesn't take the last slot on a team that is holding it"),
+			ShieldbreakRejoin::PickTeam(255, Three, Empty, HeldWhite, 4) == 1);
+		const int32 MixedHumans[2] = { 4, 2 };
+		const int32 HeldBlack[2] = { 0, 1 };
+		const int32 BlackBots[2] = { 0, 2 };
+		Check(TEXT("A returning player can replace a bot even when another seat on the same team is held"),
+			ShieldbreakRejoin::PickTeam(1, MixedHumans, BlackBots, HeldBlack, 4) == 1);
+	}, nullptr, 5.f });
+
+	Steps.Add({ TEXT("Roadmap: controller labels"), [this]()
+	{
+		UShieldbreakInputSet* Inputs = UShieldbreakInputSet::Get();
+		// Exercise temporary mappings without writing the player's key settings to disk.
+		TArray<FKey> SavedKeys;
+		for (const FShieldbreakKeyBinding& Binding : Inputs->GetBindings())
+		{
+			SavedKeys.Add(Binding.Key);
+		}
+		Inputs->ResetToDefaults(false);
+
+		FString Unnamed;
+		for (const FShieldbreakKeyBinding& Binding : Inputs->GetBindings())
+		{
+			const FString Pad = Inputs->GetKeyName(Binding.Id, true);
+			if (Pad == TEXT("?") || Pad == TEXT("-"))
+			{
+				Unnamed += Binding.Id.ToString() + TEXT(" ");
+			}
+		}
+		Check(TEXT("Every control has a controller label"), Unnamed.IsEmpty(), Unnamed);
+
+		auto Card = [](bool bGamepad) { return FString::Join(AShieldbreakHUD::MakeHelpLines(bGamepad), TEXT(" | ")); };
+		auto Tips = [](bool bGamepad)
+		{
+			FString All;
+			for (int32 Index = 0; Index < AShieldbreakHUD::TipCount; ++Index)
+			{
+				All += AShieldbreakHUD::MakeTip(Index, bGamepad) + TEXT(" | ");
+			}
+			return All;
+		};
+		const FString PadCard = Card(true);
+		const FString KeyCard = Card(false);
+		Check(TEXT("The controller F1 card shows controller buttons and no keyboard ones"),
+			PadCard.Contains(TEXT("GAMEPAD")) && PadCard.Contains(TEXT("[Left stick] move")) && PadCard.Contains(TEXT("[RT] fire"))
+			&& PadCard.Contains(TEXT("[RB] melee")) && !PadCard.Contains(TEXT("[LMB]")) && !PadCard.Contains(TEXT("[F1]"))
+			&& !PadCard.Contains(TEXT("SB_Bots")) && !PadCard.Contains(TEXT("[?]")), PadCard);
+		Check(TEXT("The keyboard F1 card shows keys"),
+			KeyCard.Contains(TEXT("KEYBOARD + MOUSE")) && KeyCard.Contains(TEXT("[LMB] fire")) && KeyCard.Contains(TEXT("[F] melee"))
+			&& !KeyCard.Contains(TEXT("[RT]")) && !KeyCard.Contains(TEXT("[?]")), KeyCard);
+		const FString PadTips = Tips(true);
+		Check(TEXT("Controller tips name controller buttons"),
+			PadTips.Contains(TEXT("[RB]")) && PadTips.Contains(TEXT("[D-pad down]")) && PadTips.Contains(TEXT("[Menu]"))
+			&& !PadTips.Contains(TEXT("[F1]")) && !PadTips.Contains(TEXT("[Esc]")) && !PadTips.Contains(TEXT("[?]")), PadTips);
+		Check(TEXT("There is no tip past the last one"), AShieldbreakHUD::MakeTip(AShieldbreakHUD::TipCount, false).IsEmpty());
+
+		const int32 MeleeIndex = Inputs->GetBindings().IndexOfByPredicate([](const FShieldbreakKeyBinding& Binding) { return Binding.Id == TEXT("Melee"); });
+		Inputs->Rebind(MeleeIndex, EKeys::K, false);
+		Check(TEXT("A rebound key shows on the card and in the tips, and the controller button stays"),
+			Card(false).Contains(TEXT("[K] melee")) && Tips(false).Contains(TEXT("melee [K]")) && Card(true).Contains(TEXT("[RB] melee")));
+		Inputs->SetAllKeys(SavedKeys, false);
 	}, nullptr, 5.f });
 
 	Steps.Add({ TEXT("Roadmap: Break Pulse hit marker"),

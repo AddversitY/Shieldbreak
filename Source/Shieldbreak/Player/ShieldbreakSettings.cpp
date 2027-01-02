@@ -3,8 +3,13 @@
 #include "Audio/ShieldbreakMusic.h"
 #include "AudioDevice.h"
 #include "Engine/Engine.h"
+#include "Game/ShieldbreakRejoin.h"
 #include "GameFramework/GameUserSettings.h"
+#include "Misc/CommandLine.h"
+#include "Misc/App.h"
 #include "Misc/ConfigCacheIni.h"
+#include "Misc/Guid.h"
+#include "Misc/Parse.h"
 
 #define LOCTEXT_NAMESPACE "ShieldbreakSettings"
 
@@ -93,6 +98,33 @@ FString ShieldbreakSettings::GetPlayerName()
 	return ShieldbreakSettingsPrivate::Values().PlayerName;
 }
 
+FString ShieldbreakSettings::GetRejoinToken()
+{
+	static FString Token;
+	if (!Token.IsEmpty())
+	{
+		return Token;
+	}
+	FString Override;
+	if (FParse::Value(FCommandLine::Get(), TEXT("SBRejoinToken="), Override))
+	{
+		Token = ShieldbreakRejoin::SanitizeKey(Override);
+	}
+	if (Token.IsEmpty() && GConfig)
+	{
+		FString Saved;
+		GConfig->GetString(ShieldbreakSettingsPrivate::Section, TEXT("RejoinToken"), Saved, GGameUserSettingsIni);
+		Token = ShieldbreakRejoin::SanitizeKey(Saved);
+		if (Token.IsEmpty())
+		{
+			Token = FGuid::NewGuid().ToString(EGuidFormats::Digits);
+			GConfig->SetString(ShieldbreakSettingsPrivate::Section, TEXT("RejoinToken"), *Token, GGameUserSettingsIni);
+			GConfig->Flush(false, GGameUserSettingsIni);
+		}
+	}
+	return Token;
+}
+
 void ShieldbreakSettings::SetPlayerName(const FString& Name)
 {
 	ShieldbreakSettingsPrivate::Values().PlayerName = SanitizePlayerName(Name);
@@ -169,7 +201,17 @@ void ShieldbreakSettings::SetMusicVolume(float Volume)
 int32 ShieldbreakSettings::GetGraphicsQuality()
 {
 	const UGameUserSettings* Settings = GEngine ? GEngine->GetGameUserSettings() : nullptr;
-	return Settings ? Settings->GetOverallScalabilityLevel() : -1;
+	if (!Settings)
+	{
+		return -1;
+	}
+	// The engine's overall level includes resolution. Match the quality groups independently.
+	const Scalability::FQualityLevels& Quality = Settings->ScalabilityQuality;
+	const int32 Level = Quality.ViewDistanceQuality;
+	return Level >= 0 && Level <= 3 && Quality.AntiAliasingQuality == Level && Quality.ShadowQuality == Level
+		&& Quality.GlobalIlluminationQuality == Level && Quality.ReflectionQuality == Level && Quality.PostProcessQuality == Level
+		&& Quality.TextureQuality == Level && Quality.EffectsQuality == Level && Quality.FoliageQuality == Level
+		&& Quality.ShadingQuality == Level && Quality.LandscapeQuality == Level ? Level : -1;
 }
 
 void ShieldbreakSettings::SetGraphicsQuality(int32 Level)
@@ -179,46 +221,36 @@ void ShieldbreakSettings::SetGraphicsQuality(int32 Level)
 	{
 		return;
 	}
+	// SetOverallScalabilityLevel also sets resolution. Keep the player's scale, including the engine's unset value.
+	const float ResolutionQuality = Settings->ScalabilityQuality.ResolutionQuality;
 	Settings->SetOverallScalabilityLevel(FMath::Clamp(Level, 0, 3));
-	Settings->ApplySettings(false);
+	Settings->ScalabilityQuality.ResolutionQuality = ResolutionQuality;
+	Settings->ApplyNonResolutionSettings();
+	Settings->SaveSettings();
 }
 
 void ShieldbreakSettings::AutoDetectGraphics()
 {
 	// In the editor this would also change the editor viewport's settings.
-	if (GIsEditor || !GEngine)
+	if (GIsEditor || !GEngine || !FApp::CanEverRender())
 	{
 		return;
 	}
 	UGameUserSettings* Settings = GEngine->GetGameUserSettings();
-	if (!Settings || Settings->GetLastGPUBenchmarkResult() >= 0.f)
+	if (!Settings || Settings->GetLastGPUBenchmarkResult() >= 0.f
+		|| (GConfig && GConfig->DoesSectionExist(TEXT("ScalabilityGroups"), GGameUserSettingsIni)))
 	{
-		return; // Already benchmarked on this machine (or the player picked settings).
+		return; // Keep saved groups, including choices made before a benchmark ran.
 	}
 
-	// Lumen and virtual shadow maps at Epic settings run at a few FPS on integrated GPUs.
 	Settings->RunHardwareBenchmark();
-	Settings->ApplyHardwareBenchmarkResults();
-	if (Settings->GetOverallScalabilityLevel() < 0)
-	{
-		const int32 Levels[] =
-		{
-			Settings->GetViewDistanceQuality(), Settings->GetAntiAliasingQuality(), Settings->GetShadowQuality(),
-			Settings->GetGlobalIlluminationQuality(), Settings->GetReflectionQuality(), Settings->GetPostProcessingQuality(),
-			Settings->GetTextureQuality(), Settings->GetVisualEffectQuality(), Settings->GetFoliageQuality(), Settings->GetShadingQuality(),
-		};
-		int32 Sum = 0;
-		for (const int32 Level : Levels)
-		{
-			Sum += FMath::Clamp(Level, 0, 3);
-		}
-		Settings->SetOverallScalabilityLevel(Sum / static_cast<int32>(UE_ARRAY_COUNT(Levels)));
-	}
-	// The resolution slider handles performance separately; start sharp.
+	// Use the lower recommendation for two costly groups. Shadows account for CPU as well as GPU.
+	const int32 Level = Settings->GetLastGPUBenchmarkResult() > 0.f
+		? FMath::Min(Settings->GetGlobalIlluminationQuality(), Settings->GetShadowQuality()) : 1;
 	Settings->SetResolutionScaleValueEx(MaxResolutionScale);
-	Settings->ApplySettings(false);
-	UE_LOG(LogTemp, Log, TEXT("Shieldbreak: graphics auto-detected: overall level %d (CPU %.0f, GPU %.0f)."),
-		Settings->GetOverallScalabilityLevel(), Settings->GetLastCPUBenchmarkResult(), Settings->GetLastGPUBenchmarkResult());
+	SetGraphicsQuality(Level);
+	UE_LOG(LogTemp, Log, TEXT("Shieldbreak: first-run graphics preset %d (CPU %.0f, GPU %.0f)."),
+		GetGraphicsQuality(), Settings->GetLastCPUBenchmarkResult(), Settings->GetLastGPUBenchmarkResult());
 }
 
 FText ShieldbreakSettings::GetGraphicsQualityName(int32 Level)
@@ -233,6 +265,18 @@ FText ShieldbreakSettings::GetGraphicsQualityName(int32 Level)
 	}
 }
 
+FText ShieldbreakSettings::GetGraphicsQualityDescription(int32 Level)
+{
+	switch (Level)
+	{
+	case 0: return LOCTEXT("QualityLowDescription", "Basic lighting and effects for slower PCs.");
+	case 1: return LOCTEXT("QualityMediumDescription", "Simpler shadows and reflections.");
+	case 2: return LOCTEXT("QualityHighDescription", "Detailed lighting and effects.");
+	case 3: return LOCTEXT("QualityEpicDescription", "Highest detail and GPU cost.");
+	default: return LOCTEXT("QualityCustomDescription", "Quality groups use individual settings.");
+	}
+}
+
 float ShieldbreakSettings::GetResolutionScale()
 {
 	const UGameUserSettings* Settings = GEngine ? GEngine->GetGameUserSettings() : nullptr;
@@ -242,8 +286,8 @@ float ShieldbreakSettings::GetResolutionScale()
 	}
 	float Normalized = 1.f, Value = MaxResolutionScale, Min = 0.f, Max = 0.f;
 	Settings->GetResolutionScaleInformationEx(Normalized, Value, Min, Max);
-	// An unset scale reads as 0 (seen on a packaged build's first launch); that renders at full resolution.
-	return Value < MinResolutionScale ? MaxResolutionScale : FMath::Min(Value, MaxResolutionScale);
+	// An unset scale reads as 0 (seen on a packaged build's first launch).
+	return Value > 0.f ? Value : MaxResolutionScale;
 }
 
 void ShieldbreakSettings::SetResolutionScale(float Percent)
@@ -254,7 +298,8 @@ void ShieldbreakSettings::SetResolutionScale(float Percent)
 		return;
 	}
 	Settings->SetResolutionScaleValueEx(FMath::Clamp(Percent, MinResolutionScale, MaxResolutionScale));
-	Settings->ApplySettings(false);
+	Settings->ApplyNonResolutionSettings();
+	Settings->SaveSettings();
 }
 
 int32 ShieldbreakSettings::GetWindowMode()

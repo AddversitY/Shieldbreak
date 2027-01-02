@@ -84,6 +84,10 @@ namespace ShieldbreakLagHitsPrivate
 		if (State.Shooter.Get() != Shooter)
 		{
 			State.Shooter = Shooter;
+			const IConsoleVariable* LagComp = IConsoleManager::Get().FindConsoleVariable(TEXT("sb.LagComp"));
+			const IConsoleVariable* LagCompCap = IConsoleManager::Get().FindConsoleVariable(TEXT("sb.LagCompMaxMs"));
+			UE_LOG(LogShieldbreak, Log, TEXT("LagHits server lag comp enabled=%d cap=%.0f"),
+				LagComp ? LagComp->GetInt() : -1, LagCompCap ? LagCompCap->GetFloat() : -1.f);
 			const bool bPlaced = Shooter->TeleportTo(ShooterMark, FRotator::ZeroRotator);
 			UE_LOG(LogShieldbreak, Log, TEXT("LagHits server placed shooter=%s ok=%d"), *Shooter->GetName(), bPlaced ? 1 : 0);
 		}

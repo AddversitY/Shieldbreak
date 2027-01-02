@@ -1,3 +1,25 @@
+**2027-01-01 · G11 Goal 2 final review (GPT-6.2 Sol, `mm/keel-loop/goal2-final-review`) · Uncompiled in Unreal.**
+
+- Matched spectator admission to the engine's spectator flag and enforced the eight-player limit for active and held slots. Rejoin keeps an available server-assigned name, including its duplicate-name suffix.
+- Kept the temporary keybindings in the Roadmap and full self-tests in memory. Menu rebinding still saves player settings.
+- Static checks passed. Desktop results supplied for `afc8d77e` (before rewind and sigils) were build OK, full suite 269 passed and one known ragdoll pile-up failure, and Roadmap 40/40. The `14e5e5c5` baseline had 241 passes and three reload-pose sampling failures. The desktop was testing `9ec95815` at review time.
+- Build this revision and run the full, Roadmap and LagComp checks, `Test4v4Network.ps1`, and the rejoin and simulated-lag scenarios. Graphics, Sanctum visibility and paired Keel FPS remain to be verified on this revision.
+
+**2027-01-01 · G10 merged Goal 2 review (GPT-6.2 Sol, `mm/keel-loop/goal2-review`) · UNCOMPILED in Unreal.**
+
+- Static review confirmed that `sb.LagComp 0` keeps the pre-rewind validation, live trace, head check and damage path. Reviewed UHT header order, includes, unity scopes and test registration.
+- Strengthened the Sanctum Roadmap step to check the intended white and near-black tints, exactly one sigil on each half, and two total. The default Crucible Slayer self-test registers it under `-SBTestFilter=Roadmap`.
+- Build on UE 5.8.4, then run the Roadmap and LagComp filters and the local comparison in [LAG_COMPENSATION.md](LAG_COMPENSATION.md). Sanctum visibility, gameplay, simulated lag and FPS remain unverified. The shared arena trim and plate palette still contains legacy team colours.
+
+**2027-01-01 · G8 lag compensation review (GPT-6.2 Sol, `mm/keel-loop/lagfix`) · UNCOMPILED in Unreal.**
+
+- Reviewed UHT layout, engine headers, unity scope and module dependencies. Fixed rewind timing, nearly vertical traces, range-end hits and the Aegis turn interpolation. The default `sb.LagComp 0` selects the original live hitscan path and keeps the history idle. The cap is 150 ms.
+- Added focused self-test assertions and server setting checks to the local simulated-lag harness. The report now counts historical hits separately from rewind attempts. Build UE 5.8.4 on the desktop, run `Tools\SelfTest.bat -SBTestFilter=LagComp`, then run the full self-test and the comparison in [LAG_COMPENSATION.md](LAG_COMPENSATION.md). Gameplay, network and FPS results are pending.
+**Sanctum team sigils white and black (Claude Sonnet 5.6, Jan 1, 2027, branch `mm/keel-loop/goal2b`). UNCOMPILED AND UNTESTED in Unreal.**
+- **Change:** the two floating cracked-shield sigils on Sanctum were still red and blue; now White (-X) and near-black (+X). New check in the `Roadmap` self-test filter. Nothing else moves; no FPS change expected (not measured).
+- **Check:** `Tools\SelfTest.bat -SBTestFilter=Roadmap`, then look at both temple atriums on Sanctum: the black sigil may read weakly.
+- **Still red/blue (not touched, the file also builds Keel):** `TrimRed` / `TrimBlue` team trim lines in `ShieldbreakArena.cpp`, including a faint tint on Keel, and the warm/cool plate tint of `red` / `blue` blocks there.
+
 **Roadmap Track A · UNCOMPILED AND UNTESTED in Unreal (cloud, Dec 30, 2026).** Based on `43ea610b`. No FPS, packaging, LAN or internet result.
 
 - **Claude Opus 5.6** built T1 shot validation, aim/zoom, hit confirmations, Break Pulse and melee trades (`sb.MeleeTradeMs` defaults to 60, caps at 75, zero disables), T4 LAN address and disabled [EOS scaffold](EOS_SETUP.md), T7 names, host travel and reset-only human balancing (`?Balance=0` disables), and T10 Roadmap tests and simulated lag.

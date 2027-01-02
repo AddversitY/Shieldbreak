@@ -97,6 +97,20 @@ void AShieldbreakPlayerState::ResetStats()
 	ForceNetUpdate();
 }
 
+void AShieldbreakPlayerState::RestoreStats(int32 InKills, int32 InDeaths, int32 InMedals)
+{
+	if (!HasAuthority())
+	{
+		return;
+	}
+
+	Kills = FMath::Max(0, InKills);
+	Deaths = FMath::Max(0, InDeaths);
+	MedalCount = FMath::Max(0, InMedals);
+	SetScore(static_cast<float>(Kills));
+	ForceNetUpdate();
+}
+
 void AShieldbreakPlayerState::SetPlayerColor(const FLinearColor& NewColor, int32 PaletteIndex)
 {
 	if (!HasAuthority())

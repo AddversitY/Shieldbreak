@@ -1,0 +1,50 @@
+# Graphics quality
+
+**Uncompiled.** This pass adds preset descriptions, makes render scale independent and limits two visibility-related settings on Low and Medium. Keel FPS and visual checks are pending on UE 5.8.4.
+
+## What the menu changes
+
+In Settings → Video and Audio, **Graphics preset** applies and saves the engine quality groups immediately. **Render scale** is separate and controls the internal 3D resolution. The menu offers 50–100% in 10-point steps. A saved group mix appears as **Custom**. Changing render scale alone keeps the preset label. Both controls use `GameUserSettings.ini` under `[ScalabilityGroups]` and leave window size and mode alone.
+
+On a rendered standalone launch with no saved groups or prior benchmark record, Shieldbreak runs Unreal's hardware benchmark once. It uses the lower of the recommended GI and shadow levels, clamped to Low–Epic. An invalid GPU score falls back to Medium. This initial selection starts at 100% render scale. A saved selection takes precedence on subsequent launches, including earlier saves that lack a benchmark record. The benchmark is a starting point and does not measure Keel.
+
+## Rendering audit
+
+Roadmap batch A inherited the engine scalability table. `Config/DefaultScalability.ini` now sets `r.ViewDistanceScale=0.8` and `r.SkeletalMeshLODBias=1` for groups 0 and 1. This limits aggressive distance culling on distance-capped meshes and keeps Low from requesting a two-step character LOD bias. Distance culling can still affect individual assets with authored limits. The Soldier2 mesh has LODs, so a one-step bias still gives the renderer room to reduce skeletal work. High and Epic inherit their existing engine settings. The other groups still use `Engine/Config/BaseScalability.ini` and the active platform/device profile. [UE 5.8 Scalability Reference](https://dev.epicgames.com/documentation/unreal-engine/scalability-reference-for-unreal-engine?application_version=5.8)
+
+| Preset | Expected rendering on desktop | What to inspect in Keel |
+| --- | --- | --- |
+| **Low (0)** | No Lumen GI or Lumen reflections. Unshadowed sky contribution and basic direct lighting. Stock Low reduces or drops dynamic shadows, volumetric fog, reflection and post-process work. Cheapest AA, texture streaming and effects settings. | Black armour against graphite in the trench, visor and shield cues, visible cover at range, and edge shimmer when strafing. Less shadow and fog can reveal silhouettes differently. |
+| **Medium (1)** | UE 5.8 can use Lumen Irradiance Field Gather where supported, with ambient-occlusion fallbacks otherwise. Screen-space reflections on smooth surfaces replace Lumen reflections. Cheaper shadows, AA, texturing and effects than High. Same distance and skeletal LOD limits as Low. | Look for dark patches indoors and check the shield break, grenade and optic effects. Verify the actual GI path on the target RHI/GPU. |
+| **High (2)** | Lumen GI and reflections on supported hardware, with cheaper sampling than Epic. Stock High shadow, fog, AA, texture and effects budgets. | Use this and Epic as reference captures at the same render scale. |
+| **Epic (3)** | Lumen GI and reflections on supported hardware, with higher sampling budgets. Higher shadow, fog, anti-aliasing and effects budgets. | Compare against Epic on the same integrated revision before the graphics change. Check highlights on white plates and pacing in the bot fixture. |
+
+The preset also selects the engine shading/material, foliage and landscape groups. How much those groups affect a scene depends on the meshes, material permutations, foliage setup and platform in use. Confirm effective values in the installed UE 5.8.4 config and the run log. [UE 5.8 Lumen Performance Guide](https://dev.epicgames.com/documentation/unreal-engine/lumen-performance-guide-for-unreal-engine?application_version=5.8)
+
+`Config/DefaultEngine.ini` disables static lighting, motion blur by default and virtual shadow maps. It starts with Lumen GI off and screen-space reflections selected, with mesh distance fields enabled and DX12/SM6 as the Windows default. `ShieldbreakArena.cpp` selects Lumen GI and reflections in an unbound post-process volume unless launched with `-SBNoLumen`. The scalability and platform switches still gate those passes. The arena also authors bloom, exposure and colour grading. Keel's shell locks exposure in the default look, and arena light setup chooses sky/fill intensities from the Lumen launch path. Selecting Low in the menu does not recreate the `-SBNoLumen` lighting setup. That distinction makes the shaded trench and bridge transitions important to check. Lumen trim on the integrated Keel branch also changes the per-volume reflection roughness cutoff and scene lighting update speed. Keep those flags fixed across preset runs.
+
+Team materials and HUD colours are independent of the preset. White and black armour and amber trim must remain recognizable in motion, at range and across lighting transitions. Low and Medium reduce costly engine features, but the settings audit alone cannot establish the frame-rate gain or the contrast in Keel. Inspect gameplay effects as well as static captures before recommending either preset for competitive play.
+
+## Desktop measurement plan
+
+1. On `DESKTOP-888HMR5`, use UE 5.8.4 and the same integrated Keel revision, flags, assets and device profile for all presets. Build the editor using `Tools\BuildEditor.bat` with `-MaxParallelActions=2`. Run `Tools\SelfTest.bat -SBTestFilter="graphics quality"` after saving Low, then after saving Medium. The test checks preset recognition with an independent scale, mixed groups and the two effective visibility limits. Run the normal suite separately.
+2. From the main menu set the benchmark preset and set render scale to **100%**, VSync **Off** and frame limit **None**. Keep dynamic resolution off. Quit, relaunch and confirm the saved values in the menu. At 720p, check the chooser with keyboard and controller in the main menu and from Escape. Change presets at 70% and confirm the scale stays 70%, then change the scale and confirm the preset name stays selected. Quit and relaunch once more to verify the saved pair, then return to 100% for the timed runs. On a fresh test profile verify the first-run preset and that a later selection survives travel and relaunch. For migration, repeat with a test profile containing saved `[ScalabilityGroups]` and no `LastGPUBenchmarkResult`.
+3. Warm the content and shaders before timing. Run one Unreal process at a time. Use three clean runs per preset per fixture, rotating preset order each round. Keep the GPU/driver, power state, resolution, RHI, local Keel packs and map flags fixed. Verify the actual output dimensions from a PNG and the active render scale and quality groups from the log. Before each new launch, archive the report under its run tag so the shared filename cannot be mistaken for the new result.
+
+From the checkout root in Command Prompt, use the following fixtures. Change `low-r1` to the preset and round of each run. `-ExecCmds` queries CVars for the log. Set the preset in the menu before launching the fixture.
+
+```bat
+set "EDITOR=%USERPROFILE%\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe"
+set "CVARS=sg.ViewDistanceQuality,sg.GlobalIlluminationQuality,sg.ReflectionQuality,r.ViewDistanceScale,r.SkeletalMeshLODBias,r.ScreenPercentage,r.DynamicRes.OperationMode,r.VSync,t.MaxFPS,r.Lumen.DiffuseIndirect.Allow,r.Lumen.FinalGatherMethod,r.Lumen.Reflections.Allow"
+start "" /wait "%EDITOR%" "%CD%\Shieldbreak.uproject" "/Engine/Maps/Entry?Map=Keel?Mode=Slayer?Bots=0" -game -log -windowed -ResX=1920 -ResY=1080 -ForceRes -SBSelfTest -SBShots -SBHeroShots -SBCleanShots -SBShotTag=low-r1 -abslog="%CD%\Saved\Logs\keel-fixed-low-r1.log" -ExecCmds="%CVARS%"
+start "" /wait "%EDITOR%" "%CD%\Shieldbreak.uproject" "/Engine/Maps/Entry?Map=Keel?Mode=Slayer?Bots=0" -game -log -windowed -ResX=1920 -ResY=1080 -ForceRes -SBSelfTest -SBTestFilter="Bot match sanity" -abslog="%CD%\Saved\Logs\keel-bots-low-r1.log" -ExecCmds="%CVARS%"
+```
+
+| Fixture | Result to record |
+| --- | --- |
+| Keel fixed view | `SelfTest-Shots.txt`, the 20-second `fixed-view FPS` at `3_spawn`, zero bots. On the Keel diagnostics branch keep the matching CSV and `ProfileGPU` log, and report 1% low, p99 frame time and GPU time when available. Keep profiling identical across comparisons. |
+| Keel four-bot Slayer | `SelfTest-Filtered.txt`, the `average … FPS over … with 4 bots` line and `RESULT`. The sanity step spawns four bots and runs for 75 s. Capture a separate 720p series if comparing with prior 720p bot runs. |
+
+On the integrated diagnostics branch, add `-SBArmorShots` to the fixed-view launch for the deck, trench and bridge pairs after timing. Check both teams side-on and front-on, white plate clipping, black helmet and shoulder separation, and the amber visors. Then move through the exits, stairs and longest lanes and check for disappearing cover or pickups, player-edge shimmer and shield, grenade and scope cues. Use `ProfileGPU` to confirm the active GI/reflection paths. Follow the noise and screenshot checks in `docs/KEEL_MEASURING.md` on the Keel diagnostics branch. That branch's `MeasureKeelWindows.ps1` modes vary Keel flags and do not select graphics presets.
+
+Report median FPS and spread per fixture, preset, build and machine. Repeat runs with background load, shader compilation, missing logs or the wrong resolution. Compare High and Epic before and after this change at matching settings and require no repeatable regression. Compare Low/Medium against their own pre-change results to quantify the cost of the visibility limits, and against High to assess the benefit. The Dec 30 PR #41 log-derived fixed-view result was about 73 FPS at 1080p, with 78.1 FPS the historical recovery target. Use fresh paired baselines with matching instrumentation. A first-person `-SBFPShots` run is a separate camera and should have its own baseline. Repeat on a slower target PC before choosing supported settings or claiming a speed-up.

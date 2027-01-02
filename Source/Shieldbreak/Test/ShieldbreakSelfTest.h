@@ -93,6 +93,8 @@ private:
 
 	/** Wave 1 roadmap checks: team names, build label, player names, melee trade window (ShieldbreakRoadmapSteps.cpp). */
 	void BuildRoadmapSteps();
+	/** Server-side lag compensation: hitbox history, rewound traces and the cap (ShieldbreakLagCompSteps.cpp). */
+	void BuildLagCompSteps();
 	/** Map tour (any map but Crucible): every gravity lift lands where the layout says. */
 	void BuildMapSteps(const class AShieldbreakArena* Arena);
 	/** -SBShots: fixed-camera map views + FPS; -SBFPShots: first-person idle/throw/melee/reload. -SBShotTag=<name> names the files. */

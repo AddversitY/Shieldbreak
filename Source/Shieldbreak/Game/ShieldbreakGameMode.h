@@ -8,6 +8,7 @@
 #include "GameFramework/GameModeBase.h"
 #include "TimerManager.h"
 #include "Game/ShieldbreakObjectives.h"
+#include "Game/ShieldbreakRejoin.h"
 #include "ShieldbreakGameMode.generated.h"
 
 class AShieldbreakArena;
@@ -35,6 +36,11 @@ public:
 	virtual void InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage) override;
 	virtual void InitGameState() override;
 	virtual void StartPlay() override;
+	/** Rejoin (docs/REJOIN.md): a returning player frees their own dead connection first, and newcomers are
+	 *  turned away from slots still held for others. */
+	virtual void PreLogin(const FString& Options, const FString& Address, const FUniqueNetIdRepl& UniqueId, FString& ErrorMessage) override;
+	virtual APlayerController* Login(UPlayer* NewPlayer, ENetRole InRemoteRole, const FString& Portal, const FString& Options,
+		const FUniqueNetIdRepl& UniqueId, FString& ErrorMessage) override;
 	virtual void PostLogin(APlayerController* NewPlayer) override;
 	virtual void Logout(AController* Exiting) override;
 	virtual void RestartPlayer(AController* NewPlayer) override;
@@ -142,6 +148,14 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Config, BlueprintReadOnly, Category = "Shieldbreak|Match")
 	bool bFriendlyFire = false;
 
+	/** A dropped player's team and stats are held for them. URL option ?Rejoin=0 turns it off. */
+	UPROPERTY(EditDefaultsOnly, Config, BlueprintReadOnly, Category = "Shieldbreak|Match")
+	bool bAllowRejoin = true;
+
+	/** Seconds a dropped player's slot is held. URL option ?RejoinWindow=N. */
+	UPROPERTY(EditDefaultsOnly, Config, BlueprintReadOnly, Category = "Shieldbreak|Match", meta = (ClampMin = "0", ClampMax = "300"))
+	float RejoinWindow = ShieldbreakRejoin::DefaultWindowSeconds;
+
 	/** Seconds the match-over banner shows before stats reset and everyone respawns. */
 	UPROPERTY(EditDefaultsOnly, Config, BlueprintReadOnly, Category = "Shieldbreak|Match", meta = (ClampMin = "0"))
 	float MatchOverDuration = 8.f;
@@ -161,7 +175,7 @@ private:
 
 	// ---- Players ----
 	/** Requested, cleaned and made unique ("Name (2)"), or the first free "Player N" if nothing usable is left. */
-	FString MakeHumanName(const APlayerState* ForState, const FString& Requested) const;
+	FString MakeHumanName(const APlayerState* ForState, const FString& Requested, bool bRestoreSavedName = false) const;
 	void EnsurePlayerColor(AController* ForController);
 	/** Team Slayer: puts the controller on the smaller team and tints it in the team color. */
 	void AssignTeam(AController* ForController);
@@ -170,6 +184,27 @@ private:
 	/** Match reset only, while nobody has a pawn: as long as one team has two or more extra humans, its newest one
 	 *  trades places with a bot from the other team. */
 	void BalanceTeams();
+
+	// ---- Rejoin ----
+	/** The token in these login options; empty with rejoin off. */
+	FString GetRejoinKey(const FString& Options) const;
+	/** Whether all player slots are occupied or held for other people. */
+	bool IsPlayerRosterFull(const FString& Key);
+	/** Removes a connected player with this token whose connection has gone silent, which holds their slot. */
+	void DropStaleConnection(const FString& Key);
+	/** Whether a connected player other than ForState already has this token. */
+	bool IsRejoinKeyInUse(const FString& Key, const APlayerState* ForState) const;
+	void ReserveRejoinSlot(AController* Exiting);
+	/** Gives back name, id, stats and (free-for-all) color. The team is set by the caller. */
+	void RestoreRejoinedPlayer(AShieldbreakPlayerState* ForState, const FShieldbreakRejoinRecord& Record);
+	/** The team a human arrival must take because of a rejoin or held slots; NoTeam to keep the normal rule. */
+	uint8 PickArrivalTeam(const APlayerState* ForState, const FShieldbreakRejoinRecord* Returning) const;
+	/** Removes bots so an arriving human fits, from Team first unless it is NoTeam. */
+	void MakeRoomForArrival(const APlayerState* ForState, uint8 Team);
+	bool RemoveBotOnTeam(uint8 Team);
+	void RemoveBotAt(int32 Index);
+
+	FShieldbreakRejoinSlots RejoinSlots;
 
 	/** Players and bots with a non-spectator PlayerState that are ready to spawn. */
 	bool CanParticipate(AController* Candidate);

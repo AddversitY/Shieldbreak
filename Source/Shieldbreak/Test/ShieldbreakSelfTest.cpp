@@ -1280,8 +1280,44 @@ void AShieldbreakSelfTest::BuildSteps()
 	// (Slayer-only steps below are not re-indented, to keep diffs readable.)
 	BuildPresentationSteps();
 	BuildRoadmapSteps();
+	BuildLagCompSteps();
 
 	// ---- Front end ----
+	Steps.Add({ TEXT("Menu map and mode descriptions"), nullptr,
+		[this](float Elapsed)
+		{
+			const TConstArrayView<ShieldbreakMenu::FChoice> Maps = ShieldbreakMenu::GetMapChoices();
+			const TConstArrayView<ShieldbreakMenu::FChoice> Modes = ShieldbreakMenu::GetModeChoices();
+
+			// The browser rows are the launch maps (first in the map list) in the same order.
+			const TArray<FName>& MapIds = ShieldbreakMaps::GetMapIds();
+			bool bMapsMatch = Maps.Num() == 5 && MapIds.Num() >= Maps.Num();
+			for (int32 Index = 0; bMapsMatch && Index < Maps.Num(); ++Index)
+			{
+				bMapsMatch = MapIds[Index] == FName(Maps[Index].Name);
+			}
+			Check(TEXT("The browser lists the five launch maps and one row per mode"),
+				bMapsMatch && Modes.Num() == ShieldbreakMenu::GetModes().Num(),
+				FString::Printf(TEXT("maps %d, modes %d"), Maps.Num(), Modes.Num()));
+
+			FString Bad;
+			for (const TConstArrayView<ShieldbreakMenu::FChoice>& Choices : { Maps, Modes })
+			{
+				for (const ShieldbreakMenu::FChoice& Choice : Choices)
+				{
+					const FString Line = Choice.Description;
+					if (Line.IsEmpty() || Line.Len() > ShieldbreakMenu::MaxDescriptionLength || Line.Contains(TEXT("\n"))
+						|| Line.Contains(TEXT("SMG")) || Line.Contains(TEXT("Plasma")) || Line.Contains(TEXT("Shaping")))
+					{
+						Bad += FString::Printf(TEXT("%s (%d chars) "), Choice.Name, Line.Len());
+					}
+				}
+			}
+			Check(TEXT("Every map and mode has a short one-line description naming nothing removed from the game"),
+				Bad.IsEmpty(), Bad);
+			return true;
+		}, 2.f });
+
 	Steps.Add({ TEXT("Main menu launch rules"), nullptr,
 		[this](float Elapsed)
 		{
@@ -1322,7 +1358,7 @@ void AShieldbreakSelfTest::BuildSteps()
 				FMath::IsNearlyEqual(ClampedSensitivity, ShieldbreakSettings::MaxSensitivity) && FMath::IsNearlyEqual(ClampedFov, ShieldbreakSettings::MinFieldOfView),
 				FString::Printf(TEXT("sensitivity %.2f, fov %.0f"), ClampedSensitivity, ClampedFov));
 
-			// Key rebinding: the mapping follows the new key, a taken key swaps, and the player's keys come back.
+			// Exercise a new key and a swap in memory without changing the saved bindings.
 			UShieldbreakInputSet* Inputs = UShieldbreakInputSet::Get();
 			TArray<FKey> SavedKeys;
 			for (const FShieldbreakKeyBinding& Binding : Inputs->GetBindings())
@@ -1334,13 +1370,13 @@ void AShieldbreakSelfTest::BuildSteps()
 			{
 				return Inputs->Context->GetMappings().ContainsByPredicate([Action, &Key](const FEnhancedActionKeyMapping& M) { return M.Action == Action && M.Key == Key; });
 			};
-			Inputs->ResetToDefaults();
-			Inputs->Rebind(MeleeIndex, EKeys::K);
+			Inputs->ResetToDefaults(false);
+			Inputs->Rebind(MeleeIndex, EKeys::K, false);
 			const bool bMoved = Inputs->GetKey(TEXT("Melee")) == EKeys::K && IsMapped(Inputs->Melee, EKeys::K) && !IsMapped(Inputs->Melee, EKeys::F)
 				&& IsMapped(Inputs->Melee, EKeys::Gamepad_RightShoulder);
-			Inputs->Rebind(MeleeIndex, EKeys::G);
+			Inputs->Rebind(MeleeIndex, EKeys::G, false);
 			const bool bSwapped = Inputs->GetKey(TEXT("Melee")) == EKeys::G && Inputs->GetKey(TEXT("Grenade")) == EKeys::K && IsMapped(Inputs->Grenade, EKeys::K);
-			Inputs->SetAllKeys(SavedKeys);
+			Inputs->SetAllKeys(SavedKeys, false);
 			Check(TEXT("Rebinding a key moves the control and swaps a taken key"), bMoved && bSwapped,
 				FString::Printf(TEXT("moved %d, swapped %d"), bMoved ? 1 : 0, bSwapped ? 1 : 0));
 
