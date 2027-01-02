@@ -252,7 +252,7 @@ if ($botsFixture) {
         $cases = [ordered]@{
             pass3 = ""
             nopass3 = "-SBNoKeelFpsPass3"
-            glass = "-SBNoKeelFpsPass3 -ExecCmds=`"r.Lumen.TranslucencyVolume.GridPixelSize 64, r.Lumen.TranslucencyVolume.TraceFromVolume 0, r.TranslucencyLightingVolumeDim 48`""
+            glass = "-SBNoKeelFpsPass3 -ExecCmds=`"r.Lumen.TranslucencyVolume.GridPixelSize 64, r.Lumen.TranslucencyVolume.TraceFromVolume 0, r.TranslucencyLightingVolume.Dim 48`""
             tsr = "-ExecCmds=`"r.TSR.History.ScreenPercentage 100`""
             sky = "-dpcvars=r.SkyLight.RealTimeReflectionCapture=0"
         }
@@ -352,7 +352,7 @@ foreach ($run in 1..$Runs) {
             $settings = Select-String -LiteralPath $log -SimpleMatch "Keel FPS pass 3:"
             if (!$wanted -and $settings) { throw "$tag unexpectedly ran FPS pass 3. See $log" }
             if ($wanted) {
-                foreach ($name in "r.Lumen.TranslucencyVolume.GridPixelSize", "r.Lumen.TranslucencyVolume.TraceFromVolume", "r.TranslucencyLightingVolumeDim") {
+                foreach ($name in "r.Lumen.TranslucencyVolume.GridPixelSize", "r.Lumen.TranslucencyVolume.TraceFromVolume", "r.TranslucencyLightingVolume.Dim") {
                     if (!($settings -match "Keel FPS pass 3: $([regex]::Escape($name)) was -?\d+, now -?\d+\.")) {
                         throw "$tag did not confirm FPS pass 3 setting $name. See $log"
                     }

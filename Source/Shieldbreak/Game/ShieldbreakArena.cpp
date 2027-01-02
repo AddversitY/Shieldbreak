@@ -301,6 +301,7 @@ namespace ShieldbreakArenaPrivate
 		const TCHAR* Group;       // the quality setting that owns it
 		int32 Keel;
 		bool bHigherIsCheaper;
+		const TCHAR* OldName = nullptr;   // tried only when the engine has no setting called Name
 		int32 Before = 0;
 		int32 GroupLevel = 0;
 		bool bApplied = false;
@@ -309,7 +310,8 @@ namespace ShieldbreakArenaPrivate
 	static FKeelFpsVar KeelFpsVars[] = {
 		{ TEXT("r.Lumen.TranslucencyVolume.GridPixelSize"), TEXT("sg.GlobalIlluminationQuality"), 64, true },    // Epic 32
 		{ TEXT("r.Lumen.TranslucencyVolume.TraceFromVolume"), TEXT("sg.GlobalIlluminationQuality"), 0, false },  // Epic 1
-		{ TEXT("r.TranslucencyLightingVolumeDim"), TEXT("sg.EffectsQuality"), 48, false } };                     // Epic 64
+		// Epic 64. UE 5.7 renamed it: reading the old name there raises an engine error that held up loading Keel for 3.9 s.
+		{ TEXT("r.TranslucencyLightingVolume.Dim"), TEXT("sg.EffectsQuality"), 48, false, TEXT("r.TranslucencyLightingVolumeDim") } };
 	/** The Keel arenas using them (two in an editor session with a client), so the last one out puts them back. */
 	static TArray<const AActor*> KeelFpsUsers;
 
@@ -317,6 +319,12 @@ namespace ShieldbreakArenaPrivate
 	{
 		const IConsoleVariable* Var = IConsoleManager::Get().FindConsoleVariable(Name);
 		return Var ? Var->GetInt() : -1;
+	}
+
+	IConsoleVariable* FindKeelFpsVar(const FKeelFpsVar& Entry)
+	{
+		IConsoleVariable* Var = IConsoleManager::Get().FindConsoleVariable(Entry.Name);
+		return Var || !Entry.OldName ? Var : IConsoleManager::Get().FindConsoleVariable(Entry.OldName);
 	}
 
 	void StartKeelFpsPass3(const AActor* User)
@@ -329,7 +337,7 @@ namespace ShieldbreakArenaPrivate
 		for (FKeelFpsVar& Entry : KeelFpsVars)
 		{
 			Entry.bApplied = false;
-			IConsoleVariable* Var = IConsoleManager::Get().FindConsoleVariable(Entry.Name);
+			IConsoleVariable* Var = FindKeelFpsVar(Entry);
 			if (!Var)
 			{
 				UE_LOG(LogShieldbreak, Warning, TEXT("Keel FPS pass 3: no setting called %s."), Entry.Name);
@@ -356,7 +364,7 @@ namespace ShieldbreakArenaPrivate
 		}
 		for (FKeelFpsVar& Entry : KeelFpsVars)
 		{
-			IConsoleVariable* Var = Entry.bApplied ? IConsoleManager::Get().FindConsoleVariable(Entry.Name) : nullptr;
+			IConsoleVariable* Var = Entry.bApplied ? FindKeelFpsVar(Entry) : nullptr;
 			// If the player changed the quality during the match, its values are already in place: keep those.
 			if (Var && Var->GetInt() == Entry.Keel && ConsoleInt(Entry.Group) == Entry.GroupLevel)
 			{
