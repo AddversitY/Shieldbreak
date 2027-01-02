@@ -77,8 +77,7 @@ namespace
 		/** Lift graphite to a readable grey for kill feed text. */
 		FLinearColor FeedTint(const FLinearColor& C)
 		{
-			return C.Equals(ShieldbreakTeams::GetTeamColor(ShieldbreakTeams::Blue))
-				? FLinearColor(0.60f, 0.59f, 0.57f) : Ivory;
+			return C.Equals(ShieldbreakTeams::GetTeamColor(ShieldbreakTeams::Blue)) ? ShieldbreakTeams::GetHudColor(C) : Ivory;
 		}
 	}
 }

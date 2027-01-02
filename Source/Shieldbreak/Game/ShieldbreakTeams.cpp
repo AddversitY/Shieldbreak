@@ -62,6 +62,11 @@ namespace ShieldbreakTeams
 		return Color.Equals(GetTeamColor(Red)) || Color.Equals(GetTeamColor(Blue));
 	}
 
+	FLinearColor GetHudColor(const FLinearColor& Color, float Brighten)
+	{
+		return Color.Equals(GetTeamColor(Blue)) ? FLinearColor(0.60f, 0.59f, 0.57f) : Color * Brighten;
+	}
+
 	FString GetTeamName(uint8 Team)
 	{
 		switch (Team)

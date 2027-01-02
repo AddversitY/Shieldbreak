@@ -107,9 +107,17 @@ bool ShieldbreakKeelLoop3Artifacts::IsOn(FName MapId)
 	return ShieldbreakKeelArtifacts::IsOn(MapId) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelLoop3Artifacts"));
 }
 
-void ShieldbreakKeelLoop3Artifacts::Spawn(AShieldbreakArena& Arena)
+bool ShieldbreakKeelLoop3Artifacts::IsPlaced(const FTransform& Where, uint32 LayoutFlags)
 {
 	using namespace ShieldbreakKeelLoop3ArtifactsPrivate;
+	// In the old layout the bridge side doors stand in the corner, where the vault plates leave a Fairlead no room.
+	const FVector Spot = Where.GetLocation();
+	return ShieldbreakKeelLayout::BridgeDoorY(LayoutFlags) == TableDoorY
+		|| !FMath::IsNearlyEqual(FMath::Abs(Spot.X), BulkheadX) || !FMath::IsNearlyEqual(FMath::Abs(Spot.Y), TableDoorY);
+}
+
+void ShieldbreakKeelLoop3Artifacts::Spawn(AShieldbreakArena& Arena)
+{
 	if (Arena.GetNetMode() == NM_DedicatedServer || !IsOn(Arena.GetMapId()))
 	{
 		return;
@@ -117,8 +125,6 @@ void ShieldbreakKeelLoop3Artifacts::Spawn(AShieldbreakArena& Arena)
 	auto Material = [](const TCHAR* Path) { return ShieldbreakArt::Load<UMaterialInterface>(Path); };
 	UMaterialInterface* Plate = Material(TEXT("/Game/Shieldbreak/Art/Keel/MI_SB_KeelPlate.MI_SB_KeelPlate"));
 	UMaterialInterface* Frame = Material(TEXT("/Game/Shieldbreak/Art/Keel/MI_SB_KeelFrame.MI_SB_KeelFrame"));
-	// In the old layout the bridge side doors stand in the corner, where the vault plates leave a Fairlead no room.
-	const bool bDoorsInPlace = ShieldbreakKeelLayout::BridgeDoorY(Arena.GetKeelLayoutFlags()) == TableDoorY;
 
 	// The team finishes: the plate scan in satin ivory or polished black, shared by every piece on that half.
 	UMaterialInterface* Finish[2] = { nullptr, nullptr };
@@ -183,11 +189,7 @@ void ShieldbreakKeelLoop3Artifacts::Spawn(AShieldbreakArena& Arena)
 			for (const FTransform& Where : Piece.At)
 			{
 				const FVector Spot = Where.GetLocation();
-				if (Piece.bTeam && (Spot.X < 0.0) != (Team == 0))
-				{
-					continue;
-				}
-				if (!bDoorsInPlace && FMath::IsNearlyEqual(FMath::Abs(Spot.X), BulkheadX) && FMath::IsNearlyEqual(FMath::Abs(Spot.Y), TableDoorY))
+				if ((Piece.bTeam && (Spot.X < 0.0) != (Team == 0)) || !IsPlaced(Where, Arena.GetKeelLayoutFlags()))
 				{
 					continue;
 				}

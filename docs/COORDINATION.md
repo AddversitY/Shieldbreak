@@ -1,3 +1,31 @@
+## Keel loop 3: review fixes, white and black teams, five set pieces, side cues. MERGED LOCALLY, NOT YET BUILT OR RUN IN UNREAL (2027-01-02)
+
+Local branch `mm/loop3/merged` on `main` `6ae68555`, not pushed. It joins T2 (GPT-6.2 Sol, `9a9ac624`), T3b (GPT-6.2 Sol, `c07c43f2`), T4 (Claude Opus 5.6, `30ed5e79`) and T5 (GPT-6.3 Astra, `5d91cb54`). Merged and reviewed by Claude Opus 5.6 (T9); all four merged without conflicts. No desktop claim was made.
+
+- **T2:** the artifact self-test fails when a mesh is missing. The controls panel stays hidden with `-SBArtifactShots` or `-SBCleanShots`.
+- **T3b:** teams are White (id 0, -X) and Black (id 1, +X) with amber trim, in place of red and blue.
+- **T4:** five Blender set pieces, 20 placed, 15,200 triangles, visual only ([KEEL_LOOP3_ARTIFACTS.md](KEEL_LOOP3_ARTIFACTS.md)). `-SBNoKeelLoop3Artifacts` removes them; `-SBNoKeelArtifacts` removes both sets.
+- **T5:** instanced door, threshold and stair markings ([KEEL_LOOP3_VISUALS.md](KEEL_LOOP3_VISUALS.md)). `-SBNoKeelLoop3Visuals` removes them.
+
+**Fixed in the review (T9)**
+- The fail-closed artifact test now covers the loop 3 set too: meshes, one component per half for team pieces, instance counts, clearance, and zero components when switched off. **Import the loop 3 meshes before any Keel self-test.**
+- Black team names, objective markers and classic-HUD feed text were the new dark graphite; they now use the grey of the kill feed.
+- A hill nobody holds was white, like one the White team holds. It is now amber, in the world and on the HUD.
+- `VerifyKeelLoop2.ps1` expects all 11 meshes and reruns its steps when a loop 3 mesh changes.
+- Self-test report lines say white and black. The `NetTest roster red= blue=` tokens stay, because `Test4v4Network.ps1` reads them.
+
+**Checked offline.** Both artifact checkers and `git diff --check` pass. The artifact, visuals, map data and artifact self-test code compiled against small stand-in UE types and ran on the real Keel layout, with B1 to B5 on, off and one at a time. No T5 strip meets a T4 or loop 2 piece: the nearest is 197 cm below a Fairlead, and the lintel strips end at z 733 (Fairleads start at 930). The team colour functions were compiled the same way, and no free-for-all colour matches a team. The HUD, arena, armour and objective changes have only been read.
+
+**Desktop, in order (T10):**
+1. `Tools\ImportKeelLoop3Artifacts.bat`; check `MapArtImport.txt` for `RESULT OK, 5 meshes`. Then build.
+2. Full suite, Keel tour, traversal, and `-SBTestFilter=artifacts` by default, with `-SBNoKeelLoop3Artifacts` and with `-SBNoKeelArtifacts`.
+3. Three alternating 1080p fixed-view runs, default against `-SBNoKeelLoop3Artifacts` and against `-SBNoKeelLoop3Visuals` (target 78.1 FPS or more).
+4. `Tools\Test4v4Network.ps1`, and a King of the Hill and a Capture the Flag match, for the new colours.
+5. Look at the bridges: pass 2 made their strips neutral to stop coloured bounce light, and they are amber again. If the hull turns orange, compare with `-SBTrimGlow=0`.
+6. Commit the five imported `.uasset` files through Git LFS.
+
+**Desktop results:** pending T10.
+
 ## Keel loop 2 desktop results (DESKTOP-888HMR5, 2027-01-02, about 01:35-02:46 ET)
 
 Built and run in Unreal Engine 5.8.4. Nothing pushed, nothing merged to main.

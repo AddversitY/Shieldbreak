@@ -101,8 +101,8 @@ call "%UE%\Build\BatchFiles\Build.bat" ShieldbreakEditor Win64 Development -Proj
    rebuild rewrites the FBX time stamps, so Git shows them as changed even when the shapes are the same.
 2. Check that `Saved\Logs\MapArtImport.txt` says RESULT OK with five meshes, and that `KeelShellNanite.txt` lists five. Leave any
    re-saved `MI_SB_Hull*` materials out of the commit.
-3. In the game log, look for `Keel loop 3 artifacts: 5 of 5 kinds, 20 placed`. A missing mesh logs one warning and is skipped. **No
-   self-test covers this set yet**, so this line is the only in-game check.
+3. In the game log, look for `Keel loop 3 artifacts: 5 of 5 kinds, 20 placed`. A missing mesh logs one warning and is skipped. `-SBTestFilter=artifacts` also covers this set:
+   it fails if any of the five meshes is missing, so import before running the self-tests.
 4. Run the full self-test and `-SBTestFilter=traversal`.
 5. Fixed view at 1080p, three alternating runs with and without `-SBNoKeelLoop3Artifacts`. Compare medians.
 6. Commit the five `SM_SB_Kit_KeelLoop3_*.uasset` files through Git LFS. Until then the map shows none of this.
@@ -126,7 +126,8 @@ If the cost is too high, remove the eight flank-door Fairleads first. They are 2
 | `check_keel_artifacts.py` (loop 2) after the hook | RESULT OK |
 | Draft Blender previews looked at by eye | Silhouettes read. The vault plates and brain tanks are not in that scene |
 | `BuildKeelLoop3Artifacts.ps1`, `ImportKeelLoop3Artifacts.bat` | Not run (no PowerShell or Unreal here) |
-| C++ build, self-tests, in-game look, frame rate | Not done |
+| Real `.cpp` files and self-test step compiled against small stand-in UE types, run on the real map data (T9) | Passed with B1 to B5 on and off; a missing mesh fails the test |
+| Unreal C++ build, in-game look, frame rate | Not done |
 
 ## Files
 

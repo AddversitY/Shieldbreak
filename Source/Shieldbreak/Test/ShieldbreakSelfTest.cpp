@@ -3019,7 +3019,7 @@ void AShieldbreakSelfTest::BuildSteps()
 			Lines.Add(FString::Printf(TEXT("INFO  %d third-person screenshots in Saved/Screenshots/SelfTest"), ShotIndex));
 			if (const AShieldbreakGameState* State = GetWorld()->GetGameState<AShieldbreakGameState>())
 			{
-				Lines.Add(FString::Printf(TEXT("INFO  %s team score after the bot match: red %d, blue %d"), *ModeTag,
+				Lines.Add(FString::Printf(TEXT("INFO  %s team score after the bot match: white %d, black %d"), *ModeTag,
 					State->GetTeamScore(ShieldbreakTeams::Red), State->GetTeamScore(ShieldbreakTeams::Blue)));
 			}
 			int32 Kills = 0;
@@ -4408,7 +4408,7 @@ void AShieldbreakSelfTest::BuildModeSteps(EShieldbreakGameType Mode)
 				else if (Phase == 3 && Now() - Mark > 2.2f)
 				{
 					Check(TEXT("Bringing it to your home flag captures (+1)"), TeamScore(Red) == static_cast<int32>(Value0) + 1,
-						FString::Printf(TEXT("red %s -> %d"), *Num(Value0), TeamScore(Red)));
+						FString::Printf(TEXT("white %s -> %d"), *Num(Value0), TeamScore(Red)));
 					Check(TEXT("...and the captured flag goes home"), BlueFlag->IsAtHome() && !A->GetCarriedObjective());
 					return true;
 				}
@@ -4422,7 +4422,7 @@ void AShieldbreakSelfTest::BuildModeSteps(EShieldbreakGameType Mode)
 				AShieldbreakCarriable* BlueFlag = FindFlag(Blue);
 				if (!BlueFlag)
 				{
-					Check(TEXT("Blue flag exists"), false);
+					Check(TEXT("Black flag exists"), false);
 					return true;
 				}
 				if (Phase == 0 && Elapsed > 0.3f)
@@ -4532,7 +4532,7 @@ void AShieldbreakSelfTest::BuildModeSteps(EShieldbreakGameType Mode)
 				else if (Phase == 3 && Now() - Mark > 7.2f)
 				{
 					Check(TEXT("A contested hill scores for nobody"), TeamScore(Red) == static_cast<int32>(Value0) && TeamScore(Blue) == static_cast<int32>(Value1),
-						FString::Printf(TEXT("red %s->%d blue %s->%d"), *Num(Value0), TeamScore(Red), *Num(Value1), TeamScore(Blue)));
+						FString::Printf(TEXT("white %s->%d black %s->%d"), *Num(Value0), TeamScore(Red), *Num(Value1), TeamScore(Blue)));
 					Check(TEXT("...and shows as contested"), Hill->GetControllingTeam() == AShieldbreakHill::ContestedTeam,
 						FString::Printf(TEXT("team %d"), Hill->GetControllingTeam()));
 					return true;

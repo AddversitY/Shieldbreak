@@ -34,7 +34,7 @@
 - **Keel visual pass 2** (on by default; `-SBNoKeelPass2` restores `#41`):
   - Lighter, rougher shared graphite wall plates (tint `0.082/0.085/0.099` → `0.104/0.108/0.122`; roughness `0.41–0.52` → `0.46–0.56`).
   - Calmer brushed steel on canopy (`0.20 → 0.41`, contrast `1.15 → 0.55`), torn ribs and catwalk trusses (`0.21 → 0.41`, contrast `1.18 → 0.55`).
-  - Neutral silver bridge trim (`0.44, 0.44, 0.44`, roughness `0.45`) replacing legacy team colours (`-SBKeelTeamTrim` + `-SBNoKeelPass2` restores old colours).
+  - Neutral silver bridge trim (`0.44, 0.44, 0.44`, roughness `0.45`) replacing legacy team colours (`-SBKeelTeamTrim` + `-SBNoKeelPass2` restores old colours). Loop 3 made both sides amber at 44%.
   - Pearl wall/column seam lines (`0.125, 0.115, 0.145`, roughness `0.45`, `-SBKeelPurpleLines` restores old purple lines).
   - Details: [KEEL_VISUAL_PASS2.md](KEEL_VISUAL_PASS2.md).
 - **FPS diagnostics & shot tooling:**
@@ -349,7 +349,7 @@ Gathered directly from `Source/Shieldbreak/Game/ShieldbreakArena.cpp`, `Source/S
 | `-SBSpaceNebula=<x>` | `0.0` | Sets `NebulaGain` scalar parameter on `M_SB_KeelPhotoSpace`. |
 | `-SBSpacePlanetScale=<x>` | `1.0` | Sets `PlanetScale` scalar parameter on `M_SB_KeelPhotoSpace`. |
 | `-SBKeelOldLamps` | off | Restores the pre-beauty-pass ceiling lamp grid/intensity. |
-| `-SBKeelTeamTrim` | off | Keeps legacy team-coloured bridge trim (requires `-SBNoKeelPass2` for full legacy colours). |
+| `-SBKeelTeamTrim` | off | Full-strength amber bridge trim (only with `-SBNoKeelPass2`). The red and blue trim is gone since loop 3. |
 | `-SBKeelPurpleLines` | off | Keeps old purple wall-foot line and authored column glow slots. |
 
 ### Shell kit, depth & structural toggles

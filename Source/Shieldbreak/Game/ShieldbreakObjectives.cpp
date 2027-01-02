@@ -452,7 +452,7 @@ void AShieldbreakHill::OnRep_ControllingTeam()
 
 void AShieldbreakHill::UpdateVisuals()
 {
-	FLinearColor Color(0.9f, 0.9f, 0.9f);
+	FLinearColor Color = ShieldbreakTeams::AmberTrim; // nobody's: white would read as the White team's
 	if (ControllingTeam == ContestedTeam)
 	{
 		Color = FLinearColor(0.7f, 0.3f, 1.f);

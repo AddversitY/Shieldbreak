@@ -29,6 +29,9 @@ namespace ShieldbreakKeelLoop3Artifacts
 	/** Keel with the loop 2 artifacts on, without -SBNoKeelLoop3Artifacts. */
 	SHIELDBREAK_API bool IsOn(FName MapId);
 
+	/** Whether the layout these flags build has room for the piece at Where. The side-door Fairleads need B1's and B3's doors. */
+	SHIELDBREAK_API bool IsPlaced(const FTransform& Where, uint32 LayoutFlags);
+
 	/** Adds the set pieces to Arena during its construction. A mesh that is not imported yet is skipped with one warning. */
 	void Spawn(AShieldbreakArena& Arena);
 }

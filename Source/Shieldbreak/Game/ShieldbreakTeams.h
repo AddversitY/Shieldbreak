@@ -27,5 +27,7 @@ namespace ShieldbreakTeams
 
 	SHIELDBREAK_API FLinearColor GetTeamColor(uint8 Team);
 	SHIELDBREAK_API bool IsTeamColor(const FLinearColor& Color);
+	/** A team or player colour for HUD text and markers: brightened, with the Black team's graphite as a grey that reads on dark maps. */
+	SHIELDBREAK_API FLinearColor GetHudColor(const FLinearColor& Color, float Brighten = 1.5f);
 	SHIELDBREAK_API FString GetTeamName(uint8 Team);
 }

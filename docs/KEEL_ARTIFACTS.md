@@ -99,7 +99,7 @@ If the cost is too high, remove the Mooring Winch first: it is four of the eleve
 
 | Flag | Effect |
 |---|---|
-| `-SBNoKeelArtifacts` | No artifacts |
+| `-SBNoKeelArtifacts` | No artifacts, and none of the [loop 3 set](KEEL_LOOP3_ARTIFACTS.md) (`-SBNoKeelLoop3Artifacts` removes only that) |
 | `-SBNoMapArt`, `-SBNoKeelDepth`, `-SBNoKeelShell`, `-SBNoKeelAlienSlice` | Also leave them out, because the parts they hang from are gone |
 | `-SBTestFilter=artifacts` | Selects the artifact steps in a Keel self-test |
 | `-SBArtifactShots` | Adds the twelve cameras below and suppresses the controls panel |
