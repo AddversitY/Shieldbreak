@@ -1,12 +1,18 @@
+<<<<<<< HEAD
 // Self-test checks for the roadmap's Wave 1 features: white and black teams, the build label, player names and the
 // melee trade window, and the controller labels. Run only these with -SBSelfTest -SBTestFilter=Roadmap.
+=======
+// Roadmap self-tests. Run this group with -SBSelfTest -SBTestFilter=Roadmap.
+>>>>>>> mm/keel-loop/goal2
 
 #include "Test/ShieldbreakSelfTest.h"
 
+#include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "Game/ShieldbreakBuildInfo.h"
 #include "Game/ShieldbreakRejoin.h"
 #include "Game/ShieldbreakTeams.h"
+#include "GameFramework/GameUserSettings.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformProperties.h"
 #include "Kismet/GameplayStatics.h"
@@ -51,6 +57,35 @@ namespace ShieldbreakRoadmapStepsPrivate
 void AShieldbreakSelfTest::BuildRoadmapSteps()
 {
 	using namespace ShieldbreakRoadmapStepsPrivate;
+
+	Steps.Add({ TEXT("Roadmap: graphics quality"), [this]()
+	{
+		UGameUserSettings* Settings = GEngine ? GEngine->GetGameUserSettings() : nullptr;
+		Check(TEXT("The game has engine graphics settings"), Settings != nullptr);
+		if (!Settings) { return; }
+
+		// Use the cached groups only. Applying them would change the renderer and write to the player's ini.
+		const Scalability::FQualityLevels Original = Settings->ScalabilityQuality;
+		for (int32 Level = 0; Level <= 3; ++Level)
+		{
+			Settings->SetOverallScalabilityLevel(Level);
+			Settings->ScalabilityQuality.ResolutionQuality = 70.f;
+			Check(TEXT("The graphics preset remains identifiable at 70% render scale"), ShieldbreakSettings::GetGraphicsQuality() == Level,
+				ShieldbreakSettings::GetGraphicsQualityName(Level).ToString());
+		}
+		Settings->ScalabilityQuality.LandscapeQuality = 0;
+		Check(TEXT("Mixed graphics groups report Custom"), ShieldbreakSettings::GetGraphicsQuality() == -1);
+		Settings->ScalabilityQuality = Original;
+
+		if (!GIsEditor && Original.ViewDistanceQuality <= 1)
+		{
+			IConsoleManager& Console = IConsoleManager::Get();
+			const IConsoleVariable* ViewDistance = Console.FindConsoleVariable(TEXT("r.ViewDistanceScale"));
+			const IConsoleVariable* SkeletalBias = Console.FindConsoleVariable(TEXT("r.SkeletalMeshLODBias"));
+			Check(TEXT("Low and Medium apply the view distance and skeletal LOD limits"),
+				ViewDistance && FMath::IsNearlyEqual(ViewDistance->GetFloat(), 0.8f) && SkeletalBias && SkeletalBias->GetInt() == 1);
+		}
+	}, nullptr, 5.f });
 
 	Steps.Add({ TEXT("Roadmap: teams are white and black"), [this]()
 	{

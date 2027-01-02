@@ -245,7 +245,7 @@ TSharedRef<SWidget> ShieldbreakMenuStyle::MakeVideoAudioRows()
 	return SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()
 		[
-			MakeChooser(LOCTEXT("Graphics", "Graphics"),
+			MakeChooser(LOCTEXT("GraphicsPreset", "Graphics preset"),
 				[]() { return ShieldbreakSettings::GetGraphicsQualityName(ShieldbreakSettings::GetGraphicsQuality()); },
 				[](int32 Delta)
 				{
@@ -254,9 +254,15 @@ TSharedRef<SWidget> ShieldbreakMenuStyle::MakeVideoAudioRows()
 					ShieldbreakSettings::SetGraphicsQuality(Next);
 				})
 		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)
+		[
+			SNew(STextBlock).Font(ShieldbreakOverlayMenusPrivate::Font(13)).ColorAndOpacity(ShieldbreakOverlayMenusPrivate::Muted)
+			.WrapTextAt(360.f)
+			.Text_Lambda([]() { return ShieldbreakSettings::GetGraphicsQualityDescription(ShieldbreakSettings::GetGraphicsQuality()); })
+		]
 		+ SVerticalBox::Slot().AutoHeight()
 		[
-			MakeChooser(LOCTEXT("ResolutionScale", "Resolution"),
+			MakeChooser(LOCTEXT("RenderScale", "Render scale"),
 				[]() { return FText::Format(LOCTEXT("Percent", "{0}%"), FText::AsNumber(FMath::RoundToInt(ShieldbreakSettings::GetResolutionScale()))); },
 				[](int32 Delta)
 				{
