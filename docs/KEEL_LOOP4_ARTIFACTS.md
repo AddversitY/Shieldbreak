@@ -64,7 +64,8 @@ call "%UE%\Build\BatchFiles\Build.bat" ShieldbreakEditor Win64 Development -Proj
 1. The FBX is committed. Run `Tools\BuildKeelLoop4Artifacts.ps1` only after changing the Blender script. It also runs the checker.
 2. Check that `Saved\Logs\MapArtImport.txt` says RESULT OK with one mesh, and that `KeelShellNanite.txt` lists one. Leave any
    re-saved `MI_SB_Hull*` materials out of the commit.
-3. Run the full self-test. Its `gravity lifts` step checks that both lifts still land you on target.
+3. Run the full self-test and the Keel tour. On Keel, the `gravity lifts` step checks that both lifts still land you on target, and
+   `Keel loop 4 artifacts: gravity-lift pads` (also `-SBTestFilter=artifacts`) fails if the pad is missing or the pole shows.
 4. Look at `7_hero_trench`, `12_hero_galleries`, `17_hero_mouth` and `a06_choir_mouth` for the pad. Check that the amber reads at range now
    that the pole is gone, and that the double chevron points at the pod.
 5. Look at `11_hero_breach` and `a09_semaphore_window` for the black finish, with and without `-SBNoKeelLoop4BlackRim`.

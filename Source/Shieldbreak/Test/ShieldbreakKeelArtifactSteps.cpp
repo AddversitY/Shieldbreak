@@ -1,6 +1,7 @@
 // Keel's artifacts (-SBTestFilter=artifacts on ?Map=Keel): require each mesh and its visual-only instance set,
 // then check clearance over a jumping player. The same again for the loop 3 set. With -SBNoKeelArtifacts require zero
 // components of either set, with -SBNoKeelLoop3Artifacts zero of the loop 3 set.
+// The gravity lifts must wear the loop 4 floor emitter and show no pole; with -SBNoKeelLoop4GravLift, both old shapes.
 // -SBArtifactShots adds one screenshot per camera in ShieldbreakKeelArtifacts::Cameras. The same cameras run with
 // -SBNoKeelArtifacts for the "before" set (-SBShotTag=<name> names the files, -SBCleanShots hides the HUD).
 
@@ -15,6 +16,7 @@
 #include "EngineUtils.h"
 #include "Game/ShieldbreakArena.h"
 #include "Game/ShieldbreakGameMode.h"
+#include "Game/ShieldbreakGravLift.h"
 #include "Game/ShieldbreakKeelArtifacts.h"
 #include "Game/ShieldbreakKeelLoop3Artifacts.h"
 #include "Game/ShieldbreakObjectives.h"
@@ -204,6 +206,102 @@ void AShieldbreakSelfTest::BuildKeelArtifactSteps(const AShieldbreakArena* Arena
 	AddSetStep(TEXT("Keel artifacts"), TEXT("KeelArtifact_"), Loop2(), bAllOff);
 	AddSetStep(TEXT("Keel loop 3 artifacts"), TEXT("KeelLoop3_"), Loop3(Arena->GetKeelLayoutFlags()),
 		bAllOff || FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelLoop3Artifacts")));
+
+	// A missing pad makes the game fall back to the old shapes with only a warning, so here it is a failure.
+	// -SBNoMapArt asks for the old shapes too (AShieldbreakGravLift::BuildKeelPad).
+	const bool bOldLifts = FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelLoop4GravLift")) || FParse::Param(FCommandLine::Get(), TEXT("SBNoMapArt"));
+	Steps.Add({ TEXT("Keel loop 4 artifacts: gravity-lift pads"),
+		nullptr,
+		[this, Arena, bOldLifts](float Elapsed)
+		{
+			if (Elapsed < 0.5f)
+			{
+				return false;
+			}
+
+			const FString PadPath(TEXT("/Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelLoop4_GravLiftPad.SM_SB_Kit_KeelLoop4_GravLiftPad"));
+			const FString OldPath(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+			TArray<FString> Problems;
+			if (!bOldLifts)
+			{
+				const UStaticMesh* Art = ShieldbreakArt::Load<UStaticMesh>(*PadPath);
+				if (!Art || Art->GetPathName() != PadPath)
+				{
+					Problems.Add(TEXT("could not load ") + PadPath);
+				}
+				else
+				{
+					// On the floor and below a knee, so nothing in the mesh itself can stand up like the old pole.
+					const FBox Box = Art->GetBoundingBox();
+					if (Art->GetNumLODs() <= 0 || Art->GetNumTriangles(0) <= 0 || !HasNonzeroBounds(Art->GetBounds()))
+					{
+						Problems.Add(TEXT("the pad has empty mesh geometry or bounds"));
+					}
+					else if (Box.Min.Z < -1.0 || Box.Max.Z > 40.0 || FMath::Max(Box.Max.X - Box.Min.X, Box.Max.Y - Box.Min.Y) > 200.0)
+					{
+						Problems.Add(FString::Printf(TEXT("the pad is the wrong size: %s"), *Box.ToString()));
+					}
+				}
+			}
+
+			int32 Found = 0;
+			for (TActorIterator<AShieldbreakGravLift> It(GetWorld()); It; ++It)
+			{
+				++Found;
+				const FVector Spot = It->GetActorLocation();
+				const FString Where = FString::Printf(TEXT("lift at (%.0f, %.0f)"), Spot.X, Spot.Y);
+				const UStaticMeshComponent* Pad = nullptr;
+				int32 Shown = 0;   // every mesh a player sees on the lift, whatever its name
+				TArray<UStaticMeshComponent*> Parts;
+				It->GetComponents(Parts);
+				for (const UStaticMeshComponent* Part : Parts)
+				{
+					const UStaticMesh* Mesh = Part->GetStaticMesh();
+					if (Part->GetName() == TEXT("PadMesh"))
+					{
+						Pad = Part;
+					}
+					if (!Mesh || !Part->IsRegistered() || !Part->IsVisible())
+					{
+						continue;
+					}
+					++Shown;
+					if (Mesh->GetPathName() != (bOldLifts ? OldPath : PadPath))
+					{
+						Problems.Add(FString::Printf(TEXT("%s: %s shows %s"), *Where, *Part->GetName(), *Mesh->GetName()));
+					}
+					if (Part->GetCollisionEnabled() != ECollisionEnabled::NoCollision)
+					{
+						Problems.Add(FString::Printf(TEXT("%s: %s has collision"), *Where, *Part->GetName()));
+					}
+				}
+				// New: the pad alone. Old: the disc and the pole.
+				if (!Pad || !Pad->IsVisible() || Shown != (bOldLifts ? 2 : 1))
+				{
+					Problems.Add(FString::Printf(TEXT("%s: %d meshes showing, pad %s"), *Where, Shown, Pad && Pad->IsVisible() ? TEXT("shown") : TEXT("missing")));
+				}
+				else if (!bOldLifts)
+				{
+					const FVector Feet = Pad->GetComponentLocation();
+					const bool bOnBase = Arena->GetLayout().Lifts.ContainsByPredicate([Arena, &Feet](const FShieldbreakMapLift& Lift)
+					{
+						return Arena->GetActorTransform().TransformPosition(Lift.Base).Equals(Feet, 1.0);
+					});
+					if (!bOnBase || !Pad->GetComponentScale().Equals(FVector::OneVector, 0.01) || Pad->CastShadow
+						|| Pad->CanEverAffectNavigation() || Pad->bAffectDistanceFieldLighting)
+					{
+						Problems.Add(Where + TEXT(": the pad has the wrong place, scale or visual-only settings"));
+					}
+				}
+			}
+			const int32 Expected = Arena->GetLayout().Lifts.Num();
+			Check(bOldLifts ? TEXT("Keel gravity lifts fall back to the old disc and pole when the loop 4 pad is turned off")
+				: TEXT("Keel gravity lifts all use the loop 4 floor emitter and show no pole"),
+				Expected > 0 && Found == Expected && Problems.IsEmpty(),
+				FString::Printf(TEXT("%d/%d lifts%s%s"), Found, Expected, Problems.IsEmpty() ? TEXT("") : TEXT("; "),
+					*FString::Join(Problems, TEXT("; "))));
+			return true;
+		}, 10.f });
 
 	// The generic -SBShots path bypasses the map steps. These cameras keep a living local pawn
 	// for DrawObjectives and use -SBNoHelp to keep the HUD visible without the controls overlay.

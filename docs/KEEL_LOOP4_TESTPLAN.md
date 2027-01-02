@@ -34,7 +34,7 @@ Run-KeelCheck 'lift-landings-on' $keel '-SBTestFilter=gravity'
 Run-KeelCheck 'lift-landings-legacy' $keel '-SBTestFilter=gravity -SBNoKeelLoop4GravLift'
 ```
 
-- The integration change must register the dedicated lift mesh step under the `artifacts` filter in `BuildKeelArtifactSteps`. Confirm its assertion appears in both artifact runs. Loop 2 and 3 artifact assertions alone give no lift coverage.
+- The lift mesh step is `Keel loop 4 artifacts: gravity-lift pads`, in `BuildKeelArtifactSteps`. Confirm its one assertion appears in both artifact runs: `Keel gravity lifts all use the loop 4 floor emitter and show no pole`, or with the opt-out `Keel gravity lifts fall back to the old disc and pole when the loop 4 pad is turned off`. Loop 2 and 3 artifact assertions alone give no lift coverage.
 - With Loop 4 lifts enabled, require both Keel lift actors to use the registered `/Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelLoop4_GravLiftPad.SM_SB_Kit_KeelLoop4_GravLiftPad` visual. Check nonempty geometry and bounds, no visual collision or shadow and no visible placeholder pole. With the opt-out, require legacy visual references/visibility and zero active Loop 4 replacements.
 - For the negative control, use a disposable desktop checkout with the imported pad asset omitted. Run `Run-KeelCheck 'artifacts-missing-lift' $keel '-SBTestFilter=artifacts'` there. Runtime must fall back without a crash, and the named Loop 4 mesh assertion must fail. Repeat with `-SBNoKeelLoop4GravLift` and require a pass. Keep the imported asset in the main test checkout.
 - Both gameplay lift runs must report both landings. The existing checks require a grounded pawn within 300 cm horizontally and 120 cm vertically of each target.

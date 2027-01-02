@@ -41,7 +41,7 @@ Verified against `ShieldbreakMapsData.cpp`, `ShieldbreakArena.cpp`, and `Shieldb
 | Bot nav grid (`300 cm` step) | No lost spine | Opens `(±3300, ±1200, 350)` (`170 cm` from baffle) and keeps `(±4200, ±600/±900, 350)` (`90 cm` from console) | Pass |
 | Mirror symmetry across `X = 0` | Exact | All 4 quadrants constructed via `KeelBounds(±1, ±1, ...)` | Pass |
 
-> **Self-test note for opt-in runs:** `Source/Shieldbreak/Test/ShieldbreakKeelTraversalSteps.cpp` lines 427 and 436 assert the Loop 3 hardcoded B1 console center `(4470, 750, 405)` and B4 baffle box `(3290, 1560, 455) / (200, 820, 210)`. Default runs (flag OFF) are unaffected; if desktop CI runs `-SBTestFilter=traversal -SBKeelLoop4Sightlines`, those two coordinate assertions should branch on `SBKeelBit_Loop4Sightlines`.
+> **Self-test note for opt-in runs:** the mirrored-layout step in `ShieldbreakKeelTraversalSteps.cpp` picks its expected console and baffle boxes from `SBKeelBit_Loop4Sightlines`, so `-SBTestFilter=traversal` is meant to pass with the flag off and on. Not run in Unreal yet.
 
 ## 4. HUD Respawn Suppression During Captures
 

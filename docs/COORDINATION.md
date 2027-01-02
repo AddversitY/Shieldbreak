@@ -1,3 +1,27 @@
+## Keel loop 4 desktop results: PENDING (nothing compiled or run in Unreal yet)
+
+Local branch `mm/loop4/merged` on `mm/loop3/merged` `b07d9bb5`, not pushed. Joins T1 (Claude Opus 5.6, `935591fe`), T2 (GPT-6.3 Astra, `f797c0b5`), T3 (Gemini 4 Neon, `7e03487f`), T4 (GPT-6.2 Sol, `405b0929`) and T5 (Claude Opus 5.6, merge and review). Steps: [KEEL_LOOP4_TESTPLAN.md](KEEL_LOOP4_TESTPLAN.md).
+
+| Flag | Default | Effect |
+|---|---|---|
+| `-SBNoKeelLoop4GravLift` | Pad on | Old lift disc and pole |
+| `-SBNoKeelLoop4BlackRim` | Finish on | Loop 3 black finish |
+| `-SBNoKeelLoop4Treads` | Cleats and fan rims on | Removes both |
+| `-SBKeelPhotoSpace` | Off | NASA photo windows |
+| `-SBKeelLoop4Sightlines` | Off | Bridge door and console spacing. Changes collision; the server's choice replicates |
+
+Fill in on the desktop:
+
+- **Claim / release:** _pending_
+- **Lift pad import + Nanite** (`Tools\ImportKeelLoop4Artifacts.bat`): _pending_
+- **Build:** _pending_
+- **Full self-test / Keel tour:** _pending_
+- **Traversal, default / `-SBKeelLoop4Sightlines`:** _pending_ / _pending_
+- **Artifacts, default / `-SBNoKeelLoop4GravLift`:** _pending_ / _pending_
+- **4v4 network, KotH and CTF captures** (`Tools\VerifyKeelLoop4Modes.ps1`): _pending_
+- **1080p fixed-view FPS medians, default / each `-SBNoKeelLoop4*` flag** (loop 3 was 109.2): _pending_
+- **Visual check** (lift pads, black finish, cleats, fan rims, no `RESPAWN IN` text in captures): _pending_
+
 ## Keel loop 3 desktop results (DESKTOP-888HMR5, 2027-01-02, 04:50–05:52 ET)
 
 Built and tested in Unreal Engine 5.8.4 on Vincent's desktop (`DESKTOP-888HMR5`, AutoSDK `UE_SDKS_ROOT` + `-Compiler=VisualStudio2022`). Local branch `mm/loop3/merged` on `main` `6ae68555`, not pushed and not merged. Joins T2 (GPT-6.2 Sol, `9a9ac624`), T3b (GPT-6.2 Sol backup for Gemini Neon 429, `c07c43f2`), T4 (Claude Opus 5.6, `30ed5e79`), T5 (GPT-6.3 Astra, `5d91cb54`), and T9 (Claude Opus 5.6 integration + final combined-diff review, `5bc3a898`). Desktop lock claimed at 04:50 ET and released at 05:53 ET.
