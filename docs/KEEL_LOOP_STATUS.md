@@ -326,7 +326,7 @@ Gathered directly from `Source/Shieldbreak/Game/ShieldbreakArena.cpp`, `Source/S
 |---|---|---|
 | `-SBNoKeelTraversalFix` | off (fix **on**) | Restores Keel's old doors and stairs: raised ramp tops, dressing in doorways, 170 cm overwatch stair foot, and no door landings. Also turns off B1 and B2. Changes collision: the server's setting wins. |
 | `-SBNoKeelDoorLandings` | off (landings **on**) | Removes the landings outside the four flank doors, and B2 with them. Changes collision: the server's setting wins. |
-| `-SBNoKeelB1` | off (B1 **on**) | Old Overwatch: stairs toward the window wall, deck to \|y\| 1700. Changes collision: the server's setting wins. |
+| `-SBNoKeelB1` | off (B1 **on**) | Old Overwatch: stairs toward the window wall, deck to \|y\| 1700. Also leaves the bridge side doors at \|y\| 1650. Changes collision: the server's setting wins. |
 | `-SBNoKeelB2` | off (B2 **on**) | 270 cm flank landings with straight stairs in place of the balconies. Changes collision: the server's setting wins. |
 | `-SBNoKeelB3` | off (B3 **on**) | Dock stairs back at \|y\| 2500 and bridge side doors at \|y\| 1650. Changes collision: the server's setting wins. |
 | `-SBNoKeelB4` | off (B4 **on**) | Low deck crates, no flag table or screen. Changes collision: the server's setting wins. |

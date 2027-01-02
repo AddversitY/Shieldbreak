@@ -222,8 +222,32 @@ namespace ShieldbreakArenaPrivate
 		Layout.Blocks.Add({ Bounds.Min, Bounds.Max, FLinearColor(0.23f, 0.24f, 0.26f), FName(Style) });
 	}
 
-	// B1a. Climb inward along the rear wall to one shared top landing per bridge. The helm
-	// consoles now abut the inner stringers. From Dock there is 820 cm before the first step.
+	/** B1's shared top landing, which carries the rear deck's floor on at z 700. */
+	bool IsOverwatchLanding(const FShieldbreakMapBlock& Block)
+	{
+		return ((Block.Min + Block.Max) * 0.5).GetAbs().Equals(FVector(4750, 0, 525), 1.0)
+			&& (Block.Max - Block.Min).Equals(FVector(300, 900, 350), 1.0);
+	}
+
+	/** The part (from, to) of a wall cell From..To that B1's top landing does not cover. The landing is 9 m wide and the rear
+	 *  deck's cells are 4 m, so it ends 50 cm into the cells beside it. Cells it does not touch come back whole. */
+	FVector2D OverwatchFreeSpan(const FShieldbreakMapLayout& Layout, bool bAlongX, double Plane, double Z, double From, double To)
+	{
+		for (const FShieldbreakMapBlock& Block : Layout.Blocks)
+		{
+			if (bAlongX || !IsOverwatchLanding(Block) || !FMath::IsNearlyEqual(Block.Max.Z, Z, 1.0)
+				|| !FMath::IsNearlyEqual(FMath::Abs(Plane), 4900.0, 1.0) || Plane * Block.Min.X < 0.0)
+			{
+				continue;
+			}
+			if (From < Block.Max.Y && To > Block.Max.Y) { From = Block.Max.Y; }
+			if (From < Block.Min.Y && To > Block.Min.Y) { To = Block.Min.Y; }
+		}
+		return FVector2D(From, To);
+	}
+
+	// B1a. Climb inward along the rear wall to one shared top landing per bridge. The helm consoles
+	// stand 30 cm off the inner stringers. From Dock there is 820 cm before the first step.
 	void BuildOverwatch(FShieldbreakMapLayout& Layout)
 	{
 		for (FShieldbreakMapBlock& Block : Layout.Blocks)
@@ -234,6 +258,13 @@ namespace ShieldbreakArenaPrivate
 				const FBox Rear = KeelBounds(FMath::Sign(Center.X), 1.0, FVector(4900, -2000, 0), FVector(5200, 2000, 700));
 				Block.Min = Rear.Min;
 				Block.Max = Rear.Max;
+			}
+			if (Center.GetAbs().Equals(FVector(4500, 750, 405), 1.0))
+			{
+				// The console's lip reaches 19 cm past its block, into the new flight at |x| 4600.
+				const double TowardMid = FMath::Sign(Center.X) * -30;
+				Block.Min.X += TowardMid;
+				Block.Max.X += TowardMid;
 			}
 		}
 		for (const double X : { -1.0, 1.0 })
@@ -306,9 +337,11 @@ namespace ShieldbreakArenaPrivate
 			// A flush dock stair would come within 130 cm of the old side opening
 			// across the band wall. Recenter the full 5 m opening at |y|=1500,
 			// leaving 280 cm to the flight and aligning with the centered bot grid.
+			// Without B1 the opening stays put, clear of the old overwatch stairs.
+			const bool bMoveDoors = ShieldbreakKeelLayout::BridgeDoorY(Flags) == 1500.0;
 			for (FShieldbreakMapBlock& Block : Layout.Blocks)
 			{
-				if (FMath::Abs((Block.Min.X + Block.Max.X) * 0.5) != 3900 || Block.Max.Z != 1500)
+				if (!bMoveDoors || FMath::Abs((Block.Min.X + Block.Max.X) * 0.5) != 3900 || Block.Max.Z != 1500)
 				{
 					continue;
 				}
@@ -1870,7 +1903,7 @@ void AShieldbreakArena::BuildMapArt()
 				}
 				for (const double X : { -3900.0, 3900.0 })
 				{
-					const double BridgeY = (KeelLayoutFlags & SBKeelBit_B3_DockStairs) ? 1500.0 : 1650.0;
+					const double BridgeY = ShieldbreakKeelLayout::BridgeDoorY(KeelLayoutFlags);
 					DoorFrames.Add(FTransform(FRotator(0.f, 90.f, 0.f), FVector(X, Side * BridgeY, 350.0), FrameScale));
 				}
 			}
@@ -2497,7 +2530,9 @@ bool AShieldbreakArena::BuildKeelPackKit()
 				}
 				if (Console)
 				{
-					Console->AddInstance(FTransform(FRotator(0.f, BlockCenter.X > 0.0 ? 180.f : 0.f, 0.f), FVector(BlockCenter.X, BlockCenter.Y, Block.Min.Z)));
+					// B1's stair curb stands 21.5 cm proud of the flight. 12 cm more, for the mesh only, keeps the lip out of it.
+					const double Nudge = (KeelLayoutFlags & SBKeelBit_B1_Overwatch) ? FMath::Sign(BlockCenter.X) * -12.0 : 0.0;
+					Console->AddInstance(FTransform(FRotator(0.f, BlockCenter.X > 0.0 ? 180.f : 0.f, 0.f), FVector(BlockCenter.X + Nudge, BlockCenter.Y, Block.Min.Z)));
 					continue;
 				}
 			}
@@ -2713,6 +2748,13 @@ bool AShieldbreakArena::BuildKeelPackKit()
 						continue;   // the shell bay covers this column
 					}
 					const double Along = Face.A0 + (Column + 0.5) * Width;
+					// B1: the edge strip and panel stop where the overwatch's top landing carries the floor on.
+					FVector2D Open(Along - Width * 0.5, Along + Width * 0.5);
+					if (bAlienSlice && (KeelLayoutFlags & SBKeelBit_B1_Overwatch))
+					{
+						Open = ShieldbreakArenaPrivate::OverwatchFreeSpan(Layout, Face.bAlongX, Face.Plane, Block.Max.Z, Open.X, Open.Y);
+					}
+					const double OpenMid = (Open.X + Open.Y) * 0.5, OpenWidth = Open.Y - Open.X;
 					for (int32 Row = 0; Row < Rows; ++Row)
 					{
 						const double MidZ = Z0 + (Row + 0.5) * RowHeight;
@@ -2726,7 +2768,7 @@ bool AShieldbreakArena::BuildKeelPackKit()
 						{
 							// A smooth mauve skin over this cell (the cube is 100 cm), 1 cm proud of the face.
 							const FRotator Skin(0.f, Yaw, 0.f);
-							const FVector CellBase(OnFace.X, OnFace.Y, Z0 + Row * RowHeight);
+							const FVector CellBase(Face.bAlongX ? OpenMid : OnFace.X, Face.bAlongX ? OnFace.Y : OpenMid, Z0 + Row * RowHeight);
 							const bool bGlyphCell = Row == 0 && RowHeight > 250.0 && (Column % 3) == 1;
 							// Light seams: a thin violet slit glowing in the gap between two panels, every fourth column, floor to
 							// ceiling (Midship's vertical light lines). -SBNoKeelLightSeams turns them off.
@@ -2800,11 +2842,11 @@ bool AShieldbreakArena::BuildKeelPackKit()
 									TArray<FVector2D, TInlineAllocator<4>> Parts;
 									if (bTraversalFix)
 									{
-										Parts = ShieldbreakArenaPrivate::RampFreeEdge(Layout, Face.bAlongX, Face.Plane, Block.Max.Z, Along - Width * 0.5, Along + Width * 0.5);
+										Parts = ShieldbreakArenaPrivate::RampFreeEdge(Layout, Face.bAlongX, Face.Plane, Block.Max.Z, Open.X, Open.Y);
 									}
 									else
 									{
-										Parts.Add(FVector2D(Along - Width * 0.5, Along + Width * 0.5));
+										Parts.Add(Open);
 									}
 									for (const FVector2D& Part : Parts)
 									{
@@ -2869,11 +2911,11 @@ bool AShieldbreakArena::BuildKeelPackKit()
 								// The variants are deeper (30 and 39 cm); squash them to panel A's 27 cm so none pokes through the
 								// space windows set into the wall.
 								const double Depth = PanelSet == PanelsC ? 27.0 / 39.0 : PanelSet == PanelsB ? 27.0 / 30.0 : 1.0;
-								PanelSet->AddInstance(FTransform(Skin, CellBase + Face.Normal * 1.0, FVector(Width / 400.0, Depth, RowHeight / 400.0)));
+								PanelSet->AddInstance(FTransform(Skin, CellBase + Face.Normal * 1.0, FVector(OpenWidth / 400.0, Depth, RowHeight / 400.0)));
 							}
 							else
 							{
-								SkinWalls->AddInstance(FTransform(Skin, OnFace + Face.Normal * 1.5, FVector(Width / 100.0, 0.02, RowHeight / 100.0)));
+								SkinWalls->AddInstance(FTransform(Skin, CellBase + FVector(0.0, 0.0, RowHeight * 0.5) + Face.Normal * 1.5, FVector(OpenWidth / 100.0, 0.02, RowHeight / 100.0)));
 							}
 							if (Glyphs && Row == 0 && RowHeight > 250.0 && (Column % 3) == 1)
 							{

@@ -4857,13 +4857,13 @@ void AShieldbreakSelfTest::BuildShotSteps()
 			// Cam_View22_Floor_Matched). Legacy (-2000, 2300, 250) sat 25 cm inside TallColumn_400x300x1500 (-2025..-1575, 2275..2625).
 			AddView(TEXT("22_hero_ribs"), FVector(-580.f, 2400.f, 180.f), FVector(1250.f, 2920.f, 880.f));
 			// Depth batch 4: low angles on both columns, clear of the B2 stairs.
-			AddView(TEXT("23_hero_column_breach"), FVector(-1300.f, 2150.f, 160.f), FVector(-1800.f, 2450.f, 1150.f));
-			AddView(TEXT("24_hero_column_galleries"), FVector(-1200.f, -2450.f, 160.f), FVector(-2050.f, -2500.f, 1150.f));
+			AddView(TEXT("23_hero_column_breach"), FVector(-1200.f, 2450.f, 160.f), FVector(-1800.f, 2710.f, 1150.f));
+			AddView(TEXT("24_hero_column_galleries"), FVector(-1200.f, -2450.f, 160.f), FVector(-2150.f, -2710.f, 1150.f));
 			// Depth batch 5: inside the ring of six reactor cells (radius 5 m round the Camo at 0, -28 m), up at the crown.
 			AddView(TEXT("25_hero_reactor"), FVector(120.f, -2560.f, 170.f), FVector(-80.f, -2950.f, 1250.f));
 			// White bridge's +Y side door, looking both ways through the opening.
-			AddView(TEXT("26_hero_door_in"), FVector(-3850.f, 1650.f, 520.f), FVector(-4600.f, 1650.f, 480.f));
-			AddView(TEXT("27_hero_door_out"), FVector(-4550.f, 1650.f, 520.f), FVector(-3600.f, 1650.f, 480.f));
+			AddView(TEXT("26_hero_door_in"), FVector(-3850.f, 1500.f, 520.f), FVector(-4600.f, 1500.f, 480.f));
+			AddView(TEXT("27_hero_door_out"), FVector(-4550.f, 1500.f, 520.f), FVector(-3600.f, 1500.f, 480.f));
 			// Photo windows: parallax pair. Same look direction at the Breach's outer window wall (y 36 m) from the catwalk
 			// (deck 6.5 m), 10 m apart along x, so the close planet and moon visibly shift against the stars.
 			AddView(TEXT("28_hero_parallax_a"), FVector(-500.f, 3150.f, 820.f), FVector(-100.f, 4150.f, 1120.f));

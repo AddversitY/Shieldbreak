@@ -106,6 +106,7 @@ start "" /wait "%UE%\Binaries\Win64\UnrealEditor.exe" "%CD%\Shieldbreak.uproject
   - `B3 Dock flights flush with the band wall`
   - `B4 long lanes interrupted, flag stands screened from Pod`
   - `B5 crane steps, low rims, catwalk cover and open lift exits`
+  - `B1 top landing join is bare and the helm consoles clear the stair curbs` (needs the local art packs)
 - [ ] Optional negative check: verify `-SBNoKeelDoorLandings` disables B2 and fails the landing check as expected; `-SBNoKeelTraversalFix` disables landings and B1.
 
 ### 7. Network Parity & Flag Mismatch Test (L2)
@@ -190,7 +191,7 @@ powershell -ExecutionPolicy Bypass -File Tools\CompareShots.ps1 -BeforeDir Saved
 |---|---|---|---|
 | **B1** Overwatch stairs inward + full rear decks | `-SBNoKeelB1` | Stairs turn inward cleanly; undersides filled; Overwatch extended to `|Y| 2000`; `≥ 280 cm` Bridge door clearance; clear Dock entries; bot rear-deck path | [ ] |
 | **B2** Flank balconies + tall column pullback | `-SBNoKeelB2` | `500 × 300 cm` balconies with `300 cm` turning squares open below; flights descend toward mid; tall column pairs shifted back cleanly; Galleries gap now `770 cm` (was `100 cm`) | [ ] |
-| **B3** Dock stairs & Bridge doors moved inward | `-SBNoKeelB3` | `500 cm` Dock flights flush with band wall at `|Y| 2280`; Bridge openings & portal frames cleanly shifted from `|Y| 1650` to `1500`; `≥ 300 cm` Dock clearance; no leftover frame/decal ghosts | [ ] |
+| **B3** Dock stairs & Bridge doors moved inward | `-SBNoKeelB3` | `500 cm` Dock flights flush with band wall at `|Y| 2280`; Bridge openings & portal frames cleanly shifted from `|Y| 1650` to `1500` (only with B1 on); `≥ 300 cm` Dock clearance; no leftover frame/decal ghosts | [ ] |
 | **B4** Cover & flag-stand screening | `-SBNoKeelB4` | Four `210 cm` bulkheads replace low crates; flag stands screened from Pod by table + raised back; clean team readability against new cover | [ ] |
 | **B5** Skill jumps & catwalk cover | `-SBNoKeelB5` | Four Pod corner lips, staggered inner catwalk cover, stepped crane feet; lift exits unobstructed; no collision snags | [ ] |
 

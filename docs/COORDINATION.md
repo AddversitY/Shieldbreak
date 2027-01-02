@@ -20,6 +20,13 @@ Local branch `mm/keel-loop2/merged`, not pushed, on PR #47's `4ac1259c`. It join
 
 **Checked offline (I1).** The merged mask, layout and artifact table code compiled and ran against small stand-ins for the UE types: the masks above are its output, all 56 reachable masks give different layouts, and the checker's map equals the C++ one. The repo's map validator finds no problems in any authored map or in Keel with B1 to B5. `VerifyKeelLoop2.ps1` ran to the end on PowerShell 7.4 with a fake editor and sorted all 12 artifact views. The replication, rebuild, dressing and self-test code has only been read.
 
+**Review fixes (F1, Claude Opus 5.6, from Gemini 4 Neon's R1b review). Also not compiled or run in Unreal.**
+- With B1, the four helm consoles stand 30 cm nearer mid (|X| 4370 to 4570). Their mesh moves 12 cm more: its lip would still have sat 10.5 cm inside the stair curb.
+- B3 moves the bridge side doors only when B1 is on. With `-SBNoKeelB1` or `-SBNoKeelTraversalFix` they stay at |Y| 1650, clear of the old Overwatch stairs; the Dock stairs are flush either way. For that layout the door distance check ignores the Dock stairs behind the band wall.
+- The edge strip and wall panel stop at |Y| 450, where B1's top landing meets the rear deck. A new traversal check covers that join and the consoles.
+- Views 23, 24, 26, 27, `t08` and `t25` aim at the moved columns and doors.
+- Seen, not changed: the Dock edge strip (4.5 cm) also crosses the Galleries walkway's entry (|X| 3900, Y -3600 to -3100). It is older than this loop.
+
 **Desktop, one at a time:**
 1. `Tools\ImportKeelArtifacts.bat`, then `powershell -ExecutionPolicy Bypass -File Tools\VerifyKeelLoop2.ps1 -Build`: build, full suite, Keel tour, traversal, artifact checks with the 12 `a01` to `a12` views on and off, three 1080p fixed-view runs with and without the artifacts (target 78.1 FPS or more), and "before" views for each of B1 to B5.
 2. `Tools\TestArenaNetwork.ps1`, then again with `-TestKeelFlagMismatch`.

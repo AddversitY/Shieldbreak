@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CODE = ROOT / 'Source/Shieldbreak/Game/ShieldbreakKeelArtifacts.cpp'
 MAP = ROOT / 'Source/Shieldbreak/Game/ShieldbreakMapsData.cpp'
 ARENA = ROOT / 'Source/Shieldbreak/Game/ShieldbreakArena.cpp'
+LAYOUT = ROOT / 'Source/Shieldbreak/Game/ShieldbreakKeelLayout.h'
 REPORT = ROOT / 'Art/Export/MapKit/keel_artifacts_report.txt'
 
 # ShieldbreakMovementComponent: JumpZVelocity 900, GravityScale 1.6, PowerJumpMaxHeightScale 1.5; a 184 cm soldier.
@@ -93,6 +94,7 @@ def rework():
                re.findall(r'Ramp\.Start = FVector\(([^)]*)\);\s*Ramp\.End = FVector\(([^)]*)\);', code)]
     # The moves below are written out here, so stop if the C++ no longer says the same.
     expected = ('FVector(0, 260, 0) : FVector(FMath::Sign(Center.X) * 100, -210, 0)', '*Edge -= FMath::Sign(*Edge) * 150',
+                'Equals(FVector(4500, 750, 405), 1.0)', 'FMath::Sign(Center.X) * -30',
                 '(2030 + Ramp.Width * 0.5)')
     if len(boxes) != 10 or len(flights) != 2 or any(text not in code for text in expected):
         raise RuntimeError('BuildKeelLayout changed: update rework() and layout() in ' + Path(__file__).name)
@@ -112,8 +114,10 @@ def layout(reworked=True):
         if centre in ((5000, 0, 350), (3250, 1450, 415), (900, 650, 65)):
             continue   # replaced by rear, baffle and step
         dx, dy = {(1800, 2450, 750): (0, 260), (2050, -2500, 750): (100 if x > 0 else -100, -210)}.get((abs(x), y, z), (0, 0))
+        if centre == (4500, 750, 405):   # the helm consoles stand off B1's stairs
+            dx = -30 if x > 0 else 30
         low, high = [low[0] + dx, low[1] + dy, low[2]], [high[0] + dx, high[1] + dy, high[2]]
-        if abs(x) == 3900 and high[2] == 1500:   # the bridge openings move 150 cm inward with B3
+        if abs(x) == 3900 and high[2] == 1500:   # the bridge openings move 150 cm inward with B1 and B3
             for edge in (low, high):
                 if abs(edge[1]) in (1400, 1900):
                     edge[1] -= 150 if edge[1] > 0 else -150
@@ -154,7 +158,8 @@ def ramp_top(ramp, x, y):
 
 def doors():
     """Every doorway, with the bridges' side doors where both layouts put them."""
-    bridge = re.search(r'BridgeY = \(KeelLayoutFlags & SBKeelBit_B3_DockStairs\) \? ([\d.]+) : ([\d.]+);', ARENA.read_text())
+    bridge = re.search(r'return \(Flags & SBKeelBit_B1_Overwatch\) && \(Flags & SBKeelBit_B3_DockStairs\) \? ([\d.]+) : ([\d.]+);',
+                       LAYOUT.read_text())
     out = []
     for side in (-1, 1):
         for x in (-4450, -2550, 2550, 4450):

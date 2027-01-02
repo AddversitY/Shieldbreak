@@ -53,7 +53,7 @@ namespace ShieldbreakKeelTraversalPrivate
 			{
 				AddDoor(FVector(X, Side * 2000.0, 350.0), FVector(0.0, 1.0, 0.0));
 			}
-			const double BridgeY = (Arena->GetKeelLayoutFlags() & SBKeelBit_B3_DockStairs) ? 1500.0 : 1650.0;
+			const double BridgeY = ShieldbreakKeelLayout::BridgeDoorY(Arena->GetKeelLayoutFlags());
 			for (const double X : { -3900.0, 3900.0 })
 			{
 				AddDoor(FVector(X, Side * BridgeY, 350.0), FVector(1.0, 0.0, 0.0));
@@ -253,11 +253,19 @@ void AShieldbreakSelfTest::BuildKeelTraversalSteps(const AShieldbreakArena* Aren
 			TArray<FString> Near;
 			double Least = 1.0e6;
 			FString LeastName;
+			// B3 without B1 leaves the bridge side doors at |y| 1650, 130 cm from the flush Dock flights on plan only: the band
+			// wall at |y| 2000 stands between them, solid to the ceiling. The Dock doors still measure those flights.
+			const bool bOldDoorsFlushDock = (Flags & SBKeelBit_B3_DockStairs) && !(Flags & SBKeelBit_B1_Overwatch);
 			for (const FOpening& Opening : Openings)
 			{
+				const bool bIgnoreDock = bOldDoorsFlushDock && FMath::IsNearlyEqual(FMath::Abs(Opening.Box.GetCenter().X), 3900.0, 1.0);
 				double Gap = 1.0e6;
 				for (const FShieldbreakMapRamp& Ramp : Layout.Ramps)
 				{
+					if (bIgnoreDock && FMath::Min(FMath::Abs(Ramp.Start.Y), FMath::Abs(Ramp.End.Y)) > 2000.0)
+					{
+						continue;
+					}
 					if (FMath::Min(Ramp.Start.Z, Ramp.End.Z) > Opening.Floor + 50.0 || FMath::Max(Ramp.Start.Z, Ramp.End.Z) < Opening.Floor - 50.0)
 					{
 						continue;
@@ -416,6 +424,7 @@ void AShieldbreakSelfTest::BuildKeelTraversalSteps(const AShieldbreakArena* Aren
 				for (const double Y : { -1.0, 1.0 })
 				{
 					bBridge &= HasFlight(FVector(X * 4750, Y * 1150, 350), FVector(X * 4750, Y * 450, 700), 300)
+						&& HasBlock(FVector(X * 4470, Y * 750, 405), FVector(200, 300, 110))
 						&& Clear(FVector(X * 4450, Y * 2200, 350), FVector(X * 4450, Y * 1000, 350));
 					bBalcony &= HasBlock(FVector(X * 2400, Y * 2180, 330), FVector(800, 300, 40))
 						&& HasFlight(FVector(X * 2000, Y * 2180, 350), FVector(X * 1300, Y * 2180, 0), 300)
@@ -553,11 +562,12 @@ void AShieldbreakSelfTest::BuildKeelTraversalSteps(const AShieldbreakArena* Aren
 
 	Steps.Add({ TEXT("Keel traversal: no wall dressing in doors or stairs"),
 		nullptr,
-		[this, Arena, Report](float Elapsed)
+		[this, Arena, Report, Flags](float Elapsed)
 		{
 			struct FPiece { FString Mesh; FTransform Where; FBox Local; FBox World; };
 			TArray<FPiece> Pieces;
 			TArray<FVector> Edges;   // points along every edge strip's lip
+			TArray<FString> Overwatch;   // dressing in B1's flights or on its top landing
 			int32 SupportedSills = 0;
 			bool bHasPortals = false;
 			TArray<UInstancedStaticMeshComponent*> Sets;
@@ -570,8 +580,9 @@ void AShieldbreakSelfTest::BuildKeelTraversalSteps(const AShieldbreakArena* Aren
 				const bool bEdge = Name.Contains(TEXT("KeelShell_EdgeStrip"));
 				const bool bCurb = Name.Contains(TEXT("AlienRampEdge"));
 				const bool bPortal = Name.Contains(TEXT("KeelShell_Portal"));
+				const bool bConsole = Name.Contains(TEXT("KeelShell_BridgeConsole"));
 				// Trim, window bars and lights also use Cube, even on machines without the local pack.
-				if (!Mesh || !(bPortal || bEdge || bCurb || IsWallDressing(Name))
+				if (!Mesh || !(bPortal || bEdge || bCurb || bConsole || IsWallDressing(Name))
 					|| (Name == TEXT("Cube") && !Set->GetName().StartsWith(TEXT("KeelPackKit_"))))
 				{
 					continue;
@@ -591,6 +602,17 @@ void AShieldbreakSelfTest::BuildKeelTraversalSteps(const AShieldbreakArena* Aren
 						continue;
 					}
 					Where = Where.GetRelativeTransform(ToWorld);
+					if (bConsole)
+					{
+						// The flights' inner side is at |x| 4600 and their curb reaches 21.5 cm out of it.
+						const FBox Body = Local.TransformBy(Where);
+						const double Reach = FMath::Max(FMath::Abs(Body.Min.X), FMath::Abs(Body.Max.X));
+						if ((Flags & SBKeelBit_B1_Overwatch) && Reach > 4578.5)
+						{
+							Overwatch.Add(FString::Printf(TEXT("console at (%.0f, %.0f) reaches %.1f"), Where.GetLocation().X, Where.GetLocation().Y, Reach));
+						}
+						continue;
+					}
 					if (bPortal)
 					{
 						// The shell sill ends at local +Y 60 (build_keel_shell_kit.py). Check only the downhill faces: the sill must end
@@ -647,6 +669,30 @@ void AShieldbreakSelfTest::BuildKeelTraversalSteps(const AShieldbreakArena* Aren
 			{
 				Lines.Add(TEXT("INFO  Keel traversal: no wall dressing on this machine (local packs missing, or switched off); nothing to check"));
 				return true;
+			}
+			if (Flags & SBKeelBit_B1_Overwatch)
+			{
+				// The rear deck and the top landing (|x| 4600 to 4900, |y| to 450) are one floor: no lip or panel along the join.
+				for (const FVector& Edge : Edges)
+				{
+					if (FMath::Abs(Edge.Z - 700.0) < 10.0 && FMath::IsNearlyEqual(FMath::Abs(Edge.X), 4900.0, 30.0) && FMath::Abs(Edge.Y) < 445.0)
+					{
+						Overwatch.Add(FString::Printf(TEXT("edge strip at (%.0f, %.0f)"), Edge.X, Edge.Y));
+					}
+				}
+				for (const FPiece& Piece : Pieces)
+				{
+					for (const double X : { -4750.0, 4750.0 })
+					{
+						if (Piece.Mesh.Contains(TEXT("AlienPanel"))
+							&& Piece.World.Intersect(FBox(FVector(X - 145.0, -445.0, 360.0), FVector(X + 145.0, 445.0, 690.0))))
+						{
+							Overwatch.Add(FString::Printf(TEXT("%s at (%.0f, %.0f)"), *Piece.Mesh, Piece.Where.GetLocation().X, Piece.Where.GetLocation().Y));
+						}
+					}
+				}
+				Check(TEXT("Keel traversal: B1 top landing join is bare and the helm consoles clear the stair curbs"), Overwatch.IsEmpty(),
+					FString::Printf(TEXT("%d in the way; %s"), Overwatch.Num(), *FString::Join(Overwatch, TEXT("; "))));
 			}
 			TArray<FString> Inside, Crossed;
 			for (const FLane& Lane : Lanes(Arena))
@@ -821,7 +867,7 @@ void AShieldbreakSelfTest::BuildKeelTraversalSteps(const AShieldbreakArena* Aren
 		{ TEXT("t05_walkway_stairs_up"), FVector(-950.0, -3250.0, 156.0), FVector(-1800.0, -3350.0, 420.0) },
 		{ TEXT("t06_flank_door_out"), FVector(-2550.0, 1650.0, 506.0), FVector(-2550.0, 2600.0, 200.0) },
 		{ TEXT("t07_flank_door_from_breach"), FVector(-2300.0, 3250.0, 156.0), FVector(-2550.0, 2030.0, 480.0) },
-		{ TEXT("t08_bridge_door_out"), FVector(-4250.0, 1650.0, 506.0), FVector(-3500.0, 1750.0, 440.0) },
+		{ TEXT("t08_bridge_door_out"), FVector(-4250.0, 1500.0, 506.0), FVector(-3500.0, 1500.0, 440.0) },
 		{ TEXT("t09_bridge_door_in"), FVector(-3530.0, 1500.0, 506.0), FVector(-3900.0, 1700.0, 450.0) },
 		{ TEXT("t10_overwatch_stairs_foot"), FVector(-4230.0, 1470.0, 506.0), FVector(-4750.0, 850.0, 530.0) },
 		{ TEXT("t11_overwatch_stairs_down"), FVector(-4950.0, 250.0, 856.0), FVector(-4750.0, 1250.0, 380.0) },
@@ -838,7 +884,7 @@ void AShieldbreakSelfTest::BuildKeelTraversalSteps(const AShieldbreakArena* Aren
 		{ TEXT("t22_black_flank_landing_side"), FVector(3050.0, 2850.0, 156.0), FVector(2550.0, 2200.0, 340.0) },
 		{ TEXT("t23_black_galleries_door_out"), FVector(2550.0, -1650.0, 506.0), FVector(2550.0, -2600.0, 200.0) },
 		{ TEXT("t24_black_galleries_landing_side"), FVector(3050.0, -2800.0, 156.0), FVector(2550.0, -2200.0, 340.0) },
-		{ TEXT("t25_bridge_door_in_to_stairs"), FVector(-3900.0, 1650.0, 506.0), FVector(-4500.0, 1300.0, 440.0) },
+		{ TEXT("t25_bridge_door_in_to_stairs"), FVector(-3900.0, 1500.0, 506.0), FVector(-4750.0, 1100.0, 440.0) },
 		{ TEXT("t26_dock_door_in_to_stairs"), FVector(-4450.0, 2150.0, 506.0), FVector(-4450.0, 1250.0, 450.0) },
 	};
 	for (const FView& View : Views)
