@@ -1,3 +1,25 @@
+## Keel finish loop: door landings, traversal, visual pass 3, FPS pass 3, map fixes (multi-model, 2027-01-01 evening)
+
+Local branch `mm/keel-loop/keel` at `bbc6d293` (code identical to desktop-tested `7071763b`; later commits are docs only). Not pushed; exported as `/workspace/shieldbreak-roadmap/keel-loop-keel.patch.txt` against base `02382331` (draft #44 merged with #41 desktop fixes). Desktop: DESKTOP-888HMR5, UE 5.8.4.
+
+- **Doors and stairs (top priority, Vincent 20:45: stairs start too close to doors, no landing):** Claude Opus 5.6 A4 added flat 2.7 m landings outside the four flank doors (D08/D09/D14/D15) by moving the stairs out and shortening the run 8.0 to 7.0 m (26.6 degrees). Bridge side doors: 170 to 240 cm (A3 moved the overwatch stair foot back 70 cm). Dock doors 372 cm. Opus A3 traversal fixes: flush ramp tops, dressing cleared from doorways and stair flights, bare jambs. GPT-6.3 Astra reviewed (A5, V2, V3): keep all four landings, no new defects; the Galleries landing edge is dim. Toggles `-SBNoKeelDoorLandings` and `-SBNoKeelTraversalFix` change collision, so server and clients must match. New self-test checks the distance from each door opening to the nearest stair start or end (minimum 240 cm).
+- **Visual pass 3 (GPT-6.3 Astra):** warm exit cues, quieter seams, `-SBNoKeelPass3`. Astra V4 screenshot review: keep pass 3; hold final sign-off until both armour colours are checked in play.
+- **FPS pass 3 (Claude Opus 5.6):** `-SBNoKeelFpsPass3`. Opus A7 renamed the deprecated `r.TranslucencyLightingVolumeDim`, which raised an engine error at Keel load; the `7071763b` log shows the new name and no deprecated-setting error.
+- **Map fixes (GPT-6.2 Sol M1b, after Gemini Carbon hit its quota):** spawn sightline check (`-SBNoSpawnFix`, all maps), centred Keel bot grid (`-SBNoKeelCenteredNav`), Keel hill shuffle (`-SBNoKeelHillShuffle`). Carbon's map review is in docs/KEEL_MAP_DESIGN_REVIEW.md.
+- **Camera check (Claude Opus 5.6 A6):** the one earlier Keel tour failure "camera never sits inside a character" is the self-test overview camera 10 cm above a deck, a known intermittent failure. Not fixed; diagnostics added only.
+
+**Desktop results**
+- `7071763b`: build OK. Full suite 229/229 (111.3 FPS, 4 bots). Keel tour 67/67 (95.5 FPS). Traversal 16/16. 1080p fixed view 83.5 and 83.5 FPS.
+- `5a2840c0`: full 229/229; Keel tour 67/67 twice; traversal 16/16 twice, nearest stairs 240 cm across 14 openings. With `-SBNoKeelDoorLandings`: 14 passed, 2 failed as intended (four flank doors 0 cm). With `-SBNoKeelTraversalFix`: failed as intended (bridge side doors 170 cm). Bot match 5/5, 89.7 FPS (base 5/5, 85.8).
+- 1080p fixed view on `5a2840c0`, three runs: base 79.8 / 79.4 / 78.6 (median 79.4); Keel 84.3 / 83.4 / 83.3 (median 83.4, target 78.1). Keel with traversal, pass 3 and FPS pass 3 off: 79.0.
+- Base `02382331` full suite later run: 229/229.
+- Earlier `b801a38c`: reload pose sampling failures and one camera failure; the reload sampling failures did not recur in later runs.
+- Opus I2 final review: no code defects; re-measured flank doors 270 cm, bridge side doors 240 cm, dock doors 372 cm.
+
+**Goal 2** (separate line on draft #43, local `mm/keel-loop/goal2-final-review`, exported as `keel-loop-goal2.patch.txt`): graphics presets (Sol), controller labels, menu map descriptions, rejoin (Sonnet), lag compensation off by default `sb.LagComp` (Opus, Sol review), Sanctum sigils white/black (Sonnet, Sol review). Desktop `afc8d77e`: full 269 passed, 1 failed (ragdoll pile-up, known flake); Roadmap 40/40. `9ec95815`: build OK; full 295 passed, 1 failed (same pile-up); Roadmap 42/42; LagComp 26/26. Base `14e5e5c5`: full 245 passed, 1 failed (pile-up); Roadmap 18/18.
+
+Not done: human play test, online test, simulated-lag run for lag compensation, armour readability shots. Gemini quota was exhausted from 20:50 until about 01:12, so Gemini did no work after its earlier audits and docs.
+
 **Keel load stall: deprecated setting name replaced. UNCOMPILED AND UNTESTED (Claude Opus 5.6, 2027-01-01, branch `mm/keel-loop/cvar`, local only).** Keel FPS pass 3 read `r.TranslucencyLightingVolumeDim`, deprecated since UE 5.7; in the first desktop run that raised an engine error and a 3.9 s stall at Keel load. It now uses `r.TranslucencyLightingVolume.Dim`, with the old name only as a fallback. Same values, still off with `-SBNoKeelFpsPass3`. `Tools/MeasureKeelWindows.ps1` uses the new name too, so its `FpsPass3` modes need a rebuilt editor.
 
 **Keel desktop results for draft #41 (Codex following Claude, DESKTOP-888HMR5, 2026-12-30, branch `cursor/keel-overnight-pass-14f4` at `69ef2bef`, baseline `43ea610b`).** Default improved over main in the fixed view and in the single Keel bot match. The 78.1 FPS target remains open.
