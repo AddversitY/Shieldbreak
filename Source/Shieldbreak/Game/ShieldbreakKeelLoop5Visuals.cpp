@@ -44,6 +44,11 @@ namespace ShieldbreakKeelLoop5VisualsPrivate
 	}
 }
 
+bool ShieldbreakKeelLoop5Visuals::BrightnessOn()
+{
+	return !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelLoop5Brightness"));
+}
+
 void ShieldbreakKeelLoop5Visuals::Apply(AShieldbreakArena& Arena, UStaticMesh* Cube, UMaterialInterface* Surface)
 {
 	using namespace ShieldbreakKeelLoop5VisualsPrivate;
@@ -80,7 +85,10 @@ void ShieldbreakKeelLoop5Visuals::Apply(AShieldbreakArena& Arena, UStaticMesh* C
 	// BuildTrim uses 100 cm cubes. Retain its explicit intensity override (including zero).
 	float Glow = 7.f;
 	FParse::Value(Cmd, TEXT("SBTrimGlow="), Glow);
-	auto* BlockLine = Guide(Arena, Trim, 0.f, 50.f, 0.36f * FMath::Max(Glow, 0.f) / 7.f);
+	// The recessed slit emits across only 32% of the old wall strip. Recover some bounce
+	// without widening the slit or brightening the smaller rail and cover inlays.
+	const float BlockPeak = BrightnessOn() ? 1.4f : 0.36f;
+	auto* BlockLine = Guide(Arena, Trim, 0.f, 50.f, BlockPeak * FMath::Max(Glow, 0.f) / 7.f);
 	// build_hull_kit.py: louvres span Z 86..114, guide under the top rail 68..76.
 	auto* Louvres = Guide(Arena, Trim, 100.f, 14.f, 0.19f);
 	auto* Rail = Guide(Arena, Trim, 72.f, 4.f, 0.28f);

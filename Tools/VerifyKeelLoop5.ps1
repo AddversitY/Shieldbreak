@@ -18,7 +18,7 @@ $gameLogs = Join-Path $root 'Saved\Logs'
 $gameShots = Join-Path $root 'Saved\Screenshots\Shots'
 $runTag = 'l5' + [guid]::NewGuid().ToString('N').Substring(0, 12)
 $culture = [System.Globalization.CultureInfo]::InvariantCulture
-$off = @('-SBNoKeelLoop5StructKit', '-SBNoKeelLoop5Materials', '-SBNoKeelLoop5Declutter')
+$off = @('-SBNoKeelLoop5StructKit', '-SBNoKeelLoop5Materials', '-SBNoKeelLoop5Declutter', '-SBNoKeelLoop5Brightness')
 
 if (!(Test-Path -LiteralPath $editor -PathType Leaf)) {
     throw "UnrealEditor.exe missing at $editor. Supply -EngineRoot for UE 5.8.4."

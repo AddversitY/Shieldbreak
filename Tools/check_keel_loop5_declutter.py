@@ -19,7 +19,7 @@ import check_keel_loop5_struct_kit as kit  # noqa: E402
 LOOP4 = [-3500, -1800, -1000, 1000, 1800, 3500]
 NS = 'ShieldbreakKeelLoop5Declutter::'
 HOOKS = {
-    'Game/ShieldbreakArena.cpp': {'IsOn(MapId)': 3, 'TrussX(bDeclutter)': 1, 'KeepsTornRib(': 2, 'HidesLampPanel(': 1},
+    'Game/ShieldbreakArena.cpp': {'IsOn(MapId)': 4, 'TrussX(bDeclutter)': 1, 'KeepsTornRib(': 2, 'HidesLampPanel(': 1},
     'Game/ShieldbreakMapArt.cpp': {'IsOn(MapId)': 1},
     'Game/ShieldbreakKeelArtifacts.cpp': {'IsOn(': 1, 'KeepsArtifact(': 1},
     'Game/ShieldbreakKeelLoop3Artifacts.cpp': {'IsOn(': 1, 'KeepsLoop3Piece(': 1},
@@ -64,7 +64,7 @@ def main():
         problems += [f'{name}: {code.count(NS + call)} x {call}, wanted {count}' for call, count in calls.items() if code.count(NS + call) != count]
     verify = (kit.ROOT / 'Tools/VerifyKeelLoop5.ps1').read_text()
     steps_code = (source / 'Test/ShieldbreakKeelArtifactSteps.cpp').read_text(encoding='utf-8')
-    for flag in ('SBNoKeelLoop5StructKit', 'SBNoKeelLoop5Materials', 'SBNoKeelLoop5Declutter'):
+    for flag in ('SBNoKeelLoop5StructKit', 'SBNoKeelLoop5Materials', 'SBNoKeelLoop5Declutter', 'SBNoKeelLoop5Brightness'):
         if f"'-{flag}'" not in verify or not any(f'TEXT("{flag}")' in p.read_text(encoding='utf-8') for p in kit.GAME.glob('*.cpp')):
             problems.append(f'-{flag} is missing from the verifier or the game')
     for view in ('l5_vincent_view', 'l5_ceiling_overview'):

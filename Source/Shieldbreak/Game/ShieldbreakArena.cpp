@@ -3750,11 +3750,12 @@ void AShieldbreakArena::BuildKeelDepth()
 		}
 	}
 	Place(TEXT("ReactorCrown"), TArray<FTransform>{ FTransform(FVector(0.0, -2800.0, CeilingZ)) });
-	// Light the structure (2026-12-05 shots: the trusses read only as glow lines). Small unshadowed lamps at each lamp pod
-	// light the chords, corbels and louvres from below; a cooler one by each corbel grazes the band wall.
+	// Unshadowed lamps along the architectural strips light the structure from below.
 	// -SBNoKeelDepthLights leaves them off (FPS comparisons).
 	int32 Lights = 0;
-	if (Placed > 0 && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelDepthLights")))
+	const bool bDepthLights = Placed > 0 && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelDepthLights"));
+	const bool bRestoreFill = bDepthLights && bDeclutter && ShieldbreakKeelLoop5Visuals::BrightnessOn();
+	if (bDepthLights)
 	{
 		float PodCd = 30.f;
 		FParse::Value(FCommandLine::Get(), TEXT("SBKeelDepthLightCd="), PodCd);
@@ -3790,17 +3791,22 @@ void AShieldbreakArena::BuildKeelDepth()
 			const double U = FMath::Clamp(Y / 1700.0, -1.0, 1.0);
 			return -110.0 + (-270.0 + 110.0) * (1.0 - U * U);
 		};
+		// Four trusses now share the output of six. Only extend the end tubes: from y = +/-11 m
+		// the 8 m cutoff missed the band walls at +/-19.7 m even directly under a truss.
+		const float TrussCd = bRestoreFill ? PodCd * 1.5f : PodCd;
 		for (const double X : TrussX)
 		{
 			for (const double Y : { -1100.0, 0.0, 1100.0 })
 			{
-				AddLamp(FVector(X, Y, CeilingZ + ArchZ(Y) - 40.0), LampWarm, PodCd, 800.f, 1000.f);
+				const float Reach = bRestoreFill && Y != 0.0 ? 1400.f : 800.f;
+				AddLamp(FVector(X, Y, CeilingZ + ArchZ(Y) - 40.0), LampWarm, TrussCd, Reach, 1000.f);
 			}
 		}
-		// The pod's belly lamps (Art/blender/keel_beauty_parts.py alien_pod): two tubes along its housed strips light the pit.
+		// The downlights cannot light the vault in the 32 m central gap. Let the two unshadowed
+		// belly strips reach the ceiling (11.5 m up) and both walls at the same candela setting.
 		for (const double X : { -350.0, 350.0 })
 		{
-			AddLamp(FVector(X, 0.0, Layout.FloorZ + 350.0), LampWarm, PodCd * 1.3f, 900.f, 400.f);
+			AddLamp(FVector(X, 0.0, Layout.FloorZ + 350.0), LampWarm, PodCd * 1.3f, bRestoreFill ? 2900.f : 900.f, 400.f);
 		}
 		// Bridges: warm downlights aligned to each canopy's downlight discs plus upward coffer uplights tucked above the
 		// lens rim so the 6 diagonal ribs, chamfered frame and ceiling vault read with metallic depth while the lens
@@ -3938,7 +3944,8 @@ void AShieldbreakArena::BuildKeelDepth()
 			AddLamp(FVector(At.X, At.Y, Layout.FloorZ + 320.0), FLinearColor(1.f, 0.7f, 0.4f), PodCd * 0.5f, 550.f);
 		}
 	}
-	UE_LOG(LogShieldbreak, Log, TEXT("Keel depth: %d overhead pieces, %d lamps, loop 5 declutter %s."), Placed, Lights, bDeclutter ? TEXT("on") : TEXT("off"));
+	UE_LOG(LogShieldbreak, Log, TEXT("Keel depth: %d overhead pieces, %d lamps, loop 5 declutter %s, vault fill %s."),
+		Placed, Lights, bDeclutter ? TEXT("on") : TEXT("off"), bRestoreFill ? TEXT("on") : TEXT("off"));
 }
 
 void AShieldbreakArena::BuildCreekbedOutposts()
@@ -4343,7 +4350,9 @@ void AShieldbreakArena::BuildInteriorLights()
 		Fixtures->SetCastShadow(false);
 		if (UMaterialInstanceDynamic* MID = ApplySurface(Fixtures, TEXT("glow"), bDeclutter ? FLinearColor(1.f, 0.88f, 0.74f) : Look.InteriorLight))
 		{
-			MID->SetScalarParameterValue(TEXT("EmissiveStrength"), bDeclutter ? 3.5f : 9.f);
+			// Restore the original output per unit area on the surviving slim panels.
+			const bool bDimPanels = bDeclutter && !ShieldbreakKeelLoop5Visuals::BrightnessOn();
+			MID->SetScalarParameterValue(TEXT("EmissiveStrength"), bDimPanels ? 3.5f : 9.f);
 		}
 		if (MapId == FName(TEXT("Spire")) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoSpireArchitecture")))
 		{
@@ -4817,9 +4826,10 @@ void AShieldbreakArena::SpawnLighting()
 				UE_LOG(LogShieldbreak, Log, TEXT("Keel FPS trim: reflections trace below roughness %.2f, bounce light speed %.2f."),
 					Settings.LumenMaxRoughnessToTraceReflections, Settings.LumenSceneLightingUpdateSpeed);
 			}
-			// Scanned maps: more bounce light, so the ground under walkways and overhangs reads as shade rather than
-			// black (and the eye does not adapt so far that the daylight blows out). -SBIndirect=<scale> to tune.
-			if ((ShieldbreakMapArt::GetLook(MapId).bScan && !FParse::Param(FCommandLine::Get(), TEXT("SBNoScan")))
+			// Boost bounce under overhangs on scanned maps and replace lost emissive area in Keel's
+			// open vault. Keep the locked exposure and direct downlight pools. -SBIndirect=<scale> to tune.
+			const bool bKeelFill = bKeelShell && ShieldbreakKeelLoop5Declutter::IsOn(MapId) && ShieldbreakKeelLoop5Visuals::BrightnessOn();
+			if (bKeelFill || (ShieldbreakMapArt::GetLook(MapId).bScan && !FParse::Param(FCommandLine::Get(), TEXT("SBNoScan")))
 				|| ShieldbreakMapArt::TerrainScanReady(MapId))
 			{
 				float Indirect = 1.8f;
