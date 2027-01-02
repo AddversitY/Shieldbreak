@@ -47,7 +47,7 @@ Running Keel with `-SBSelfTest -SBShots -SBHeroShots -SBCleanShots` captures:
 ## 2. Running `Tools/MeasureKeelWindows.ps1`
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File Tools\MeasureKeelWindows.ps1 -Mode <Windows|Bisect|Pass2|Bots> [-Runs 3] [-ArmorShots] [-SpaceShots]
+powershell -ExecutionPolicy Bypass -File Tools\MeasureKeelWindows.ps1 -Mode <Windows|Bisect|Pass2|Pass3|Pass3Bots|FpsPass3|FpsPass3Parts|Bots> [-Runs 3] [-ArmorShots] [-SpaceShots]
 ```
 
 | Mode | Resolution | Cases measured |
@@ -55,6 +55,8 @@ powershell -ExecutionPolicy Bypass -File Tools\MeasureKeelWindows.ps1 -Mode <Win
 | `Windows` | 1920x1080 | `default`, `photo` (`-SBKeelPhotoSpace`), `painted` (`-SBKeelPaintedSpace`), `off` (`-SBKeelSpaceOff`) |
 | `Bisect` | 1920x1080 | `default`, `notrim` (`-SBNoKeelFpsTrim`), `prior` (`-SBNoKeelRoughFix`), `both`, `oldlamps`, `nopass2` (`-SBNoKeelPass2`) |
 | `Pass2` | 1920x1080 | `pass2` (default / Pass 2 enabled) vs `nopass2` (`-SBNoKeelPass2`) |
+| `FpsPass3` | 1920x1080 | `pass3` (default) vs `nopass3` (`-SBNoKeelFpsPass3`) |
+| `FpsPass3Parts` | 1920x1080 | The two above, `glass` (only pass 3's three settings), and the unshipped candidates `tsr` and `sky` ([details](KEEL_FPS_RECOVERY.md#fps-pass-3-2027-01-01)) |
 | `Bots` | 1280x720 | `default` (`Bot match sanity`, 4 bots) |
 
 Each batch writes to `Saved\Logs\Keel-<Mode>-<timestamp>\`:

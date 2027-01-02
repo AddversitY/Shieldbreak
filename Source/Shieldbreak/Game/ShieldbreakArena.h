@@ -61,6 +61,9 @@ public:
 	bool IsIndoor() const { return Layout.bIndoor; }
 	/** Hide or show the ceiling of an enclosed map (overhead screenshots look in through it). No-op outdoors. */
 	void SetCeilingHidden(bool bHideCeiling);
+	/** Keel FPS pass 3: keeps a spinning pickup out of Lumen's distance field, as carried weapons already are. No-op
+	 *  on other maps, before the arena exists, and with -SBNoKeelFpsPass3. */
+	static void TrimKeelPickup(AActor* Pickup);
 
 protected:
 	virtual void BeginPlay() override;

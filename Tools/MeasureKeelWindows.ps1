@@ -1,6 +1,6 @@
 # Desktop only, after the approved build. See docs/KEEL_MEASURING.md and docs/playtests/2026-12-28_keel_space_windows/README.md.
 param(
-    [ValidateSet("Windows", "Bisect", "Bots", "Pass2", "Pass3", "Pass3Bots")] [string]$Mode = "Windows",
+    [ValidateSet("Windows", "Bisect", "Bots", "Pass2", "Pass3", "Pass3Bots", "FpsPass3", "FpsPass3Parts")] [string]$Mode = "Windows",
     [int]$Runs = 3,
     [switch]$ArmorShots,
     [switch]$SpaceShots
@@ -242,6 +242,20 @@ if ($botsFixture) {
             pass2 = ""
             nopass2 = "-SBNoKeelPass2"
         }
+    } elseif ($Mode -eq "FpsPass3") {
+        $cases = [ordered]@{
+            pass3 = ""
+            nopass3 = "-SBNoKeelFpsPass3"
+        }
+    } elseif ($Mode -eq "FpsPass3Parts") {
+        # glass: only pass 3's three settings. tsr and sky: candidates that are not in the build (docs/KEEL_FPS_RECOVERY.md).
+        $cases = [ordered]@{
+            pass3 = ""
+            nopass3 = "-SBNoKeelFpsPass3"
+            glass = "-SBNoKeelFpsPass3 -ExecCmds=`"r.Lumen.TranslucencyVolume.GridPixelSize 64, r.Lumen.TranslucencyVolume.TraceFromVolume 0, r.TranslucencyLightingVolumeDim 48`""
+            tsr = "-ExecCmds=`"r.TSR.History.ScreenPercentage 100`""
+            sky = "-dpcvars=r.SkyLight.RealTimeReflectionCapture=0"
+        }
     } elseif ($Mode -eq "Windows") {
         if (!(Test-Path -LiteralPath "$root\Content\Shieldbreak\Art\Keel\M_SB_KeelPhotoSpace.uasset")) {
             throw "Build PhotoSpace before measuring the window selections."
@@ -331,6 +345,12 @@ foreach ($run in 1..$Runs) {
         }
         # The report names the windows it measured. A photo run that fell back is not a photo result.
         if ($body -match 'Keel windows: .*FALLBACK.*') { throw "$tag did not show the requested windows. $($Matches[0])" }
+        # Pass 3 logs each setting it changes. Stop if a run did not get the switch it was meant to have.
+        if ($Mode -like "FpsPass3*") {
+            $changed = @(Select-String -LiteralPath $log -Pattern "Keel FPS pass 3: .* was \d+, now \d+").Count -gt 0
+            $wanted = $cases[$case] -notmatch "SBNoKeelFpsPass3"
+            if ($changed -ne $wanted) { throw "$tag has FPS pass 3 $(if ($changed) { 'on' } else { 'off' }), expected the opposite. See $log" }
+        }
         $fps = [double]$measurements[0].Groups[1].Value
         if (!$botsFixture -and $ArmorShots) {
             foreach ($view in "37_armor_deck", "38_armor_trench", "39_armor_bridge") {
