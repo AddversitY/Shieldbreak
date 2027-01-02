@@ -274,7 +274,12 @@ void AShieldbreakSelfTest::CheckViewNotInsideCharacter()
 			const float Z = FMath::Max(0.f, FMath::Abs(Local.Z) - (HalfHeight - Radius));
 			if (FVector2D(Local.X, Local.Y).SizeSquared() + Z * Z < Radius * Radius)
 			{
-				InsideViewReports.Add(FString::Printf(TEXT("%s: camera inside %s"), *StepName, *Character->GetName()));
+				// Say which camera and where: a bot walking through the test's own fixed overview camera is not a gameplay fault.
+				const FString Report = FString::Printf(TEXT("%s: camera inside %s (%.1f s in, view %s at %s, body at %s)"), *StepName, *Character->GetName(),
+					Now() - StepStartTime, Viewer && Viewer == OverviewCamera ? TEXT("test overview camera") : *GetNameSafe(Viewer),
+					*Eye.ToCompactString(), *Character->GetActorLocation().ToCompactString());
+				InsideViewReports.Add(Report);
+				UE_LOG(LogShieldbreak, Warning, TEXT("SelfTest: %s"), *Report);
 			}
 			continue;
 		}
