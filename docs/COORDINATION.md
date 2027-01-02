@@ -16,6 +16,15 @@ Branch `mm/keel-loop2/layout-astra`, base PR #47 `4ac1259c`. **No Unreal build, 
 - `Tools\TestArenaNetwork.ps1 -TestKeelFlagMismatch` starts a default listen host and a client with door landings disabled. It requires a collision change on the client, the authoritative sync log, and matching registered geometry, movement-base names and four flank floor traces after the rebuild.
 - Cloud checks passed for all six authored maps, the seven flag mappings and validity bit, and the parity log checks against synthetic results. UE 5.8.4 build and runtime tests are pending. On desktop, build with `-MaxParallelActions=2`, run the gameplay self-test and the normal and mismatched Keel network tests, then remeasure the 1080p fixed view against the 78.1 FPS floor.
 
+## Keel artifacts: six hanging landmarks. C++ UNCOMPILED, NOTHING RUN IN UNREAL (Claude Opus 5.6, 2027-01-02)
+
+Local branch `mm/keel-loop2/artifacts-opus`, not pushed. Details, coordinates and desktop steps: [KEEL_ARTIFACTS.md](KEEL_ARTIFACTS.md).
+
+- **What:** one original Blender piece per zone: Keelstone (Cradle), Tourniquet (Breach), Choir (Galleries), Astrolabe (bridges), Semaphore (approach decks), Mooring Winch (docks). 11 placed, 17,124 triangles. Visual only: no collision, shadows, lights or navigation. `-SBNoKeelArtifacts` removes them.
+- **Checked:** built in Blender 5.3.1, FBX files read back, and `Tools/check_keel_artifacts.py` passes (players' heads, doors, and the planned B1 to B5 pieces).
+- **Desktop:** run `Tools\ImportKeelArtifacts.bat`, build, self-test with `-SBTestFilter=artifacts`, before and after shots, then the 1080p fixed view against the 78.1 FPS target. Until the import the map logs one warning and shows no artifacts.
+- **Merging:** `ShieldbreakArena.cpp` gains two lines and `ShieldbreakSelfTest.cpp` one. Run the checker again once B1 to B5 are merged, since their positions came from the brief.
+
 ## Keel finish loop: door landings, traversal, visual pass 3, FPS pass 3, map fixes (multi-model, 2027-01-01 evening)
 
 Local branch `mm/keel-loop/keel` at `bbc6d293` (code identical to desktop-tested `7071763b`; later commits are docs only). Not pushed; exported as `/workspace/shieldbreak-roadmap/keel-loop-keel.patch.txt` against base `02382331` (draft #44 merged with #41 desktop fixes). Desktop: DESKTOP-888HMR5, UE 5.8.4.

@@ -45,6 +45,7 @@
 #include "Weapons/ShieldbreakWeaponPickup.h"
 #include "Weapons/ShieldbreakPowerup.h"
 #include "Game/ShieldbreakGravLift.h"
+#include "Game/ShieldbreakKeelArtifacts.h"
 #include "Game/ShieldbreakMapArt.h"
 #include "Visuals/ShieldbreakArt.h"
 
@@ -768,6 +769,7 @@ void AShieldbreakArena::BuildLayout()
 	BuildMapArt();
 	BuildCreekbedOutposts();
 	BuildKeelDepth();
+	ShieldbreakKeelArtifacts::Build(*this);
 	BuildCladding();
 	BuildScanArt();
 	BuildTerrainScan();

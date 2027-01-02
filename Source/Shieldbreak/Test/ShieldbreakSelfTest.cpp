@@ -1291,6 +1291,7 @@ void AShieldbreakSelfTest::BuildSteps()
 		ModeTag = Arena->GetMapId().ToString() + (Mode != EShieldbreakGameType::Slayer ? TEXT("-") + ModeTag : FString());
 		BuildMapSteps(Arena);
 		BuildKeelTraversalSteps(Arena);
+		BuildKeelArtifactSteps(Arena);
 		if (FParse::Param(FCommandLine::Get(), TEXT("SBPhys7Watch")))
 		{
 			BuildFeelSteps(); // the physics pass 7 desktop walk on this map's ramps (use with -SBTestFilter=Phys7)
@@ -4890,8 +4891,8 @@ void AShieldbreakSelfTest::BuildShotSteps()
 			// cast of the map's blocks and the space scene; the dressing meshes were not in it.
 			// Planet and moon together, from the red overwatch.
 			AddView(TEXT("31_space_hero"), FVector(-4830.f, 350.f, 870.f), FVector(-5170.f, 400.f, 982.f));
-			// Neither body in frame: from the red bridge deck the overwatch hides both, leaving only sky.
-			AddView(TEXT("32_space_empty"), FVector(-4480.f, 350.f, 520.f), FVector(-5170.f, 250.f, 1090.f));
+			// Neither body in frame: from the bridge deck beside the B1 stairs the overwatch hides both, leaving only sky.
+			AddView(TEXT("32_space_empty"), FVector(-4640.f, 1500.f, 520.f), FVector(-5170.f, 1423.f, 958.f));
 			// Both places the star map can show a line: where the longitude wraps, and where the image's own edges meet.
 			AddView(TEXT("33_space_seam"), FVector(300.f, 3250.f, 820.f), FVector(140.f, 3570.f, 1012.f));
 			// Three stops 16 m apart along the Breach catwalk, two window bays each, so the mullions line up between shots

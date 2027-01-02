@@ -40,7 +40,7 @@ try {
         if ((Get-Date) -gt $readyDeadline) { throw 'Listen server startup timed out.' }
     } until ($ready)
     $clientArgs = "`"$projectFile`" 127.0.0.1 -game -nullrhi -nosound -unattended -SBAutoShot=30 -SBAutoShotCount=1 -SBAutoShotInterval=1 -SBAutoQuit -abslog=`"$clientLog`""
-    if ($TestKeelFlagMismatch) { 
+    if ($TestKeelFlagMismatch) {
         $clientArgs += ' -SBKeelFlagParityTest -SBNoKeelTraversalFix -SBNoKeelDoorLandings -SBNoKeelB1 -SBNoKeelB2 -SBNoKeelB3 -SBNoKeelB4 -SBNoKeelB5'
     }
     $clientProcess = Start-Process $editorExe -ArgumentList $clientArgs -WindowStyle Hidden -PassThru
