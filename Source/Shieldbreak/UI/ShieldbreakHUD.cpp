@@ -1240,7 +1240,10 @@ void AShieldbreakHUD::DrawMatchOver(AShieldbreakGameState* GameState)
 
 void AShieldbreakHUD::DrawRespawn(AShieldbreakPlayerController* PC, AShieldbreakGameState* GameState)
 {
-	if (!PC || PC->GetRespawnServerTime() < 0.f)
+	// Match DrawHUD's capture gate so artifact/clean shots never stamp a respawn countdown across the frame.
+	static const bool bSuppressRespawnForShots = FParse::Param(FCommandLine::Get(), TEXT("SBArtifactShots"))
+		|| FParse::Param(FCommandLine::Get(), TEXT("SBCleanShots"));
+	if (bSuppressRespawnForShots || !PC || PC->GetRespawnServerTime() < 0.f)
 	{
 		return;
 	}
