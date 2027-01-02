@@ -135,8 +135,9 @@ def report():
 
 
 # ---- What is already there --------------------------------------------------------------------------------------------
-def dressing():
-    """(name, box) of the existing art near the set pieces, from ShieldbreakArena.cpp's placements and the kit reports."""
+def dressing(trusses=(1000, 1800, 3500), louvres=True):
+    """(name, box) of the existing art near the set pieces, from ShieldbreakArena.cpp's placements and the kit reports.
+    The defaults are loop 4's ceiling; check_keel_loop5_declutter.py passes loop 5's."""
     out = []
 
     def add(name, x, y, z):
@@ -146,11 +147,11 @@ def dressing():
     for sx in (-1, 1):
         def side(a, b):
             return tuple(sorted((sx * a, sx * b)))
-        for x in (1000, 1800, 3500):
+        for x in trusses:
             add('vault truss', side(x - 42, x + 42), (-1970, 1970), (1100, 1500))
             for sy in (-1, 1):   # its corbel, down the band wall
                 add('truss corbel', side(x - 42, x + 42), tuple(sorted((sy * 1970, sy * 1600))), (900, 1500))
-        for x in (1400, 2060, 2460, 2860, 3240):
+        for x in (1400, 2060, 2460, 2860, 3240) if louvres else ():
             add('louvres', side(x - 196, x + 196), (-1771, 1771), (1392, 1500))
         add('command canopy', side(3900, 4700), (-800, 800), (1235, 1500))
         # The leaning vault plates on the band walls (both faces) and the two long hulls: 5 m tall, 1.76 m deep.

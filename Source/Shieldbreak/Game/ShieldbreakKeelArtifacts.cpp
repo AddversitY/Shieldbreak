@@ -6,6 +6,7 @@
 #include "Engine/StaticMesh.h"
 #include "Game/ShieldbreakArena.h"
 #include "Game/ShieldbreakKeelLoop3Artifacts.h"
+#include "Game/ShieldbreakKeelLoop5Declutter.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "Misc/CommandLine.h"
@@ -142,6 +143,7 @@ void ShieldbreakKeelArtifacts::Build(AShieldbreakArena& Arena)
 	UMaterialInterface* Pulse = FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelPulse")) ? nullptr
 		: Material(TEXT("/Game/Shieldbreak/Art/Keel/MI_SB_KeelPulse.MI_SB_KeelPulse"));
 
+	const bool bDeclutter = ShieldbreakKeelLoop5Declutter::IsOn(Arena.GetMapId());
 	int32 Kinds = 0, Placed = 0;
 	for (const FPiece& Piece : Pieces())
 	{
@@ -176,7 +178,8 @@ void ShieldbreakKeelArtifacts::Build(AShieldbreakArena& Arena)
 			{
 				if (UMaterialInstanceDynamic* Amber = Set->CreateDynamicMaterialInstance(Index))
 				{
-					Amber->SetScalarParameterValue(TEXT("EmissiveStrength"), 1.1f); // authored at 1.5
+					// Authored at 1.5. Loop 5: an inlay, so the sixteen rib tips stop reading as a string of lamps.
+					Amber->SetScalarParameterValue(TEXT("EmissiveStrength"), bDeclutter ? 0.5f : 1.1f);
 				}
 				continue;
 			}
@@ -198,12 +201,16 @@ void ShieldbreakKeelArtifacts::Build(AShieldbreakArena& Arena)
 		}
 		for (const FTransform& Where : Piece.At)
 		{
+			if (bDeclutter && !ShieldbreakKeelLoop5Declutter::KeepsArtifact(Piece.Name, Where))
+			{
+				continue;
+			}
 			Set->AddInstance(FTransform(Where.GetRotation(), Where.GetLocation() + FVector(0.0, 0.0, Arena.GetLayout().FloorZ)));
 		}
 		Set->RegisterComponent();
 		Arena.AddInstanceComponent(Set);
 		++Kinds;
-		Placed += Piece.At.Num();
+		Placed += Set->GetInstanceCount();
 	}
 	UE_LOG(LogShieldbreak, Log, TEXT("Keel artifacts: %d of %d kinds, %d placed (visual only)."), Kinds, Pieces().Num(), Placed);
 	static bool bWarned = false;

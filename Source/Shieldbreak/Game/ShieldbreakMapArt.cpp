@@ -1,5 +1,6 @@
 #include "Game/ShieldbreakMapArt.h"
 
+#include "Game/ShieldbreakKeelLoop5Declutter.h"
 #include "Game/ShieldbreakMaps.h"
 #include "Game/ShieldbreakTeams.h"
 #include "Math/RandomStream.h"
@@ -776,9 +777,11 @@ TArray<FShieldbreakArtGroup> ShieldbreakMapArt::Plan(FName MapId, const FShieldb
 				// With the Fab pack's ceiling tiles (55 cm deep, ShieldbreakArena) on this machine, the beams hang under them.
 				const bool bPackCeiling = !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelPacks"))
 					&& FPackageName::DoesPackageExist(TEXT("/Game/Modular_Scifi_Mechanic_Base/Mesh/SM/SRTUCTURE/CEILING/SM_CEILING_05"));
+				// Loop 5 leaves them out: the vault trusses are the only beams, and the outer pair ran through the command canopies.
+				const bool bBeams = !ShieldbreakKeelLoop5Declutter::IsOn(MapId);
 				for (const double X : { -4550.0, -3250.0, -2600.0, -2000.0, 2000.0, 2600.0, 3250.0, 4550.0 })
 				{
-					Group(Groups, TEXT("CeilingBeam")).Add(FTransform(FRotator::ZeroRotator, FVector(X, 0.0, CeilingZ - (bPackCeiling ? 55.0 : 0.0)), FVector(1.f)));
+					if (bBeams) Group(Groups, TEXT("CeilingBeam")).Add(FTransform(FRotator::ZeroRotator, FVector(X, 0.0, CeilingZ - (bPackCeiling ? 55.0 : 0.0)), FVector(1.f)));
 				}
 				// The alien bridge kit (Art/blender/build_keel_alien.py, 2026-11-16): vault ribs every 3 m, curved coves
 				// between them, rounded portal rims round the window and doors, a cowl lip on the overwatch and glowing deck
