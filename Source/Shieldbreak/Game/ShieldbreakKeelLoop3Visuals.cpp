@@ -6,6 +6,7 @@
 #include "Engine/StaticMesh.h"
 #include "Game/ShieldbreakArena.h"
 #include "Game/ShieldbreakKeelLayout.h"
+#include "Game/ShieldbreakKeelLoop4Visuals.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "Misc/CommandLine.h"
@@ -226,6 +227,7 @@ void ShieldbreakKeelLoop3Visuals::Apply(AShieldbreakArena& Arena, UStaticMesh* C
 			Inlays.Flight(Ramp, bSteps, Arena.GetKeelLayoutFlags());
 		}
 	}
+	ShieldbreakKeelLoop4Visuals::Apply(Arena.GetLayout(), bHullSlopes && !bSteps, Sets, Inlays.Graphite, Inlays.Platinum);
 	Place(Arena, Cube, TEXT("KeelLoop3Graphite"), Graphite, Inlays.Graphite);
 	Place(Arena, Cube, TEXT("KeelLoop3Platinum"), Platinum, Inlays.Platinum);
 	Place(Arena, Cube, TEXT("KeelLoop3Amber"), Amber, Inlays.Amber);

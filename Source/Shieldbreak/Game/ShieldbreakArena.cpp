@@ -2085,7 +2085,8 @@ void AShieldbreakArena::BuildMapArt()
 		}
 		else
 		{
-			UE_LOG(LogShieldbreak, Log, TEXT("Keel windows: %s."), *KeelSpaceNote);
+			UE_LOG(LogShieldbreak, Log, TEXT("Keel windows: selected %s (photo opt-in %s)."), *KeelSpaceNote,
+				AskedSpace == EKeelSpace::Photo ? TEXT("on") : TEXT("off"));
 		}
 		UMaterialInterface* Frame = ShieldbreakArt::Load<UMaterialInterface>(!FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelAlienSlice"))
 			? TEXT("/Game/Shieldbreak/Art/Keel/MI_SB_KeelMauveDark.MI_SB_KeelMauveDark") : TEXT("/Game/Shieldbreak/Art/Keel/MI_SB_KeelFrame.MI_SB_KeelFrame"));
