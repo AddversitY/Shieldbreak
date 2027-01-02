@@ -1,32 +1,24 @@
-## Keel loop 4 L4-T7: Black-team readability (2027-01-02)
+## Keel loop 4 desktop results (DESKTOP-888HMR5, 2027-01-02, 06:48–07:37 ET)
 
-- The scoreboard swatch and classic score bar use the HUD graphite color for Black. The Black flag pairs a lighter graphite banner with an amber pole. Black-held hills pair lighter graphite floor strips with amber corner posts.
-- Reused the existing objective meshes and color parameter. The hill now shares one material instance for its strips and one for its posts.
-- `git diff --check` and static checks of the palette and hill pieces passed. The UE 5.8.4 build, in-game color review, and FPS comparison are pending on desktop.
+Built and tested in Unreal Engine 5.8.4 on Vincent's desktop (`DESKTOP-888HMR5`, AutoSDK `UE_SDKS_ROOT` + `-Compiler=VisualStudio2022`). Local branch `mm/loop4/merged` stacked on Loop 3 `mm/loop3/merged` (`b07d9bb5`, draft PR #54 `cursor/keel-loop3-polish`), not pushed and not merged. Joins L4-T1 (Claude Opus 5.6, `935591fe`), L4-T2 (GPT-6.3 Astra, `f797c0b5`), L4-T3 (Gemini 4 Neon, `7e03487f`), L4-T4 (GPT-6.2 Sol, `405b0929`), L4-T5 (Claude Opus 5.6 integration + review, `ef11b33c`), and L4-T7 (GPT-6.2 Sol PR #54 Black-team readability fixes, `e652995e`). Desktop lock claimed at 06:36 ET and released at 07:37 ET.
 
-## Keel loop 4 desktop results: PENDING (nothing compiled or run in Unreal yet)
-
-Local branch `mm/loop4/merged` on `mm/loop3/merged` `b07d9bb5`, not pushed. Joins T1 (Claude Opus 5.6, `935591fe`), T2 (GPT-6.3 Astra, `f797c0b5`), T3 (Gemini 4 Neon, `7e03487f`), T4 (GPT-6.2 Sol, `405b0929`) and T5 (Claude Opus 5.6, merge and review). Steps: [KEEL_LOOP4_TESTPLAN.md](KEEL_LOOP4_TESTPLAN.md).
-
-| Flag | Default | Effect |
-|---|---|---|
-| `-SBNoKeelLoop4GravLift` | Pad on | Old lift disc and pole |
-| `-SBNoKeelLoop4BlackRim` | Finish on | Loop 3 black finish |
-| `-SBNoKeelLoop4Treads` | Cleats and fan rims on | Removes both |
-| `-SBKeelPhotoSpace` | Off | NASA photo windows |
-| `-SBKeelLoop4Sightlines` | Off | Bridge door and console spacing. Changes collision; the server's choice replicates |
-
-Fill in on the desktop:
-
-- **Claim / release:** _pending_
-- **Lift pad import + Nanite** (`Tools\ImportKeelLoop4Artifacts.bat`): _pending_
-- **Build:** _pending_
-- **Full self-test / Keel tour:** _pending_
-- **Traversal, default / `-SBKeelLoop4Sightlines`:** _pending_ / _pending_
-- **Artifacts, default / `-SBNoKeelLoop4GravLift`:** _pending_ / _pending_
-- **4v4 network, KotH and CTF captures** (`Tools\VerifyKeelLoop4Modes.ps1`): _pending_
-- **1080p fixed-view FPS medians, default / each `-SBNoKeelLoop4*` flag** (loop 3 was 109.2): _pending_
-- **Visual check** (lift pads, black finish, cleats, fan rims, no `RESPAWN IN` text in captures): _pending_
+- **UE Import + Build:**
+  - `Tools\ImportKeelLoop4Artifacts.bat`: `IMPORT_L4_EXIT=0` (37s), imported `SM_SB_Kit_KeelLoop4_GravLiftPad.uasset` (36,756 B) + Nanite.
+  - Incremental C++ Build (`e652995e`): `BUILD_EXIT=0` (95s).
+- **Automated Tests (`e652995e`):**
+  - Full self-test suite: **229 passed, 0 failed** (avg **156.2 FPS** over 75s with 4 bots).
+  - Keel tour: **80 passed, 0 failed** (avg **161.7 FPS** over 75s with 4 bots; both gravity lifts landed 25 uu off target with `2/2` Loop 4 floor emitters).
+  - Traversal: **24 passed, 0 failed** (default) AND **24 passed, 0 failed** with opt-in `-SBKeelLoop4Sightlines`.
+  - Fail-closed artifact + lift pad tests: **7/7** ON (`6/6` Loop 2 + `8/8` Loop 3 + `2/2` Loop 4 grav-lift emitters with no pole) and **7/7** with `-SBNoKeelLoop4GravLift` (clean fallback).
+- **1080p Fixed-View FPS Medians (3 alternating runs each):**
+  - Final `e652995e` **ALL ON** (GravLift + BlackRim + Treads): **109.9 FPS** (`110.0 / 109.9 / 109.2`, **+0.7 FPS** vs Loop 3 `109.2 FPS`, **+1.0 FPS** vs `main 6ae68555` `108.9 FPS`).
+  - Toggle matrix on `ef11b33c`: ALL ON **109.8 FPS** (`109.9 / 109.8 / 109.8`), `-SBNoKeelLoop4BlackRim` **109.5 FPS** (`109.8 / 109.5 / 109.3`), `-SBNoKeelLoop4Treads` **109.5 FPS** (`109.4 / 109.9 / 109.5`), `-SBNoKeelLoop4GravLift` **109.6 FPS** (`109.6 / 109.3 / 109.6`).
+  - Opt-in hero shots: `-SBKeelLoop4Sightlines` **109.7 FPS**, `-SBKeelPhotoSpace` **109.7 FPS**.
+- **4v4 Network + KotH / CTF Mode Spot Check (`Tools\VerifyKeelLoop4Modes.ps1`, `MODES_VERIFY_EXIT=0`):**
+  - `Tools\Test4v4Network.ps1`: **exit 0** (all 5 checks passed; 21/21 roster samples balanced 4v4).
+  - KotH SelfTest: **5 passed, 0 failed** (`KOTH-hill_amber.png`, `KOTH-hill_white.png`, `KOTH-hill_black.png`).
+  - CTF SelfTest: **4 passed, 0 failed** (`CTF-flag_white.png`, `CTF-flag_black.png`).
+  - Visual check: confirmed spotless `a01` (zero controls overlay, zero `RESPAWN IN N`), cyan grav-lift pole replaced by Keel emitter ring, stair tread cleats visible, opt-in `27_hero_door_out` diagonal sightline open, and Black CTF flag / KotH hill readable with lighter graphite + amber accents.
 
 ## Keel loop 3 desktop results (DESKTOP-888HMR5, 2027-01-02, 04:50–05:52 ET)
 
