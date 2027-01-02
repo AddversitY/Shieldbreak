@@ -2,13 +2,15 @@
 // then check clearance over a jumping player. The same again for the loop 3 set. With -SBNoKeelArtifacts require zero
 // components of either set, with -SBNoKeelLoop3Artifacts zero of the loop 3 set.
 // The gravity lifts must wear the loop 4 floor emitter and show no pole; with -SBNoKeelLoop4GravLift, both old shapes.
-// -SBArtifactShots adds one screenshot per camera in ShieldbreakKeelArtifacts::Cameras. The same cameras run with
-// -SBNoKeelArtifacts for the "before" set (-SBShotTag=<name> names the files, -SBCleanShots hides the HUD).
+// The loop 5 structure check verifies that imported meshes actually reach the live arena, and that the off switch removes them.
+// -SBArtifactShots captures the artifact views plus the loop 5 comparisons (-SBShotTag=<name>, -SBCleanShots hides the HUD).
 
 #include "Test/ShieldbreakSelfTest.h"
 
 #include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
 #include "CollisionQueryParams.h"
+#include "CollisionShape.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/HitResult.h"
 #include "Engine/StaticMesh.h"
@@ -79,6 +81,56 @@ namespace ShieldbreakKeelArtifactStepsPrivate
 	bool HasNonzeroBounds(const FBoxSphereBounds& Bounds)
 	{
 		return !Bounds.ContainsNaN() && Bounds.BoxExtent.GetMin() > 0.0 && Bounds.SphereRadius > 0.0;
+	}
+
+	TArray<FString> CheckLoop5StructKit(const AShieldbreakArena& Arena, bool bOff)
+	{
+		const FString Prefix(TEXT("SM_SB_Kit_KeelLoop5_"));
+		const FString Folder(TEXT("/Game/Shieldbreak/Art/MapKit/"));
+		TSet<FString> Missing;
+		for (const TCHAR* Kind : { TEXT("RampStringer"), TEXT("CoverArmor"), TEXT("PlatformFascia"),
+			TEXT("WallButtress"), TEXT("CornerCap") })
+		{
+			Missing.Add(Prefix + Kind);
+		}
+
+		TArray<FString> Problems;
+		TArray<UStaticMeshComponent*> Components;
+		Arena.GetComponents(Components);
+		for (const UStaticMeshComponent* Component : Components)
+		{
+			const UStaticMesh* Mesh = Component->GetStaticMesh();
+			const FString Name = Mesh ? Mesh->GetName() : FString();
+			if (!Name.StartsWith(Prefix) && !Component->GetName().StartsWith(TEXT("KeelLoop5_")))
+			{
+				continue;
+			}
+			if (bOff)
+			{
+				Problems.Add(Component->GetName() + TEXT(" is present with the kit off"));
+				continue;
+			}
+
+			const UInstancedStaticMeshComponent* Set = Cast<UInstancedStaticMeshComponent>(Component);
+			if (!Name.StartsWith(Prefix) || Mesh->GetPathName() != Folder + Name + TEXT(".") + Name
+				|| Mesh->GetNumLODs() <= 0 || Mesh->GetNumTriangles(0) <= 0 || !HasNonzeroBounds(Mesh->GetBounds())
+				|| !Set || !Set->IsRegistered() || !Set->IsVisible() || Set->GetInstanceCount() <= 0 || !HasNonzeroBounds(Set->Bounds)
+				|| Set->GetCollisionEnabled() != ECollisionEnabled::NoCollision || Set->CastShadow
+				|| Set->CanEverAffectNavigation() || Set->bAffectDistanceFieldLighting)
+			{
+				Problems.Add(Component->GetName() + TEXT(" has no valid visual-only instance set"));
+				continue;
+			}
+			Missing.Remove(Name);
+		}
+		if (!bOff)
+		{
+			for (const FString& Name : Missing)
+			{
+				Problems.Add(TEXT("no live instances of ") + Name);
+			}
+		}
+		return Problems;
 	}
 }
 
@@ -303,6 +355,23 @@ void AShieldbreakSelfTest::BuildKeelArtifactSteps(const AShieldbreakArena* Arena
 			return true;
 		}, 10.f });
 
+	const bool bNoLoop5Kit = FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelLoop5StructKit"))
+		|| FParse::Param(FCommandLine::Get(), TEXT("SBNoMapArt")) || FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelShell"));
+	Steps.Add({ TEXT("Keel artifacts: loop 5 structural kit"),
+		nullptr,
+		[this, Arena, bNoLoop5Kit](float Elapsed)
+		{
+			if (Elapsed < 0.5f)
+			{
+				return false;
+			}
+			const TArray<FString> Problems = CheckLoop5StructKit(*Arena, bNoLoop5Kit);
+			Check(bNoLoop5Kit ? TEXT("Keel loop 5 structural kit is absent")
+				: TEXT("Keel loop 5 structural kit has five live visual-only mesh types"),
+				Problems.IsEmpty(), FString::Join(Problems, TEXT("; ")));
+			return true;
+		}, 10.f });
+
 	// The generic -SBShots path bypasses the map steps. These cameras keep a living local pawn
 	// for DrawObjectives and use -SBNoHelp to keep the HUD visible without the controls overlay.
 	if (FParse::Param(FCommandLine::Get(), TEXT("SBKeelModeShots")))
@@ -415,11 +484,11 @@ void AShieldbreakSelfTest::BuildKeelArtifactSteps(const AShieldbreakArena* Arena
 	{
 		return;
 	}
-	for (const ShieldbreakKeelArtifacts::FCamera& View : ShieldbreakKeelArtifacts::Cameras())
+	auto AddArtifactView = [this, Arena](const ShieldbreakKeelArtifacts::FCamera& View, float ComparisonFov = 0.f)
 	{
 		const FTransform Camera((View.LookAt - View.From).Rotation(), View.From + FVector(0.0, 0.0, Arena->GetLayout().FloorZ));
 		Steps.Add({ FString::Printf(TEXT("Keel artifacts view %s"), View.Name),
-			[this, Arena, Camera]()
+			[this, Arena, Camera, ComparisonFov]()
 			{
 				ClearDummies();
 				if (!ChaseCamera)
@@ -432,18 +501,44 @@ void AShieldbreakSelfTest::BuildKeelArtifactSteps(const AShieldbreakArena* Arena
 				if (ChaseCamera && Viewer)
 				{
 					ChaseCamera->SetActorTransform(Camera * Arena->GetActorTransform());
+					if (ComparisonFov > 0.f)
+					{
+						ChaseCamera->GetCameraComponent()->SetFieldOfView(ComparisonFov);
+						ChaseCamera->GetCameraComponent()->bConstrainAspectRatio = false;
+					}
 					Viewer->SetViewTarget(ChaseCamera);
 					if (AHUD* Overlay = FParse::Param(FCommandLine::Get(), TEXT("SBCleanShots")) ? Viewer->GetHUD() : nullptr) { Overlay->bShowHUD = false; }
 				}
 			},
-			[this, Name = FString(View.Name)](float Elapsed)
+			[this, Arena, Camera, ComparisonFov, Name = FString(View.Name)](float Elapsed)
 			{
 				if (Phase == 0 && Elapsed > 2.5f)   // let streaming and exposure settle
 				{
-					TakeShot(Name, false);
+					bool bReady = true;
+					if (ComparisonFov > 0.f)
+					{
+						const APlayerController* Viewer = GetWorld()->GetFirstPlayerController();
+						const FVector Eye = Arena->GetActorTransform().TransformPosition(Camera.GetLocation());
+						bReady = ChaseCamera && Viewer && Viewer->GetViewTarget() == ChaseCamera
+							&& !GetWorld()->OverlapBlockingTestByChannel(Eye, FQuat::Identity, ECC_Camera, FCollisionShape::MakeSphere(12.f));
+						Check(TEXT("Keel loop 5 comparison camera is active and clear: ") + Name, bReady);
+					}
+					if (bReady)
+					{
+						TakeShot(Name, false);
+					}
 					Phase = 1;
 				}
 				return Elapsed > 3.5f;
 			}, 8.f });
+	};
+	for (const ShieldbreakKeelArtifacts::FCamera& View : ShieldbreakKeelArtifacts::Cameras())
+	{
+		AddArtifactView(View);
 	}
+	// Fit the reference against the SoundingLine weights, pod hanger poles and Keelstone rib tips. From the Black
+	// approach, the X-axis pod ramp enters at left, the B5 step fills the foreground and the White column frames the right.
+	AddArtifactView({ TEXT("l5_vincent_view"), FVector(1523, -1120, 479), FVector(750, -558, 771) }, 89.2f);
+	// Along the vault from between the White-side column rows. Keep the louvre bays to both sides of the Keelstone.
+	AddArtifactView({ TEXT("l5_ceiling_overview"), FVector(-2850, -200, 540), FVector(0, 0, 1460) }, 100.f);
 }
