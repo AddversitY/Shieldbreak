@@ -145,6 +145,57 @@ namespace ShieldbreakArenaPrivate
 		}
 	}
 
+	// Keel door landings begin
+	/** A flat landing outside each of the four flank doors, which opened straight onto their stairs (Vincent, 2027-01-01).
+	 *  Part of the traversal fix: -SBNoKeelDoorLandings turns off only this, -SBNoKeelTraversalFix turns it off too. It changes
+	 *  collision, so a server and its clients must run with the same setting. */
+	bool KeelDoorLandingsOn(FName MapId)
+	{
+		return KeelTraversalFixOn(MapId) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelDoorLandings"));
+	}
+
+	/** The wall's outer face, the landing's outer edge and the stairs' new foot (distance from the map's long axis). */
+	constexpr double FlankWallY = 2030.0, FlankLandingY = 2300.0, FlankFootY = 3000.0;
+
+	/** One of the slabs AddFlankDoorLandings adds. */
+	bool IsFlankLanding(const FShieldbreakMapBlock& Block)
+	{
+		const FVector Middle = (Block.Min + Block.Max) * 0.5, Size = Block.Max - Block.Min;
+		return FMath::IsNearlyEqual(FMath::Abs(Middle.X), 2550.0, 1.0) && FMath::IsNearlyEqual(FMath::Abs(Middle.Y), (FlankWallY + FlankLandingY) * 0.5, 1.0)
+			&& FMath::IsNearlyEqual(Size.Y, FlankLandingY - FlankWallY, 1.0) && FMath::IsNearlyEqual(Size.Z, 40.0, 1.0);
+	}
+
+	/** True when a landing carries the floor on at Point. */
+	bool OnFlankLanding(const FShieldbreakMapLayout& Layout, const FVector& Point)
+	{
+		return Layout.Blocks.ContainsByPredicate([&Point](const FShieldbreakMapBlock& Block)
+		{
+			return IsFlankLanding(Block) && FBox(Block.Min, Block.Max).IsInside(Point);
+		});
+	}
+
+	/** Each flank flight moves 270 cm out from its door and a slab as wide as the door fills the space, open underneath like the
+	 *  Galleries walkway. The flight keeps its width and height; its run goes from 800 to 700 cm, the docks' own stair
+	 *  (23.6 to 26.6 degrees), so its foot only moves 170 cm into the lane. */
+	void AddFlankDoorLandings(FShieldbreakMapLayout& Layout)
+	{
+		for (FShieldbreakMapRamp& Ramp : Layout.Ramps)
+		{
+			if (!FMath::IsNearlyEqual(FMath::Abs(Ramp.Start.X), 2550.0, 1.0) || !FMath::IsNearlyEqual(FMath::Abs(Ramp.Start.Y), FlankWallY, 1.0))
+			{
+				continue;
+			}
+			const double Side = Ramp.Start.Y > 0.0 ? 1.0 : -1.0, Floor = Ramp.Start.Z;
+			Ramp.Start.Y = Side * FlankLandingY;
+			Ramp.End.Y = Side * FlankFootY;
+			FBox Slab(ForceInit);
+			Slab += FVector(Ramp.Start.X - Ramp.Width * 0.5, Side * FlankWallY, Floor - 40.0);
+			Slab += FVector(Ramp.Start.X + Ramp.Width * 0.5, Side * FlankLandingY, Floor);
+			Layout.Blocks.Add({ Slab.Min, Slab.Max, FLinearColor(0.23f, 0.24f, 0.26f), FName(TEXT("metal")) });
+		}
+	}
+	// Keel door landings end
+
 	bool KeelPass3On(FName MapId)
 	{
 		return MapId == FName(TEXT("Keel")) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelPass3"));
@@ -514,6 +565,10 @@ void AShieldbreakArena::OnConstruction(const FTransform& Transform)
 		if (ShieldbreakArenaPrivate::KeelTraversalFixOn(MapId))
 		{
 			ShieldbreakArenaPrivate::WidenOverwatchStairFoot(Layout);
+		}
+		if (ShieldbreakArenaPrivate::KeelDoorLandingsOn(MapId))
+		{
+			ShieldbreakArenaPrivate::AddFlankDoorLandings(Layout);
 		}
 		// Keel traversal fix end
 		LoadSurfaceMaterials();
@@ -1599,7 +1654,7 @@ void AShieldbreakArena::BuildMapArt()
 							const FVector Out = Across * Side;
 							const float Yaw = FMath::RadiansToDegrees(FMath::Atan2(Out.Y, Out.X)) - 90.f;
 							// Keel traversal fix begin
-							// Where stairs fall away right at the wall (the four flank doors), the cowl and its floor sill stuck out 60 cm
+							// Where stairs fall away right at the wall (the four flank doors without their landings), the cowl and its floor sill stuck out 60 cm
 							// over the flight. Keep the sill on the top tread (800 cm / 24 steps): 60 cm at 55% is 33 cm.
 							const FVector Face = At.GetLocation() + Out * 30.0 + FVector(0.0, 0.0, Layout.FloorZ);
 							const bool bOverStairs = ShieldbreakArenaPrivate::KeelTraversalFixOn(MapId)
@@ -2139,6 +2194,7 @@ bool AShieldbreakArena::BuildKeelPackKit()
 	};
 	const FVector Half(Layout.HalfExtent.X, Layout.HalfExtent.Y, 0.0);
 	const bool bTraversalFix = bAlienSlice && ShieldbreakArenaPrivate::KeelTraversalFixOn(MapId);   // Keel traversal fix
+	const bool bDoorLandings = bAlienSlice && ShieldbreakArenaPrivate::KeelDoorLandingsOn(MapId);   // Keel door landings
 	int32 WallCount = 0, FloorCount = 0;
 	uint32 Hash = 17;
 	struct FFace { FVector Normal; double Plane; double A0, A1; double Thickness; bool bAlongX; };
@@ -2147,6 +2203,9 @@ bool AShieldbreakArena::BuildKeelPackKit()
 		// The Cradle pod's walls stay the hero mesh, but its wide top takes the alien deck tile in the alien look (a flat
 		// grey slab otherwise, the plainest surface in the hero shots).
 		const bool bTopOnly = Dressed(Block) && bAlienSlice && Block.Max.X - Block.Min.X > 1000.0;
+		// Keel door landings: deck tiles on top only. The wall dressing would put a fake 78 cm parapet along both sides; the
+		// stairs' own curb carries on along them instead (below, with the ramps).
+		const bool bLanding = bDoorLandings && InSlice((Block.Min + Block.Max) * 0.5f) && ShieldbreakArenaPrivate::IsFlankLanding(Block);
 		// Option B (2026-11-21): floor-to-ceiling pillars get a hand-modelled shroud authored at their exact size
 		// (Art/blender/build_keel_columns.py: chamfered shaft, sloped skirt, flared capital) instead of wall panels.
 		// -SBNoKeelColumns keeps the panels.
@@ -2156,7 +2215,7 @@ bool AShieldbreakArena::BuildKeelPackKit()
 			&& !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelColumns"));
 		const bool bPlinth = Block.Max.Z - Block.Min.Z <= 160.0 && FMath::Min(Block.Max.X - Block.Min.X, Block.Max.Y - Block.Min.Y) >= 50.0
 			&& !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelPlinths"));
-		if (bAlienSlice && (bColumn || bPlinth)
+		if (bAlienSlice && !bLanding && (bColumn || bPlinth)
 			&& Block.Max.X - Block.Min.X <= 600.0 && Block.Max.Y - Block.Min.Y <= 600.0 && InSlice((Block.Min + Block.Max) * 0.5f))
 		{
 			const FVector ColumnSize = Block.Max - Block.Min;
@@ -2231,7 +2290,7 @@ bool AShieldbreakArena::BuildKeelPackKit()
 			{ FVector(0, 1, 0), Block.Max.Y, Block.Min.X, Block.Max.X, Size.Y, true },
 			{ FVector(0, -1, 0), Block.Min.Y, Block.Min.X, Block.Max.X, Size.Y, true } };
 		const double Z0 = Block.Min.Z, Z1 = FMath::Min<double>(Block.Max.Z, CeilingZ);
-		if (Z1 - Z0 >= 20.0 && !bTopOnly)
+		if (Z1 - Z0 >= 20.0 && !bTopOnly && !bLanding)
 		{
 			for (const FFace& Face : Faces)
 			{
@@ -2463,7 +2522,10 @@ bool AShieldbreakArena::BuildKeelPackKit()
 								// outer face is its local -X, so it turns to face out of the block.
 								if (ShellEdges)
 								{
-									if (!Inside(FVector(OnFace.X, OnFace.Y, Block.Max.Z + 20.0) + Face.Normal * 40.0))
+									// Keel door landings: no drop edge in the flank doorways, the floor carries on there.
+									const bool bFloorGoesOn = bDoorLandings && ShieldbreakArenaPrivate::OnFlankLanding(Layout,
+										FVector(OnFace.X, OnFace.Y, Block.Max.Z - 5.0) + Face.Normal * 15.0);
+									if (!bFloorGoesOn && !Inside(FVector(OnFace.X, OnFace.Y, Block.Max.Z + 20.0) + Face.Normal * 40.0))
 									{
 										const float Out = FMath::RadiansToDegrees(FMath::Atan2(Face.Normal.Y, Face.Normal.X)) + 180.f;
 										// Keel traversal fix begin
@@ -2735,6 +2797,24 @@ bool AShieldbreakArena::BuildKeelPackKit()
 					}
 				}
 			}
+		}
+	}
+	// Keel door landings: the same curb along both open sides, from the wall to 4 cm past the edge, where the stairs' tilted
+	// curb takes over.
+	if (RampEdges && bDoorLandings)
+	{
+		for (const FShieldbreakMapBlock& Block : Layout.Blocks)
+		{
+			const FVector Middle = (Block.Min + Block.Max) * 0.5;
+			if (!ShieldbreakArenaPrivate::IsFlankLanding(Block) || !InSlice(Middle))
+			{
+				continue;
+			}
+			const double Side = Middle.Y > 0.0 ? 1.0 : -1.0;
+			const FVector Scale((Block.Max.Y - Block.Min.Y + 4.0) / 100.0, 1.0, 1.0);
+			// The mesh runs along its X with its outer face on +Y: at yaw 90 that faces -X, at yaw -90 +X.
+			RampEdges->AddInstance(FTransform(FRotator(0.f, 90.f, 0.f), FVector(Block.Min.X, Middle.Y + Side * 2.0, Block.Max.Z), Scale));
+			RampEdges->AddInstance(FTransform(FRotator(0.f, -90.f, 0.f), FVector(Block.Max.X, Middle.Y + Side * 2.0, Block.Max.Z), Scale));
 		}
 	}
 	// Ramps: floor tiles laid along the slope, flush with the walking surface.
