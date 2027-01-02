@@ -47,6 +47,7 @@
 #include "Weapons/ShieldbreakPowerup.h"
 #include "Game/ShieldbreakGravLift.h"
 #include "Game/ShieldbreakKeelArtifacts.h"
+#include "Game/ShieldbreakKeelLoop5StructKit.h"
 #include "Game/ShieldbreakMapArt.h"
 #include "Game/ShieldbreakTeams.h"
 #include "Visuals/ShieldbreakArt.h"
@@ -869,6 +870,7 @@ void AShieldbreakArena::BuildLayout()
 	BuildKeelDepth();
 	ShieldbreakKeelArtifacts::Build(*this);
 	BuildCladding();
+	ShieldbreakKeelLoop5StructKit::Spawn(*this);
 	BuildScanArt();
 	BuildTerrainScan();
 	BuildSpawnPoints();
