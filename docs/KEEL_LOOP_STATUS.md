@@ -91,7 +91,8 @@ All changes below sit on top of `mm/keel-loop/base` (`02382331`). None have been
 - **Changes (applied only while Keel is loaded and only if cheaper than current quality level; restored on unload):**
   - `r.Lumen.TranslucencyVolume.GridPixelSize`: `32 → 64` (High quality value; coarser bounce light on glass/smoke).
   - `r.Lumen.TranslucencyVolume.TraceFromVolume`: `1 → 0`.
-  - `r.TranslucencyLightingVolumeDim`: `64 → 48` (coarser lamp light on smoke puffs).
+  - `r.TranslucencyLightingVolume.Dim`: `64 → 48` (coarser lamp light on smoke puffs).
+    - Renamed from `r.TranslucencyLightingVolumeDim` (deprecated in UE 5.7) after the desktop log `keel_keel1.log` showed the old name raising an engine error and a 3.9 s stall at Keel load (Claude Opus 5.6, A7, uncompiled).
   - Fan rotors, weapon pickups, and power-ups removed from Lumen's distance field (`bAffectDistanceFieldLighting = false`).
   - Galleries vent fan rotors stop updating when unrendered (`bUpdateOnlyIfRendered = true`).
 - **Tooling:** Adds `FpsPass3` and `FpsPass3Parts` modes to `Tools/MeasureKeelWindows.ps1`. `FpsPass3Parts` also tests two **unshipped** candidates (`tsr`: `r.TSR.History.ScreenPercentage 100`; `sky`: `r.SkyLight.RealTimeReflectionCapture=0`).

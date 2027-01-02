@@ -72,7 +72,7 @@ the Lumen reflections and Lumen scene lighting passes.
 |---|---|---|---|
 | `r.Lumen.TranslucencyVolume.GridPixelSize` | 32 | 64 | Bounce light on glass and smoke is a little coarser |
 | `r.Lumen.TranslucencyVolume.TraceFromVolume` | 1 | 0 | Same |
-| `r.TranslucencyLightingVolumeDim` | 64 | 48 | Lamp light on smoke puffs is a little coarser |
+| `r.TranslucencyLightingVolume.Dim` | 64 | 48 | Lamp light on smoke puffs is a little coarser |
 | Fan rotors, weapon pickups and power-ups in Lumen's distance field | in | out | They no longer block or bounce light; pickups may look slightly brighter |
 | Fan rotors turning while nobody can see them | yes | no | Nothing |
 
@@ -80,6 +80,9 @@ the Lumen reflections and Lumen scene lighting passes.
   ones come from a copy of an older 5.x `BaseScalability.ini`, so check them in the installed engine.
 - They apply only while Keel is loaded and only if they lower the cost, and are put back when Keel unloads. Changing the
   quality setting mid-match replaces them until Keel next loads. The log prints `Keel FPS pass 3: <name> was X, now Y.`
+- `r.TranslucencyLightingVolume.Dim` was called `r.TranslucencyLightingVolumeDim` before UE 5.7. The first desktop run read the
+  old name, which raised an engine error and held up loading Keel for 3.9 s. The code now uses the new name and tries the old
+  one only if the new one does not exist. Same values. This fix has not been compiled or run.
 - Code: the `Keel FPS pass 3` block at the top of `ShieldbreakArena.cpp`, `AShieldbreakArena::TrimKeelPickup`, and the fans
   in `BuildMapArt`.
 
