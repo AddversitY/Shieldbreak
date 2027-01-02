@@ -18,6 +18,9 @@ namespace ShieldbreakSettings
 	/** Empty until chosen. Up to 16 ASCII letters, digits, spaces, hyphens or underscores. */
 	SHIELDBREAK_API FString GetPlayerName();
 	SHIELDBREAK_API void SetPlayerName(const FString& Name);
+	/** Random token that lets a host give this player their slot back after a dropout (docs/REJOIN.md). Made and
+	 *  saved on first use. -SBRejoinToken=<8-64 letters/digits> overrides it without saving. */
+	SHIELDBREAK_API FString GetRejoinToken();
 
 	/** Multiplier on look input; 1 is the tuned default. */
 	SHIELDBREAK_API float GetSensitivity();

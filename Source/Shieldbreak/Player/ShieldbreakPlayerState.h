@@ -27,6 +27,12 @@ public:
 
 	void AddDeath();
 	void ResetStats();
+	/** A rejoining player's totals (docs/REJOIN.md). */
+	void RestoreStats(int32 InKills, int32 InDeaths, int32 InMedals);
+
+	/** Server only, never replicated: the token this player can rejoin with; empty if they can't. */
+	const FString& GetRejoinKey() const { return RejoinKey; }
+	void SetRejoinKey(const FString& Key) { RejoinKey = Key; }
 
 	/** Server: medal bookkeeping. Kills within MultiKillWindow of each other chain; a death ends chain and spree. */
 	static constexpr float MultiKillWindow = 4.5f;
@@ -71,6 +77,8 @@ private:
 	FLinearColor PlayerColor = FLinearColor(0.6f, 0.6f, 0.6f, 1.f);
 
 	int32 ColorIndex = INDEX_NONE;
+
+	FString RejoinKey;
 
 	UPROPERTY(Replicated)
 	int32 MedalCount = 0;

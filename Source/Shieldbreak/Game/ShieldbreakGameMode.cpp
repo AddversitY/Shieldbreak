@@ -12,6 +12,7 @@
 #include "Weapons/ShieldbreakDamageTypes.h"
 #include "Misc/CommandLine.h"
 #include "Components/CapsuleComponent.h"
+#include "Engine/NetConnection.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -21,6 +22,7 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerStart.h"
 #include "GameFramework/PlayerState.h"
+#include "HAL/PlatformTime.h"
 #include "Kismet/GameplayStatics.h"
 #include "Player/ShieldbreakCharacter.h"
 #include "Player/ShieldbreakPlayerController.h"
@@ -173,6 +175,9 @@ void AShieldbreakGameMode::InitGame(const FString& MapName, const FString& Optio
 	}
 	bAutoBalanceTeams = UGameplayStatics::GetIntOption(Options, TEXT("Balance"), bAutoBalanceTeams ? 1 : 0) != 0;
 	bFriendlyFire = UGameplayStatics::GetIntOption(Options, TEXT("FriendlyFire"), bFriendlyFire ? 1 : 0) != 0;
+	bAllowRejoin = UGameplayStatics::GetIntOption(Options, TEXT("Rejoin"), bAllowRejoin ? 1 : 0) != 0;
+	RejoinWindow = static_cast<float>(FMath::Clamp(UGameplayStatics::GetIntOption(Options, TEXT("RejoinWindow"),
+		FMath::RoundToInt(RejoinWindow)), 0, ShieldbreakRejoin::MaxWindowSeconds));
 	if (bTeamGame)
 	{
 		TeamScoreLimit = FMath::Max(1, UGameplayStatics::GetIntOption(Options, TEXT("ScoreLimit"), TeamScoreLimit));
@@ -218,16 +223,62 @@ void AShieldbreakGameMode::StartPlay()
 		ShieldbreakGameModePrivate::InitialBotDelay, false);
 }
 
+void AShieldbreakGameMode::PreLogin(const FString& Options, const FString& Address, const FUniqueNetIdRepl& UniqueId, FString& ErrorMessage)
+{
+	// Before Super, whose capacity check would otherwise still count the dead connection.
+	const FString Key = GetRejoinKey(Options);
+	DropStaleConnection(Key);
+	Super::PreLogin(Options, Address, UniqueId, ErrorMessage);
+	if (ErrorMessage.IsEmpty() && IsHeldForRejoin(Key))
+	{
+		ErrorMessage = TEXT("Server full.");
+	}
+}
+
+APlayerController* AShieldbreakGameMode::Login(UPlayer* NewPlayer, ENetRole InRemoteRole, const FString& Portal, const FString& Options,
+	const FUniqueNetIdRepl& UniqueId, FString& ErrorMessage)
+{
+	// Checked again: the client loads the map between PreLogin and here.
+	const FString Key = GetRejoinKey(Options);
+	DropStaleConnection(Key);
+	if (IsHeldForRejoin(Key))
+	{
+		ErrorMessage = TEXT("Server full.");
+		return nullptr;
+	}
+	APlayerController* NewController = Super::Login(NewPlayer, InRemoteRole, Portal, Options, UniqueId, ErrorMessage);
+	AShieldbreakPlayerState* NewState = NewController ? NewController->GetPlayerState<AShieldbreakPlayerState>() : nullptr;
+	// Two players with one token (two games sharing a settings file): only the first can rejoin.
+	if (NewState && !IsRejoinKeyInUse(Key, NewState))
+	{
+		NewState->SetRejoinKey(Key);
+	}
+	return NewController;
+}
+
 void AShieldbreakGameMode::PostLogin(APlayerController* NewPlayer)
 {
 	if (bFrontEnd) { Super::PostLogin(NewPlayer); return; }
+
+	AShieldbreakPlayerState* NewState = NewPlayer ? NewPlayer->GetPlayerState<AShieldbreakPlayerState>() : nullptr;
+	FShieldbreakRejoinRecord Record;
+	const bool bRejoined = NewState && RejoinSlots.Claim(NewState->GetRejoinKey(), FPlatformTime::Seconds(), Record);
+	const uint8 Team = PickArrivalTeam(NewState, bRejoined ? &Record : nullptr);
 	// Human arrivals replace practice bots before team assignment, preserving four slots per side.
-	while (Bots.Num() > FMath::Max(0, ShieldbreakMatchRules::MaxPlayers - GetNumPlayers())) { RemoveLastBot(); }
+	MakeRoomForArrival(NewState, Team);
 	// Name and tint before Super, which spawns the pawn (and the pawn reads the tint on possession).
 	if (NewPlayer)
 	{
 		// "Player N" until the player's own machine sends the chosen name (ServerSetDisplayName).
 		ChangeName(NewPlayer, FString(), false);
+		if (NewState && Team != ShieldbreakTeams::NoTeam)
+		{
+			SetTeamAndColor(NewState, Team);
+		}
+		if (bRejoined)
+		{
+			RestoreRejoinedPlayer(NewState, Record);
+		}
 		EnsurePlayerColor(NewPlayer);
 	}
 
@@ -236,6 +287,10 @@ void AShieldbreakGameMode::PostLogin(APlayerController* NewPlayer)
 
 void AShieldbreakGameMode::Logout(AController* Exiting)
 {
+	if (!bFrontEnd)
+	{
+		ReserveRejoinSlot(Exiting);
+	}
 	RemovePendingRespawn(Exiting);
 	Bots.RemoveAll([Exiting](const TObjectPtr<AShieldbreakBotController>& Bot)
 	{
@@ -243,6 +298,158 @@ void AShieldbreakGameMode::Logout(AController* Exiting)
 	});
 
 	Super::Logout(Exiting);
+}
+
+// ---- Rejoin ----
+
+FString AShieldbreakGameMode::GetRejoinKey(const FString& Options) const
+{
+	return bAllowRejoin && !bFrontEnd
+		? ShieldbreakRejoin::SanitizeKey(UGameplayStatics::ParseOption(Options, ShieldbreakRejoin::UrlOption))
+		: FString();
+}
+
+bool AShieldbreakGameMode::IsHeldForRejoin(const FString& Key)
+{
+	const double Now = FPlatformTime::Seconds();
+	const int32 Held = RejoinSlots.Num(Now);
+	return Held > 0 && !RejoinSlots.Has(Key, Now) && GetNumPlayers() + Held >= ShieldbreakMatchRules::MaxPlayers;
+}
+
+void AShieldbreakGameMode::DropStaleConnection(const FString& Key)
+{
+	UWorld* const CurrentWorld = GetWorld();
+	if (Key.IsEmpty() || !CurrentWorld || !GameSession)
+	{
+		return;
+	}
+	for (FConstPlayerControllerIterator It = CurrentWorld->GetPlayerControllerIterator(); It; ++It)
+	{
+		APlayerController* Other = It->Get();
+		const AShieldbreakPlayerState* State = Other ? Other->GetPlayerState<AShieldbreakPlayerState>() : nullptr;
+		const UNetConnection* Connection = Other ? Other->GetNetConnection() : nullptr;
+		if (State && Connection && State->GetRejoinKey().Equals(Key, ESearchCase::CaseSensitive)
+			&& FPlatformTime::Seconds() - Connection->LastReceiveRealtime > ShieldbreakRejoin::StaleConnectionSeconds)
+		{
+			UE_LOG(LogShieldbreak, Log, TEXT("Rejoin: %s is reconnecting; dropping their silent connection."), *State->GetPlayerName());
+			// Destroys the controller at once, so Logout has reserved the slot when this returns.
+			GameSession->KickPlayer(Other, FText::FromString(TEXT("Reconnected from elsewhere.")));
+			return;
+		}
+	}
+}
+
+bool AShieldbreakGameMode::IsRejoinKeyInUse(const FString& Key, const APlayerState* ForState) const
+{
+	if (Key.IsEmpty() || !GameState)
+	{
+		return false;
+	}
+	for (const APlayerState* Other : GameState->PlayerArray)
+	{
+		const AShieldbreakPlayerState* OtherState = Cast<AShieldbreakPlayerState>(Other);
+		if (IsValid(OtherState) && OtherState != ForState && OtherState->GetRejoinKey().Equals(Key, ESearchCase::CaseSensitive))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+void AShieldbreakGameMode::ReserveRejoinSlot(AController* Exiting)
+{
+	const AShieldbreakPlayerState* State = Cast<APlayerController>(Exiting) ? Exiting->GetPlayerState<AShieldbreakPlayerState>() : nullptr;
+	if (!bAllowRejoin || !State || State->IsOnlyASpectator() || State->GetRejoinKey().IsEmpty())
+	{
+		return;
+	}
+
+	FShieldbreakRejoinRecord Record;
+	Record.Key = State->GetRejoinKey();
+	Record.Name = State->GetPlayerName();
+	Record.Team = State->GetTeamId();
+	Record.PlayerId = State->GetPlayerId();
+	Record.Kills = State->GetKills();
+	Record.Deaths = State->GetDeaths();
+	Record.Medals = State->GetMedalCount();
+	Record.ColorIndex = State->GetColorIndex();
+	RejoinSlots.Reserve(Record, FPlatformTime::Seconds(), RejoinWindow);
+	UE_LOG(LogShieldbreak, Log, TEXT("Rejoin: holding %s's slot for %.0f s (team %d, %d kills, %d deaths)."),
+		*Record.Name, RejoinWindow, static_cast<int32>(Record.Team), Record.Kills, Record.Deaths);
+}
+
+void AShieldbreakGameMode::RestoreRejoinedPlayer(AShieldbreakPlayerState* ForState, const FShieldbreakRejoinRecord& Record)
+{
+	ForState->SetPlayerName(MakeHumanName(ForState, Record.Name));
+	// Keeps their seniority for the team balance, which moves the newest human.
+	ForState->SetPlayerId(Record.PlayerId);
+	ForState->RestoreStats(Record.Kills, Record.Deaths, Record.Medals);
+
+	// Free-for-all: the old color if nobody took it, else EnsurePlayerColor picks one.
+	if (!bTeamGame && PlayerColors.IsValidIndex(Record.ColorIndex) && GameState)
+	{
+		const bool bTaken = GameState->PlayerArray.ContainsByPredicate([ForState, &Record](const APlayerState* Other)
+		{
+			const AShieldbreakPlayerState* OtherState = Cast<AShieldbreakPlayerState>(Other);
+			return OtherState && OtherState != ForState && OtherState->GetColorIndex() == Record.ColorIndex;
+		});
+		if (!bTaken)
+		{
+			ForState->SetPlayerColor(PlayerColors[Record.ColorIndex], Record.ColorIndex);
+		}
+	}
+	UE_LOG(LogShieldbreak, Log, TEXT("Rejoin: %s is back (team %d, %d kills, %d deaths)."),
+		*ForState->GetPlayerName(), static_cast<int32>(ForState->GetTeamId()), Record.Kills, Record.Deaths);
+}
+
+uint8 AShieldbreakGameMode::PickArrivalTeam(const APlayerState* ForState, const FShieldbreakRejoinRecord* Returning) const
+{
+	const double Now = FPlatformTime::Seconds();
+	if (!bTeamGame || !GameState || !ForState || (!Returning && RejoinSlots.Num(Now) == 0))
+	{
+		return ShieldbreakTeams::NoTeam;
+	}
+
+	int32 Humans[ShieldbreakTeams::NumTeams] = { 0, 0 };
+	int32 BotCounts[ShieldbreakTeams::NumTeams] = { 0, 0 };
+	for (const APlayerState* Other : GameState->PlayerArray)
+	{
+		const AShieldbreakPlayerState* OtherState = Cast<AShieldbreakPlayerState>(Other);
+		if (IsValid(OtherState) && OtherState != ForState && OtherState->GetTeamId() < ShieldbreakTeams::NumTeams)
+		{
+			++(OtherState->IsABot() ? BotCounts : Humans)[OtherState->GetTeamId()];
+		}
+	}
+	const int32 Held[ShieldbreakTeams::NumTeams] = { RejoinSlots.NumOnTeam(0, Now), RejoinSlots.NumOnTeam(1, Now) };
+	return ShieldbreakRejoin::PickTeam(Returning ? Returning->Team : ShieldbreakTeams::NoTeam, Humans, BotCounts, Held,
+		ShieldbreakMatchRules::PlayersPerTeam);
+}
+
+void AShieldbreakGameMode::MakeRoomForArrival(const APlayerState* ForState, uint8 Team)
+{
+	if (Team != ShieldbreakTeams::NoTeam && GameState)
+	{
+		auto OnTeam = [this, ForState, Team]()
+		{
+			int32 Count = 0;
+			for (const APlayerState* Other : GameState->PlayerArray)
+			{
+				const AShieldbreakPlayerState* OtherState = Cast<AShieldbreakPlayerState>(Other);
+				Count += IsValid(OtherState) && OtherState != ForState && OtherState->GetTeamId() == Team ? 1 : 0;
+			}
+			return Count;
+		};
+		while (OnTeam() >= ShieldbreakMatchRules::PlayersPerTeam && RemoveBotOnTeam(Team))
+		{
+		}
+	}
+	while (Bots.Num() > FMath::Max(0, ShieldbreakMatchRules::MaxPlayers - GetNumPlayers()))
+	{
+		if (!RemoveBotOnTeam(Team))
+		{
+			RemoveLastBot();
+		}
+	}
 }
 
 void AShieldbreakGameMode::Tick(float DeltaSeconds)
@@ -723,13 +930,36 @@ bool AShieldbreakGameMode::AddBot()
 
 void AShieldbreakGameMode::RemoveLastBot()
 {
-	if (Bots.Num() == 0)
+	RemoveBotAt(Bots.Num() - 1);
+}
+
+bool AShieldbreakGameMode::RemoveBotOnTeam(uint8 Team)
+{
+	if (Team == ShieldbreakTeams::NoTeam)
+	{
+		return false;
+	}
+	for (int32 Index = Bots.Num() - 1; Index >= 0; --Index)
+	{
+		const AShieldbreakPlayerState* State = IsValid(Bots[Index].Get()) ? Bots[Index]->GetPlayerState<AShieldbreakPlayerState>() : nullptr;
+		if (State && State->GetTeamId() == Team)
+		{
+			RemoveBotAt(Index);
+			return true;
+		}
+	}
+	return false;
+}
+
+void AShieldbreakGameMode::RemoveBotAt(int32 Index)
+{
+	if (!Bots.IsValidIndex(Index))
 	{
 		return;
 	}
 
-	AShieldbreakBotController* Bot = Bots.Last().Get();
-	Bots.RemoveAt(Bots.Num() - 1);
+	AShieldbreakBotController* Bot = Bots[Index].Get();
+	Bots.RemoveAt(Index);
 	if (!IsValid(Bot))
 	{
 		return;
@@ -1171,6 +1401,7 @@ void AShieldbreakGameMode::PerformMatchReset()
 	{
 		SBGameState->ResetMatch();
 	}
+	RejoinSlots.ResetStats();
 
 	TArray<AShieldbreakCharacter*> OldPawns;
 	for (TActorIterator<AShieldbreakCharacter> It(CurrentWorld); It; ++It)

@@ -7,9 +7,11 @@
 #include "Engine/PendingNetGame.h"
 #include "Engine/World.h"
 #include "Game/ShieldbreakGameMode.h"
+#include "Game/ShieldbreakRejoin.h"
 #include "Kismet/GameplayStatics.h"
 #include "Online/ShieldbreakOnlineSession.h"
 #include "Player/ShieldbreakPlayerController.h"
+#include "Player/ShieldbreakSettings.h"
 #include "UObject/UObjectGlobals.h"
 
 // Visible only when Shieldbreak.Build.cs lists Sockets. Without it GetLanAddress() returns empty.
@@ -194,6 +196,14 @@ void UShieldbreakGameInstance::HandlePendingConnectionCreated(UPendingNetGame* P
 		BeginJoin(FString::Printf(TEXT("%s:%d"), *PendingGame->URL.Host, PendingGame->URL.Port));
 	}
 	PendingJoinDriver = PendingGame->NetDriver;
+
+	// The engine sends these options with the login, which it hasn't done yet. Every join passes through here
+	// (menu, command line, console and join code), so a host can give a returning player their slot back.
+	const FString Token = ShieldbreakSettings::GetRejoinToken();
+	if (!Token.IsEmpty())
+	{
+		PendingGame->URL.AddOption(*FString::Printf(TEXT("%s=%s"), ShieldbreakRejoin::UrlOption, *Token));
+	}
 }
 
 void UShieldbreakGameInstance::HandlePostLoadMap(UWorld* LoadedWorld)

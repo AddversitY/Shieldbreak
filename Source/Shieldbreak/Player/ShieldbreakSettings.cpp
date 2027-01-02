@@ -3,8 +3,12 @@
 #include "Audio/ShieldbreakMusic.h"
 #include "AudioDevice.h"
 #include "Engine/Engine.h"
+#include "Game/ShieldbreakRejoin.h"
 #include "GameFramework/GameUserSettings.h"
+#include "Misc/CommandLine.h"
 #include "Misc/ConfigCacheIni.h"
+#include "Misc/Guid.h"
+#include "Misc/Parse.h"
 
 #define LOCTEXT_NAMESPACE "ShieldbreakSettings"
 
@@ -91,6 +95,33 @@ namespace ShieldbreakSettingsPrivate
 FString ShieldbreakSettings::GetPlayerName()
 {
 	return ShieldbreakSettingsPrivate::Values().PlayerName;
+}
+
+FString ShieldbreakSettings::GetRejoinToken()
+{
+	static FString Token;
+	if (!Token.IsEmpty())
+	{
+		return Token;
+	}
+	FString Override;
+	if (FParse::Value(FCommandLine::Get(), TEXT("SBRejoinToken="), Override))
+	{
+		Token = ShieldbreakRejoin::SanitizeKey(Override);
+	}
+	if (Token.IsEmpty() && GConfig)
+	{
+		FString Saved;
+		GConfig->GetString(ShieldbreakSettingsPrivate::Section, TEXT("RejoinToken"), Saved, GGameUserSettingsIni);
+		Token = ShieldbreakRejoin::SanitizeKey(Saved);
+		if (Token.IsEmpty())
+		{
+			Token = FGuid::NewGuid().ToString(EGuidFormats::Digits);
+			GConfig->SetString(ShieldbreakSettingsPrivate::Section, TEXT("RejoinToken"), *Token, GGameUserSettingsIni);
+			GConfig->Flush(false, GGameUserSettingsIni);
+		}
+	}
+	return Token;
 }
 
 void ShieldbreakSettings::SetPlayerName(const FString& Name)

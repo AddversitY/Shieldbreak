@@ -5,6 +5,7 @@
 
 #include "Engine/World.h"
 #include "Game/ShieldbreakBuildInfo.h"
+#include "Game/ShieldbreakRejoin.h"
 #include "Game/ShieldbreakTeams.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformProperties.h"
@@ -118,6 +119,49 @@ void AShieldbreakSelfTest::BuildRoadmapSteps()
 		Check(TEXT("...and the player's own name is unchanged and valid"),
 			ShieldbreakSettings::GetPlayerName().Equals(Original, ESearchCase::CaseSensitive)
 			&& ShieldbreakSettings::SanitizePlayerName(Original).Equals(Original, ESearchCase::CaseSensitive));
+	}, nullptr, 5.f });
+
+	Steps.Add({ TEXT("Roadmap: rejoin reservations"), [this]()
+	{
+		FShieldbreakRejoinSlots Slots;
+		FShieldbreakRejoinRecord Record;
+		Record.Key = TEXT("player-one-token");
+		Record.Team = 1;
+		Record.Kills = 7;
+		Record.Deaths = 3;
+		Slots.Reserve(Record, 100.0, 90.0);
+		Check(TEXT("A dropped player's slot is held on their team"),
+			Slots.Num(101.0) == 1 && Slots.NumOnTeam(1, 101.0) == 1 && Slots.NumOnTeam(0, 101.0) == 0 && Slots.Has(Record.Key, 189.0));
+		Check(TEXT("...and let go when the window ends"), Slots.Num(190.0) == 0 && !Slots.Has(Record.Key, 190.0));
+		FShieldbreakRejoinRecord Out;
+		Check(TEXT("Only the same token can claim it"), !Slots.Claim(TEXT("player-two-token"), 101.0, Out)
+			&& !Slots.Claim(TEXT("PLAYER-ONE-TOKEN"), 101.0, Out) && !Slots.Claim(FString(), 101.0, Out) && Slots.Num(101.0) == 1);
+		Check(TEXT("A claim returns the stats, once"), Slots.Claim(Record.Key, 101.0, Out) && Out.Team == 1 && Out.Kills == 7
+			&& Out.Deaths == 3 && !Slots.Claim(Record.Key, 101.0, Out) && Slots.Num(101.0) == 0);
+		Slots.Reserve(Record, 100.0, 90.0);
+		Slots.Reserve(Record, 150.0, 90.0);
+		Slots.ResetStats();
+		Check(TEXT("Leaving twice holds one slot, and a new round clears its stats but keeps it"),
+			Slots.Num(200.0) == 1 && Slots.Claim(Record.Key, 200.0, Out) && Out.Kills == 0 && Out.Deaths == 0 && Out.Team == 1);
+		Slots.Reserve(Record, 100.0, 0.0);
+		Check(TEXT("A zero window holds nothing"), Slots.Num(100.0) == 0);
+
+		Check(TEXT("Tokens are 8 to 64 plain characters"),
+			ShieldbreakRejoin::SanitizeKey(TEXT("abcDEF12-_")) == TEXT("abcDEF12-_")
+			&& ShieldbreakRejoin::SanitizeKey(TEXT("short")).IsEmpty() && ShieldbreakRejoin::SanitizeKey(TEXT("has space 123")).IsEmpty()
+			&& ShieldbreakRejoin::SanitizeKey(TEXT("token?listen=1")).IsEmpty()
+			&& ShieldbreakRejoin::SanitizeKey(FString::ChrN(65, TEXT('a'))).IsEmpty());
+
+		// Counts are { White, Black }.
+		const int32 Empty[2] = { 0, 0 };
+		const int32 Four[2] = { 4, 3 };
+		const int32 Three[2] = { 3, 3 };
+		const int32 HeldWhite[2] = { 1, 0 };
+		Check(TEXT("A returning player goes back to their team, unless four people are on it"),
+			ShieldbreakRejoin::PickTeam(1, Three, Empty, Empty, 4) == 1 && ShieldbreakRejoin::PickTeam(0, Three, Empty, Empty, 4) == 0
+			&& ShieldbreakRejoin::PickTeam(0, Four, Empty, Empty, 4) == 1);
+		Check(TEXT("A newcomer doesn't take the last slot on a team that is holding it"),
+			ShieldbreakRejoin::PickTeam(255, Three, Empty, HeldWhite, 4) == 1);
 	}, nullptr, 5.f });
 
 	Steps.Add({ TEXT("Roadmap: controller labels"), [this]()
