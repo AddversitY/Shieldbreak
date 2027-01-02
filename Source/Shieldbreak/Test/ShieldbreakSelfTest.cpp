@@ -5966,9 +5966,13 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 	// Bodies pile up: a soldier killed above another dead soldier lands on it instead of sinking through it. Its own parts
 	// still never touch each other (the step above), because the body swaps to a copy of its physics asset with every
 	// pair of its own bodies switched off (sb.RagdollPileUp).
+	// Known flake: a pelvis that lands on the body and rolls off beside it is still counted out to 45 cm, where resting on
+	// the floor is correct. The INFO line tells that apart from sinking through (docs/RAGDOLL_PILEUP_INVESTIGATION.md).
+	struct FPileInfo { float LowestAcross = -1.f; float LowestTime = -1.f; float TorsoClosest = 1.0e6f; };
+	const TSharedRef<FPileInfo> PileInfo = MakeShared<FPileInfo>();
 	Steps.Add({ TEXT("A body killed over another dead body lands on it"),
-		[this]() { ClearDummies(); B = SpawnDummy(RangeA, 0.f, false); C = nullptr; Value0 = 1.0e6f; },
-		[this](float Elapsed)
+		[this, PileInfo]() { ClearDummies(); *PileInfo = FPileInfo(); B = SpawnDummy(RangeA, 0.f, false); C = nullptr; Value0 = 1.0e6f; },
+		[this, PileInfo](float Elapsed)
 		{
 			if (!B) { Check(TEXT("Pile test has a soldier"), false); return true; }
 			auto Pelvis = [](const AShieldbreakCharacter* Who) { return Who->GetMesh()->GetBoneLocation(TEXT("pelvis")); };
@@ -5997,10 +6001,30 @@ void AShieldbreakSelfTest::BuildFeelSteps()
 				const FVector Upper = Pelvis(C);
 				if (FVector::Dist2D(Upper, LastHand) < 45.f)
 				{
-					Value0 = FMath::Min(Value0, static_cast<float>(Upper.Z - LastHand.Z));
+					const float Gap = static_cast<float>(Upper.Z - LastHand.Z);
+					if (Gap < Value0)
+					{
+						Value0 = Gap;
+						PileInfo->LowestAcross = static_cast<float>(FVector::Dist2D(Upper, LastHand));
+						PileInfo->LowestTime = Now() - Mark;
+					}
+				}
+				// Reported only, never judged: how close the two torsos get, wherever the upper body ends up.
+				static const FName TorsoBones[] = { TEXT("pelvis"), TEXT("spine_03"), TEXT("spine_05") };
+				for (const FName& UpperBone : TorsoBones)
+				{
+					for (const FName& LowerBone : TorsoBones)
+					{
+						PileInfo->TorsoClosest = FMath::Min(PileInfo->TorsoClosest, static_cast<float>(FVector::Dist(
+							C->GetMesh()->GetBoneLocation(UpperBone), B->GetMesh()->GetBoneLocation(LowerBone))));
+					}
 				}
 				if (Now() - Mark > 2.5f)
 				{
+					const FVector Lower = Pelvis(B);
+					Lines.Add(FString::Printf(TEXT("INFO  pile-up: lowest gap was %s cm across, %s s after the death; torso bones came within %s cm; lower pelvis moved %s cm; ended %s cm above and %s cm across from it"),
+						*Num(PileInfo->LowestAcross), *Num(PileInfo->LowestTime), *Num(PileInfo->TorsoClosest), *Num(static_cast<float>(FVector::Dist(Lower, LastHand))),
+						*Num(static_cast<float>(Upper.Z - Lower.Z)), *Num(static_cast<float>(FVector::Dist2D(Upper, Lower)))));
 					const UShieldbreakBodyAnimator* Animator = C->FindComponentByClass<UShieldbreakBodyAnimator>();
 					Check(TEXT("A body killed over another dead body lands on it (no sinking through)"),
 						Value0 < 1.0e5f && Value0 > 12.f && Animator && Animator->DoesRagdollPileUp(),
