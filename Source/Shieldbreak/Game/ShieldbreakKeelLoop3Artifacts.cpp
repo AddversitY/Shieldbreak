@@ -127,6 +127,17 @@ void ShieldbreakKeelLoop3Artifacts::Spawn(AShieldbreakArena& Arena)
 	UMaterialInterface* Frame = Material(TEXT("/Game/Shieldbreak/Art/Keel/MI_SB_KeelFrame.MI_SB_KeelFrame"));
 
 	// The team finishes: the plate scan in satin ivory or polished black, shared by every piece on that half.
+	struct FFinish
+	{
+		FLinearColor Color;
+		float Metallic, RoughnessMin, RoughnessMax;
+	};
+	const FFinish White{ FLinearColor(0.58f, 0.57f, 0.54f), 0.1f, 0.42f, 0.62f };
+	const FFinish BlackFlat{ FLinearColor(0.012f, 0.0125f, 0.014f), 0.35f, 0.24f, 0.42f };
+	// Loop 4: obsidian metal. The tight highlight along each bevel is meant to lift it off the rough graphite walls. Neutral
+	// grey, so it adds no hue of its own. Tools/check_keel_loop4_artifacts.py reads this line.
+	const FFinish BlackRim{ FLinearColor(0.032f, 0.032f, 0.033f), 0.82f, 0.16f, 0.30f };
+	const bool bBlackRim = !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelLoop4BlackRim"));
 	UMaterialInterface* Finish[2] = { nullptr, nullptr };
 	if (Plate)
 	{
@@ -134,12 +145,17 @@ void ShieldbreakKeelLoop3Artifacts::Spawn(AShieldbreakArena& Arena)
 		{
 			if (UMaterialInstanceDynamic* Coat = UMaterialInstanceDynamic::Create(Plate, &Arena))
 			{
-				const bool bWhite = Team == 0;
-				Coat->SetVectorParameterValue(TEXT("BaseColor"), bWhite ? FLinearColor(0.58f, 0.57f, 0.54f) : FLinearColor(0.012f, 0.0125f, 0.014f));
-				Coat->SetScalarParameterValue(TEXT("Metallic"), bWhite ? 0.1f : 0.35f);
-				Coat->SetScalarParameterValue(TEXT("RoughnessMin"), bWhite ? 0.42f : 0.24f);
-				Coat->SetScalarParameterValue(TEXT("RoughnessMax"), bWhite ? 0.62f : 0.42f);
+				const FFinish& Look = Team == 0 ? White : bBlackRim ? BlackRim : BlackFlat;
+				Coat->SetVectorParameterValue(TEXT("BaseColor"), Look.Color);
+				Coat->SetScalarParameterValue(TEXT("Metallic"), Look.Metallic);
+				Coat->SetScalarParameterValue(TEXT("RoughnessMin"), Look.RoughnessMin);
+				Coat->SetScalarParameterValue(TEXT("RoughnessMax"), Look.RoughnessMax);
 				Coat->SetScalarParameterValue(TEXT("DetailContrast"), 0.35f);
+				if (Team == 1 && bBlackRim)
+				{
+					// The scan's relief breaks the highlight up; flatter, it runs the length of a strake.
+					Coat->SetScalarParameterValue(TEXT("ReliefDepth"), 0.0004f);
+				}
 				Finish[Team] = Coat;
 			}
 		}

@@ -1,14 +1,20 @@
 #include "Game/ShieldbreakGravLift.h"
 
+#include "Shieldbreak.h"
 #include "Audio/ShieldbreakSFX.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "EngineUtils.h"
+#include "Game/ShieldbreakArena.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "UObject/ConstructorHelpers.h"
+#include "Visuals/ShieldbreakArt.h"
 
 AShieldbreakGravLift::AShieldbreakGravLift()
 {
@@ -58,14 +64,77 @@ void AShieldbreakGravLift::BeginPlay()
 {
 	Super::BeginPlay();
 
-	for (UStaticMeshComponent* Mesh : { PadMesh.Get(), BeamMesh.Get() })
+	if (!BuildKeelPad())
 	{
-		if (UMaterialInstanceDynamic* MID = Mesh ? Mesh->CreateDynamicMaterialInstance(0) : nullptr)
+		for (UStaticMeshComponent* Mesh : { PadMesh.Get(), BeamMesh.Get() })
 		{
-			MID->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.2f, 0.75f, 0.95f));
+			if (UMaterialInstanceDynamic* MID = Mesh ? Mesh->CreateDynamicMaterialInstance(0) : nullptr)
+			{
+				MID->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.2f, 0.75f, 0.95f));
+			}
 		}
 	}
 	Trigger->OnComponentBeginOverlap.AddDynamic(this, &AShieldbreakGravLift::HandleOverlap);
+}
+
+bool AShieldbreakGravLift::BuildKeelPad()
+{
+	if (!PadMesh || !BeamMesh || GetNetMode() == NM_DedicatedServer
+		|| FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelLoop4GravLift")) || FParse::Param(FCommandLine::Get(), TEXT("SBNoMapArt")))
+	{
+		return false;
+	}
+	// The pad is made of Keel's hull, so the other maps' lifts keep the plain shapes.
+	bool bKeel = false;
+	for (TActorIterator<AShieldbreakArena> It(GetWorld()); It && !bKeel; ++It)
+	{
+		bKeel = It->GetMapId() == FName(TEXT("Keel"));
+	}
+	if (!bKeel)
+	{
+		return false;
+	}
+	UStaticMesh* Pad = ShieldbreakArt::Load<UStaticMesh>(TEXT("/Game/Shieldbreak/Art/MapKit/SM_SB_Kit_KeelLoop4_GravLiftPad.SM_SB_Kit_KeelLoop4_GravLiftPad"));
+	if (!Pad)
+	{
+		static bool bWarned = false;
+		if (!bWarned)
+		{
+			bWarned = true;
+			UE_LOG(LogShieldbreak, Warning, TEXT("Keel gravity lifts: the pad is not imported, so the old shapes stay. Run Tools\\ImportKeelLoop4Artifacts.bat."));
+		}
+		return false;
+	}
+
+	BeamMesh->SetVisibility(false);
+
+	// Visual only, like the other Keel artifacts: no collision (set in the constructor), navigation or shadow, and out of
+	// Lumen's scene.
+	PadMesh->SetCastShadow(false);
+	PadMesh->SetCanEverAffectNavigation(false);
+	PadMesh->bAffectDistanceFieldLighting = false;
+	PadMesh->bAffectDynamicIndirectLighting = false;
+	PadMesh->EmptyOverrideMaterials();   // the constructor's greybox material would stay on slot 0
+	PadMesh->SetStaticMesh(Pad);
+
+	UMaterialInterface* Plate = ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/MI_SB_KeelPlate.MI_SB_KeelPlate"));
+	UMaterialInterface* Frame = ShieldbreakArt::Load<UMaterialInterface>(TEXT("/Game/Shieldbreak/Art/Keel/MI_SB_KeelFrame.MI_SB_KeelFrame"));
+	const TArray<FStaticMaterial>& Slots = Pad->GetStaticMaterials();
+	for (int32 Index = 0; Index < Slots.Num(); ++Index)
+	{
+		const FString Slot = Slots[Index].MaterialSlotName.ToString();
+		UMaterialInterface* Use = Slot.StartsWith(TEXT("M_HullPlate")) ? Plate : Slot.StartsWith(TEXT("M_HullFrame")) ? Frame : nullptr;
+		if (Use)
+		{
+			PadMesh->SetMaterial(Index, Use);   // the amber slot keeps the instance the importer gave it
+		}
+	}
+
+	// The pivot is on the floor, at the bottom of the trigger. The double-chevron fin (+X) points where the lift throws you.
+	const FVector Throw = Target - GetActorLocation();
+	PadMesh->SetRelativeLocationAndRotation(FVector(0.0, 0.0, -Trigger->GetUnscaledBoxExtent().Z), FRotator(0.0, FMath::RadiansToDegrees(FMath::Atan2(Throw.Y, Throw.X)), 0.0));
+	PadMesh->SetRelativeScale3D(FVector::OneVector);
+	return true;
 }
 
 FVector AShieldbreakGravLift::ComputeLaunchVelocity(const FVector& From, const FVector& To, float GravityZ, float ApexClearance)
