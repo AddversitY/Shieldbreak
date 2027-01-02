@@ -1,3 +1,9 @@
+## Keel loop 4 L4-T7: Black-team readability (2027-01-02)
+
+- The scoreboard swatch and classic score bar use the HUD graphite color for Black. The Black flag pairs a lighter graphite banner with an amber pole. Black-held hills pair lighter graphite floor strips with amber corner posts.
+- Reused the existing objective meshes and color parameter. The hill now shares one material instance for its strips and one for its posts.
+- `git diff --check` and static checks of the palette and hill pieces passed. The UE 5.8.4 build, in-game color review, and FPS comparison are pending on desktop.
+
 ## Keel loop 4 desktop results: PENDING (nothing compiled or run in Unreal yet)
 
 Local branch `mm/loop4/merged` on `mm/loop3/merged` `b07d9bb5`, not pushed. Joins T1 (Claude Opus 5.6, `935591fe`), T2 (GPT-6.3 Astra, `f797c0b5`), T3 (Gemini 4 Neon, `7e03487f`), T4 (GPT-6.2 Sol, `405b0929`) and T5 (Claude Opus 5.6, merge and review). Steps: [KEEL_LOOP4_TESTPLAN.md](KEEL_LOOP4_TESTPLAN.md).

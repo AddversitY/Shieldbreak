@@ -88,6 +88,7 @@ private:
 	UPROPERTY(Replicated) FVector HomeLocation = FVector::ZeroVector;
 
 	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> BannerMID;
+	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> PoleMID;
 
 	float DroppedServerTime = -1.f;
 	TWeakObjectPtr<AShieldbreakCharacter> LastDropper;
@@ -132,5 +133,6 @@ private:
 	UPROPERTY(ReplicatedUsing = OnRep_ControllingTeam) uint8 ControllingTeam = 255;
 
 	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> BorderPieces;
-	UPROPERTY(Transient) TArray<TObjectPtr<UMaterialInstanceDynamic>> BorderMIDs;
+	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> BorderStripMID;
+	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> CornerPostMID;
 };

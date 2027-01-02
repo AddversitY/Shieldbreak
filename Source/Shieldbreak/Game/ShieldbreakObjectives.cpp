@@ -110,7 +110,8 @@ void AShieldbreakCarriable::OnRep_Setup()
 void AShieldbreakCarriable::UpdateVisuals()
 {
 	const bool bFlag = Kind == EShieldbreakCarriableKind::Flag;
-	const FLinearColor Color = bFlag ? ShieldbreakTeams::GetTeamColor(Team) : ShieldbreakObjectivesPrivate::BallColor;
+	const FLinearColor Color = bFlag ? ShieldbreakTeams::GetObjectiveColor(Team) : ShieldbreakObjectivesPrivate::BallColor;
+	const bool bBlackFlag = bFlag && Team == ShieldbreakTeams::Blue;
 
 	if (!BannerMID && BannerMesh)
 	{
@@ -119,6 +120,21 @@ void AShieldbreakCarriable::UpdateVisuals()
 	if (BannerMID)
 	{
 		BannerMID->SetVectorParameterValue(TEXT("Color"), Color);
+	}
+	if (bBlackFlag && !PoleMID)
+	{
+		PoleMID = PoleMesh->CreateDynamicMaterialInstance(0);
+	}
+	if (PoleMID)
+	{
+		if (bBlackFlag)
+		{
+			PoleMID->SetVectorParameterValue(TEXT("Color"), ShieldbreakTeams::AmberTrim);
+		}
+		else
+		{
+			PoleMID->ClearParameterValues();
+		}
 	}
 
 	// Flag: a 170 uu pole with a banner near the top and a base plate while home. Ball: a 40 uu orb.
@@ -371,24 +387,29 @@ void AShieldbreakHill::BuildBorder()
 
 	// Four floor strips around the zone edge plus four corner posts (cube is 100 uu, so scale = size / 100).
 	const float Floor = -Extent.Z + 2.f;
-	struct FPiece { FVector Location; FVector Scale; };
+	struct FPiece { FVector Location; FVector Scale; bool bCornerPost = false; };
 	const FPiece Pieces[] =
 	{
 		{ FVector(Extent.X, 0.f, Floor), FVector(0.12f, Extent.Y / 50.f, 0.04f) },
 		{ FVector(-Extent.X, 0.f, Floor), FVector(0.12f, Extent.Y / 50.f, 0.04f) },
 		{ FVector(0.f, Extent.Y, Floor), FVector(Extent.X / 50.f, 0.12f, 0.04f) },
 		{ FVector(0.f, -Extent.Y, Floor), FVector(Extent.X / 50.f, 0.12f, 0.04f) },
-		{ FVector(Extent.X, Extent.Y, Floor + 40.f), FVector(0.12f, 0.12f, 0.8f) },
-		{ FVector(-Extent.X, Extent.Y, Floor + 40.f), FVector(0.12f, 0.12f, 0.8f) },
-		{ FVector(Extent.X, -Extent.Y, Floor + 40.f), FVector(0.12f, 0.12f, 0.8f) },
-		{ FVector(-Extent.X, -Extent.Y, Floor + 40.f), FVector(0.12f, 0.12f, 0.8f) },
+		{ FVector(Extent.X, Extent.Y, Floor + 40.f), FVector(0.12f, 0.12f, 0.8f), true },
+		{ FVector(-Extent.X, Extent.Y, Floor + 40.f), FVector(0.12f, 0.12f, 0.8f), true },
+		{ FVector(Extent.X, -Extent.Y, Floor + 40.f), FVector(0.12f, 0.12f, 0.8f), true },
+		{ FVector(-Extent.X, -Extent.Y, Floor + 40.f), FVector(0.12f, 0.12f, 0.8f), true },
 	};
 
 	for (const FPiece& Piece : Pieces)
 	{
 		UStaticMeshComponent* Mesh = NewObject<UStaticMeshComponent>(this);
 		Mesh->SetStaticMesh(Cube);
-		if (Material)
+		TObjectPtr<UMaterialInstanceDynamic>& PieceMID = Piece.bCornerPost ? CornerPostMID : BorderStripMID;
+		if (PieceMID)
+		{
+			Mesh->SetMaterial(0, PieceMID);
+		}
+		else if (Material)
 		{
 			Mesh->SetMaterial(0, Material);
 		}
@@ -399,7 +420,10 @@ void AShieldbreakHill::BuildBorder()
 		Mesh->SetRelativeScale3D(Piece.Scale);
 		Mesh->RegisterComponent();
 		BorderPieces.Add(Mesh);
-		BorderMIDs.Add(Mesh->CreateDynamicMaterialInstance(0));
+		if (!PieceMID)
+		{
+			PieceMID = Mesh->CreateDynamicMaterialInstance(0);
+		}
 	}
 }
 
@@ -459,13 +483,15 @@ void AShieldbreakHill::UpdateVisuals()
 	}
 	else if (ControllingTeam < ShieldbreakTeams::NumTeams)
 	{
-		Color = ShieldbreakTeams::GetTeamColor(ControllingTeam);
+		Color = ShieldbreakTeams::GetObjectiveColor(ControllingTeam);
 	}
-	for (UMaterialInstanceDynamic* MID : BorderMIDs)
+	if (BorderStripMID)
 	{
-		if (MID)
-		{
-			MID->SetVectorParameterValue(TEXT("Color"), Color);
-		}
+		BorderStripMID->SetVectorParameterValue(TEXT("Color"), Color);
+	}
+	if (CornerPostMID)
+	{
+		const FLinearColor PostColor = ControllingTeam == ShieldbreakTeams::Blue ? ShieldbreakTeams::AmberTrim : Color;
+		CornerPostMID->SetVectorParameterValue(TEXT("Color"), PostColor);
 	}
 }

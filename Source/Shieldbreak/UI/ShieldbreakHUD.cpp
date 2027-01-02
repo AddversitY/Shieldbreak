@@ -1141,7 +1141,7 @@ void AShieldbreakHUD::DrawTopScores(AShieldbreakGameState* GameState)
 		{
 			const float BarWidth = 220.f * S;
 			const float Fill = FMath::Clamp(static_cast<float>(GameState->GetTeamScore(Team)) / FMath::Max(1, GameState->GetScoreLimit()), 0.f, 1.f);
-			const FLinearColor TeamColor = ShieldbreakTeams::GetTeamColor(Team);
+			const FLinearColor TeamColor = ShieldbreakTeams::GetHudColor(ShieldbreakTeams::GetTeamColor(Team), 1.f);
 			Box(Right - BarWidth, Y, BarWidth, 22.f * S, ShieldbreakHUDPrivate::Panel);
 			Box(Right - BarWidth, Y, BarWidth * Fill, 22.f * S, FLinearColor(TeamColor.R, TeamColor.G, TeamColor.B, 0.75f));
 			const FString Label = FString::Printf(TEXT("%s%s   %d"), Team == MyTeam ? TEXT("> ") : TEXT(""), *ShieldbreakTeams::GetTeamName(Team).ToUpper(), GameState->GetTeamScore(Team));
@@ -1216,7 +1216,7 @@ void AShieldbreakHUD::DrawScoreboard(AShieldbreakGameState* GameState)
 		{
 			Box(X + 10.f * S, Y - 3.f * S, W - 20.f * S, RowH, FLinearColor(1.f, 0.8f, 0.2f, 0.15f));
 		}
-		Box(X + 24.f * S, Y + 4.f * S, 18.f * S, 18.f * S, Entry->GetPlayerColor());
+		Box(X + 24.f * S, Y + 4.f * S, 18.f * S, 18.f * S, ShieldbreakTeams::GetHudColor(Entry->GetPlayerColor(), 1.f));
 		Text(FString::Printf(TEXT("%d  %s"), Index + 1, *Entry->GetPlayerName()), X + 60.f * S, Y, White, Font, S);
 		Text(FString::FromInt(Entry->GetMedalCount()), X + W - 330.f * S, Y, Dim, Font, S, false, true);
 		Text(FString::FromInt(Entry->GetKills()), X + W - 200.f * S, Y, White, Font, S, false, true);
