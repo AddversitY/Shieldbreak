@@ -19,6 +19,8 @@ are not yet verified or implemented as a complete service.
   the shot logs. In `Saved/Logs/LagHits-Summary.txt`, refusals match client hits by weapon and shot number.
   Damage includes rounds the client thought missed, so the difference is a net count. Weapon swaps, raised
   Aegis and carrying restrictions fall outside the five refusal categories.
+- [Server-side lag compensation](LAG_COMPENSATION.md) for hitscan shots is written but uncompiled, and off by default
+  (`sb.LagComp`). `Tools/TestLagHits.ps1 -LagCompMs 0,120,150` compares it with the baseline.
 
 ## Server rules
 
