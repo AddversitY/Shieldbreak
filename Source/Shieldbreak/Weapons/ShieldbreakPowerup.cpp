@@ -5,6 +5,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "Game/ShieldbreakArena.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "Net/UnrealNetwork.h"
@@ -68,6 +69,7 @@ void AShieldbreakPowerup::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& 
 void AShieldbreakPowerup::BeginPlay()
 {
 	Super::BeginPlay();
+	AShieldbreakArena::TrimKeelPickup(this);
 
 	ApplyColor();
 	if (UMaterialInstanceDynamic* BaseMID = BaseMesh->CreateDynamicMaterialInstance(0))
