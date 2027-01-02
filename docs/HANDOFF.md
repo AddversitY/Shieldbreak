@@ -1,4 +1,4 @@
-# Shieldbreak handoff: where things stand (2026-12-09)
+# Shieldbreak handoff: where things stand (2027-01-02)
 
 **Start here.** This page is the current state for any agent (Codex, Claude, Cursor) picking up Shieldbreak.
 Everything below the "History" line is older handoff notes, kept for reference; where they disagree, this
@@ -6,17 +6,22 @@ section wins. Per-run test details live at the top of [COORDINATION.md](COORDINA
 
 ## 1. Repo state
 
-- `main` is at `837e0ab` (PR #37 merged 2026-12-09). It holds everything below except the open items in section 3.
-- Last full desktop self-test on main's code: **217/218** (see "Known test failures"). Bot-match FPS ~154 on the
-  desktop (4 bots); Keel 4-bot ~110-115, Keel first-person fixed view ~115-120.
-- The desktop checkout was last released clean on 2026-12-09 morning (COORDINATION.md top entry). Results from
-  every desktop run were pushed and merged.
+- `main` is at `43ea610b` (PR #40 merged 2026-12-28).
+- Last full desktop self-test on `main`'s PR #40 code: **229/229** (`Hands never pass through guns` passes).
+  Crucible 4-bot FPS: **157.4** (157.9 before). Keel FPS and online were not measured on PR #40.
+- Later Keel loop 1 (`7071763b` / `5a2840c0`) and Goal 2 (`95c774b6`) draft lines were desktop-tested separately
+  and released clean (see section 3 and [COORDINATION.md](COORDINATION.md)).
+- **Keel loop 2** (`mm/keel-loop2/merged` on PR #47 `4ac1259c`, through `ade54176`) is **in progress** for
+  desktop verification. Check [COORDINATION.md](COORDINATION.md) for current claims and results.
 
 ## 2. Merged recently (newest first)
 
 | PR | What | Doc |
 |---|---|---|
-| #37 | Third-person soldier with jointed mannequin hands (`SK_SB_Soldier2_Body`, `sb.Soldier2Hands`); `sb.GripFitWide` on by default | COORDINATION.md top, `playtests/2026-12-09_gun_grips/` |
+| #40 | Stronger mouse & controller aim assist (turned down ~1/3), any-angle sprint/slide, per-gun posed hand grips (`Art/blender/pose_grips.py` -> `Visuals/ShieldbreakGripPoses.inl`, closed wrists via `Tools/make_fp_arms.py`). **229/229** | [GAME_FEEL.md](GAME_FEEL.md), `playtests/2026-12-24_hands/` |
+| #39 | Keel beauty pass (includes PR #25's branch and `night/keel-visuals` / Breach rib bay): remodelled pod, columns, plinths, consoles, wall panels; graphite palette, softer lamps, cleaner windows. **216/218**; 1080p fixed-view FPS dropped 78.1 → 69.5–74.1 | `playtests/2026-12-23_keel_beauty/`, `playtests/2026-12-11_keel_breach_ribs/` |
+| #38 | Handoff overview (`docs/HANDOFF.md`) | [HANDOFF.md](HANDOFF.md) |
+| #37 | Third-person soldier with jointed mannequin hands (`SK_SB_Soldier2_Body`, `sb.Soldier2Hands`); `sb.GripFitWide` on by default | COORDINATION.md, `playtests/2026-12-09_gun_grips/` |
 | #36 | Physics pass 7: step smoothing judged on the floor's own slope (frame-rate independent), ragdolls pile up (`sb.RagdollPileUp`) | [GAME_FEEL.md](GAME_FEEL.md) |
 | #35 | Gun look pass: new scope optics (`UI/ShieldbreakHUDScopes.cpp`, `sb.ScopeClassic 1` = old), `M_SB_WeaponPBR` rebuilt, `sb.FPSheen` 0.75 | [GUN_LOOK.md](GUN_LOOK.md) |
 | #34, #33, #32, #29, #26, #24 | Feel passes 1-6: foot IK, flinch, lean, turn in place, landing, speed FOV, slide step-up; melee/blast/shield-break reel; ragdoll momentum (`sb.DeathPush`); spent casings (`sb.Casings`); slide/jump/casing sounds; near-miss cracks (`sb.NearMiss`) | [GAME_FEEL.md](GAME_FEEL.md) |
@@ -25,45 +30,67 @@ section wins. Per-run test details live at the top of [COORDINATION.md](COORDINA
 | #23, #21, #20, #19 | Keel option B, Blender shell kit, visual depth batches 1-4 | [KEEL_SHELL_KIT.md](KEEL_SHELL_KIT.md), [KEEL_MIDSHIP_STUDY.md](KEEL_MIDSHIP_STUDY.md) |
 | #22 | Sprint-to-slide animation fix | |
 
-## 3. Open work, in priority order
+## 3. Open and draft work, in priority order
 
-**Awaiting Vincent's review (2026-12-23):** Keel beauty pass, branch `claude/wizardly-ishizaka-2c0564`. It contains PR #25's
-branch and `night/keel-visuals`, so it replaces both. See `playtests/2026-12-23_keel_beauty/`. Open: win back the Keel
-fixed-view FPS, and Visual Studio needs a repair on the desktop before the normal build scripts work.
+1. **Keel loop 2 (desktop verification in progress)** — local branch `mm/keel-loop2/merged` on PR #47 (`4ac1259c`),
+   through `ade54176` (includes F1 review fixes and F2 visual polish).
+   - Layout **B1–B5** (Overwatch stairs & deck extension, flank balconies, flush Dock stairs & bridge side doors,
+     bulkheads & flag screens, pod corner lips / catwalk cover / stepped crane feet).
+   - Unified **7-bit layout replication mask** (`EShieldbreakKeelLayoutBits`, `AShieldbreakGameState::KeelLayoutFlags`);
+     mismatched clients rebuild in place (`Tools\TestArenaNetwork.ps1 -TestKeelFlagMismatch`).
+   - Six original hanging artifacts (11 placed, 17,124 tris; [KEEL_ARTIFACTS.md](KEEL_ARTIFACTS.md)).
+   - Verification checklist: [KEEL_LOOP2_CHECKLIST.md](KEEL_LOOP2_CHECKLIST.md), runner: `Tools/VerifyKeelLoop2.ps1`.
+   - **No Keel loop 2 Unreal build/capture/FPS numbers are recorded yet** — leave numbers to
+     [COORDINATION.md](COORDINATION.md) once desktop runs finish.
 
-1. **PR #25, Keel depth batch 5 + light language + photoreal windows** (branch `claude/project-thread-8ayry5`,
-   draft). Galleries reactor cells and crown, canopy/rib lamps, "lights come from the architecture" pass, clear door
-   exits, wall glyphs off by default (`-SBKeelWallGlyphs` brings them back). Desktop-tested up to `2ed0614`
-   (180/181, CTF 0 stuck, no FPS cost). **Still to do:**
-   - Short desktop re-test of the follow-up `891dc65` (canopy spots from the discs, no floating bridge zone lights,
-     lit rib strips, dimmer screens) and `81f21a2` (screens 0.06), then merge #25.
-   - **Photoreal space windows** (`a296c22` and after): `M_SB_KeelPhotoSpace` from NASA star/Jupiter/Moon maps.
-     The images must be downloaded **on the desktop** (`Tools/DownloadSpacePhotos.ps1`, then
-     `Tools/MakeKeelPhotoSpace.bat`; the cloud proxy blocks nasa.gov/eso.org). Never run. `-SBKeelPaintedSpace`
-     shows the old painted space. Vincent asked for hyper-realistic window views; if photoreal can't be achieved
-     he wants a different approach.
-   - The desktop branch `claude/project-thread-p53z0r` is fully merged into `8ayry5`; nothing else to bring over.
-2. **Tripo Battle Rifle.** Vincent called the current guns "awful" (2026-12-08) and chose Tripo for a pilot BR.
+2. **Keel loop 1 / PR #47 base** (desktop-tested draft line, 2027-01-01) — built on `02382331`, which joins:
+   - Draft **#41** (`69ef2bef` + desktop fixes `36a480d8`): Lumen FPS trim (`-SBNoKeelFpsTrim`), four visual
+     rough-spot fixes (`-SBNoKeelRoughFix`), and opt-in NASA photo-space windows (`-SBKeelPhotoSpace`; 53.44 MiB
+     LFS; painted `M_SB_KeelDeepSpace` remains the shipping default).
+   - Draft **#44** (`26df4868`): Keel visual pass 2 (`-SBNoKeelPass2`), `CsvProfile` diagnostics, and armor shots.
+   - Loop 1 additions (`mm/keel-loop/keel`, `7071763b` tested / `bbc6d293` docs): flat door landings
+     (`-SBNoKeelDoorLandings`: flank 270 cm, bridge side 240 cm, dock 372 cm), traversal fixes
+     (`-SBNoKeelTraversalFix`), visual pass 3 (`-SBNoKeelPass3`), FPS pass 3 (`-SBNoKeelFpsPass3`, renamed
+     deprecated `r.TranslucencyLightingVolumeDim` → `r.TranslucencyLightingVolume.Dim`), and map fixes
+     (`-SBNoSpawnFix`, `-SBNoKeelCenteredNav`, `-SBNoKeelHillShuffle`).
+   - Desktop results recorded in [COORDINATION.md](COORDINATION.md): `7071763b` build OK, **229/229** full
+     (111.3 FPS, 4 bots), Keel tour **67/67** (95.5 FPS), traversal **16/16**, 1080p fixed view **83.5 / 83.5 FPS**.
+     `5a2840c0` 1080p fixed-view 3-run median **83.4 FPS** (base 79.4, target 78.1); bot match **5/5** (89.7 FPS
+     vs base 85.8). Still open: human playtest, online test, armour readability shots.
+
+3. **Goal 2 drafts** (desktop-tested separate line on draft **#43**, `mm/keel-loop/goal2-final-review` at `95c774b6`,
+   exported as `keel-loop-goal2.patch.txt`): graphics presets, controller labels, menu map descriptions, rejoin,
+   lag compensation off by default (`sb.LagComp`), Sanctum sigils white/black.
+   - Desktop `95c774b6`: build OK, full **296/296**, Roadmap **42/42**, LagComp **26/26** (desktop released).
+   - Earlier `afc8d77e` (269/270) and `9ec95815` (295/296) hit the known ragdoll pile-up flake; base `14e5e5c5` was
+     245/246 (Roadmap 18/18). Open: simulated-lag run for `sb.LagComp`, human playtest, online test.
+
+4. **Guided practice drills draft** (uncompiled/untested): local branch `mm/shieldbreak-drills` (`5a993a0b`,
+   base `main` `43ea610b`; 20 drills from the Muse spec, noted in [KEEL_LOOP2_CHECKLIST.md](KEEL_LOOP2_CHECKLIST.md)).
+   Awaiting desktop build and verification; not pushed or merged.
+
+5. **Tripo Battle Rifle.** Vincent called the current guns "awful" (2026-12-08) and chose Tripo for a pilot BR.
    **He runs the Tripo generation and picks the model; never spend his Tripo/Higgsfield credits.** Once he drops
    the GLB in Documents, convert it like `Art/blender/import_tripo_soldier.py` did for the soldier, on a new PR.
-3. **Hands on guns** were redone on 2026-12-24 with one posed grip per gun (`Art/blender/pose_grips.py`, COORDINATION.md
-   top); awaiting Vincent's look check. The older grip branches (`fed2dadc`, `b50af110`) are superseded.
-4. **Reload visuals** (`claude/project-thread-cj978d` history, see below) are technically done but **not
+
+6. **Reload visuals** (`claude/project-thread-cj978d` history, see below) are technically done but **not
    approved by Vincent**. Don't build on them without his review.
-5. **Creekbed vertical slice** is paused until Keel is finished: [CREEKBED_SLICE_PLAN.md](CREEKBED_SLICE_PLAN.md).
+
+7. **Creekbed vertical slice** is paused until Keel is finished: [CREEKBED_SLICE_PLAN.md](CREEKBED_SLICE_PLAN.md).
    Outpost tooling (`BuildCreekbedOutpost.ps1`, `-SBNoCreekbedOutpost`) is merged.
-6. **Aim assist** is much stronger for mouse and controller since 2026-12-24 ([GAME_FEEL.md](GAME_FEEL.md)); awaiting
-   Vincent's feel check. The unmerged branch `claude/aim-assist` is superseded.
-7. Stale, superseded branches (leave alone, don't merge): `claude/project-thread-e45jnz` (draft PR #12, old Keel
-   Cradle), `claude/project-thread-sdxhnx` (draft PR #17, soldier v3, replaced by Soldier2),
-   `claude/project-thread-jmd5ge` (Wraith trooper, replaced by Soldier2).
+
+8. **Stale, superseded branches** (leave alone, don't merge): `claude/project-thread-e45jnz` (draft PR #12, old Keel
+   Cradle), `claude/project-thread-jmd5ge` (Wraith trooper, replaced by Soldier2). PR #17 (soldier v3) was closed
+   without merging on 2026-12-28. Old `claude/aim-assist` is superseded by PR #40.
 
 ## 4. Known test failures and flakes
 
+- `A body killed over another dead body lands on it` (ragdoll pile-up): intermittent across `main` and draft runs;
+  cause open.
 - `A hit jolts the first-person gun`: 0.45 vs 0.5 deg once; frame-rate dependent.
-- `The camera never sits inside a character` (bot match): intermittent.
-- `A body killed over another dead body lands on it`: intermittent on 2026-12-23 (1 of 3 runs passed); cause open.
+- `The camera never sits inside a character` (bot match / Keel tour overview camera): intermittent.
 - A cold worktree's first self-test can miss reload pose samples; run it again before calling it a regression.
+- Resolved: `Hands never pass through guns` **now passes** as of PR #40 (`sb.GripPoses`, default on).
 
 ## 5. Standing rules from Vincent (do not break these)
 

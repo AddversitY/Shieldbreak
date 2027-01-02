@@ -2,6 +2,7 @@
 
 #include "Shieldbreak.h"
 #include "ComponentRecreateRenderStateContext.h"
+#include "Components/AudioComponent.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -28,6 +29,8 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Game/ShieldbreakGameMode.h"
+#include "Game/ShieldbreakGameState.h"
+#include "Game/ShieldbreakKeelLayout.h"
 #include "Materials/Material.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
@@ -36,13 +39,37 @@
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "ProceduralMeshComponent.h"
+#include "Test/ShieldbreakNetworkTest.h"
 #include "TimerManager.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Weapons/ShieldbreakWeaponPickup.h"
 #include "Weapons/ShieldbreakPowerup.h"
 #include "Game/ShieldbreakGravLift.h"
+#include "Game/ShieldbreakKeelArtifacts.h"
 #include "Game/ShieldbreakMapArt.h"
 #include "Visuals/ShieldbreakArt.h"
+
+uint32 ShieldbreakKeelLayout::FromCommandLine()
+{
+	const TCHAR* Cmd = FCommandLine::Get();
+	uint32 Flags = 0;
+	// Keep the original negative controls: no traversal fix restores the old stair
+	// joints and bridge approach, no door landings restores the perpendicular chute.
+	if (!FParse::Param(Cmd, TEXT("SBNoKeelTraversalFix")))
+	{
+		Flags |= SBKeelBit_TraversalFix;
+		if (!FParse::Param(Cmd, TEXT("SBNoKeelB1"))) { Flags |= SBKeelBit_B1_Overwatch; }
+		if (!FParse::Param(Cmd, TEXT("SBNoKeelDoorLandings")))
+		{
+			Flags |= SBKeelBit_DoorLandings;
+			if (!FParse::Param(Cmd, TEXT("SBNoKeelB2"))) { Flags |= SBKeelBit_B2_FlankBalcony; }
+		}
+	}
+	if (!FParse::Param(Cmd, TEXT("SBNoKeelB3"))) { Flags |= SBKeelBit_B3_DockStairs; }
+	if (!FParse::Param(Cmd, TEXT("SBNoKeelB4"))) { Flags |= SBKeelBit_B4_CoverFlag; }
+	if (!FParse::Param(Cmd, TEXT("SBNoKeelB5"))) { Flags |= SBKeelBit_B5_SkillJumps; }
+	return Flags;
+}
 
 namespace ShieldbreakArenaPrivate
 {
@@ -123,14 +150,6 @@ namespace ShieldbreakArenaPrivate
 	}
 
 	// Keel traversal fix begin
-	/** Keel's doors and stairs: flush ramp tops, a little more floor at the overwatch stairs' foot, and no dressing standing
-	 *  in a doorway or across a flight. -SBNoKeelTraversalFix restores the old geometry and dressing exactly. It changes
-	 *  collision by a few centimetres, so a server and its clients must run with the same setting. */
-	bool KeelTraversalFixOn(FName MapId)
-	{
-		return MapId == FName(TEXT("Keel")) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelTraversalFix"));
-	}
-
 	/** The overwatch stairs' foot stood 170 cm from the window wall, beside the bridge's side doors: 70 cm more floor to
 	 *  turn on. Their top, width and the overwatch stay (26.6 to 29.1 degrees; the map rules allow 30). */
 	void WidenOverwatchStairFoot(FShieldbreakMapLayout& Layout)
@@ -146,23 +165,15 @@ namespace ShieldbreakArenaPrivate
 	}
 
 	// Keel door landings begin
-	/** A flat landing outside each of the four flank doors, which opened straight onto their stairs (Vincent, 2027-01-01).
-	 *  Part of the traversal fix: -SBNoKeelDoorLandings turns off only this, -SBNoKeelTraversalFix turns it off too. It changes
-	 *  collision, so a server and its clients must run with the same setting. */
-	bool KeelDoorLandingsOn(FName MapId)
-	{
-		return KeelTraversalFixOn(MapId) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelDoorLandings"));
-	}
-
 	/** The wall's outer face, the landing's outer edge and the stairs' new foot (distance from the map's long axis). */
 	constexpr double FlankWallY = 2030.0, FlankLandingY = 2300.0, FlankFootY = 3000.0;
 
-	/** One of the slabs AddFlankDoorLandings adds. */
+	/** The original landing or the wider B2 balcony. */
 	bool IsFlankLanding(const FShieldbreakMapBlock& Block)
 	{
 		const FVector Middle = (Block.Min + Block.Max) * 0.5, Size = Block.Max - Block.Min;
-		return FMath::IsNearlyEqual(FMath::Abs(Middle.X), 2550.0, 1.0) && FMath::IsNearlyEqual(FMath::Abs(Middle.Y), (FlankWallY + FlankLandingY) * 0.5, 1.0)
-			&& FMath::IsNearlyEqual(Size.Y, FlankLandingY - FlankWallY, 1.0) && FMath::IsNearlyEqual(Size.Z, 40.0, 1.0);
+		return (Middle.GetAbs().Equals(FVector(2550, 2165, 330), 1.0) && Size.Equals(FVector(500, 270, 40), 1.0))
+			|| (Middle.GetAbs().Equals(FVector(2400, 2180, 330), 1.0) && Size.Equals(FVector(800, 300, 40), 1.0));
 	}
 
 	/** True when a landing carries the floor on at Point. */
@@ -195,6 +206,206 @@ namespace ShieldbreakArenaPrivate
 		}
 	}
 	// Keel door landings end
+
+	// All edits are in map-local cm, before collision, dressing and the server's waypoint scan.
+	// Describe one quadrant, then reflect both corners (including their min/max order).
+	FBox KeelBounds(double X, double Y, const FVector& Low, const FVector& High)
+	{
+		FBox Bounds(ForceInit);
+		Bounds += FVector(X * Low.X, Y * Low.Y, Low.Z);
+		Bounds += FVector(X * High.X, Y * High.Y, High.Z);
+		return Bounds;
+	}
+
+	void AddKeelBlock(FShieldbreakMapLayout& Layout, const FBox& Bounds, const TCHAR* Style = TEXT("metal"))
+	{
+		Layout.Blocks.Add({ Bounds.Min, Bounds.Max, FLinearColor(0.23f, 0.24f, 0.26f), FName(Style) });
+	}
+
+	/** B1's shared top landing, which carries the rear deck's floor on at z 700. */
+	bool IsOverwatchLanding(const FShieldbreakMapBlock& Block)
+	{
+		return ((Block.Min + Block.Max) * 0.5).GetAbs().Equals(FVector(4750, 0, 525), 1.0)
+			&& (Block.Max - Block.Min).Equals(FVector(300, 900, 350), 1.0);
+	}
+
+	/** The part (from, to) of a wall cell From..To that B1's top landing does not cover. The landing is 9 m wide and the rear
+	 *  deck's cells are 4 m, so it ends 50 cm into the cells beside it. Cells it does not touch come back whole. */
+	FVector2D OverwatchFreeSpan(const FShieldbreakMapLayout& Layout, bool bAlongX, double Plane, double Z, double From, double To)
+	{
+		for (const FShieldbreakMapBlock& Block : Layout.Blocks)
+		{
+			if (bAlongX || !IsOverwatchLanding(Block) || !FMath::IsNearlyEqual(Block.Max.Z, Z, 1.0)
+				|| !FMath::IsNearlyEqual(FMath::Abs(Plane), 4900.0, 1.0) || Plane * Block.Min.X < 0.0)
+			{
+				continue;
+			}
+			if (From < Block.Max.Y && To > Block.Max.Y) { From = Block.Max.Y; }
+			if (From < Block.Min.Y && To > Block.Min.Y) { To = Block.Min.Y; }
+		}
+		return FVector2D(From, To);
+	}
+
+	// B1a. Climb inward along the rear wall to one shared top landing per bridge. The helm consoles
+	// stand 30 cm off the inner stringers. From Dock there is 820 cm before the first step.
+	void BuildOverwatch(FShieldbreakMapLayout& Layout)
+	{
+		for (FShieldbreakMapBlock& Block : Layout.Blocks)
+		{
+			const FVector Center = (Block.Min + Block.Max) * 0.5;
+			if (Center.GetAbs().Equals(FVector(5000, 0, 350), 1.0))
+			{
+				const FBox Rear = KeelBounds(FMath::Sign(Center.X), 1.0, FVector(4900, -2000, 0), FVector(5200, 2000, 700));
+				Block.Min = Rear.Min;
+				Block.Max = Rear.Max;
+			}
+			if (Center.GetAbs().Equals(FVector(4500, 750, 405), 1.0))
+			{
+				// The console's lip reaches 19 cm past its block, into the new flight at |x| 4600.
+				const double TowardMid = FMath::Sign(Center.X) * -30;
+				Block.Min.X += TowardMid;
+				Block.Max.X += TowardMid;
+			}
+		}
+		for (const double X : { -1.0, 1.0 })
+		{
+			AddKeelBlock(Layout, KeelBounds(X, 1.0, FVector(4600, -450, 350), FVector(4900, 450, 700)));
+		}
+		for (FShieldbreakMapRamp& Ramp : Layout.Ramps)
+		{
+			if (Ramp.Start.GetAbs().Equals(FVector(4100, 1250, 350), 1.0))
+			{
+				const double X = FMath::Sign(Ramp.Start.X), Y = FMath::Sign(Ramp.Start.Y);
+				Ramp.Start = FVector(X * 4750, Y * 1150, 350);
+				Ramp.End = FVector(X * 4750, Y * 450, 700);
+				// Fill down to the bridge deck. A thin flight leaves a crawl-in
+				// pocket between the consoles and the rear landing.
+				Ramp.Thickness = 320.f;
+			}
+		}
+	}
+
+	// B2. A 500 x 300 door apron plus a 300 x 300 turning square, open underneath.
+	// Keep the tall columns and their exact kit sizes, set back from both parallel flights.
+	void BuildFlankBalconies(FShieldbreakMapLayout& Layout)
+	{
+		for (FShieldbreakMapBlock& Block : Layout.Blocks)
+		{
+			const FVector Center = (Block.Min + Block.Max) * 0.5;
+			const FVector Key(FMath::Abs(Center.X), Center.Y, Center.Z);
+			const bool bBreach = Key.Equals(FVector(1800, 2450, 750), 1.0);
+			if (bBreach || Key.Equals(FVector(2050, -2500, 750), 1.0))
+			{
+				const FVector Offset = bBreach ? FVector(0, 260, 0) : FVector(FMath::Sign(Center.X) * 100, -210, 0);
+				Block.Min += Offset;
+				Block.Max += Offset;
+			}
+		}
+		for (FShieldbreakMapRamp& Ramp : Layout.Ramps)
+		{
+			if (Ramp.Start.GetAbs().Equals(FVector(2550, FlankWallY, 350), 1.0))
+			{
+				const double X = FMath::Sign(Ramp.Start.X), Y = FMath::Sign(Ramp.Start.Y);
+				AddKeelBlock(Layout, KeelBounds(X, Y, FVector(2000, FlankWallY, 310), FVector(2800, 2330, 350)));
+				Ramp.Width = 300.f;
+				Ramp.Start = FVector(X * 2000, Y * 2180, 350);
+				Ramp.End = FVector(X * 1300, Y * 2180, 0);
+			}
+		}
+	}
+
+	void BuildKeelLayout(FShieldbreakMapLayout& Layout, uint32 Flags)
+	{
+		if (Flags & SBKeelBit_B1_Overwatch)
+		{
+			BuildOverwatch(Layout);
+		}
+		else if (Flags & SBKeelBit_TraversalFix)
+		{
+			WidenOverwatchStairFoot(Layout);
+		}
+		if (Flags & SBKeelBit_B2_FlankBalcony)
+		{
+			BuildFlankBalconies(Layout);
+		}
+		else if (Flags & SBKeelBit_DoorLandings)
+		{
+			AddFlankDoorLandings(Layout);
+		}
+		if (Flags & SBKeelBit_B3_DockStairs)
+		{
+			// A flush dock stair would come within 130 cm of the old side opening
+			// across the band wall. Recenter the full 5 m opening at |y|=1500,
+			// leaving 280 cm to the flight and aligning with the centered bot grid.
+			// Without B1 the opening stays put, clear of the old overwatch stairs.
+			const bool bMoveDoors = ShieldbreakKeelLayout::BridgeDoorY(Flags) == 1500.0;
+			for (FShieldbreakMapBlock& Block : Layout.Blocks)
+			{
+				if (!bMoveDoors || FMath::Abs((Block.Min.X + Block.Max.X) * 0.5) != 3900 || Block.Max.Z != 1500)
+				{
+					continue;
+				}
+				for (double* Edge : { &Block.Min.Y, &Block.Max.Y })
+				{
+					if (FMath::Abs(*Edge) == 1400 || FMath::Abs(*Edge) == 1900)
+					{
+						*Edge -= FMath::Sign(*Edge) * 150;
+					}
+				}
+			}
+			for (FShieldbreakMapRamp& Ramp : Layout.Ramps)
+			{
+				if (Ramp.Start.GetAbs().Equals(FVector(3900, 2500, 350), 1.0))
+				{
+					Ramp.Start.Y = Ramp.End.Y = FMath::Sign(Ramp.Start.Y) * (FlankWallY + Ramp.Width * 0.5);
+				}
+			}
+		}
+
+		// B4 replaces the low crates in the firing lane. B5 reuses the coolant plinths
+		// for the lower step. Neither leaves an old block buried in the new geometry.
+		for (FShieldbreakMapBlock& Block : Layout.Blocks)
+		{
+			const FVector Center = (Block.Min + Block.Max) * 0.5;
+			const double X = FMath::Sign(Center.X), Y = FMath::Sign(Center.Y);
+			if ((Flags & SBKeelBit_B4_CoverFlag) && Center.GetAbs().Equals(FVector(3250, 1450, 415), 1.0))
+			{
+				// Join the band wall. Clear of the flanking and bridge aprons by 390 and 480 cm.
+				const FBox Baffle = KeelBounds(X, Y, FVector(3190, 1150, 350), FVector(3390, 1970, 560));
+				Block.Min = Baffle.Min;
+				Block.Max = Baffle.Max;
+			}
+			if ((Flags & SBKeelBit_B5_SkillJumps) && Center.GetAbs().Equals(FVector(900, 650, 65), 1.0))
+			{
+				const FBox Step = KeelBounds(X, Y, FVector(900, 450, 0), FVector(1100, 750, 210));
+				Block.Min = Step.Min;
+				Block.Max = Step.Max;
+				Block.Style = FName(TEXT("cover"));
+			}
+		}
+		for (const double X : { -1.0, 1.0 })
+		{
+			if (Flags & SBKeelBit_B4_CoverFlag)
+			{
+				// Command table and raised back screen against the window sill. Keep the
+				// flag and its pickup approach in place and shield standing defenders too.
+				AddKeelBlock(Layout, KeelBounds(X, 1.0, FVector(3930, -200, 350), FVector(4130, 200, 480)), TEXT("cover"));
+				AddKeelBlock(Layout, KeelBounds(X, 1.0, FVector(3930, -150, 480), FVector(4030, 150, 580)), TEXT("cover"));
+			}
+			if (Flags & SBKeelBit_B5_SkillJumps)
+			{
+				// Stagger against the existing outer catwalk plinths. Leave the lift
+				// landing on the pod axis and the crane arms completely clear.
+				AddKeelBlock(Layout, KeelBounds(X, 1.0, FVector(1000, 3100, 650), FVector(1200, 3250, 760)), TEXT("cover"));
+				for (const double Y : { -1.0, 1.0 })
+				{
+					AddKeelBlock(Layout, KeelBounds(X, Y, FVector(300, 300, 650), FVector(500, 400, 750)), TEXT("cover"));
+					// 210 + 220 + 220 cm to the pod, or jump to the deck from step one.
+					AddKeelBlock(Layout, KeelBounds(X, Y, FVector(700, 450, 0), FVector(900, 750, 430)), TEXT("cover"));
+				}
+			}
+		}
+	}
 
 	bool KeelPass3On(FName MapId)
 	{
@@ -568,35 +779,106 @@ void AShieldbreakArena::OnConstruction(const FTransform& Transform)
 	if (!bGeometryBuilt)
 	{
 		bGeometryBuilt = true;
-		MapId = ShieldbreakMaps::Build(MapId.IsNone() ? ShieldbreakMaps::GetDefaultMapId() : MapId, Layout);
-		// Keel traversal fix begin
-		if (ShieldbreakArenaPrivate::KeelTraversalFixOn(MapId))
-		{
-			ShieldbreakArenaPrivate::WidenOverwatchStairFoot(Layout);
-		}
-		if (ShieldbreakArenaPrivate::KeelDoorLandingsOn(MapId))
-		{
-			ShieldbreakArenaPrivate::AddFlankDoorLandings(Layout);
-		}
-		// Keel traversal fix end
-		LoadSurfaceMaterials();
-		BuildGeometry();
-		BuildTrim();
-		BuildSpireArt();
-		BuildMapArt();
-		BuildCreekbedOutposts();
-		BuildKeelDepth();
-		BuildCladding();
-		BuildScanArt();
-		BuildTerrainScan();
-		BuildSpawnPoints();
-		UE_LOG(LogShieldbreak, Log, TEXT("Built map %s (%s): %d blocks, %d ramps, %d lifts, %d spawns."), *Layout.DisplayName,
-			*Layout.InspiredBy, Layout.Blocks.Num(), Layout.Ramps.Num(), Layout.Lifts.Num(), Layout.Spawns.Num());
+		KeelLayoutFlags = ShieldbreakKeelLayout::FromCommandLine();
+		BuildLayout();
 	}
+}
+
+void AShieldbreakArena::BuildLayout()
+{
+	MapId = ShieldbreakMaps::Build(MapId.IsNone() ? ShieldbreakMaps::GetDefaultMapId() : MapId, Layout);
+	if (MapId == FName(TEXT("Keel")))
+	{
+		ShieldbreakArenaPrivate::BuildKeelLayout(Layout, KeelLayoutFlags);
+	}
+	else
+	{
+		KeelLayoutFlags = 0;
+	}
+	LoadSurfaceMaterials();
+	BuildGeometry();
+	BuildTrim();
+	BuildSpireArt();
+	BuildMapArt();
+	BuildCreekbedOutposts();
+	BuildKeelDepth();
+	ShieldbreakKeelArtifacts::Build(*this);
+	BuildCladding();
+	BuildScanArt();
+	BuildTerrainScan();
+	BuildSpawnPoints();
+	UE_LOG(LogShieldbreak, Log, TEXT("Built map %s (%s): %d blocks, %d ramps, %d lifts, %d spawns."), *Layout.DisplayName,
+		*Layout.InspiredBy, Layout.Blocks.Num(), Layout.Ramps.Num(), Layout.Lifts.Num(), Layout.Spawns.Num());
+	FShieldbreakNetworkTest::CheckKeelLayout(*this);
+}
+
+void AShieldbreakArena::SyncKeelLayoutFlags(uint32 AuthoritativeFlags)
+{
+	using namespace ShieldbreakKeelLayout;
+	if (MapId != FName(TEXT("Keel")) || (AuthoritativeFlags & AuthoritativeValid) == 0
+		|| KeelLayoutFlags == (AuthoritativeFlags & ~AuthoritativeValid))
+	{
+		return;
+	}
+	const uint32 OldFlags = KeelLayoutFlags;
+	ApplyKeelLayoutFlags(AuthoritativeFlags);
+	UE_LOG(LogShieldbreak, Log, TEXT("KeelLayoutFlags synced from server: 0x%08X (was 0x%08X)"), AuthoritativeFlags, OldFlags);
+}
+
+void AShieldbreakArena::ApplyKeelLayoutFlags(uint32 Flags)
+{
+	Flags &= ~ShieldbreakKeelLayout::AuthoritativeValid;
+	if (MapId != FName(TEXT("Keel")) || KeelLayoutFlags == Flags)
+	{
+		return;
+	}
+	ClearKeelLayoutComponents();
+	KeelLayoutFlags = Flags;
+	BuildLayout();
+	if (HasActorBegunPlay() && GetNetMode() != NM_DedicatedServer)
+	{
+		BuildInteriorLights();
+	}
+	if (bGraphBuilt)
+	{
+		bGraphBuilt = false;
+		BuildWaypointGraph();
+	}
+}
+
+void AShieldbreakArena::ClearKeelLayoutComponents()
+{
+	// The room dressing includes lights and rotor motors outside Pieces and Decorations.
+	// Keep the root and ambient audio. Separate world lights and lifts do not depend on these toggles.
+	TInlineComponentArray<UActorComponent*> Components(this);
+	for (UActorComponent* Component : Components)
+	{
+		if (Component == Root.Get() || Component->IsA<UAudioComponent>())
+		{
+			continue;
+		}
+		// Release the name before DestroyComponent marks the old object for collection.
+		Component->Rename(*MakeUniqueObjectName(this, Component->GetClass()).ToString(), nullptr,
+			REN_DontCreateRedirectors | REN_DoNotDirty | REN_NonTransactional);
+		Component->DestroyComponent();
+	}
+	Pieces.Reset();
+	Decorations.Reset();
+	Ceiling = nullptr;
+	KeelSpaceNote.Reset();
+	bKeelSpaceFellBack = false;
 }
 
 void AShieldbreakArena::BeginPlay()
 {
+	if (GetNetMode() == NM_Client)
+	{
+		const AShieldbreakGameState* State = GetWorld()->GetGameState<AShieldbreakGameState>();
+		if (State && State->GetMapId() == MapId)
+		{
+			SyncKeelLayoutFlags(State->GetKeelLayoutFlags());
+		}
+	}
 	Super::BeginPlay();
 
 	// Lifts exist on every machine so the owning client can predict its launch.
@@ -807,7 +1089,10 @@ UStaticMeshComponent* AShieldbreakArena::AddBox(const FVector& Center, const FVe
 {
 	// Blocks, then ramps, are built in layout order on every machine. Never rely on the
 	// process-wide auto-name counter: it differs between listen server and joining clients.
-	const FName PieceName(*FString::Printf(TEXT("Piece_%03d"), Pieces.Num()));
+	// A provisional Keel piece must not resolve as the server's movement base for a different layout.
+	const FName PieceName(MapId == FName(TEXT("Keel"))
+		? *FString::Printf(TEXT("Piece_%03d_Keel%02X"), Pieces.Num(), KeelLayoutFlags)
+		: *FString::Printf(TEXT("Piece_%03d"), Pieces.Num()));
 	UStaticMeshComponent* Piece = NewObject<UStaticMeshComponent>(this, PieceName, RF_Transient);
 	if (!Piece)
 	{
@@ -851,7 +1136,7 @@ UStaticMeshComponent* AShieldbreakArena::AddRamp(const FVector& Start, const FVe
 	// Keel traversal fix begin
 	// The overlap at the high end carries on up the slope, so it stood 6 to 7 cm over the landing (in the flank doors, right in
 	// the doorway). Keep only the low one, which sinks under the floor. Keel only: other maps' collision is unchanged.
-	if (ShieldbreakArenaPrivate::KeelTraversalFixOn(MapId) && !FMath::IsNearlyEqual(Start.Z, End.Z, 1.0))
+	if ((KeelLayoutFlags & SBKeelBit_TraversalFix) && !FMath::IsNearlyEqual(Start.Z, End.Z, 1.0))
 	{
 		Length -= 15.f;
 		Center += Delta.GetSafeNormal() * (End.Z > Start.Z ? -7.5 : 7.5);
@@ -1618,7 +1903,8 @@ void AShieldbreakArena::BuildMapArt()
 				}
 				for (const double X : { -3900.0, 3900.0 })
 				{
-					DoorFrames.Add(FTransform(FRotator(0.f, 90.f, 0.f), FVector(X, Side * 1650.0, 350.0), FrameScale));   // window-wall doors at y +-1400..1900 (2026-12-07)
+					const double BridgeY = ShieldbreakKeelLayout::BridgeDoorY(KeelLayoutFlags);
+					DoorFrames.Add(FTransform(FRotator(0.f, 90.f, 0.f), FVector(X, Side * BridgeY, 350.0), FrameScale));
 				}
 			}
 			// Option B (2026-11-21): the alien ship gets hand-modelled angular portals (Art/blender/build_keel_columns.py)
@@ -1665,7 +1951,7 @@ void AShieldbreakArena::BuildMapArt()
 							// Where stairs fall away right at the wall (the four flank doors without their landings), the cowl and its floor sill stuck out 60 cm
 							// over the flight. Keep the sill on the top tread (800 cm / 24 steps): 60 cm at 55% is 33 cm.
 							const FVector Face = At.GetLocation() + Out * 30.0 + FVector(0.0, 0.0, Layout.FloorZ);
-							const bool bOverStairs = ShieldbreakArenaPrivate::KeelTraversalFixOn(MapId)
+							const bool bOverStairs = (KeelLayoutFlags & SBKeelBit_TraversalFix)
 								&& Layout.Ramps.ContainsByPredicate([&Face](const FShieldbreakMapRamp& Ramp)
 								{
 									const FVector& High = Ramp.Start.Z > Ramp.End.Z ? Ramp.Start : Ramp.End;
@@ -2201,8 +2487,8 @@ bool AShieldbreakArena::BuildKeelPackKit()
 		});
 	};
 	const FVector Half(Layout.HalfExtent.X, Layout.HalfExtent.Y, 0.0);
-	const bool bTraversalFix = bAlienSlice && ShieldbreakArenaPrivate::KeelTraversalFixOn(MapId);   // Keel traversal fix
-	const bool bDoorLandings = bAlienSlice && ShieldbreakArenaPrivate::KeelDoorLandingsOn(MapId);   // Keel door landings
+	const bool bTraversalFix = bAlienSlice && (KeelLayoutFlags & SBKeelBit_TraversalFix);   // Keel traversal fix
+	const bool bDoorLandings = bAlienSlice && (KeelLayoutFlags & (SBKeelBit_DoorLandings | SBKeelBit_B2_FlankBalcony));   // Keel door landings
 	int32 WallCount = 0, FloorCount = 0;
 	uint32 Hash = 17;
 	struct FFace { FVector Normal; double Plane; double A0, A1; double Thickness; bool bAlongX; };
@@ -2244,7 +2530,9 @@ bool AShieldbreakArena::BuildKeelPackKit()
 				}
 				if (Console)
 				{
-					Console->AddInstance(FTransform(FRotator(0.f, BlockCenter.X > 0.0 ? 180.f : 0.f, 0.f), FVector(BlockCenter.X, BlockCenter.Y, Block.Min.Z)));
+					// B1's stair curb stands 21.5 cm proud of the flight. 12 cm more, for the mesh only, keeps the lip out of it.
+					const double Nudge = (KeelLayoutFlags & SBKeelBit_B1_Overwatch) ? FMath::Sign(BlockCenter.X) * -12.0 : 0.0;
+					Console->AddInstance(FTransform(FRotator(0.f, BlockCenter.X > 0.0 ? 180.f : 0.f, 0.f), FVector(BlockCenter.X + Nudge, BlockCenter.Y, Block.Min.Z)));
 					continue;
 				}
 			}
@@ -2270,20 +2558,37 @@ bool AShieldbreakArena::BuildKeelPackKit()
 				}
 				ColumnSets.Remove(TEXT("KeelShell_") + TallPiece);
 			}
-			const FString ColumnName = FString(bColumn ? TEXT("SM_SB_Kit_AlienColumn_") : TEXT("SM_SB_Kit_AlienPlinth_")) + FString::Printf(TEXT("%dx%dx%d"), FMath::RoundToInt(ColumnSize.X),
-				FMath::RoundToInt(ColumnSize.Y), FMath::RoundToInt(ColumnSize.Z));
-			UInstancedStaticMeshComponent*& Set = ColumnSets.FindOrAdd(ColumnName);
+			// Share existing plinth instances for the pod rims and the command screen.
+			FVector Authored = ColumnSize;
+			if (bPlinth && ColumnSize.Equals(FVector(200, 100, 100), 1.0)) { Authored = FVector(200, 150, 110); }
+			if (bPlinth && ColumnSize.Equals(FVector(100, 300, 100), 1.0)) { Authored = FVector(200, 300, 110); }
+			const FString ColumnName = FString(bColumn ? TEXT("SM_SB_Kit_AlienColumn_") : TEXT("SM_SB_Kit_AlienPlinth_")) + FString::Printf(TEXT("%dx%dx%d"), FMath::RoundToInt(Authored.X),
+				FMath::RoundToInt(Authored.Y), FMath::RoundToInt(Authored.Z));
+			// Keep the catwalk panels separate from the pod rims and other plinths using this mesh.
+			const bool bCatwalkCover = (KeelLayoutFlags & SBKeelBit_B5_SkillJumps)
+				&& FVector(FMath::Abs(BlockCenter.X), BlockCenter.Y, BlockCenter.Z).Equals(FVector(1100, 3175, 705), 1.0);
+			UInstancedStaticMeshComponent*& Set = ColumnSets.FindOrAdd(bCatwalkCover ? ColumnName + TEXT("_Catwalk") : ColumnName);
 			if (!Set)
 			{
 				if (UStaticMesh* ColumnMesh = ShieldbreakArt::Load<UStaticMesh>(*FString::Printf(TEXT("/Game/Shieldbreak/Art/MapKit/%s.%s"), *ColumnName, *ColumnName)))
 				{
 					Set = MakeSet(ColumnMesh);
 					ApplyKitSurfaces(Set, ShieldbreakMapArt::GetLook(MapId), 0.f);
+					// The recessed face panels share ShellPlate. Leave the steel trim alone.
+					const int32 Panel = bCatwalkCover ? Set->GetMaterialIndex(TEXT("M_ShellPlate")) : INDEX_NONE;
+					if (Panel != INDEX_NONE)
+					{
+						if (UMaterialInstanceDynamic* Finish = Set->CreateDynamicMaterialInstance(Panel))
+						{
+							Finish->SetScalarParameterValue(TEXT("Roughness"), 0.58f);
+						}
+					}
 				}
 			}
 			if (Set)
 			{
-				Set->AddInstance(FTransform(FRotator::ZeroRotator, FVector((Block.Min.X + Block.Max.X) * 0.5, (Block.Min.Y + Block.Max.Y) * 0.5, Block.Min.Z)));
+				const FVector Scale(ColumnSize.X / Authored.X, ColumnSize.Y / Authored.Y, ColumnSize.Z / Authored.Z);
+				Set->AddInstance(FTransform(FRotator::ZeroRotator, FVector(BlockCenter.X, BlockCenter.Y, Block.Min.Z), Scale));
 				continue;
 			}
 		}
@@ -2455,6 +2760,13 @@ bool AShieldbreakArena::BuildKeelPackKit()
 						continue;   // the shell bay covers this column
 					}
 					const double Along = Face.A0 + (Column + 0.5) * Width;
+					// B1: the edge strip and panel stop where the overwatch's top landing carries the floor on.
+					FVector2D Open(Along - Width * 0.5, Along + Width * 0.5);
+					if (bAlienSlice && (KeelLayoutFlags & SBKeelBit_B1_Overwatch))
+					{
+						Open = ShieldbreakArenaPrivate::OverwatchFreeSpan(Layout, Face.bAlongX, Face.Plane, Block.Max.Z, Open.X, Open.Y);
+					}
+					const double OpenMid = (Open.X + Open.Y) * 0.5, OpenWidth = Open.Y - Open.X;
 					for (int32 Row = 0; Row < Rows; ++Row)
 					{
 						const double MidZ = Z0 + (Row + 0.5) * RowHeight;
@@ -2468,7 +2780,7 @@ bool AShieldbreakArena::BuildKeelPackKit()
 						{
 							// A smooth mauve skin over this cell (the cube is 100 cm), 1 cm proud of the face.
 							const FRotator Skin(0.f, Yaw, 0.f);
-							const FVector CellBase(OnFace.X, OnFace.Y, Z0 + Row * RowHeight);
+							const FVector CellBase(Face.bAlongX ? OpenMid : OnFace.X, Face.bAlongX ? OnFace.Y : OpenMid, Z0 + Row * RowHeight);
 							const bool bGlyphCell = Row == 0 && RowHeight > 250.0 && (Column % 3) == 1;
 							// Light seams: a thin violet slit glowing in the gap between two panels, every fourth column, floor to
 							// ceiling (Midship's vertical light lines). -SBNoKeelLightSeams turns them off.
@@ -2542,11 +2854,11 @@ bool AShieldbreakArena::BuildKeelPackKit()
 									TArray<FVector2D, TInlineAllocator<4>> Parts;
 									if (bTraversalFix)
 									{
-										Parts = ShieldbreakArenaPrivate::RampFreeEdge(Layout, Face.bAlongX, Face.Plane, Block.Max.Z, Along - Width * 0.5, Along + Width * 0.5);
+										Parts = ShieldbreakArenaPrivate::RampFreeEdge(Layout, Face.bAlongX, Face.Plane, Block.Max.Z, Open.X, Open.Y);
 									}
 									else
 									{
-										Parts.Add(FVector2D(Along - Width * 0.5, Along + Width * 0.5));
+										Parts.Add(Open);
 									}
 									for (const FVector2D& Part : Parts)
 									{
@@ -2611,11 +2923,11 @@ bool AShieldbreakArena::BuildKeelPackKit()
 								// The variants are deeper (30 and 39 cm); squash them to panel A's 27 cm so none pokes through the
 								// space windows set into the wall.
 								const double Depth = PanelSet == PanelsC ? 27.0 / 39.0 : PanelSet == PanelsB ? 27.0 / 30.0 : 1.0;
-								PanelSet->AddInstance(FTransform(Skin, CellBase + Face.Normal * 1.0, FVector(Width / 400.0, Depth, RowHeight / 400.0)));
+								PanelSet->AddInstance(FTransform(Skin, CellBase + Face.Normal * 1.0, FVector(OpenWidth / 400.0, Depth, RowHeight / 400.0)));
 							}
 							else
 							{
-								SkinWalls->AddInstance(FTransform(Skin, OnFace + Face.Normal * 1.5, FVector(Width / 100.0, 0.02, RowHeight / 100.0)));
+								SkinWalls->AddInstance(FTransform(Skin, CellBase + FVector(0.0, 0.0, RowHeight * 0.5) + Face.Normal * 1.5, FVector(OpenWidth / 100.0, 0.02, RowHeight / 100.0)));
 							}
 							if (Glyphs && Row == 0 && RowHeight > 250.0 && (Column % 3) == 1)
 							{
@@ -2814,6 +3126,16 @@ bool AShieldbreakArena::BuildKeelPackKit()
 				continue;
 			}
 			const double Side = Middle.Y > 0.0 ? 1.0 : -1.0;
+			if (KeelLayoutFlags & SBKeelBit_B2_FlankBalcony)
+			{
+				// Stairs now leave the inboard end. Wrap only the two exposed edges.
+				const double X = FMath::Sign(Middle.X);
+				RampEdges->AddInstance(FTransform(FRotator(0.f, Side > 0 ? 0.f : 180.f, 0.f),
+					FVector(Middle.X, Side * 2330, Block.Max.Z), FVector(8, 1, 1)));
+				RampEdges->AddInstance(FTransform(FRotator(0.f, X > 0 ? -90.f : 90.f, 0.f),
+					FVector(X * 2800, Middle.Y, Block.Max.Z), FVector(3, 1, 1)));
+				continue;
+			}
 			const FVector Scale((Block.Max.Y - Block.Min.Y + 4.0) / 100.0, 1.0, 1.0);
 			// The mesh runs along its X with its outer face on +Y: at yaw 90 that faces -X, at yaw -90 +X.
 			RampEdges->AddInstance(FTransform(FRotator(0.f, 90.f, 0.f), FVector(Block.Min.X, Middle.Y + Side * 2.0, Block.Max.Z), Scale));
@@ -2836,6 +3158,13 @@ bool AShieldbreakArena::BuildKeelPackKit()
 			const FVector Side = Along.RotateVector(FVector(0.0, Ramp.Width * 0.5, 0.0));
 			RampEdges->AddInstance(FTransform(Along, Middle + Side, FVector(Length / 100.0, 1.0, 1.0)));
 			RampEdges->AddInstance(FTransform(Along * FQuat(FVector::UpVector, PI), Middle - Side, FVector(Length / 100.0, 1.0, 1.0)));
+			// Cap the 9 cm curb on the exposed (+Y) side of both Breach flights with the existing pearl strip.
+			if (ColumnSeam && (KeelLayoutFlags & SBKeelBit_B2_FlankBalcony)
+				&& Ramp.Start.Y > 0 && Ramp.Start.GetAbs().Equals(FVector(2000, 2180, 350), 1.0))
+			{
+				const FVector Cap = Middle + FVector(0, Ramp.Width * 0.5 + 2.0, 0) + Along.RotateVector(FVector(0, 0, 10));
+				Underglow->AddInstance(FTransform(Along, Cap, FVector(Length / 100.0, 0.10, 0.025)));
+			}
 		}
 		// Sloped walkways (the "ramp" style, steeper than 8 degrees) become flights of the pack's step piece: one tread
 		// every 15 cm of rise, each touching the collision slope at its back edge, so the walking surface stays the
@@ -3962,6 +4291,11 @@ void AShieldbreakArena::BuildInteriorLights()
 			{
 				At = FVector(IX == 1 ? -2400.0 : 2400.0, 2600.0, LampZ);
 			}
+			else if (bAdjustBreach && IX == 2 && IY == 2)
+			{
+				// Move the fixture and its spot together, clear of the Tourniquet hinge in a03 and a04.
+				At.X -= 240.0;
+			}
 			// No margin on Z: the lamps hang 40 cm under the ceiling slab, so a 50 cm margin counted every lamp as inside
 			// the ceiling and Keel had none at all (R38: "0 interior spot lamps"; its halls were lit only by the amber
 			// trim's bounce light, which is why they read orange).
@@ -3976,7 +4310,12 @@ void AShieldbreakArena::BuildInteriorLights()
 			const bool bUnderCanopy = MapId == FName(TEXT("Keel")) && FMath::Abs(FMath::Abs(At.X) - 4300.0) < 600.0 && FMath::Abs(At.Y) < 700.0
 				&& ShieldbreakArenaPrivate::KeelShellOn(MapId) && !FParse::Param(FCommandLine::Get(), TEXT("SBNoKeelDepth"))
 				&& ShieldbreakArenaPrivate::LoadKeelShell(TEXT("CommandCanopy")) != nullptr;
-			if (bInside || bUnderCanopy)
+			// Keep the original light exclusions when B2 relocates the columns.
+			// Otherwise the default grid gains two movable lights over Galleries.
+			const bool bFormerColumn = (KeelLayoutFlags & SBKeelBit_B2_FlankBalcony)
+				&& ((FMath::Abs(FMath::Abs(At.X) - 2050.0) < 200.0 && FMath::Abs(At.Y + 2500.0) < 200.0)
+					|| (FMath::Abs(FMath::Abs(At.X) - 1800.0) < 250.0 && FMath::Abs(At.Y - 2450.0) < 200.0));
+			if (bInside || bUnderCanopy || bFormerColumn)
 			{
 				continue;
 			}
@@ -4583,6 +4922,20 @@ void AShieldbreakArena::BuildWaypointGraph()
 	const FCollisionShape Capsule = FCollisionShape::MakeCapsule(38.f, 90.f);
 	TArray<FVector> Feet;
 
+	// Bots choose random waypoints to roam to, but cannot plan a skill jump.
+	// Keep scanning below cover without making its top a destination.
+	TArray<const UPrimitiveComponent*> JumpCover;
+	if (KeelLayoutFlags & (SBKeelBit_B4_CoverFlag | SBKeelBit_B5_SkillJumps))
+	{
+		for (int32 Index = 0; Index < Layout.Blocks.Num(); ++Index)
+		{
+			if (Layout.Blocks[Index].Style == FName(TEXT("cover")) && Pieces.IsValidIndex(Index))
+			{
+				JumpCover.Add(Pieces[Index].Get());
+			}
+		}
+	}
+
 	const float HalfX = static_cast<float>(Layout.HalfExtent.X) - 120.f;
 	const float HalfY = static_cast<float>(Layout.HalfExtent.Y) - 120.f;
 	// Center Keel's grid to sample the middle of both narrow crane arms at Y = 0.
@@ -4613,11 +4966,29 @@ void AShieldbreakArena::BuildWaypointGraph()
 				const bool bWalkable = Hit.ImpactNormal.Z >= 0.7f;
 				const bool bFits = !World->OverlapAnyTestByObjectType(Surface + FVector(0.f, 0.f, 97.f), FQuat::Identity,
 					FCollisionObjectQueryParams(ECC_WorldStatic), Capsule, Params);
-				if (bWalkable && bFits)
+				if (bWalkable && bFits && !JumpCover.Contains(Hit.GetComponent()))
 				{
 					Feet.Add(Surface);
 				}
 				TopZ = static_cast<float>(ToWorld.InverseTransformPosition(Surface).Z) - 5.f;
+			}
+		}
+	}
+
+	// The 300 cm rear deck lies entirely beyond the last centered grid column
+	// (|x| = 4800). Sample its spine on both sides of the shared landing.
+	if (KeelLayoutFlags & SBKeelBit_B1_Overwatch)
+	{
+		for (const double X : { -1.0, 1.0 })
+		{
+			for (int32 Row = -6; Row <= 6; ++Row)
+			{
+				const FVector Foot = ToWorld.TransformPosition(FVector(X * 5050, Row * NavGridStep, 700));
+				if (!World->OverlapAnyTestByObjectType(Foot + FVector(0, 0, 97), FQuat::Identity,
+					FCollisionObjectQueryParams(ECC_WorldStatic), Capsule, Params))
+				{
+					Feet.Add(Foot);
+				}
 			}
 		}
 	}

@@ -5,6 +5,7 @@
 #include "Algo/Sort.h"
 #include "Game/ShieldbreakArena.h"
 #include "Game/ShieldbreakGameMode.h"
+#include "Game/ShieldbreakKeelLayout.h"
 #include "GameFramework/PlayerState.h"
 #include "Net/UnrealNetwork.h"
 #include "Player/ShieldbreakPlayerState.h"
@@ -30,6 +31,7 @@ void AShieldbreakGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>
 	DOREPLIFETIME(AShieldbreakGameState, bTeamGame);
 	DOREPLIFETIME(AShieldbreakGameState, GameType);
 	DOREPLIFETIME(AShieldbreakGameState, MapId);
+	DOREPLIFETIME(AShieldbreakGameState, KeelLayoutFlags);
 	DOREPLIFETIME(AShieldbreakGameState, TeamScores);
 }
 
@@ -41,16 +43,36 @@ void AShieldbreakGameState::BeginPlay()
 		if (Rules->IsFrontEnd()) { return; }
 	}
 
-	// The arena is not replicated; every machine builds the same deterministic copy locally. On clients the
-	// replicated MapId has normally arrived by now; OnRep_MapId rebuilds if it changes later.
-	AShieldbreakArena::EnsureLocal(GetWorld(), MapId);
+	EnsureLocalArena();
 }
 
 void AShieldbreakGameState::OnRep_MapId()
 {
 	if (HasActorBegunPlay())
 	{
-		AShieldbreakArena::EnsureLocal(GetWorld(), MapId);
+		EnsureLocalArena();
+	}
+}
+
+void AShieldbreakGameState::OnRep_KeelLayoutFlags()
+{
+	if (HasActorBegunPlay() && MapId == FName(TEXT("Keel")))
+	{
+		EnsureLocalArena();
+	}
+}
+
+void AShieldbreakGameState::EnsureLocalArena()
+{
+	// MapId and the flags can arrive in either order. Wait for the map before building its arena.
+	if (MapId.IsNone())
+	{
+		return;
+	}
+	AShieldbreakArena* Arena = AShieldbreakArena::EnsureLocal(GetWorld(), MapId);
+	if (Arena && !HasAuthority())
+	{
+		Arena->SyncKeelLayoutFlags(KeelLayoutFlags);
 	}
 }
 
@@ -59,6 +81,15 @@ void AShieldbreakGameState::SetMapId(FName NewMapId)
 	if (HasAuthority())
 	{
 		MapId = NewMapId;
+		ForceNetUpdate();
+	}
+}
+
+void AShieldbreakGameState::SetKeelLayoutFlags(uint32 Flags)
+{
+	if (HasAuthority())
+	{
+		KeelLayoutFlags = Flags | ShieldbreakKeelLayout::AuthoritativeValid;
 		ForceNetUpdate();
 	}
 }

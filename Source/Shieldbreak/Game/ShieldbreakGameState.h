@@ -64,6 +64,8 @@ public:
 	void SetGameType(EShieldbreakGameType NewGameType);
 	/** Server: which map layout every machine builds. */
 	void SetMapId(FName NewMapId);
+	/** Server: publish the collision options used by the arena built during InitGame. */
+	void SetKeelLayoutFlags(uint32 Flags);
 	/** Adds (or with a negative delta, removes) team points. */
 	void AddTeamScore(uint8 Team, int32 Delta);
 
@@ -85,6 +87,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Shieldbreak") bool IsTeamGame() const { return bTeamGame; }
 	UFUNCTION(BlueprintPure, Category = "Shieldbreak") EShieldbreakGameType GetGameType() const { return GameType; }
 	UFUNCTION(BlueprintPure, Category = "Shieldbreak") FName GetMapId() const { return MapId; }
+	uint32 GetKeelLayoutFlags() const { return KeelLayoutFlags; }
 	UFUNCTION(BlueprintPure, Category = "Shieldbreak") int32 GetTeamScore(uint8 Team) const { return TeamScores.IsValidIndex(Team) ? TeamScores[Team] : 0; }
 
 	/** Non-spectator players by kills (desc), then deaths (asc), then join order. */
@@ -124,7 +127,13 @@ protected:
 	virtual void BeginPlay() override;
 
 	UFUNCTION() void OnRep_MapId();
+	UFUNCTION() void OnRep_KeelLayoutFlags();
 
 private:
+	void EnsureLocalArena();
 	float GetServerTimeNow() const;
+
+	/** Bit 31 distinguishes an authoritative all-off layout from a value not yet received. */
+	UPROPERTY(ReplicatedUsing = OnRep_KeelLayoutFlags)
+	uint32 KeelLayoutFlags = 0;
 };
