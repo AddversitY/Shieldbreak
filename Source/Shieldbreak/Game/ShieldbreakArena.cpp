@@ -31,6 +31,7 @@
 #include "Game/ShieldbreakGameMode.h"
 #include "Game/ShieldbreakGameState.h"
 #include "Game/ShieldbreakKeelLayout.h"
+#include "Game/ShieldbreakKeelLoop3Visuals.h"
 #include "Materials/Material.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
@@ -823,6 +824,7 @@ void AShieldbreakArena::BuildLayout()
 	BuildScanArt();
 	BuildTerrainScan();
 	BuildSpawnPoints();
+	ShieldbreakKeelLoop3Visuals::Apply(*this, CubeMesh, GlowMaterial);
 	UE_LOG(LogShieldbreak, Log, TEXT("Built map %s (%s): %d blocks, %d ramps, %d lifts, %d spawns."), *Layout.DisplayName,
 		*Layout.InspiredBy, Layout.Blocks.Num(), Layout.Ramps.Num(), Layout.Lifts.Num(), Layout.Spawns.Num());
 	FShieldbreakNetworkTest::CheckKeelLayout(*this);
