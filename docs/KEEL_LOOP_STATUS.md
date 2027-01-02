@@ -1,7 +1,8 @@
 # Keel Finish Loop — Status & Desktop Test Plan
 
 **Loop base:** `mm/keel-loop/base` at `02382331` (`#44` `26df4868` merged with `#41` desktop fixes `36a480d8`; upstream `main` at `43ea610b`).
-**Prepared:** 2027-01-01 (cloud, docs only — **uncompiled and untested in Unreal**).
+**Integrated loop branch:** `mm/keel-loop/keel` (all loop changes below are **uncompiled and untested in Unreal**).
+**Prepared / updated:** 2027-01-01 (cloud, docs only — **uncompiled and untested in Unreal**).
 **Target:** Finish Keel visually and fix the awkward doors/stairs minimally, with **no FPS regression** against the **78.1 FPS** pre-beauty 1080p fixed-view target.
 
 ---
@@ -46,7 +47,66 @@
 
 ---
 
-## 2. Recorded desktop numbers (exact, from `COORDINATION.md` and CSV)
+## 2. This loop's changes (`mm/keel-loop/keel`) — **UNCOMPILED / UNTESTED**
+
+All changes below sit on top of `mm/keel-loop/base` (`02382331`). None have been compiled, run, measured, or visually reviewed in Unreal.
+
+### Traversal fixes (Claude Opus 5.6, `8b055fd0`) — **UNCOMPILED / UNTESTED**
+
+- **Toggle:** `-SBNoKeelTraversalFix` restores the old geometry and dressing. **Use the same setting on server and clients** because the fix moves collision by a few centimetres.
+- **Code:** `Source/Shieldbreak/Game/ShieldbreakArena.cpp` (blocks marked `Keel traversal fix begin/end`; overwatch stair foot adjustment applied at runtime in `WidenOverwatchStairFoot` so the toggle works — `Design/maps/shieldbreak_maps.py` and `ShieldbreakMapsData.cpp` still say `4100` until approved).
+- **Two worst offenders fixed:**
+  1. Leaning `78 cm` parapet/slab with a glow line crossed the full width of the top step of the Breach catwalk stairs and Galleries walkway stairs (plus a hull bay and two ribs standing on the catwalk steps).
+  2. Flank doors opened straight onto stairs with a `6 cm` bump in the doorway, a raised edge strip across it, and a sill overhanging the steps.
+- **Summary of fixes (offline Python check of placement and mesh bounds; no Unreal run):**
+  - Ramp tops no longer overlap the landing by `5.9–6.7 cm` (`AddRamp`, all 22 Keel ramps; low end unchanged).
+  - Removed 2 wall bays and 4 ribs standing on the Breach catwalk stairs (`x = ±3730..±3337`, replaced with plain wall panels) and removed the bay/rib `20 cm` outside each of the 4 bridge side doors.
+  - Widened the overwatch stair foot turn area from `170 cm` to `240 cm` (foot `x = ±4100` → `±4170`, slope `26.6°` → `29.1°`; top, width, and overwatch unchanged).
+  - Shortened flank door arches to `65%` depth on the stair face so the sill lies on the top step; cut back `20` edge-strip crossings across ramp ends.
+  - Left door, window, and trench-mouth jambs bare (removed panels protruding `28.5 cm` into jambs, only where a lintel exists); removed skirting floating `8 cm` over the bridge window sill.
+  - Removed the `78 cm` parapet across the top of the catwalk and walkway stairs (long edges keep it) and removed `3` brain tanks blocking stair flights (1 over `+X` Galleries walkway stairs, 2 half-buried in overwatch stairs).
+  - **Not changed:** stair treads (up to `15 cm` over the collision ramp — requires hiding 20 ramp slabs and closing undersides in a separate visual pass); bridge door arch overlap (buried in wall, harmless).
+- **Expected cost (not yet measured):** No new mesh types, lights, or ticks. Wall bays `48 → 42`, ribs `72 → 64`, edge strips `82 → 76`, panels `694 → 676`, skirting slabs `254 → 216` (and matching glow strips), brain tanks `26 → 23`, tank lights `24 → 23`, vault plates `48 → 54` (`48` tris each).
+- **Traversal self-tests & cameras:** New `Source/Shieldbreak/Test/ShieldbreakKeelTraversalSteps.cpp` (hooked into `ShieldbreakSelfTest.cpp` / `.h`). Keel only, part of the normal Keel map tour, filterable via `-SBTestFilter=traversal`: checks standing capsule clearance through all 12 deck doors and 22 ramps, threshold/ramp-end lip ≤ `1 cm`, dressing/strip crossings, and bot walks through flank door, catwalk stairs, and overwatch stairs. With `-SBNoKeelTraversalFix`, issues log as `INFO traversal fix off: ... NOT clear` instead of failing. `-SBTraversalShots` captures 15 cameras (`t01`–`t15`, red side; Galleries tank at `(1570, -3600, 562)` is on the blue side with no camera).
+- **Open decisions for Vincent:** landing outside flank doors; larger overwatch stair rework if `240 cm` still feels tight; whether to keep non-colliding edge parapets along catwalk/walkway edges.
+- **Note:** Written before `docs/KEEL_MAP_DESIGN_REVIEW.md` (A2) landed, so A2 items are not included.
+
+### Visual pass 3 (GPT-6.3 Astra, `691efff3`) — **UNCOMPILED / UNTESTED**
+
+- **Toggle:** `-SBNoKeelPass3` restores [Visual pass 2](KEEL_VISUAL_PASS2.md) independently of `-SBNoKeelPass2`, `-SBNoKeelRoughFix`, `-SBNoKeelFpsTrim`, and window flags.
+- **Scope (`Source/Shieldbreak/Game/ShieldbreakArena.cpp`, details in [KEEL_VISUAL_PASS3.md](KEEL_VISUAL_PASS3.md)):**
+  - Deck doors & trench mouths: existing arch/threshold inlay and `M_AlienRose` keystones emit amber `(1, 0.56, 0.20)` so exits read warmly instead of competing with blue wall/rib lights.
+  - Jambs & thresholds: lighter steel `(0.16, 0.16, 0.17)`, metallic `0.72`, roughness `0.46`.
+  - Bays, structural ribs, and ledges: blue/cyan slots become neutral guides `(0.44, 0.44, 0.44)` (pearl wall-foot/column lines from pass 2 stay).
+  - Overhead structure & reactor (canopy, louvres, trusses, torn ribs, cells, crown): quieter neutral `(0.30, 0.30, 0.30)` (warm lamps and amber cores unchanged).
+  - Bridge lighting: 4 upward canopy spots become neutral `(0.64, 0.64, 0.64)`; fallback bridge fills (when canopy kit is absent) match at neutral `0.85` / `60 cd` each. Downlights stay warm.
+  - Bridge numbers `01` / `02`: warm grey paint `(0.48, 0.47, 0.44)`.
+- **Expected cost (not yet measured):** 6 dynamic material instances created once on `M_SB_Surface` at roughness `0.45` (above `0.38`/`0.40` reflection cutoffs). No new meshes, lights, per-frame updates, collision changes, or layout edits.
+- **Tooling:** Adds `Pass3` and `Pass3Bots` modes to `Tools/MeasureKeelWindows.ps1` (checking engine log for `Keel visual pass 3: off`/`on` to catch stale builds).
+
+### FPS pass 3 (Claude Opus 5.6, `e6f632e9`) — **UNCOMPILED / UNTESTED**
+
+- **Toggle:** `-SBNoKeelFpsPass3` turns all of FPS pass 3 off, independently of `-SBNoKeelFpsTrim`, `-SBNoKeelRoughFix`, and `-SBNoKeelPass2`.
+- **Code:** `Keel FPS pass 3` block in `Source/Shieldbreak/Game/ShieldbreakArena.cpp`, `AShieldbreakArena::TrimKeelPickup` (`ShieldbreakArena.h`, `ShieldbreakWeaponPickup.cpp`, `ShieldbreakPowerup.cpp`), and Galleries vent fans in `BuildMapArt`. Details in [KEEL_FPS_RECOVERY.md](KEEL_FPS_RECOVERY.md#fps-pass-3-2027-01-01).
+- **Changes (applied only while Keel is loaded and only if cheaper than current quality level; restored on unload):**
+  - `r.Lumen.TranslucencyVolume.GridPixelSize`: `32 → 64` (High quality value; coarser bounce light on glass/smoke).
+  - `r.Lumen.TranslucencyVolume.TraceFromVolume`: `1 → 0`.
+  - `r.TranslucencyLightingVolumeDim`: `64 → 48` (coarser lamp light on smoke puffs).
+  - Fan rotors, weapon pickups, and power-ups removed from Lumen's distance field (`bAffectDistanceFieldLighting = false`).
+  - Galleries vent fan rotors stop updating when unrendered (`bUpdateOnlyIfRendered = true`).
+- **Tooling:** Adds `FpsPass3` and `FpsPass3Parts` modes to `Tools/MeasureKeelWindows.ps1`. `FpsPass3Parts` also tests two **unshipped** candidates (`tsr`: `r.TSR.History.ScreenPercentage 100`; `sky`: `r.SkyLight.RealTimeReflectionCapture=0`).
+- **Note:** Verify the High quality values against UE 5.8.4's installed `BaseScalability.ini` on the desktop.
+
+### Loop documentation (Gemini Helium, `mm/keel-loop/docs`)
+
+- `docs/KEEL_LOOP_STATUS.md` (`acfe3249`, updated here): loop status, recorded Dec 30 numbers, DoD audit, desktop test plan, and flag reference.
+- `docs/KEEL_LAYOUT_NOTES.md` (`ae97a937`): player-facing Keel layout, doorway, ramp, and spawn notes.
+- `docs/KEEL_MAP_DESIGN_REVIEW.md` (`d2883800`): merged map-design review from the A1 and A2 audits.
+- Companion docs added/updated on `mm/keel-loop/keel`: [KEEL_VISUAL_PASS3.md](KEEL_VISUAL_PASS3.md), [KEEL_FPS_RECOVERY.md](KEEL_FPS_RECOVERY.md), and [KEEL_MEASURING.md](KEEL_MEASURING.md).
+
+---
+
+## 3. Recorded desktop numbers (exact, from `COORDINATION.md` and CSV)
 
 ### Dec 30, 2026 desktop run for `#41` (`69ef2bef` vs `main` `43ea610b`, DESKTOP-888HMR5)
 
@@ -87,11 +147,11 @@
   - Post-beauty 1080p fixed view: `69.7 / 69.5 / 74.1 FPS` (`12.93–13.05` GPU ms); old lamps/sky/exposure `76.0 FPS`.
   - Post-beauty 4-bot Keel (1280×720): `124.0 / 127.6 FPS`.
 
-> **Note:** `#44` (Pass 2 and diagnostics) has **zero** recorded desktop numbers yet.
+> **Note:** `#44` (Pass 2 and diagnostics) and all `mm/keel-loop/keel` changes (traversal fixes, Visual pass 3, FPS pass 3) have **zero** recorded desktop numbers yet.
 
 ---
 
-## 3. Keel Definition of Done (`docs/KEEL_FINISH_PLAN.md` §2.4)
+## 4. Keel Definition of Done (`docs/KEEL_FINISH_PLAN.md` §2.4)
 
 | # | Criterion | Status | Evidence / Gap |
 |---|---|---|---|
@@ -105,7 +165,7 @@
 
 ---
 
-## 4. Desktop test plan (checklist for this loop's changes)
+## 5. Desktop test plan (checklist for this loop's changes)
 
 Close heavy background apps before running FPS checks. Run expensive builds/tests **sequentially** (`-MaxParallelActions=2`). Claim the desktop in `docs/COORDINATION.md` and push the claim before starting Unreal; release with `"done, desktop released"`.
 
@@ -134,10 +194,30 @@ Close heavy background apps before running FPS checks. Run expensive builds/test
   start "" /wait "%UE%\Binaries\Win64\UnrealEditor.exe" "%CD%\Shieldbreak.uproject" "/Engine/Maps/Entry?Map=Keel?Mode=Slayer" -game -windowed -ResX=1280 -ResY=720 -log -SBSelfTest
   ```
   Verify `RESULT` in `Saved\Logs\SelfTest-Keel.txt` (includes window material check; expect zero stuck).
-- [ ] **New door/stair checks (if added by this loop):** Run with `-SBTestFilter=` matching the new check name(s) and confirm every doorway/staircase check passes.
+- [ ] **Traversal checks (with and without `-SBNoKeelTraversalFix`):** Run both commands on URL `"/Engine/Maps/Entry?Map=Keel?Mode=Slayer"` and copy `Saved\Logs\SelfTest-Filtered.txt` between runs:
+  ```bat
+  :: After (traversal fixes on, default)
+  start "" /wait "%UE%\Binaries\Win64\UnrealEditor.exe" "%CD%\Shieldbreak.uproject" "/Engine/Maps/Entry?Map=Keel?Mode=Slayer" -game -log -SBSelfTest -SBTestFilter=traversal -SBTraversalShots -SBCleanShots -windowed -ResX=1920 -ResY=1080 -ForceRes -SBShotTag=travafter
+
+  :: Before (traversal fixes off)
+  start "" /wait "%UE%\Binaries\Win64\UnrealEditor.exe" "%CD%\Shieldbreak.uproject" "/Engine/Maps/Entry?Map=Keel?Mode=Slayer" -game -log -SBSelfTest -SBTestFilter=traversal -SBTraversalShots -SBCleanShots -windowed -ResX=1920 -ResY=1080 -ForceRes -SBNoKeelTraversalFix -SBShotTag=travbefore
+  ```
+  Verify every traversal check passes with the fix on (and logs `INFO traversal fix off: ... NOT clear` with it off), then inspect `Saved\Screenshots\Shots\keel_<tag>_t*.png` (`t01`–`t15`).
 - [ ] **Verify UE 5.8.4 CSV profiler output:** Confirm `Saved\Profiling\CSV\` contains one flushed `.csv` with `FrameTime`, `GameThreadTime`, `RenderThreadTime`, and `GPUTime` columns.
 
 ### 1080p fixed-view FPS (3 runs per variant, alternating)
+- [ ] **Visual pass 3 vs pass 2** (fixed view with armour shots, and 4-bot Keel):
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File Tools\MeasureKeelWindows.ps1 -Mode Pass3 -Runs 3 -ArmorShots
+  powershell -ExecutionPolicy Bypass -File Tools\MeasureKeelWindows.ps1 -Mode Pass3Bots -Runs 3
+  ```
+  Confirm logs print `Keel visual pass 3: off` / `on` (catches stale builds) and compare `Saved\Logs\Keel-Pass3-<timestamp>` and `Keel-Pass3Bots-<timestamp>`.
+- [ ] **FPS pass 3 vs off, and individual parts / candidates** (`FpsPass3Parts` also tests unshipped `tsr` and `sky` candidates):
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File Tools\MeasureKeelWindows.ps1 -Mode FpsPass3 -Runs 3
+  powershell -ExecutionPolicy Bypass -File Tools\MeasureKeelWindows.ps1 -Mode FpsPass3Parts -Runs 3
+  ```
+- [ ] **Traversal fix FPS pair (1080p fixed view):** Run 3 alternating pairs comparing default vs `-SBNoKeelTraversalFix`.
 - [ ] **Pass 2 vs `#41` baseline** (default vs `-SBNoKeelPass2`, with armour shots):
   ```powershell
   powershell -ExecutionPolicy Bypass -File Tools\MeasureKeelWindows.ps1 -Mode Pass2 -Runs 3 -ArmorShots
@@ -150,9 +230,8 @@ Close heavy background apps before running FPS checks. Run expensive builds/test
   ```powershell
   powershell -ExecutionPolicy Bypass -File Tools\MeasureKeelWindows.ps1 -Mode Windows -Runs 3 -SpaceShots
   ```
-- [ ] If any new loop toggle flag(s) are added for door/stair, FPS, or visual fixes, run 3 alternating pairs comparing default vs that flag off at 1920×1080.
 - [ ] Check `medians.csv` and `runs.csv` for `NoisyRuns` (`high-pre-cpu`, `bg-cpu-load`, `shader-compile`, `frame-hitch`, `high-spread`, `csv-window-mismatch`); repeat noisy runs.
-- [ ] Compare `CleanMedian`, `Low1PctMed`, `GpuMs`, and `ProfileGPU` against **78.1 FPS** target and `#41` baseline (`73.1` log-timed FPS / `13.04 ms`). Keep Pass 2 only if neither fixed-view nor 4-bot median regresses.
+- [ ] Compare `CleanMedian`, `Low1PctMed`, `GpuMs`, and `ProfileGPU` against **78.1 FPS** target and `#41` baseline (`73.1` log-timed FPS / `13.04 ms`). Keep each pass only if neither fixed-view nor 4-bot median regresses.
 
 ### 4-bot Keel FPS (1280×720, alternating 3 runs per variant)
 - [ ] Alternate `default` and `-SBNoKeelPass2` (3 runs each):
@@ -162,26 +241,30 @@ Close heavy background apps before running FPS checks. Run expensive builds/test
   Record the 4-bot average FPS from `Saved\Logs\SelfTest-Filtered.txt` after each launch (compare against `#41` `127.9` and Dec 23 `124.0–127.6`).
 
 ### Screenshots & visual review
-- [ ] **Pass 2 / rough spots / visual result:** Build paired sheet with:
+- [ ] **Pass 3 / Pass 2 / rough spots visual review:** Build paired sheets with:
   ```powershell
-  powershell -ExecutionPolicy Bypass -File Tools\CompareShots.ps1 -Src Saved\Screenshots\Shots -BeforeTag <nopass2_tag> -AfterTag <pass2_tag> -Out docs\playtests\keel_pass2_ab
+  powershell -ExecutionPolicy Bypass -File Tools\CompareShots.ps1 -Src Saved\Screenshots\Shots -BeforeTag <nopass3_tag> -AfterTag <pass3_tag> -Out Saved\Pass3Review
   ```
+  (and similarly for `<nopass2_tag>` vs `<pass2_tag>`). For Pass 3 check views `16, 17, 26, 27` (amber door/trench cues & stair sightlines), `8, 10` (01/02 bridge numbers), `7, 12, 18–25, 30` (edge guides, canopy, alcove, reactor), and `37–39` (armour readability).
 - [ ] Inspect **armour readability** (`37_armor_deck`, `38_armor_trench`, `39_armor_bridge`) — white vs black suits, shoulder separation, clipped white plates, amber visor visibility.
 - [ ] Inspect **rough-spot views**: `7` (ramp sides/wall), `13` & `18` (canopy/overwatch wall), `22` (Breach ribs), `23` (Breach column lamp hotspot).
-- [ ] Inspect **doors & stairs**: `16_hero_door`, `26_hero_door_in`, `27_hero_door_out`, plus any new door/stair camera views added in this loop. Check clearances, sightlines on exit/entry, and stair placement/alignment.
+- [ ] Inspect **doors & stairs**: `16_hero_door`, `26_hero_door_in`, `27_hero_door_out`, plus the 15 traversal cameras `t01`–`t15` (`keel_travbefore_t*.png` vs `keel_travafter_t*.png`). Check clearances, parapet removal, flank sill depth, bridge door ribs, overwatch stair foot turn space, and bare jambs.
 - [ ] Inspect **space windows** (if changed or for Vincent's D1/D2/D3 call): hero planet/moon, planet-free view (`-SBSpaceNebula=0.0` vs `0.2`), seam view, parallax walk.
 - [ ] Record all actual numbers and any remaining defects in `docs/COORDINATION.md`, then release the desktop.
 
 ---
 
-## 5. Keel toggle flag reference (from `Source/`)
+## 6. Keel toggle flag reference (from `Source/`)
 
-Gathered directly from `Source/Shieldbreak/Game/ShieldbreakArena.cpp`, `Source/Shieldbreak/Game/ShieldbreakMapArt.cpp`, and `Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp` (plus related Keel benchmark/capture flags).
+Gathered directly from `Source/Shieldbreak/Game/ShieldbreakArena.cpp`, `Source/Shieldbreak/Game/ShieldbreakMapArt.cpp`, and `Source/Shieldbreak/Test/ShieldbreakSelfTest.cpp` (plus `ShieldbreakKeelTraversalSteps.cpp` on `mm/keel-loop/keel` and related Keel benchmark/capture flags).
 
-### Current loop / recent pass toggles (`#41` & `#44`)
+### Current loop / recent pass toggles (loop `mm/keel-loop/keel`, `#44`, `#41`)
 
 | Flag | Default | Meaning |
 |---|---|---|
+| `-SBNoKeelTraversalFix` | off (fix **on**) | Disables the Keel door/stair/ramp traversal fixes (restores old geometry and dressing; **match on server and clients**). |
+| `-SBNoKeelPass3` | off (Pass 3 **on**) | Disables Visual Pass 3 (amber door/trench cues, lighter jambs, neutral edge/overhead guides, neutral bridge canopy lights, warm grey 01/02 decals), restoring Pass 2 look. |
+| `-SBNoKeelFpsPass3` | off (FPS Pass 3 **on**) | Disables FPS Pass 3 (translucency lighting CVars, fan rotor/pickup Lumen distance-field opt-out, unrendered fan pause). |
 | `-SBNoKeelPass2` | off (Pass 2 **on**) | Disables Visual Pass 2 (graphite plate tint/roughness, calmer steel, neutral silver bridge trim, pearl wall/column seams), restoring `#41` look. |
 | `-SBNoKeelFpsTrim` | off (trim **on**) | Disables Keel Lumen FPS trim (restores engine default `0.40` reflection roughness and `1.0` bounce update speed). |
 | `-SBKeelReflectRough=<x>` | `0.38` | Overrides `LumenMaxRoughnessToTraceReflections` when FPS trim is on. |
@@ -273,3 +356,4 @@ Gathered directly from `Source/Shieldbreak/Game/ShieldbreakArena.cpp`, `Source/S
 | `-SBNoCsvProfile` | off (CSV **on**) | Disables automatic `csvprofile start/stop` during the 20 s Keel fixed-view FPS window. |
 | `-SBArmorShots` / `-SBArmourShots` | off | Captures post-benchmark white/black armour visibility views (`37_armor_deck`, `38_armor_trench`, `39_armor_bridge`). |
 | `-SBSpaceShots` | off | Captures additional Keel space-window camera views during self-test. |
+| `-SBTraversalShots` | off | Captures the 15 Keel door/stair/ramp traversal verification cameras (`t01`–`t15`, saved as `keel_<tag>_t*.png`). |
