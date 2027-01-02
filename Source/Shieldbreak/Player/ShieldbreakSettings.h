@@ -37,17 +37,17 @@ namespace ShieldbreakSettings
 	SHIELDBREAK_API float GetMusicVolume();
 	SHIELDBREAK_API void SetMusicVolume(float Volume);
 
-	/** Overall engine scalability, 0 (Low) to 3 (Epic); -1 when individual groups were set by hand. Stored by
-	 *  UGameUserSettings (GameUserSettings.ini [ScalabilityGroups]), applied at once. */
+	/** Engine scalability, 0 (Low) to 3 (Epic), excluding render scale. Other group combinations return -1.
+	 *  Stored by UGameUserSettings (GameUserSettings.ini [ScalabilityGroups]) and applied immediately. */
 	SHIELDBREAK_API int32 GetGraphicsQuality();
 	SHIELDBREAK_API void SetGraphicsQuality(int32 Level);
 	SHIELDBREAK_API FText GetGraphicsQualityName(int32 Level);
-	/** First run on a machine (standalone only): Unreal's hardware benchmark picks the levels, then they are evened
-	 *  out to one overall level (the benchmark can mix them, which reads as "Custom") at 100% resolution. Called by the
-	 *  main menu and by match player controllers; does nothing once a benchmark result is saved. */
+	SHIELDBREAK_API FText GetGraphicsQualityDescription(int32 Level);
+	/** First rendered standalone run without saved graphics groups. Uses the hardware benchmark to suggest a preset
+	 *  at 100% render scale. Called by the local player controller in the main menu and in matches. */
 	SHIELDBREAK_API void AutoDetectGraphics();
 
-	/** 3D render resolution in percent of the window (UI stays sharp). The laptop is GPU bound: 50% nearly doubles FPS. */
+	/** 3D render resolution in percent of the window. The menu offers 50–100%. */
 	constexpr float MinResolutionScale = 50.f;
 	constexpr float MaxResolutionScale = 100.f;
 	SHIELDBREAK_API float GetResolutionScale();
