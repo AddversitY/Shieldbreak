@@ -31,6 +31,11 @@ All Keel walls with openings are **60 cm thick** (`Design/maps/shieldbreak_maps.
 | **South band wall** (`y = -2000`) | **Deck–Galleries ramp door** | `y = -2000` | `x = ±2800..±2300` | 5.0 m | `350 → 700` | 3.5 m | Approach deck ↔ Galleries lane ramp | `shieldbreak_maps.py:287-288` |
 | **South band wall** (`y = -2000`) | **Galleries trench mouth** | `y = -2000` | `x = -1000..1000` (two mirrored halves meeting at `x = 0`) | 20.0 m | `0 → 450` | 4.5 m | Cradle trench ↔ Galleries floor | `shieldbreak_maps.py:287-288` |
 
+> **Since these notes (2027-01-01, uncompiled):** each `x = ±2550, y = ±2000` flank door now has a flat landing 270 cm deep
+> (`y = ±2030..±2300`, as wide as the door) and its stairs run `(±2550, ±2300, 350)` → `(±2550, ±3000, 0)`, 26.6°. The overwatch
+> stairs' foot is at `x = ±4170` (240 cm from the window wall). Both are applied when the map is built, so the map script and the
+> tables here still show the old numbers. `-SBNoKeelDoorLandings` removes the landings, `-SBNoKeelTraversalFix` removes both.
+
 ### Doorway geometry notes for review
 - **Bridge side doors vs. overwatch ramps:** On each Bridge, the overwatch ramps sit at `y = ±1250` with width `300 cm` (covering `y = ±1100..±1400`), ending right against the inboard edge of the Bridge side doors (`y = ±1400..±1900`). In X, the ramp bottom starts at `x = ±4100`, only `170 cm` past the inner face of the window wall (`x = ±3930`). Earlier (2026-12-07), these ramps overlapped the doorways and were moved inboard (`shieldbreak_maps.py:266-270`).
 - **Band-wall ramp doors:** The `x = ±2800..±2300` doors open **immediately** onto descending ramps at `y = ±2030` (the outer face of the band wall). There is no flat landing between the door frame and the start of the slope. Because the ramp matches the door's `500 cm` width and runs straight out along the door normal, it passes `door_clearance()` (`shieldbreak_maps.py:880-935`).
